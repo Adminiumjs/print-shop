@@ -286,6 +286,34 @@
   /* The sheets' own shadows: a card at rest, a card lifted, the quote and the dialogs. */
   --mp-shadow: 0 1px 2px rgba(16, 16, 24, 0.04), 0 8px 24px rgba(16, 16, 24, 0.06);
   --mp-shadow-lift: 0 2px 4px rgba(16, 16, 24, 0.06), 0 16px 38px rgba(16, 16, 24, 0.11);
+  /* The phone's price bar, lifted off the page above it. */
+  --mp-shadow-bar: 0 -8px 28px rgba(16, 16, 24, 0.12);
+  /*
+   * Words and marks over a painted tile (a family's tint, an artwork, the
+   * map), at the share each part draws them (color-mix toward transparent),
+   * and the dark glass under a chip's words there.
+   */
+  --mp-on-tile: #ffffff;
+  --mp-tile-shade: #000000;
+  /* The product families' tints (the comp's data module, `families`): Press's product card (CD41). */
+  --mp-tile-card: radial-gradient(115% 90% at 16% 6%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 60%), linear-gradient(140deg, #4a68a8, #28365f);
+  --mp-tile-paper: radial-gradient(115% 90% at 16% 6%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 60%), linear-gradient(140deg, #369183, #1c463d);
+  --mp-tile-mail: radial-gradient(115% 90% at 16% 6%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 60%), linear-gradient(140deg, #c47c39, #6d3d16);
+  --mp-tile-sticker: radial-gradient(115% 90% at 16% 6%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 60%), linear-gradient(140deg, #bd5088, #5f2342);
+  --mp-tile-image: radial-gradient(115% 90% at 16% 6%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 60%), linear-gradient(140deg, #7e6cc0, #3c2f66);
+  --mp-tile-banner: radial-gradient(115% 90% at 16% 6%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 60%), linear-gradient(140deg, #c25a3c, #65261a);
+  --mp-tile-other: linear-gradient(140deg, #6b6b78, #33333c);
+  /* The stocks a reorder shows, each as its paper or film looks. */
+  --mp-swatch-coated: linear-gradient(135deg, #ffffff, #e7eaea);
+  --mp-swatch-uncoated: linear-gradient(135deg, #f5f1e8, #e6dfd0);
+  --mp-swatch-roll: linear-gradient(135deg, #ffffff, #dde5ea);
+  --mp-swatch-pvc510: linear-gradient(135deg, #34373c, #212327);
+  --mp-swatch-mesh270: repeating-linear-gradient(45deg, #71767c, #71767c 2px, #5d6167 2px, #5d6167 4px);
+  --mp-swatch-canvas380: linear-gradient(135deg, #efe7d5, #e1d6be);
+  /* A proof's page: white paper with grey type, in either theme. */
+  --mp-proof-paper: #ffffff;
+  --mp-proof-ink: #6b6b76;
+  --mp-proof-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
   /* The demo dock's sheet scrim and lifted shadow (base.css). */
   --scrim-sheet: rgba(10, 10, 15, 0.55);
   --shadow-lift: 0 2px 4px rgba(16, 16, 24, 0.06), 0 14px 34px rgba(16, 16, 24, 0.1);

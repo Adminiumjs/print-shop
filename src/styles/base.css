@@ -90,7 +90,7 @@ body {
   padding: 0;
 }
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-text);
   -webkit-font-smoothing: antialiased;
   background: var(--bg);
   color: var(--fg);
@@ -135,7 +135,7 @@ svg {
  * "190 kg" becomes "kg 190" and "07:00" becomes "00:07".
  */
 .mp-mono {
-  font-family: var(--font-mono);
+  font-family: var(--app-font-mono);
   font-variant-numeric: tabular-nums;
   direction: ltr;
   unicode-bidi: isolate;
@@ -161,7 +161,7 @@ svg {
 }
 .mp-scroll::-webkit-scrollbar-thumb {
   background: var(--border-strong);
-  border-radius: 8px;
+  border-radius: calc(var(--radius-chip) + 1px);
   border: 3px solid transparent;
   background-clip: padding-box;
 }
@@ -283,7 +283,7 @@ svg {
 }
 .mp-skel {
   height: 44px;
-  border-radius: 12px;
+  border-radius: calc(var(--radius-control) + 1px);
   background: linear-gradient(
     90deg,
     var(--surface-2),
