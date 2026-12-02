@@ -31,6 +31,7 @@ const TABLE_OF: Partial<Record<Table, keyof WorksData>> = {
   delivery_bands: "bands",
   breaks: "breaks",
   sizes: "sizes",
+  options: "options",
 };
 
 export class FakeDoor implements WorksDoor {
@@ -119,7 +120,15 @@ export class FakeDoor implements WorksDoor {
 
   async updateSettings(settings: Row, values: Record<string, unknown>): Promise<Row> {
     this.record("updateSettings", { id: settings.id, values });
+    this.data.settings = { ...this.data.settings!, ...values };
     return { ...settings, ...values };
+  }
+
+  async saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row> {
+    this.record("saveWithdrawal", { id: withdrawal.id, values });
+    const row = (this.data.withdrawals ?? []).find((w) => same(w.id, withdrawal.id))!;
+    Object.assign(row, values, values.checked === true ? { checked_at: "2026-08-06T16:41:00Z", checked_by: "Sam" } : {});
+    return row;
   }
 
   /** The countries listed, by code. */

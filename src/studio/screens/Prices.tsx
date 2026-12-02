@@ -118,7 +118,7 @@ export function PricesScreen() {
       <h1 className="wk-h1" id="wk-prices-title">
         {t("works.prices.title")}
       </h1>
-      <p className="wk-lede">{t("works.prices.lede")}</p>
+      <p className="wk-lede">{t(num(data.settings?.["vat_in_prices"]) === 1 ? "works.prices.ledeVat" : "works.prices.lede")}</p>
       <div className="wk-price-grid">
         {sections.map((section) => (
           <PriceSection key={section.key} section={section} editable={owner && editing === null} editing={editing === section.key} onEdit={() => setEditing(section.key)} onDone={() => setEditing(null)} />
