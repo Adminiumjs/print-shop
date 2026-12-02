@@ -75,9 +75,22 @@ export function DemoRoot() {
   );
 }
 
+/**
+ * `?eu=on`, read once as the page opens: Marlow Press says it sells to consumers in the EU, so the shop
+ * shows its EU parts (the guarantee box and the made-to-design line above the order button, "Cancel a
+ * contract" in the legal band). The works is in Britain, so the demo as the website opens it shows none of
+ * them; the visual run (`e2e/visual/`) opens them this way. Nothing else reads the address's query.
+ */
+function euFromAddress(): void {
+  if (new URLSearchParams(window.location.search).get("eu") !== "on") return;
+  const world = demoAdminium().world;
+  world.write(() => world.update("settings", world.settings().id, { sells_eu: true }));
+}
+
 export async function bootDemo(mount: HTMLElement): Promise<void> {
   // A new demo page is a new Marlow Press: nothing of the last one's basket, designs or sign-in.
   clearTab();
+  euFromAddress();
   useShop.setState({ port: demoAdminium().shop });
   createRoot(mount).render(
     <StrictMode>
