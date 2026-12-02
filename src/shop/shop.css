@@ -194,7 +194,7 @@
   gap: 7px;
   block-size: 34px;
   padding: 0 12px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-control);
   border-radius: calc(var(--radius-chip) + 2px);
   background: var(--surface-2);
   color: var(--fg);
@@ -229,7 +229,7 @@
   block-size: 34px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-control);
   border-radius: calc(var(--radius-chip) + 2px);
   background: var(--surface-2);
   color: var(--fg-muted);
@@ -306,7 +306,7 @@
   color: var(--fg);
 }
 .mp-button {
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   color: var(--fg);
   border-radius: var(--radius-control);
@@ -455,7 +455,7 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   border-radius: var(--radius-control);
   padding: 10px 14px;
@@ -525,7 +525,7 @@
   font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
   color: color-mix(in srgb, var(--mp-on-tile) 95%, transparent);
-  background: color-mix(in srgb, var(--mp-tile-shade) 32%, transparent);
+  background: var(--mp-tile-glass);
   padding: 3px 7px;
   border-radius: calc(var(--radius-chip) - 1px);
 }
@@ -743,7 +743,7 @@
 }
 .mp-choice {
   text-align: start;
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--border-control);
   background: var(--surface-2);
   color: var(--fg);
   border-radius: calc(var(--radius-control) - 1px);
@@ -790,7 +790,7 @@
   cursor: not-allowed;
 }
 .mp-choice--off:hover {
-  border-color: var(--border-strong);
+  border-color: var(--border-control);
 }
 .mp-choice-sub {
   font-family: var(--app-font-mono);
@@ -847,7 +847,7 @@
   font-weight: var(--weight-medium);
 }
 .mp-input {
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-control);
   border-radius: calc(var(--radius-control) - 1px);
   background: var(--surface-2);
   padding: 10px 12px;
@@ -944,7 +944,7 @@
 .mp-stepper-box {
   display: inline-flex;
   align-items: center;
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--border-control);
   border-radius: var(--radius-control);
   background: var(--surface-2);
   overflow: hidden;
@@ -980,7 +980,7 @@
   flex: 1;
   min-inline-size: 190px;
   text-align: start;
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--border-control);
   background: var(--surface-2);
   border-radius: var(--radius-control);
   padding: 11px 13px;
@@ -999,7 +999,7 @@
   inline-size: 20px;
   block-size: 20px;
   border-radius: calc(var(--radius-chip) - 1px);
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--border-control);
   display: grid;
   place-items: center;
   flex: 0 0 auto;
@@ -1195,7 +1195,7 @@
   color: var(--fg-subtle);
 }
 .mp-levers-button {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: transparent;
   border-radius: var(--radius-control);
   padding: 10px 12px;
@@ -1374,7 +1374,7 @@
 .mp-drop {
   inline-size: 100%;
   margin-block: 16px 14px;
-  border: 2px dashed var(--border-strong);
+  border: 2px dashed var(--border-control);
   background: var(--surface-2);
   border-radius: var(--radius-card);
   padding: 34px 20px;
@@ -1485,6 +1485,10 @@
   background: var(--surface-3);
   color: var(--fg-subtle);
 }
+/* A refused file has no picture, only the grey ground: its name sits on the deeper glass. */
+.mp-file--refused .mp-file-name {
+  background: var(--mp-refused-glass);
+}
 .mp-file-name {
   position: absolute;
   inset-inline-start: 10px;
@@ -1492,7 +1496,7 @@
   font-family: var(--app-font-mono);
   font-size: calc(var(--text-2xs) - 1px);
   color: color-mix(in srgb, var(--mp-on-tile) 95%, transparent);
-  background: color-mix(in srgb, var(--mp-tile-shade) 36%, transparent);
+  background: var(--mp-tile-glass);
   padding: 3px 7px;
   border-radius: calc(var(--radius-chip) - 1px);
   max-inline-size: calc(100% - 20px);
@@ -1787,7 +1791,7 @@
 }
 .mp-radio {
   text-align: start;
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--border-control);
   background: var(--surface-2);
   border-radius: var(--radius-control);
   padding: 12px 14px;
@@ -1806,7 +1810,7 @@
   inline-size: 19px;
   block-size: 19px;
   border-radius: var(--radius-pill);
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--border-control);
   display: grid;
   place-items: center;
   flex: 0 0 auto;

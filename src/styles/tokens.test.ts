@@ -186,6 +186,12 @@ for (const theme of ["light", "dark"] as const) {
       }
     });
 
+    it("reads a refused file's name on its deeper glass over --surface-3 at 4.5:1", () => {
+      const glass = flatten(color("--mp-refused-glass"), ground("--surface-3"));
+      const words = flatten(resolve("color-mix(in srgb, var(--mp-on-tile) 95%, transparent)", tokens), glass);
+      expect(ratio(words, glass)).toBeGreaterThanOrEqual(4.5);
+    });
+
     it("writes the colours a skin may set as #rrggbb where they are new to the set", () => {
       for (const t of ["--border-control", "--accent-2", "--accent-2-fg", "--scrim-fg"]) expect(tokens.get(t), t).toMatch(/^#[0-9a-f]{6}$/);
     });
@@ -217,6 +223,10 @@ describe("the O1 fixes", () => {
   const light = tokensFor("light");
   it("darkens the light accent from #db2777, which read 4.08:1 on --surface-3 and 3.5:1 on its tint", () => {
     expect(light.get("--accent-light")).toBe("#ba2165");
+  });
+  it("puts a tile's chips on 36% glass (32% left a size at 4.27:1 on ochre) and a refused file's name on 55% (2.69:1)", () => {
+    expect(light.get("--mp-tile-glass")).toBe("color-mix(in srgb, var(--mp-tile-shade) 36%, transparent)");
+    expect(light.get("--mp-refused-glass")).toBe("color-mix(in srgb, var(--mp-tile-shade) 55%, transparent)");
   });
   it("draws a control's edge in #84848f (light) and #8b8b96 (dark), not --border-strong's 1.3:1", () => {
     expect(light.get("--border-control")).toBe("#84848f");

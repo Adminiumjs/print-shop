@@ -187,7 +187,7 @@
   inline-size: 46px;
   block-size: 54px;
   text-align: center;
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--border-control);
   border-radius: var(--radius-control);
   background: var(--surface-2);
   font-size: calc(var(--text-xl) + 2px);
@@ -756,7 +756,7 @@
 .ma-stock {
   position: relative;
   text-align: start;
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--border-control);
   background: var(--surface);
   border-radius: calc(var(--radius-control) + 2px);
   padding: 0;

@@ -368,18 +368,12 @@ interface Allowed {
 }
 
 /**
- * TODAY'S VIOLATIONS, EACH ONE NAMED. The default look as it is on main;
- * this run fixes nothing in the shop. Delete an entry when the shop is fixed;
- * never widen one to let a new element through.
+ * TODAY'S VIOLATIONS, EACH ONE NAMED. A0 listed eight; the skin seam fixed
+ * them all (the accent as words, a refused file's name, the order's strip,
+ * the doors' landmark), so none is left. Never add one to let a new element
+ * through: fix the shop.
  */
-const ALLOWED: Allowed[] = [
-  // Not the accent: a refused file's name, near-white (#fafafa) on its greyed picture (#9a9a9c), 2.69:1 at 10px.
-  { rule: "color-contrast", target: /\.mp-file-name$/, states: ["artwork-type", "artwork-big"], theme: "light", why: "a refused file's name on its greyed picture, 2.69:1; a token's move in A1 decides it" },
-  // At 390 the order's progress strip (its seven steps) scrolls sideways, and nothing in it takes the focus.
-  { rule: "scrollable-region-focusable", target: /^ol$/, states: ["order"], why: "the order's progress strip scrolls sideways at 390 with nothing in it to focus; not a look, left for a later fix" },
-  // The home page's doors (samples, templates, delivery) are a nav named "Before you order", as is the footer's column.
-  { rule: "landmark-unique", target: /\.mp-doors$/, states: ["home"], why: "two nav landmarks named 'Before you order' (the home page's doors and the footer's column); not a look, left for a later fix" },
-];
+const ALLOWED: Allowed[] = [];
 
 /** The two rules this run exists for: each must have looked at something, or the run proves nothing about it. */
 const MUST_RUN = ["color-contrast", "target-size"];
@@ -429,5 +423,70 @@ for (const state of STATES) {
         expect(outside, "the page reached outside the static server").toEqual([]);
       });
     }
+  });
+}
+
+// ── words on a painted tile ─────────────────────────────────────────────────
+
+/**
+ * Axe cannot measure words over a gradient (it reports them as incomplete), so
+ * this does: each chip's words are hidden, the chip is screenshotted, and its
+ * words' own colour is laid over every pixel of what was under them. The
+ * lightest pixel decides. The product tiles' size and family chips, at 1280,
+ * light and dark (the tiles are the same paint in both).
+ */
+for (const look of [LIGHT, DARK]) {
+  test(`tile chips read at 4.5:1--${look.theme}`, async ({ page }) => {
+    await open(page, look, "./", false);
+    await expect(page.locator(".mp-grid")).toBeVisible();
+    const chips = await page.locator(".mp-tile-size, .mp-tile-family").all();
+    expect(chips.length, "no chip on a tile").toBeGreaterThan(0);
+    const low: string[] = [];
+    for (const chip of chips) {
+      await chip.scrollIntoViewIfNeeded();
+      const words = await chip.evaluate((n) => {
+        const c = getComputedStyle(n as HTMLElement).color;
+        (n as HTMLElement).style.color = "transparent";
+        return c;
+      });
+      const box = (await chip.boundingBox())!;
+      const shot = await page.screenshot({ clip: box });
+      await chip.evaluate((n) => ((n as HTMLElement).style.color = ""));
+      const worst = await page.evaluate(
+        async ([png, colour]) => {
+          const img = new Image();
+          img.src = `data:image/png;base64,${png}`;
+          await img.decode();
+          const canvas = document.createElement("canvas");
+          [canvas.width, canvas.height] = [img.width, img.height];
+          const ctx = canvas.getContext("2d")!;
+          ctx.drawImage(img, 0, 0);
+          const px = ctx.getImageData(0, 0, img.width, img.height).data;
+          // The words' colour as the browser computed it: rgb()/rgba() or color(srgb …).
+          const m = /rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)/.exec(colour) ?? /color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/.exec(colour)!;
+          const scale = colour.startsWith("color(") ? 255 : 1;
+          const [r, g, b, a] = [Number(m[1]) * scale, Number(m[2]) * scale, Number(m[3]) * scale, m[4] === undefined ? 1 : Number(m[4])];
+          const lum = (c: number[]) => {
+            const f = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+            return 0.2126 * f(c[0]!) + 0.7152 * f(c[1]!) + 0.0722 * f(c[2]!);
+          };
+          let low = 99;
+          // The outer 2px are the chip's anti-aliased corners, not a ground its words sit on.
+          for (let y = 2; y < img.height - 2; y++) {
+            for (let x = 2; x < img.width - 2; x++) {
+              const i = (y * img.width + x) * 4;
+              const under = [px[i]!, px[i + 1]!, px[i + 2]!];
+              const over = [r * a + under[0]! * (1 - a), g * a + under[1]! * (1 - a), b * a + under[2]! * (1 - a)];
+              const [hi, lo] = [lum(over), lum(under)].sort((p, q) => q - p);
+              low = Math.min(low, (hi! + 0.05) / (lo! + 0.05));
+            }
+          }
+          return low;
+        },
+        [shot.toString("base64"), words] as const,
+      );
+      if (worst < 4.5) low.push(`${(await chip.textContent())?.trim()} ${worst.toFixed(2)}`);
+    }
+    expect(low, "a chip's words under 4.5:1 on its tile").toEqual([]);
   });
 }

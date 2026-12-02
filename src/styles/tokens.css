@@ -295,6 +295,14 @@
    */
   --mp-on-tile: #ffffff;
   --mp-tile-shade: #000000;
+  /*
+   * The glass under a tile's size chip and a file's name: 36%, not the 32% the
+   * size chip had, which left "220×110mm" at 4.27:1 on the envelopes' ochre
+   * (the visual run measures every chip on its tile). A refused file has no
+   * picture, only the --surface-3 ground, so its name sits on 55% (2.69:1 on 36%).
+   */
+  --mp-tile-glass: color-mix(in srgb, var(--mp-tile-shade) 36%, transparent);
+  --mp-refused-glass: color-mix(in srgb, var(--mp-tile-shade) 55%, transparent);
   /* The product families' tints (the comp's data module, `families`): Press's product card (CD41). */
   --mp-tile-card: radial-gradient(115% 90% at 16% 6%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 60%), linear-gradient(140deg, #4a68a8, #28365f);
   --mp-tile-paper: radial-gradient(115% 90% at 16% 6%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 60%), linear-gradient(140deg, #369183, #1c463d);

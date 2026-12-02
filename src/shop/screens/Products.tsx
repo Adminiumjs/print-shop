@@ -63,7 +63,8 @@ export function ProductsScreen() {
         <h1 id="mp-products-title">{t("shop.products.title")}</h1>
         <p>{works.about ?? t("shop.products.lede")}</p>
       </div>
-      <nav className="mp-doors" aria-label={t("shop.products.before")}>
+      {/* A group, not a nav: the footer's "Before you order" column is the landmark of that name. */}
+      <div className="mp-doors" role="group" aria-label={t("shop.products.before")}>
         <button type="button" className="mp-door" onClick={() => goView("samples")}>
           <Layers size={16} aria-hidden="true" />
           {t("shop.door.samples")}
@@ -76,7 +77,7 @@ export function ProductsScreen() {
           <Truck size={16} aria-hidden="true" />
           {t("shop.door.delivery")}
         </button>
-      </nav>
+      </div>
       <ul className="mp-grid" aria-label={t("shop.products.list")}>
         {catalogue.products.map((product) => {
           const sizes = sizesOf(product, catalogue, t);
