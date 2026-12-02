@@ -73,7 +73,7 @@ const AREAS: [
   Area<(typeof after)["en-US"]>,
   Area<(typeof works)["en-US"]>,
   Area<(typeof pay)["en-US"]>,
-  // Plan 84, W0: the legal duties' words and prices with VAT, on the shop and the works' screens.
+  // The legal duties' words and prices with VAT, on the shop and the works' screens.
   Area<(typeof legal)["en-US"]>,
 ] = [chrome, addOns, shop, after, works, pay, legal];
 

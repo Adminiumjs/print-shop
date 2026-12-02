@@ -28,7 +28,7 @@ const vars = (text: string) => [...text.matchAll(/\{\{([\w.|]+)\}\}/g)].map((m) 
 
 describe.each(LOCALES.filter((t) => t !== "en-US"))("the e-mails in %s", (tag) => {
   const words = emailWords()[tag];
-  // The e-mails' own words and the legal duties' (plan 84, W0), as English has them.
+  // The e-mails' own words and the legal duties', as English has them.
   const en = new Map(leaves(emailWords()["en-US"]));
   const local = new Map(leaves(words));
 

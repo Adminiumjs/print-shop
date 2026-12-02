@@ -148,7 +148,7 @@ export interface FakePort extends ShopPort {
   afterPort: FakeAfter;
 }
 
-/** `vat`: the prices include VAT (the works' rate card typed with it, plan 84): the total is the subtotal, the tax inside it. */
+/** `vat`: the prices include VAT (the works' rate card typed with it): the total is the subtotal, the tax inside it. */
 export function fakePort(catalogue: Catalogue = sampleCatalogue(), options: { vat?: boolean } = {}): FakePort {
   const calls: FakeCall[] = [];
   let bump = 0;

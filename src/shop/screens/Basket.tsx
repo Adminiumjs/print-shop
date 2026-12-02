@@ -390,7 +390,7 @@ function Summary() {
   const band = deliveryOf(order, catalogue.bands);
   const missing = basket.find((line) => line.design === null && line.artwork.length === 0);
   const ready = order?.["ready_by"];
-  // Prices with VAT (plan 84): the goods and delivery as typed, the total, and the VAT inside it under the total. The
+  // Prices with VAT (a consumer in the EU sees the final price): the goods and delivery as typed, the total, and the VAT inside it under the total. The
   // order's own answer once priced, the works' before; tax on top as it always was otherwise.
   const vatInside = order !== null && order["vat_in_prices"] !== undefined ? Number(order["vat_in_prices"]) === 1 : catalogue.works.vatIncluded === true;
   const rate = decimal(order?.["tax_rate"] ?? catalogue.works.taxRate ?? "0", locale);

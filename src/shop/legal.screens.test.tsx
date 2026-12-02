@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 /**
- * THE SHOP'S LEGAL PARTS AND PRICES WITH VAT, DRAWN (plan 84, W0; Maker Shop's B0):
+ * THE SHOP'S LEGAL PARTS AND PRICES WITH VAT, DRAWN (as Maker Shop draws them):
  * the legal band on every screen, its text pages, "Cancel a contract" in two
  * steps with no lookup, the lines at the start of the basket and directly
  * above its order button, the order button's own words in every language
  * (never the amount, after a price moved too), the made-to-design line, and
  * the VAT inside a total. Each state is swept by axe in English and Arabic.
  *
- * And V9: an install from before serves none of the new settings, and the
+ * And one bundle for every install: an install from before serves none of the new settings, and the
  * same bundle then shows none of the EU parts and sends nothing new.
  *
  * Product research, not legal advice.
@@ -314,7 +314,7 @@ describe("prices with VAT", () => {
   });
 });
 
-describe("one bundle for every install (V9)", () => {
+describe("one bundle for every install", () => {
   it("an install from before serves none of the new settings: no EU parts, prices as they were, and the order sends nothing new", async () => {
     // The settings row exactly as Print 0.2.7 serves it: no legal texts, no EU switch, no VAT answer.
     const old = catalogueFrom(

@@ -1,5 +1,5 @@
 /**
- * The basket's legal lines (plan 84, W0; Maker Shop's B0, copied).
+ * The basket's legal lines (as Maker Shop draws them).
  * Product research, not legal advice.
  *
  *   - At its start (§ 312j(1) BGB): where the works delivers (its own country
@@ -95,7 +95,7 @@ export function GuaranteeBox() {
   );
 }
 
-/** The locked line: every job is printed to the customer's own design, so there is no right of withdrawal (V15). */
+/** The locked line: every job is printed to the customer's own design, so there is no right of withdrawal. */
 export function MadeToDesign() {
   const { locale } = useI18n();
   return (

@@ -107,7 +107,7 @@ export function ProductsScreen() {
           );
         })}
       </ul>
-      {/* Once for the list, while the shop sells to consumers in the EU (plan 84): what its prices are. */}
+      {/* Once for the list, while the shop sells to consumers in the EU: what its prices are. */}
       {works.euOn === true && (
         <p className="lg-vat-note" data-legal="vat-list">
           {t(works.vatIncluded === true ? "legal.vat.list" : "legal.vat.listNet")}

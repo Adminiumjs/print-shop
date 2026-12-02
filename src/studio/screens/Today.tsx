@@ -92,7 +92,7 @@ export function TodayScreen() {
         </h1>
         <Mono className="wk-head-sub">{fmt.dayLong(today)}</Mono>
       </div>
-      {/* Plan 84, W0: a warning for each empty page the shop needs and the country (the owner's). Orders are never paused. */}
+      {/* A warning for each empty page the shop needs and the country (the owner's). Orders are never paused. */}
       <LegalWarnings />
       <VatCard />
       <ul className="wk-kpis" role="list">

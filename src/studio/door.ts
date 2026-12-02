@@ -33,7 +33,7 @@ export type Table =
   | "proofs"
   | "spoils"
   | "payments"
-  // Plan 84, W0: "Cancel a contract", as typed, and the outbox its receipts go through (the owner's).
+  // "Cancel a contract", as typed, and the outbox its receipts go through (the owner's).
   | "withdrawals"
   | "messages";
 

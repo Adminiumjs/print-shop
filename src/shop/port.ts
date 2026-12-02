@@ -159,7 +159,7 @@ export interface Works {
   minDpi: number;
   takingOrders: boolean;
   /**
-   * Plan 84, W0: while on, the shop shows its EU consumer parts (the withdrawal button and page, the legal-guarantee
+   * While on, the shop shows its EU consumer parts (the withdrawal button and page, the legal-guarantee
    * box, the made-to-design line). Adminium works it out from the owner's switch and the works' country (`eu_on`).
    */
   euOn?: boolean;

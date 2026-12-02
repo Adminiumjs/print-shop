@@ -1,13 +1,13 @@
 /*
- * The shop's legal parts (plan 83, B0, after the Online Shop's OS-L; P4 A–E):
+ * The shop's legal parts (as Maker Shop and the Online Shop draw them):
  * the legal band and its "Cancel a contract", the legal pages' print tools and
  * model form, "Cancel a contract", the lines at the start of the checkout and
  * above its button, and the made-to-design line. The shop's own tokens only,
  * logical properties only: a skin moves them by its tokens and never redraws
- * them (CD1).
+ * them.
  */
 
-/* ── the legal band (A, CD3): on --surface-2 with a 1 px --border ────────── */
+/* ── the legal band: on --surface-2 with a 1 px --border ────────── */
 
 .lg-band {
   border-block-start: 1px solid var(--border);
@@ -64,7 +64,7 @@
   color: var(--accent);
 }
 
-/* ── the legal text pages (B) ───────────────────────────────────────────── */
+/* ── the legal text pages ───────────────────────────────────────────────── */
 
 .lg-page {
   display: flex;
@@ -137,7 +137,7 @@
   font-weight: 600;
 }
 
-/* ── "Cancel a contract" (C) ────────────────────────────────────────────── */
+/* ── "Cancel a contract" ────────────────────────────────────────────────── */
 
 .lg-wd .mp-h1 {
   margin-block-end: 8px;
@@ -264,7 +264,7 @@
   }
 }
 
-/* ── the checkout: its start (D) and above its button (E) ───────────────── */
+/* ── the checkout: its start and above its button ─────────────────────── */
 
 .lg-co-start {
   display: flex;
@@ -382,7 +382,7 @@
   text-underline-offset: 2px;
 }
 
-/* ── the product page (D): a piece made to the shopper's design ─────────── */
+/* ── the product page: a piece made to the shopper's design ─────────────── */
 
 .lg-made {
   margin: 0;
@@ -404,7 +404,7 @@
   }
 }
 
-/* ── plan 84, W0: the locked line, the contract button and prices with VAT ── */
+/* ── the locked line, the contract button and prices with VAT ─────────── */
 
 /*
  * The made-to-design line and the contract buttons are the app's own: a lock icon beside a line no skin restyles,

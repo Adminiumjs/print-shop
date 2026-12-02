@@ -1,6 +1,6 @@
 /**
- * The works' side of the shop's legal duties and prices with VAT (plan 84,
- * W0; Maker Shop's B0, copied), on Today, for whoever may write the settings
+ * The works' side of the shop's legal duties and prices with VAT (as Maker
+ * Shop keeps them), on Today, for whoever may write the settings
  * (the warnings, the country, the VAT card) or check a cancellation (the
  * card). Every check is a permission Adminium gave, never a role's name.
  *
@@ -11,7 +11,7 @@
  *   - No country set: the shop shows its EU parts (a works that has not said
  *     where it is gets them), and Today asks for the country, set here into
  *     the works' own `home_country`.
- *   - Prices with VAT (V13): while the shop sells to consumers in the EU and
+ *   - Prices with VAT: while the shop sells to consumers in the EU and
  *     its rate card is typed before tax (a works from before 0.2.8 that has
  *     not said), Today offers "My prices already include VAT" or a previewed
  *     conversion. No rate is picked: each price is converted with the rate the

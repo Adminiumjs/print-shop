@@ -1,12 +1,12 @@
 /**
- * A WORKS ON PRINT 0.2.7 TAKES 0.2.8, ITS PRICES AS THEY WERE (plan 84, W0;
- * V9, V13; product research, not legal advice).
+ * A WORKS ON PRINT 0.2.7 TAKES 0.2.8, ITS PRICES AS THEY WERE (product
+ * research, not legal advice).
  *
  * On SQLite, Postgres and MySQL, along the path a German works takes:
  *
  *   1. Print 0.2.7 installed as it shipped (its manifest and sample, from
  *      the commit it was released from), the works in Germany;
- *   2. ONE BUNDLE FOR EVERY INSTALL (V9): this checkout's shop door (the
+ *   2. ONE BUNDLE FOR EVERY INSTALL: this checkout's shop door (the
  *      customer build every install of the app is served once one is
  *      updated) opens the 0.2.7 install and places an order on it: it shows
  *      no EU part, sends nothing the old install would refuse, and the order
@@ -123,7 +123,7 @@ describe.skipIf(why !== null)(`Print 0.2.7 updated to this checkout, its prices 
         rmSync(seeds, { recursive: true, force: true });
       });
 
-      it("this checkout's shop opens the 0.2.7 install, shows no EU part, sends nothing new, and its order is taken (V9)", async () => {
+      it("this checkout's shop opens the 0.2.7 install, shows no EU part, sends nothing new, and its order is taken", async () => {
         const shop = browser();
         const catalogue = await shop.catalogue();
         // The basket reads its products from the shop's store, as the page does.

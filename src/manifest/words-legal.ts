@@ -1,5 +1,5 @@
 /**
- * The manifest's words for the legal duties (Maker Shop's B0, copied in plan 84's W0) and for prices with VAT, in the seven
+ * The manifest's words for the legal duties (as Maker Shop words them) and for prices with VAT, in the seven
  * languages beside English, keyed by the English label as `labels.ts` looks
  * them up. Their own file, beside `words.ts`. Drafts until a native speaker
  * has read them.
@@ -29,7 +29,7 @@ export const LEGAL_WORDS: Record<string, Translation> = {
   "What is cancelled": { "de-DE": "Was widerrufen wird", "fr-FR": "Ce qui est rétracté", "da-DK": "Hvad der fortrydes", "cs-CZ": "Od čeho se odstupuje", "ar-EG": "ما يُنسحب منه", "zh-CN": "撤销内容", "zh-TW": "撤銷內容" },
   "Which items, as typed": { "de-DE": "Welche Artikel, wie eingegeben", "fr-FR": "Quels articles, tel que saisi", "da-DK": "Hvilke varer, som skrevet", "cs-CZ": "Které položky, jak bylo napsáno", "ar-EG": "أي السلع كما كُتب", "zh-CN": "哪些商品（按填写原样）", "zh-TW": "哪些商品（依填寫原樣）" },
   "Withdrawal information": { "de-DE": "Widerrufsbelehrung", "fr-FR": "Informations sur la rétractation", "da-DK": "Oplysninger om fortrydelsesret", "cs-CZ": "Poučení o odstoupení od smlouvy", "ar-EG": "معلومات الانسحاب", "zh-CN": "撤销须知", "zh-TW": "撤銷須知" },
-  // Prices with VAT (plan 84, V13).
+  // Prices with VAT.
   "Goods": { "de-DE": "Waren", "fr-FR": "Marchandises", "da-DK": "Varer", "cs-CZ": "Zboží", "ar-EG": "البضائع", "zh-CN": "商品", "zh-TW": "商品" },
   "Subtotal": { "de-DE": "Zwischensumme", "fr-FR": "Sous-total", "da-DK": "Subtotal", "cs-CZ": "Mezisoučet", "ar-EG": "المجموع الفرعي", "zh-CN": "小计", "zh-TW": "小計" },
   "Prices and VAT": { "de-DE": "Preise und MwSt.", "fr-FR": "Prix et TVA", "da-DK": "Priser og moms", "cs-CZ": "Ceny a DPH", "ar-EG": "الأسعار وضريبة القيمة المضافة", "zh-CN": "价格与增值税", "zh-TW": "價格與增值稅" },

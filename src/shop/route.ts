@@ -22,7 +22,7 @@ export const ELSEWHERE = {
   delivery: "delivery",
   findUs: "find-us",
   savedDesign: "design",
-  // Plan 84, W0: the legal band's pages and "Cancel a contract".
+  // The legal band's pages and "Cancel a contract".
   legalNotice: "legal-notice",
   terms: "terms",
   privacy: "privacy",

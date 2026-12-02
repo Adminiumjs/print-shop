@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
- * THE WORKS' SIDE OF THE LEGAL DUTIES AND PRICES WITH VAT, ON TODAY (plan 84,
- * W0; Maker Shop's B0): the owner's warnings for an empty page and a missing
+ * THE WORKS' SIDE OF THE LEGAL DUTIES AND PRICES WITH VAT, ON TODAY (as Maker
+ * Shop keeps them): the owner's warnings for an empty page and a missing
  * country (never a pause), the prices-and-VAT card with its two answers and
  * the previewed conversion (each price with the rate the works applies today,
  * finished and never converted twice when it stopped half way), and

@@ -549,7 +549,7 @@ function DeliveryQuote() {
         <h2 className="ma-proof-title">{t("after.delivery.title")}</h2>
       </div>
       <p className="ma-proof-body">{t("after.delivery.body", { price: money(order["delivery_quote"], currency, locale) })}</p>
-      {/* Accepting adds to what is owed: a contract button (plan 84, W0). The total with the delivery stands above it in
+      {/* Accepting adds to what is owed: a contract button. The total with the delivery stands above it in
           mono, then the pages it accepts; the button's words are the law's and never carry the amount. */}
       <div className="lg-before" data-legal="before-accept">
         {/* An install from before serves no `quote_total`: the line is left out rather than shown empty. */}

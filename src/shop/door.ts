@@ -199,7 +199,7 @@ function works(row: Row): Works {
     artworkMaxMb: num(row["artwork_max_mb"]) ?? 100,
     minDpi: num(row["min_dpi"]) ?? 150,
     takingOrders: row["taking_orders"] === undefined ? true : yes(row["taking_orders"]),
-    // Plan 84, W0: whether the EU parts show (Adminium works it out from the switch and the country), the legal texts,
+    // Whether the EU parts show (Adminium works it out from the switch and the country), the legal texts,
     // and whether the rate card's prices include VAT. An install from before serves none of them: all off, as it was.
     euOn: yes(row["eu_on"]),
     legalNotice: text(row["legal_notice"]),

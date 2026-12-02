@@ -1,13 +1,13 @@
 /**
- * The legal texts the app carries itself (Maker Shop's B0, copied in plan 84's
- * W0), in the eight languages it ships: the EU's model withdrawal form, the
+ * The legal texts the app carries itself (as Maker Shop carries them), in the
+ * eight languages it ships: the EU's model withdrawal form, the
  * words of the legal-guarantee box above the order button, and the locked
  * line every order carries because every job is printed to the customer's own
  * artwork or design. Everything else legal is the works' own text (its legal
  * notice, terms, privacy and withdrawal information), which the app never
  * writes. One file, so the later move to `@adminiumjs/legal-kit` is one import.
  *
- * Product research, not legal advice (`workplan/83-research/D-outside.md`).
+ * Product research, not legal advice.
  *
  *   - The model form is the statutory one (Directive 2011/83/EU, Annex I(B);
  *     in Germany Anlage 2 to Art. 246a § 1 EGBGB), in the official wording of
@@ -15,7 +15,7 @@
  *     Czech). The trader's own name and address fill its first line. Arabic
  *     and Chinese have no official version: theirs are translations, and
  *     say so.
- *   - The legal-guarantee box carries P4's words (the plan's drawing). Since
+ *   - The legal-guarantee box carries the shop's own drawing's words. Since
  *     27 September 2026 the EU's harmonised notice (Implementing Regulation
  *     (EU) 2025/1960, Annex I) is a fixed graphic per language; these words
  *     stand in its place until a person checks them against it.
@@ -239,7 +239,7 @@ export const GUARANTEE: Record<Tag, Guarantee> = {
 /**
  * The locked line for a contract made to the customer's design (§ 312g(2) no. 1 BGB; Directive 2011/83/EU Art.
  * 16(c)): every Print Shop job is printed to the customer's own artwork or design (the basket takes no job without
- * one), so no order carries a right of withdrawal. It says exactly that, never "can't be returned" (plan 84 V15).
+ * one), so no order carries a right of withdrawal. It says exactly that, never "can't be returned", which would misstate the law.
  * Shown while the EU parts are on: above the order button, on the product page and in the order e-mails.
  */
 export const NO_WITHDRAWAL: Record<Tag, string> = {

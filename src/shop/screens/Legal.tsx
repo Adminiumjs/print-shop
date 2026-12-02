@@ -1,5 +1,5 @@
 /**
- * The shop's legal pages (plan 84, W0; Maker Shop's B0, copied): the legal
+ * The shop's legal pages (as Maker Shop draws them): the legal
  * notice, the terms of sale, privacy, the withdrawal information with the
  * EU's model withdrawal form after it, and "Cancel a contract" in its two
  * steps and its one done page.
@@ -8,7 +8,7 @@
  * works' own, from its settings; an empty one says it has not been written
  * yet. The model form is the statutory one (`../../legal/texts.ts`).
  *
- * "Cancel a contract" looks nothing up (D9). Step 1 asks for the name, the
+ * "Cancel a contract" looks nothing up, so it tells no one whether an order exists. Step 1 asks for the name, the
  * order number as typed, the whole order or some items (as typed, never a
  * list of the order's pieces) and an e-mail; step 2 repeats it with
  * "Confirm the cancellation"; Adminium stamps when it was received. Every

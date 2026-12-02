@@ -107,7 +107,7 @@ function Screen({ view }: { view: ShopView }): ReactNode {
       return <SignInScreen />;
     case "missing":
       return <Missing />;
-    // Plan 84, W0: the legal band's pages and "Cancel a contract".
+    // The legal band's pages and "Cancel a contract".
     case "legalNotice":
       return <LegalNoticeScreen />;
     case "terms":

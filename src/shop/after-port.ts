@@ -44,7 +44,7 @@ export const AFTER_REFS = {
   linkQuote: ["saved_quotes", "_claimed"],
   linkQuoteLines: ["quote_lines", "_verified_2"],
   samplePack: ["sample_requests", ""],
-  // "Cancel a contract", for anyone (plan 84, W0).
+  // "Cancel a contract", for anyone.
   withdraw: ["withdrawals", ""],
 } as const satisfies Record<string, readonly [string, string]>;
 

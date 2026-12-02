@@ -1,6 +1,6 @@
 /**
- * THE LEGAL DUTIES AND PRICES WITH VAT, ON A BUILT ADMINIUM (plan 84, W0;
- * Maker Shop's B0, copied; product research, not legal advice).
+ * THE LEGAL DUTIES AND PRICES WITH VAT, ON A BUILT ADMINIUM (as Maker Shop
+ * keeps them; product research, not legal advice).
  *
  * Marlow Press installed on a built Adminium as an operator installs it, the
  * sample added and the shop opened as its customer build opens it. Then,

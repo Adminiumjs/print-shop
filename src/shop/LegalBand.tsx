@@ -1,13 +1,13 @@
 /**
  * THE LEGAL BAND: the works' legal pages and "Cancel a contract", on every
- * screen, after the footer and outside it (plan 84, W0; Maker Shop's B0).
+ * screen, after the footer and outside it (as Maker Shop draws it).
  *
  * The legal notice, the terms, privacy and the withdrawal information (EU),
  * and apart from them the withdrawal button "Cancel a contract" (EU; § 356a
  * BGB, "Vertrag widerrufen"), which needs no sign-in. Every Print Shop job is
  * printed to the customer's design, so no order carries a right of
  * withdrawal; the band still shows the button whenever the shop sells to
- * consumers in the EU (Q10), and the made-to-design line says so up front.
+ * consumers in the EU (a stock item added later would carry the right), and the made-to-design line says so up front.
  * It is the shop's own and never a slot: no skin reaches it. Product
  * research, not legal advice.
  */

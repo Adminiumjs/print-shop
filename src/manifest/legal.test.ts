@@ -1,6 +1,6 @@
 /**
- * THE MANIFEST'S LEGAL DUTIES AND PRICES WITH VAT (plan 84, W0; Maker Shop's
- * B0, copied): the `withdrawals` table, the one public write "Cancel a
+ * THE MANIFEST'S LEGAL DUTIES AND PRICES WITH VAT (as Maker Shop keeps them):
+ * the `withdrawals` table, the one public write "Cancel a
  * contract" makes and its protections, open on every customer surface; its
  * receipt e-mail; what the order e-mails carry; the EU switch and its default
  * from the works' country (no country = the EU parts shown); prices with VAT,
@@ -195,7 +195,7 @@ describe("the e-mails", () => {
     expect(form[1]).toBe("To {{appName}}, {{practice.address|}}, {{practice.email|}}:");
   });
 
-  it("says there is no right of withdrawal, never that a job can't be returned (V15)", () => {
+  it("says there is no right of withdrawal, never that a job can't be returned", () => {
     for (const tag of ["en-US", "de-DE"] as const) {
       const line = JSON.stringify(blocks("order-received", tag).find((x) => x.id === "made-to-design"));
       expect(line).not.toMatch(/return|zurückgegeben/i);

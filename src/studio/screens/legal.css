@@ -1,5 +1,5 @@
 /*
- * The works' legal parts on Today (plan 84, W0; Maker Shop's B0): the owner's warnings for
+ * The works' legal parts on Today (as Maker Shop draws them): the owner's warnings for
  * an empty page the shop needs, and "Cancellations to check" with its link
  * dialog. The works' own tokens, logical properties only.
  */
@@ -135,7 +135,7 @@
   font-weight: 600;
 }
 
-/* ── the country, and prices with VAT (plan 84, W0) ─────────────────────── */
+/* ── the country, and prices with VAT ─────────────────────── */
 
 .lg-wk-country {
   display: inline-flex;

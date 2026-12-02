@@ -401,7 +401,7 @@ export function QuoteRows({ catalogue, choice }: { catalogue: Catalogue; choice:
           </div>
         </>
       )}
-      {/* Prices with VAT (plan 84): the total, and the VAT inside it under it, never added on top. */}
+      {/* Prices with VAT (a consumer in the EU sees the final price): the total, and the VAT inside it under it, never added on top. */}
       {order !== null && vatInside && (
         <>
           <div className="mp-row mp-row--total">

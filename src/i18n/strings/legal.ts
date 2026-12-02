@@ -1,6 +1,6 @@
 /**
- * The words for the shop's legal duties (plan 84, W0: Maker Shop's B0,
- * copied), on the shop and on the works' screens: the legal band and its
+ * The words for the shop's legal duties (as Maker Shop words them), on the
+ * shop and on the works' screens: the legal band and its
  * pages, "Cancel a contract" and its two steps, the lines at the start of the
  * basket and above its order button, the order button and the delivery
  * quote's accept button themselves, prices with VAT on the shop's pages, and
@@ -110,7 +110,7 @@ const en = {
   "works.legal.missing.withdrawal": "Your withdrawal information is empty. A shop selling to consumers in the EU needs it. Orders still go through.",
   "works.legal.fill": "In Adminium: Print Shop › Settings.",
 
-  // ── plan 84, W0: the start lines, the accept button, prices with VAT, the works' VAT card ──
+  // ── the start lines, the accept button, prices with VAT, the works' VAT card ──
   "legal.co.delivers": "Where we deliver:",
   "legal.co.pays": "How you pay:",
   "legal.co.countriesCollect": "We deliver to {countries}, or you collect from the works.",

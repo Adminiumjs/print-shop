@@ -741,11 +741,12 @@ const SPOIL_POSTINGS = [
   },
 ];
 
-// ── the legal duties of a shop that sells to consumers (plan 84, W0) ─────
-// Maker Shop's B0, copied. Product research, not legal advice. The texts are the works' own: the app writes no legal
+// ── the legal duties of a shop that sells to consumers ──────────────────
+// As Maker Shop keeps them. Product research, not legal advice. The texts are the works' own: the app writes no legal
 // prose, and an empty text is a placeholder its owner fills. Every job is printed to the customer's own artwork or
 // design (the basket takes no job without one), so no order carries a right of withdrawal (§ 312g(2) no. 1 BGB); the
-// shop still shows "Cancel a contract" while its EU parts are on, as the law lets it (Q10).
+// shop still shows "Cancel a contract" while its EU parts are on, as the law lets it: a stock item
+// added later would carry the right, and the button misleads no one meanwhile.
 
 /** The EU's member states (ISO 3166-1 alpha-2): a works whose country is one of them sells to EU consumers unless it says not. */
 export const EU_COUNTRIES = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"] as const;
@@ -778,7 +779,7 @@ const LEGAL_SETTINGS: Column[] = [
 ];
 
 /**
- * Whether the prices typed on the rate card include VAT (plan 84, V13; product research, not legal advice). The
+ * Whether the prices typed on the rate card include VAT (product research, not legal advice). The
  * owner's answer is `tax_mode`: "included" (the typed price is final, the VAT inside it shown on the order) or
  * "added" (tax added on top at the settings' rate, as every works before 0.2.8). Left empty, a works set up before
  * 0.2.8 keeps adding tax on top (its row has no `set_up_at`: the update leaves its maths as they were, and Today asks

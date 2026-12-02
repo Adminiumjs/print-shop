@@ -1,6 +1,6 @@
 /**
- * The e-mails' words for the legal duties and for prices with VAT (plan 84,
- * W0; Maker Shop's B0, copied), in the eight languages: the receipt "Cancel
+ * The e-mails' words for the legal duties and for prices with VAT (as Maker
+ * Shop words them), in the eight languages: the receipt "Cancel
  * a contract" sends; what the order e-mails carry below the order while the
  * shop sells to consumers in the EU (the made-to-design line, the works'
  * terms, its withdrawal information and the EU's model withdrawal form,

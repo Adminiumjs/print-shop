@@ -145,7 +145,7 @@ export const CUSTOMER_ROUTES = {
   templates: "/templates",
   delivery: "/delivery",
   findUs: "/find-us",
-  // Plan 84, W0: the legal notice, the terms, privacy, the withdrawal information, and "Cancel a contract".
+  // The legal notice, the terms, privacy, the withdrawal information, and "Cancel a contract".
   legalNotice: "/legal-notice",
   terms: "/terms",
   privacy: "/privacy",
