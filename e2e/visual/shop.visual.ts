@@ -373,13 +373,6 @@ interface Allowed {
  * never widen one to let a new element through.
  */
 const ALLOWED: Allowed[] = [
-  // The accent (#db2777) as text, light theme only: on the chosen chip's tint (#fbe9f1, 3.94:1), on the
-  // basket button holding a job (#fae9f1, 3.93:1) and on the page (#f6f6f8, 4.25:1). Fixed in A1 (comp map O1).
-  { rule: "color-contrast", target: /\.mp-choice/, theme: "light", why: "the chosen option's label in the accent on its tint, 3.94:1; fixed in A1 (comp map O1)" },
-  { rule: "color-contrast", target: /\.mp-basket-button > span/, theme: "light", why: "the basket button's words in the accent on its tint while it holds a job or is the page, 3.93:1; fixed in A1 (comp map O1)" },
-  { rule: "color-contrast", target: /(^|\s)\.mp-link(\.ma-small-link)?$/, theme: "light", why: "a text link in the accent on the page, 4.25:1; fixed in A1 (comp map O1)" },
-  { rule: "color-contrast", target: /(^|\s)\.cz-link$/, states: ["design"], theme: "light", why: "the Customiser's design picker link in the accent on the page, 4.25:1; fixed in A1 (comp map O1)" },
-  { rule: "color-contrast", target: /(^|\s)\.lg-step$/, states: ["withdraw", "withdraw-refused", "withdraw-check"], theme: "light", why: "the step counter of Cancel a contract in the accent on the page, 4.25:1; fixed in A1 (comp map O1)" },
   // Not the accent: a refused file's name, near-white (#fafafa) on its greyed picture (#9a9a9c), 2.69:1 at 10px.
   { rule: "color-contrast", target: /\.mp-file-name$/, states: ["artwork-type", "artwork-big"], theme: "light", why: "a refused file's name on its greyed picture, 2.69:1; a token's move in A1 decides it" },
   // At 390 the order's progress strip (its seven steps) scrolls sideways, and nothing in it takes the focus.

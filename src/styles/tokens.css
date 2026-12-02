@@ -41,17 +41,17 @@
   --info: #1c59e0;
   --info-soft: #e7edfd;
 
-  /* Elevation */
-  --shadow: 0 1px 2px rgba(20, 20, 35, 0.04), 0 1px 3px rgba(20, 20, 35, 0.05);
-  --shadow-md: 0 4px 14px rgba(20, 20, 35, 0.09);
-  --shadow-lg: 0 12px 34px rgba(20, 20, 35, 0.13);
+  /*
+   * Elevation, on one shadow colour at its strongest (.6, the most a skin
+   * may set). Each layer is that colour mixed toward transparent
+   * (premultiplied, so the hue stays) to the alpha it always had (.04 .05
+   * .09 .13), so a skin that sets only --shadow-color moves every shadow.
+   */
+  --shadow-color: rgba(20, 20, 35, 0.6);
+  --shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 6.67%, transparent), 0 1px 3px color-mix(in srgb, var(--shadow-color) 8.33%, transparent);
+  --shadow-md: 0 4px 14px color-mix(in srgb, var(--shadow-color) 15%, transparent);
+  --shadow-lg: 0 12px 34px color-mix(in srgb, var(--shadow-color) 21.67%, transparent);
   --scrim: rgba(10, 10, 15, 0.5);
-
-  /* Type */
-  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono",
-    Menlo, Consolas, monospace;
 }
 
 /* Dark palette — shared by the OS preference and the explicit override. */
@@ -76,9 +76,13 @@
     --danger-soft: rgba(255, 107, 107, 0.14);
     --info: #6ea8ff;
     --info-soft: rgba(110, 168, 255, 0.14);
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.5);
-    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+    --border-control: #8b8b96;
+    --accent-2: #5eead4;
+    --accent-2-fg: #0f0f14;
+    --shadow-color: rgba(0, 0, 0, 0.6);
+    --shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 66.67%, transparent);
+    --shadow-md: 0 6px 20px color-mix(in srgb, var(--shadow-color) 83.33%, transparent);
+    --shadow-lg: 0 16px 40px var(--shadow-color);
   }
 }
 
@@ -102,9 +106,13 @@
   --danger-soft: rgba(255, 107, 107, 0.14);
   --info: #6ea8ff;
   --info-soft: rgba(110, 168, 255, 0.14);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+  --border-control: #8b8b96;
+  --accent-2: #5eead4;
+  --accent-2-fg: #0f0f14;
+  --shadow-color: rgba(0, 0, 0, 0.6);
+  --shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 66.67%, transparent);
+  --shadow-md: 0 6px 20px color-mix(in srgb, var(--shadow-color) 83.33%, transparent);
+  --shadow-lg: 0 16px 40px var(--shadow-color);
 }
 
 /* ---------------------------------------------------------------------------
@@ -123,10 +131,18 @@
  * surface fails AA, so dark lightens it to #f9a8d4 and flips --accent-fg to
  * the near-black #0f0f14 — the button keeps its contrast in both themes rather
  * than only in the one the designer had open.
+ *
+ * AND THE LIGHT ONE IS #db2777 DARKENED, NOT #db2777. The accent is drawn as
+ * words too (links, the chosen option, the step counter), where #db2777 read
+ * 4.08:1 on --surface-3 and 3.5–3.9:1 on its own 10% tint. #ba2165 is the
+ * first step toward black (1% at a time) at which it reads 4.5:1 on every
+ * ground and on its tint over the deepest of them, the same rule the skin
+ * kit's `holdAccent` holds an owner's accent to, so the hold leaves it as it
+ * is. White on it reads better than before (6.0:1). `tokens.test.ts` holds it.
  * ------------------------------------------------------------------------- */
 
 :root {
-  --accent-light: #db2777;
+  --accent-light: #ba2165;
   --accent-dark: #f9a8d4;
   --accent: var(--accent-light);
   --accent-fg: #ffffff;
@@ -193,4 +209,98 @@
   --tint-flat-label: #b25e09;
   --tint-flat-large: #0f766e;
   --tint-flat-fabric: #9f1239;
+}
+
+/* ---------------------------------------------------------------------------
+ * THE SHARED TOKEN SET: the names every app's skins use (the skin kit's
+ * `SKIN_TOKENS` and `APP_TOKENS`), with Press's values, which are today's look.
+ * A skin sets the colours, the shadow colour, the radii, the faces and the
+ * photo scrim; the type scale, the weights and the app's own faces stay the
+ * app's. `tokens.test.ts` measures every AA pair a skin is held to, in both
+ * themes; `sheets.test.ts` holds the customer sheets to these names.
+ *
+ * Colours the canonical set lacks are given here in light and in the two dark
+ * blocks above (--border-control, --accent-2, --accent-2-fg).
+ * ------------------------------------------------------------------------- */
+
+:root {
+  /* A control's own edge (a field, an option, a button on a surface): 3:1 or more on every ground. */
+  --border-control: #84848f;
+  /* A second accent, drawn by nothing in Press: a skin's. */
+  --accent-2: #0f766e;
+  --accent-2-fg: #ffffff;
+  /* Words over a photo: white on this scrim, over a white photo, is 5.2:1. */
+  --scrim-photo: rgba(10, 10, 15, 0.6);
+  --scrim-fg: #ffffff;
+
+  /* Radii: a card or panel, a control (a button, a field), a chip, a pill. */
+  --radius-card: 16px;
+  --radius-control: 11px;
+  --radius-chip: 7px;
+  --radius-pill: 999px;
+
+  /*
+   * Type sizes, small to large: the steps every app on the kit names. Press's
+   * sheets set sizes between and beyond them, each written as its nearest step
+   * and an offset (`calc(var(--text-sm) + 0.5px)`), so every size is the pixel
+   * it always was and still follows a scale a skin sets.
+   */
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-base: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 32px;
+  --text-4xl: 44px;
+
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+
+  /*
+   * Faces. The app's own two are literal family lists (the kit's
+   * `appFaceProblem` holds them: quoted names and keywords, never a var()),
+   * the stacks Press always drew with. A skin's faces are --font-*; the
+   * figures (prices, totals, order numbers, dates, sizes), the made-to-design
+   * line and the contract buttons always draw in --app-font-*, whatever a
+   * skin sets.
+   */
+  --app-font-text: "Manrope", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --app-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --font-display: var(--app-font-text);
+  --font-heading: var(--app-font-text);
+  --font-text: var(--app-font-text);
+  --font-mono: var(--app-font-mono);
+  /* The old name, for the studio, the Customiser and anything else that reads it. */
+  --font-sans: var(--font-text);
+
+  /*
+   * Press's own named colours and shadows: what the customer sheets typed as
+   * literals before. Not skin tokens; a skin package's CSS cannot reach them.
+   */
+  /* The sheets' own shadows: a card at rest, a card lifted, the quote and the dialogs. */
+  --mp-shadow: 0 1px 2px rgba(16, 16, 24, 0.04), 0 8px 24px rgba(16, 16, 24, 0.06);
+  --mp-shadow-lift: 0 2px 4px rgba(16, 16, 24, 0.06), 0 16px 38px rgba(16, 16, 24, 0.11);
+  /* The demo dock's sheet scrim and lifted shadow (base.css). */
+  --scrim-sheet: rgba(10, 10, 15, 0.55);
+  --shadow-lift: 0 2px 4px rgba(16, 16, 24, 0.06), 0 14px 34px rgba(16, 16, 24, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --mp-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.45);
+    --mp-shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.55), 0 16px 40px rgba(0, 0, 0, 0.55);
+    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.55), 0 14px 34px rgba(0, 0, 0, 0.5);
+  }
+}
+
+:root[data-theme="dark"] {
+  --mp-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.45);
+  --mp-shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.55), 0 16px 40px rgba(0, 0, 0, 0.55);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.55), 0 14px 34px rgba(0, 0, 0, 0.5);
 }
