@@ -715,10 +715,11 @@ function basketMoney(lines: string, via: string, delivery: Record<string, unknow
     // with its delivery priced or still to quote by the works.
     // Each reads `eq` only, so an empty `vat_in_prices` or `delivery_to_quote` reads as tax on top and a priced delivery,
     // as the tax does: one table always prints.
-    figure("money_net", "int", "Shown with tax on top", { formula: { if: [INCLUDED, NONE, { if: [TO_QUOTE, NONE, 1] }] } }),
-    figure("money_net_to_quote", "int", "Shown with tax on top, delivery to quote", { formula: { if: [INCLUDED, NONE, { if: [TO_QUOTE, 1, NONE] }] } }),
-    figure("money_vat", "int", "Shown with VAT inside", { formula: { if: [INCLUDED, { if: [TO_QUOTE, NONE, 1] }, NONE] } }),
-    figure("money_vat_to_quote", "int", "Shown with VAT inside, delivery to quote", { formula: { if: [INCLUDED, { if: [TO_QUOTE, 1, NONE] }, NONE] } }),
+    // Not personal: Adminium reads a name holding "vat" as a VAT number, a person's, and keeps it out of every mail.
+    figure("money_net", "int", "Shown with tax on top", { personal: false, formula: { if: [INCLUDED, NONE, { if: [TO_QUOTE, NONE, 1] }] } }),
+    figure("money_net_to_quote", "int", "Shown with tax on top, delivery to quote", { personal: false, formula: { if: [INCLUDED, NONE, { if: [TO_QUOTE, 1, NONE] }] } }),
+    figure("money_vat", "int", "Shown with VAT inside", { personal: false, formula: { if: [INCLUDED, { if: [TO_QUOTE, NONE, 1] }, NONE] } }),
+    figure("money_vat_to_quote", "int", "Shown with VAT inside, delivery to quote", { personal: false, formula: { if: [INCLUDED, { if: [TO_QUOTE, 1, NONE] }, NONE] } }),
     // What an invoice prints above its tax: the amount before tax, whether the prices include VAT or not.
     money("net_subtotal", "Subtotal before tax", { formula: { if: [INCLUDED, { sub: ["subtotal", { coalesce: ["tax", 0] }] }, "subtotal"] } }),
   ];

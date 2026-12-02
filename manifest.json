@@ -5880,6 +5880,7 @@
               "zh-TW": "按另計稅費顯示"
             },
             "rules": {
+              "personal": false,
               "formula": {
                 "if": [
                   {
@@ -5930,6 +5931,7 @@
               "zh-TW": "按另計稅費顯示，配送待報價"
             },
             "rules": {
+              "personal": false,
               "formula": {
                 "if": [
                   {
@@ -5980,6 +5982,7 @@
               "zh-TW": "按含增值稅顯示"
             },
             "rules": {
+              "personal": false,
               "formula": {
                 "if": [
                   {
@@ -6030,6 +6033,7 @@
               "zh-TW": "按含增值稅顯示，配送待報價"
             },
             "rules": {
+              "personal": false,
               "formula": {
                 "if": [
                   {
@@ -14783,6 +14787,7 @@
               "zh-TW": "按另計稅費顯示"
             },
             "rules": {
+              "personal": false,
               "formula": {
                 "if": [
                   {
@@ -14833,6 +14838,7 @@
               "zh-TW": "按另計稅費顯示，配送待報價"
             },
             "rules": {
+              "personal": false,
               "formula": {
                 "if": [
                   {
@@ -14883,6 +14889,7 @@
               "zh-TW": "按含增值稅顯示"
             },
             "rules": {
+              "personal": false,
               "formula": {
                 "if": [
                   {
@@ -14933,6 +14940,7 @@
               "zh-TW": "按含增值稅顯示，配送待報價"
             },
             "rules": {
+              "personal": false,
               "formula": {
                 "if": [
                   {

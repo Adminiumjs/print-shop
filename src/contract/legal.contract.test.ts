@@ -46,7 +46,7 @@ const CUSTOMER = { name: "Heidi Vogel", email: "heidi@vogel-studio.dev", address
 const STRANGER = "kai.berg@vogel-studio.dev";
 const TERMS = "Every job is printed to your own design. These are the works' own terms.";
 const WITHDRAWAL = "There is no right of withdrawal for goods made to your design. These are the works' own words.";
-const KEYS = { first: freshClientKey(), second: freshClientKey(), digits: freshClientKey(), eight: freshClientKey(), order: freshClientKey() };
+const KEYS = { first: freshClientKey(), second: freshClientKey(), digits: freshClientKey(), eight: freshClientKey(), order: freshClientKey(), vat: freshClientKey() };
 
 describe.skipIf(why !== null)(`the legal duties and prices with VAT, on a built Adminium${why === null ? "" : ` — skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available], index) => {
@@ -192,6 +192,22 @@ describe.skipIf(why !== null)(`the legal duties and prices with VAT, on a built 
           expect(Number(o["total"]).toFixed(2)).toBe(Number(o["subtotal"]).toFixed(2));
           const cents = (v: unknown) => Math.round(Number(v) * 100);
           expect(cents(o["tax"])).toBe(Math.round((cents(o["subtotal"]) * 19) / 119));
+        });
+
+        it("confirms an order whose prices include VAT with the total and the VAT inside it, never tax on top", async () => {
+          const shop = browser();
+          const catalogue = await shop.catalogue();
+          useShop.setState({ catalogue });
+          const buyer = { ...CUSTOMER, email: "vat.inside@vogel-studio.dev" };
+          const body = orderBody({ ...buyer, delivery_method: "collect" }, [lineOf(catalogue, "business-cards", 250)], true);
+          const quoted = await shop.quote(body);
+          const placed = (await shop.place(body, KEYS.vat, String(quoted.order["total"]))).order;
+          const stored = (await works.rows("orders")).find((row) => String(row["id"]) === String(placed["id"]))!;
+          expect(String(stored["money_vat"])).toBe("1");
+          // The e-mail's money table is the VAT-inside one: its mark reaches the mail, the tax-on-top one does not print.
+          const mail = await mailTo(buyer.email, /Bestellung .* ist bei uns eingegangen/);
+          expect(mail.text).toContain("Enthaltene MwSt.");
+          expect(mail.text).not.toMatch(/Preis \(netto\)/);
         });
 
         it("the owner's 'tax added on top' puts the maths back as they always were", async () => {

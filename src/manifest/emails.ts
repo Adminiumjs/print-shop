@@ -344,9 +344,12 @@ const thisProof = (w: EmailWords): Block => facts("proof", [[w.proof, "{{proof.t
  * and the total. While the works is still to price a delivery over the bands
  * the delivery line says so and the total is the goods and their tax.
  *
- * Its prices include VAT (`money_vat…`, plan 84): the goods and the delivery
- * as typed, the total, and the VAT inside it under the total, never added on
- * top. Tax added on top (`money_net…`, every order before 0.2.8): as before.
+ * Its prices include VAT (`money_vat…`): a consumer in the EU is shown the
+ * final price, so the goods and the delivery as typed, the total, and the
+ * VAT inside it under the total, never added on top. Tax added on top
+ * (`money_net…`, every order before 0.2.8): as before. Each mark says
+ * `personal: false`, or a name holding "vat" reads as personal data and never
+ * reaches a mail.
  */
 function orderMoney(w: AllWords): Block[] {
   return moneyOf("order", w);
@@ -399,7 +402,8 @@ function quotedMoney(w: AllWords, amount: string, taxAmount: string, total: stri
 const only = (block: Block, variable: string): Block => ({ ...block, data: { ...block.data, onlyWith: variable } });
 
 /**
- * What an e-mail confirming an order carries below it, as the works' current texts (plan 84, W0; Maker Shop's B0):
+ * What an e-mail confirming an order carries below it, as the works' current texts (the confirmation must hold the
+ * contract's terms and, for a consumer in the EU, the withdrawal information and the model form):
  * while its EU parts are on (`practice.eu_on`) the made-to-design line (there is no right of withdrawal: every job is
  * printed to the customer's design), its terms (left out while it has none), and while its EU parts are on its
  * withdrawal information (a placeholder line while it is empty) and the EU's model withdrawal form. An owner who edits
@@ -590,7 +594,7 @@ function layout(kind: Kind, w: AllWords) {
   return { subject: own.subject, preheader: own.preheader, blocks: blocksOf(kind, w), footer: footer(kind, w) };
 }
 
-/** Every e-mail's words in one language: the e-mails' own and the legal duties' (plan 84, W0). */
+/** Every e-mail's words in one language: the e-mails' own and the legal duties' (`emails-legal.ts`). */
 export type AllWords = EmailWords & LegalEmailWords;
 
 /** Every language's words: English here, the others in `emails-i18n.ts`, and the legal duties' in `emails-legal.ts`. */

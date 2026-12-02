@@ -153,6 +153,13 @@ describe("prices with VAT", () => {
     expect(marks({ vat_in_prices: 1, delivery_to_quote: 1 })).toEqual(["money_vat_to_quote"]);
   });
 
+  it("says each mark and the VAT answer are not personal, so the e-mails may read them (a name holding 'vat' reads as personal)", () => {
+    for (const t of ["orders", "saved_quotes"]) {
+      for (const c of ["vat_in_prices", "money_net", "money_net_to_quote", "money_vat", "money_vat_to_quote"]) expect((column(t, c).rules as Record<string, unknown>)["personal"], `${t}.${c}`).toBe(false);
+    }
+    expect((column("settings", "vat_in_prices").rules as Record<string, unknown>)["personal"]).toBe(false);
+  });
+
   it("an invoice prints the amount before tax above its tax, so the three add up", () => {
     expect(evaluateFormula(formulaOf("orders", "net_subtotal"), { subtotal: "119.00", tax: "19.00", vat_in_prices: 1 }, 2)).toBe("100.00");
     expect(evaluateFormula(formulaOf("orders", "net_subtotal"), { subtotal: "100.00", tax: "20.00", vat_in_prices: 0 }, 2)).toBe("100.00");
