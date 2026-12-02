@@ -53,6 +53,7 @@ import { shop } from "../strings/shop.ts";
 import { after } from "../strings/after.ts";
 import { works } from "../strings/works.ts";
 import { pay } from "../strings/pay.ts";
+import { legal } from "../strings/legal.ts";
 
 /**
  * Parity guard. `en-US` defines the keys; the other seven must each carry a
@@ -72,7 +73,9 @@ const AREAS: [
   Area<(typeof after)["en-US"]>,
   Area<(typeof works)["en-US"]>,
   Area<(typeof pay)["en-US"]>,
-] = [chrome, addOns, shop, after, works, pay];
+  // Plan 84, W0: the legal duties' words and prices with VAT, on the shop and the works' screens.
+  Area<(typeof legal)["en-US"]>,
+] = [chrome, addOns, shop, after, works, pay, legal];
 
 export const MESSAGES = Object.fromEntries(
   LOCALE_TAGS.map((t) => [t, Object.assign({}, ...AREAS.map((a) => a[t] ?? {}))]),
@@ -85,7 +88,8 @@ export type MessageKey =
   | keyof (typeof shop)["en-US"]
   | keyof (typeof after)["en-US"]
   | keyof (typeof works)["en-US"]
-  | keyof (typeof pay)["en-US"];
+  | keyof (typeof pay)["en-US"]
+  | keyof (typeof legal)["en-US"];
 
 /** One add-on's bundle, as it travels on the add-on object. */
 export type AddOnMessages = Readonly<Record<string, Readonly<Record<string, string>>>>;

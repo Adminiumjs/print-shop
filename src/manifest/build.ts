@@ -145,6 +145,12 @@ export const CUSTOMER_ROUTES = {
   templates: "/templates",
   delivery: "/delivery",
   findUs: "/find-us",
+  // Plan 84, W0: the legal notice, the terms, privacy, the withdrawal information, and "Cancel a contract".
+  legalNotice: "/legal-notice",
+  terms: "/terms",
+  privacy: "/privacy",
+  withdrawal: "/withdrawal",
+  withdraw: "/withdraw",
   // A saved design's link: the key the Customiser's own e-mail looks for.
   customiserDesign: "/design",
   // The sign-in link Adminium e-mails lands here, its code in the fragment.

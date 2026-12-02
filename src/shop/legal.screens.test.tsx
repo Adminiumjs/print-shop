@@ -1,0 +1,321 @@
+// @vitest-environment jsdom
+/**
+ * THE SHOP'S LEGAL PARTS AND PRICES WITH VAT, DRAWN (plan 84, W0; Maker Shop's B0):
+ * the legal band on every screen, its text pages, "Cancel a contract" in two
+ * steps with no lookup, the lines at the start of the basket and directly
+ * above its order button, the order button's own words in every language
+ * (never the amount, after a price moved too), the made-to-design line, and
+ * the VAT inside a total. Each state is swept by axe in English and Arabic.
+ *
+ * And V9: an install from before serves none of the new settings, and the
+ * same bundle then shows none of the EU parts and sends nothing new.
+ *
+ * Product research, not legal advice.
+ */
+import axe from "axe-core";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { I18nProvider } from "../i18n/index.tsx";
+import { NO_WITHDRAWAL } from "../legal/texts.ts";
+import ShopApp from "./ShopApp.tsx";
+import { catalogueFrom } from "./door.ts";
+import { resetAfter } from "./after.ts";
+import { resetPay } from "./pay.ts";
+import { addLinesToBasket, goView, resetShop, useShop } from "./store.ts";
+import { fakePort, sampleCatalogue, type FakePort } from "./testing.ts";
+import type { Catalogue, Works } from "./port.ts";
+
+vi.mock("../../vendor/customiser/index.js", () => ({
+  CustomiserEditor: () => null,
+  WaysIn: () => null,
+  designRefusal: () => null,
+  heldDesign: () => null,
+  hasSavedDesigns: () => false,
+  readDesigns: async () => [],
+  openSavedLink: async () => "unknown",
+  YourDesigns: () => null,
+}));
+vi.mock("../../vendor/customiser/editor.css", () => ({}));
+
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let port: FakePort;
+let root: Root | null = null;
+let host: HTMLDivElement;
+
+async function settle(times = 4): Promise<void> {
+  for (let i = 0; i < times; i += 1) {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300);
+    });
+  }
+}
+
+async function mount(locale: "en-US" | "de-DE" | "ar-EG" = "en-US"): Promise<void> {
+  localStorage.setItem("print-shop-locale", locale);
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  await act(async () => {
+    root!.render(
+      <I18nProvider>
+        <ShopApp />
+      </I18nProvider>,
+    );
+  });
+  await settle();
+}
+
+const typeIn = async (selector: string, value: string): Promise<void> => {
+  const el = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector)!;
+  const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value")!.set!;
+  await act(async () => {
+    setter.call(el, value);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await settle(1);
+};
+const text = () => document.body.textContent ?? "";
+const press = async (target: string | HTMLElement): Promise<void> => {
+  const el = typeof target === "string" ? document.querySelector<HTMLElement>(target)! : target;
+  await act(async () => el.click());
+  await settle();
+};
+const go = async (view: Parameters<typeof goView>[0]) => {
+  await act(async () => goView(view));
+  await settle();
+};
+const bandLinks = () => [...document.querySelectorAll<HTMLButtonElement>(".lg-band button")].map((b) => b.textContent?.trim());
+
+async function sweep(label: string): Promise<void> {
+  vi.useRealTimers();
+  const result = await axe.run(document.body, { runOnly: { type: "tag", values: TAGS }, rules: { "color-contrast": { enabled: false }, region: { enabled: false } } });
+  vi.useFakeTimers();
+  const bad = result.violations.filter((v) => v.impact === "critical" || v.impact === "serious" || v.impact === "moderate");
+  expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), label).toEqual([]);
+}
+
+/** The sample works with its EU parts on (or off), its texts, and its prices with VAT (or not). */
+function works(more: Partial<Works>): Catalogue {
+  const c = sampleCatalogue();
+  return { ...c, works: { ...c.works, ...more } };
+}
+const EU: Partial<Works> = { homeCountry: "DE", euOn: true, legalNotice: "Marlow Press GmbH\n\nHauptstraße 1, Berlin", terms: "§ 1 Scope.\n\n§ 2 Prices.", privacy: null, withdrawalInfo: "There is no right of withdrawal for goods made to your design." };
+
+/** A job in the basket with its artwork in, as the basket keeps it. */
+async function basketWithAJob(): Promise<void> {
+  const catalogue = useShop.getState().catalogue!;
+  const choice = { qty: 250, materialId: 10, sizeId: 12, width: null, height: null, sidesId: 14, laminationId: null, look: "matt", spotUvId: null, cornersId: null, edgesId: null, canvasId: null, packagingId: 1, proof: false, express: false } as const;
+  const artwork = [{ id: "a1", name: "cards.pdf", size: 1000, status: "in", refusal: null, rows: [], accepted: false, uploaded: { ref: "f1", name: "cards.pdf" } }];
+  await act(async () => addLinesToBasket([{ productId: catalogue.products[0]!.id, choice: { ...choice }, design: null, features: [], artwork: artwork as never }]));
+  await go("basket");
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  sessionStorage.clear();
+  localStorage.clear();
+  window.history.replaceState(null, "", "/");
+  window.scrollTo = () => {};
+  resetPay();
+});
+afterEach(async () => {
+  await act(async () => root?.unmount());
+  root = null;
+  host?.remove();
+  resetAfter(null);
+  vi.useRealTimers();
+});
+
+describe("the legal band", () => {
+  it("outside the EU: the legal notice, the terms and privacy, no withdrawal page and no 'Cancel a contract'", async () => {
+    port = fakePort(works({ euOn: false }));
+    resetShop(port);
+    await mount();
+    expect(bandLinks()).toEqual(["Legal notice", "Terms of sale", "Privacy"]);
+    expect(document.querySelector("[data-band-cancel]")).toBeNull();
+  });
+
+  it("in the EU: the withdrawal information and 'Cancel a contract' beside them, in German the law's words", async () => {
+    port = fakePort(works(EU));
+    resetShop(port);
+    await mount("de-DE");
+    expect(bandLinks()).toEqual(["Impressum", "AGB", "Datenschutz", "Widerrufsbelehrung", "Vertrag widerrufen"]);
+  });
+
+  it("draws the works' texts a paragraph each, says when one is not written, and puts the model form after the withdrawal information", async () => {
+    port = fakePort(works(EU));
+    resetShop(port);
+    await mount();
+    await go("legalNotice");
+    expect([...document.querySelectorAll(".lg-text p")].map((p) => p.textContent)).toEqual(["Marlow Press GmbH", "Hauptstraße 1, Berlin"]);
+    await go("privacy");
+    expect(text()).toContain("The shop hasn’t written this page yet.");
+    await go("withdrawalInfo");
+    const form = document.querySelector("[data-model-form]")!;
+    expect(form.textContent).toContain("Model withdrawal form");
+    expect(form.textContent).toContain("To Marlow Press, 3 Market Square, Marlow SL7 1AA, hello@marlowpress.example:");
+    await sweep("en · the withdrawal page");
+  });
+});
+
+describe("'Cancel a contract'", () => {
+  beforeEach(() => {
+    port = fakePort(works(EU));
+    resetShop(port);
+  });
+
+  it("asks, repeats, sends what was typed as typed with no lookup, and answers the reference and the time", async () => {
+    await mount();
+    await go("withdraw");
+    expect(text()).toContain("Step 1 of 2");
+    await sweep("en · cancel, step 1");
+    await press(".lg-wd form button[type=submit]");
+    expect(document.querySelectorAll('[aria-invalid="true"]')).toHaveLength(3);
+    await typeIn("#wd-name", "Heidi Vogel");
+    await typeIn("#wd-order", "MP-4127");
+    await act(async () => document.querySelector<HTMLInputElement>('input[value="some"]')!.click());
+    await typeIn("#wd-which", "the 500\nbusiness cards");
+    await typeIn("#wd-email", "heidi@vogel-studio.dev");
+    await press(".lg-wd form button[type=submit]");
+    expect(text()).toContain("Step 2 of 2");
+    await sweep("en · cancel, step 2");
+    await press(".lg-wd .lg-go");
+    const sent = port.afterPort.calls.filter((c) => c.call === "withdraw");
+    expect(sent).toHaveLength(1);
+    const values = sent[0]!.args[0] as Record<string, unknown>;
+    expect(Object.keys(values).sort()).toEqual(["client_key", "email", "language", "name", "order_ref", "scope", "which"]);
+    expect(values).toMatchObject({ name: "Heidi Vogel", order_ref: "MP-4127", scope: "some", which: "the 500 business cards", email: "heidi@vogel-studio.dev", language: "en-US" });
+    expect(text()).toContain("WD-1007");
+    await sweep("en · cancel, received");
+  });
+
+  it("says a field Adminium refused on that field, back on step 1, and too many tries as one line", async () => {
+    await mount("ar-EG");
+    await go("withdraw");
+    await typeIn("#wd-name", "Heidi Vogel");
+    await typeIn("#wd-order", "4127");
+    await typeIn("#wd-email", "heidi@vogel-studio.dev");
+    await press(".lg-wd form button[type=submit]");
+    port.afterPort.refuseNext({ code: "PUBLIC_WRITE_REFUSED", column: "order_ref" });
+    await press(".lg-wd .lg-go");
+    expect(document.querySelector("#wd-order")!.getAttribute("aria-invalid")).toBe("true");
+    await sweep("ar · cancel, refused on its field");
+    await press(".lg-wd form button[type=submit]");
+    port.afterPort.refuseNext({ code: "PUBLIC_LIMIT_REACHED", status: 429 });
+    await press(".lg-wd .lg-go");
+    expect(document.querySelector(".lg-wd [role=alert]")).not.toBeNull();
+    await sweep("ar · cancel, too many tries");
+  });
+
+  it("checks what is typed before it is sent: no web address, few digits", async () => {
+    await mount();
+    await go("withdraw");
+    await typeIn("#wd-name", "Heidi Vogel");
+    await typeIn("#wd-order", "0049 30 1234567");
+    await typeIn("#wd-email", "heidi@vogel-studio.dev");
+    await press(".lg-wd form button[type=submit]");
+    expect(document.querySelector("#wd-order")!.getAttribute("aria-invalid")).toBe("true");
+    expect(port.afterPort.calls.filter((c) => c.call === "withdraw")).toHaveLength(0);
+  });
+});
+
+describe("the order button and the lines above it", () => {
+  it("outside the EU: 'Order and pay', never the amount; the total above it; the terms and privacy; no guarantee, no locked line", async () => {
+    port = fakePort(works({ euOn: false }));
+    resetShop(port);
+    await mount();
+    await basketWithAJob();
+    const button = document.querySelector<HTMLButtonElement>('.mp-summary [data-legal="contract-button"]')!;
+    expect(button.textContent).toBe("Order and pay");
+    const total = String(useShop.getState().basketQuote?.figures?.order["total"] ?? "");
+    expect(button.textContent).not.toContain(total.split(".")[0]!);
+    expect(document.querySelector('[data-legal="before-order"] .lg-points-total')!.textContent).toContain("Total");
+    expect(document.querySelector('[data-legal="guarantee"]')).toBeNull();
+    expect(document.querySelector('[data-legal="made-to-design"]')).toBeNull();
+    expect(document.querySelector('[data-legal="start"]')!.textContent).toContain("How you pay:");
+    expect(document.querySelector(".lg-accept")!.textContent).toBe("By ordering you accept our Terms of sale. How we use your details is in Privacy.");
+  });
+
+  it("in the EU: the guarantee and the no-withdrawal line above the button, the withdrawal information linked, in German 'zahlungspflichtig bestellen'", async () => {
+    port = fakePort(works(EU));
+    resetShop(port);
+    await mount("de-DE");
+    await basketWithAJob();
+    const before = document.querySelector('[data-legal="before-order"]')!;
+    expect(before.querySelector('[data-legal="guarantee"]')).not.toBeNull();
+    expect(before.querySelector('[data-legal="made-to-design"]')!.textContent).toBe(NO_WITHDRAWAL["de-DE"]);
+    expect(before.querySelector(".lg-accept")!.textContent).toContain("Widerrufsbelehrung");
+    expect(document.querySelector('.mp-summary [data-legal="contract-button"]')!.textContent).toBe("zahlungspflichtig bestellen");
+    // Directly above the button.
+    expect(document.querySelector('.mp-summary [data-legal="contract-button"]')!.previousElementSibling).toBe(before);
+  });
+
+  it("keeps the button's words after a price moved: the new total stands above it", async () => {
+    port = fakePort(works(EU));
+    resetShop(port);
+    await mount();
+    await basketWithAJob();
+    const lineId = useShop.getState().basket[0]!.id;
+    await act(async () => useShop.setState({ priceMoves: [{ lineId, was: "10.00" }] as never }));
+    await settle(1);
+    expect(document.querySelector('.mp-summary [data-legal="contract-button"]')!.textContent).toBe("Order and pay");
+  });
+
+  it("draws the basket in Arabic with every legal part, and axe finds nothing", async () => {
+    port = fakePort(works(EU));
+    resetShop(port);
+    await mount("ar-EG");
+    await basketWithAJob();
+    await sweep("ar · the basket in the EU");
+  });
+});
+
+describe("prices with VAT", () => {
+  it("shows the total and the VAT inside it, never tax on top, and says so once on the products list", async () => {
+    port = fakePort(works({ ...EU, vatIncluded: true }), { vat: true });
+    resetShop(port);
+    await mount();
+    expect(document.querySelector('[data-legal="vat-list"]')!.textContent).toBe("Prices incl. VAT, plus delivery");
+    await basketWithAJob();
+    const summary = document.querySelector(".mp-summary")!;
+    expect(summary.textContent).not.toContain("Tax (20%)");
+    expect(summary.querySelector('[data-legal="vat-inside"]')!.textContent).toContain("Incl. VAT (20%)");
+    const order = useShop.getState().basketQuote!.figures!.order;
+    expect(order["total"]).toBe(order["subtotal"]);
+  });
+
+  it("tax on top, as before, while the prices do not include it; an EU list says they do not", async () => {
+    port = fakePort(works({ ...EU, vatIncluded: false }));
+    resetShop(port);
+    await mount();
+    expect(document.querySelector('[data-legal="vat-list"]')!.textContent).toBe("Prices before VAT, plus delivery");
+    await basketWithAJob();
+    expect(document.querySelector(".mp-summary")!.textContent).toContain("Tax (20%)");
+    expect(document.querySelector('[data-legal="vat-inside"]')).toBeNull();
+  });
+});
+
+describe("one bundle for every install (V9)", () => {
+  it("an install from before serves none of the new settings: no EU parts, prices as they were, and the order sends nothing new", async () => {
+    // The settings row exactly as Print 0.2.7 serves it: no legal texts, no EU switch, no VAT answer.
+    const old = catalogueFrom(
+      { products: [], options: [], materials: [], sizes: [], finishes: [], breaks: [], packaging: [], bands: [], rules: [], settings: [{ id: 1, works_name: "Marlow Press", home_country: "DE", tax_rate: "19.00", taking_orders: true }] },
+      () => null,
+    );
+    expect(old.works).toMatchObject({ euOn: false, vatIncluded: false, legalNotice: null, terms: null });
+    port = fakePort(works({ euOn: old.works.euOn, vatIncluded: old.works.vatIncluded }));
+    resetShop(port);
+    await mount();
+    expect(document.querySelector("[data-band-cancel]")).toBeNull();
+    expect(document.querySelector('[data-legal="vat-list"]')).toBeNull();
+    await basketWithAJob();
+    expect(document.querySelector('[data-legal="guarantee"]')).toBeNull();
+    // The dry run the basket asks: the same values a 0.2.7 bundle sent, nothing an older install would refuse.
+    const asked = port.calls.filter((c) => c.call === "quote").at(-1)!.body!;
+    expect(Object.keys(asked.values).sort()).toEqual(["delivery_method", "language"]);
+  });
+});

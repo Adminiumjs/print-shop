@@ -26,6 +26,8 @@ export const SHOP_REFS = {
   orderByLink: ["orders", "_claimed"],
   saveQuote: ["saved_quotes", "_verified_2"],
   samplePack: ["sample_requests", ""],
+  // "Cancel a contract", for anyone (plan 84, W0).
+  withdraw: ["withdrawals", ""],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type ShopRefName = keyof typeof SHOP_REFS;

@@ -781,6 +781,9 @@ const LEGAL_SETTINGS: Column[] = [
 const VAT_SETTINGS: Column[] = [
   choice("tax_mode", "Prices and VAT", { included: "Prices include VAT", added: "Tax added on top" }, opt),
   at("set_up_at", "Set up", { ...opt, rules: stamp("now", onCreate) }),
+  // While Today converts the rate card to prices with VAT: each price's key, what it was and what it becomes, so a
+  // conversion stopped half way is finished from here and never converts a price twice. Empty once done.
+  { ref: "vat_convert", type: "json", nullable: true, label: l("Price conversion in progress"), rules: { personal: false } },
   {
     ref: "vat_in_prices",
     type: "int",

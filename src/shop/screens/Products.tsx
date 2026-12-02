@@ -6,6 +6,8 @@
  */
 import { CalendarCheck, Flag, Layers, Printer, Ruler, Scissors, Truck } from "lucide-react";
 
+import "../legal.css";
+
 import { useI18n } from "../../i18n/index.tsx";
 import { money } from "../format.ts";
 import { familyKey, ProductIcon, tintOf } from "../parts.tsx";
@@ -105,6 +107,12 @@ export function ProductsScreen() {
           );
         })}
       </ul>
+      {/* Once for the list, while the shop sells to consumers in the EU (plan 84): what its prices are. */}
+      {works.euOn === true && (
+        <p className="lg-vat-note" data-legal="vat-list">
+          {t(works.vatIncluded === true ? "legal.vat.list" : "legal.vat.listNet")}
+        </p>
+      )}
       <div className="mp-strip">
         {strip.map((item) => (
           <div key={item.title} className="mp-strip-item">

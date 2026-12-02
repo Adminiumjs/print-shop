@@ -1,0 +1,206 @@
+/**
+ * THE MANIFEST'S LEGAL DUTIES AND PRICES WITH VAT (plan 84, W0; Maker Shop's
+ * B0, copied): the `withdrawals` table, the one public write "Cancel a
+ * contract" makes and its protections, open on every customer surface; its
+ * receipt e-mail; what the order e-mails carry; the EU switch and its default
+ * from the works' country (no country = the EU parts shown); prices with VAT,
+ * on for a works set up from 0.2.8 in the EU and never on for one from before
+ * unless its owner says; and who may do what. Product research, not legal
+ * advice.
+ */
+import { describe, expect, it } from "vitest";
+
+import { NO_WITHDRAWAL } from "../legal/texts.ts";
+import { evaluateFormula, type FormulaExpr } from "../testing/manifest/formula.ts";
+import { buildManifest } from "./build.ts";
+import { templateOf } from "./emails.ts";
+import { OUTBOX } from "./outbox.ts";
+import { ORDER_SELECT, PUBLIC_ACCESS, PUBLIC_REFS, QUOTE_SELECT, SETTINGS_SELECT } from "./public.ts";
+import { ROLES } from "./roles.ts";
+import { EU_COUNTRIES, TABLES } from "./tables.ts";
+
+const table = (ref: string) => TABLES.find((t) => t.ref === ref)!;
+const column = (t: string, ref: string) => table(t).columns.find((c) => c.ref === ref)!;
+const formulaOf = (t: string, ref: string) => (column(t, ref).rules as { formula: FormulaExpr }).formula;
+type Block = { block: string; id: string; data: Record<string, unknown> };
+const blocks = (kind: Parameters<typeof templateOf>[0], tag: Parameters<typeof templateOf>[1] = "en-US") => templateOf(kind, tag).blocks as Block[];
+
+describe("the withdrawals table", () => {
+  it("keeps what was typed, as typed, and when Adminium received it; the works' link and check beside", () => {
+    const t = table("withdrawals");
+    expect(t.columns.map((c) => c.ref)).toEqual(["id", "number_seq", "number", "name", "order_ref", "scope", "which", "email", "language", "surface", "client_key", "received_at", "order_id", "checked", "checked_at", "checked_by", "staff_note"]);
+    expect(column("withdrawals", "received_at").rules).toEqual({ stamp: { set: "now", on: "create" } });
+    expect(column("withdrawals", "checked_at").rules).toEqual({ stamp: { set: "now", on: { column: "checked", values: [true] } } });
+    expect(column("withdrawals", "order_id")).toMatchObject({ type: "fk", references: "orders", nullable: true });
+    expect(t.keep).toEqual({ law: "contract" });
+  });
+
+  it("takes few digits in what a receipt quotes to any address: 8 in the order number, 6 in which items", () => {
+    expect((column("withdrawals", "order_ref").rules as Record<string, unknown>)["plainText"]).toEqual({ digits: 8, max: 40 });
+    expect((column("withdrawals", "which").rules as Record<string, unknown>)["plainText"]).toEqual({ digits: 6, max: 200 });
+  });
+
+  it("the outbox links a message to it", () => {
+    expect(column("messages", "withdrawal_id")).toMatchObject({ type: "fk", references: "withdrawals" });
+    expect(OUTBOX.links.withdrawal).toBe("withdrawal_id");
+  });
+});
+
+describe("'Cancel a contract', the public write", () => {
+  const entries = PUBLIC_ACCESS.filter((e) => e.table === "withdrawals") as Record<string, unknown>[];
+
+  it("is one POST behind the human check, capped per address and per IP, for anyone, on every customer surface", () => {
+    expect(entries).toHaveLength(1);
+    const [entry] = entries;
+    expect(entry).toMatchObject({ methods: ["POST"], humanCheck: true, everySurface: true, clientKey: "client_key", requires: ["name", "order_ref", "scope", "email"] });
+    expect(entry!["anonymous"]).toMatchObject({ perValue: { columns: ["email"], n: 3 }, perIpHour: 6 });
+    expect(entry!["level"]).toBeUndefined();
+    expect(entry!["claimedBy"]).toBeUndefined();
+    expect(PUBLIC_REFS.withdraw).toBe("printing_withdrawals");
+  });
+
+  it("looks nothing up: no order is read, and only the reference and the time come back", () => {
+    const [entry] = entries;
+    expect(entry!["visibleWith"]).toBeUndefined();
+    expect(entry!["writable"]).toEqual(["name", "order_ref", "scope", "which", "email", "language", "client_key"]);
+    expect(entry!["select"]).toEqual(["id", "number", "scope", "received_at"]);
+    expect(column("withdrawals", "order_id").rules).toBeUndefined();
+  });
+
+  it("the shop reads its legal texts, whether its EU parts show and whether its prices include VAT, on every surface; never the owner's own choices", () => {
+    const settings = PUBLIC_ACCESS.find((e) => e.table === "settings") as Record<string, unknown>;
+    expect(settings["everySurface"]).toBe(true);
+    expect(SETTINGS_SELECT).toEqual(expect.arrayContaining(["eu_on", "legal_notice", "withdrawal_info", "terms", "privacy", "vat_in_prices"]));
+    for (const own of ["sells_eu", "tax_mode", "set_up_at", "vat_convert"]) expect(SETTINGS_SELECT).not.toContain(own);
+    expect(ORDER_SELECT).toEqual(expect.arrayContaining(["vat_in_prices", "quote_tax", "quote_total"]));
+    expect(QUOTE_SELECT).toContain("vat_in_prices");
+  });
+
+  it("the order the customer places sends nothing new: whether its prices include VAT is Adminium's, from the settings", () => {
+    const place = PUBLIC_ACCESS.find((e) => e.table === "orders" && (e.methods as string[]).includes("POST")) as { writable: string[] };
+    expect(place.writable).not.toContain("vat_in_prices");
+    expect(column("orders", "vat_in_prices").rules).toMatchObject({ default: { from: { table: "settings", column: "vat_in_prices" } } });
+  });
+});
+
+describe("the EU switch", () => {
+  const on = (row: Record<string, unknown>) => evaluateFormula(formulaOf("settings", "eu_on"), row, 0);
+
+  it("left alone it follows the works' country: on in the EU and while no country is set, off elsewhere", () => {
+    expect(EU_COUNTRIES).toHaveLength(27);
+    for (const code of ["DE", "FR", "DK", "CZ", "AT", "SE"]) expect(on({ sells_eu: null, home_country: code }), code).toBe("1");
+    for (const code of ["US", "GB", "CH", "NO"]) expect(on({ sells_eu: null, home_country: code }), code).toBeNull();
+    // No country said: the EU parts show, and Today asks for the country.
+    expect(on({ sells_eu: null, home_country: null })).toBe("1");
+  });
+
+  it("the owner's yes or no wins over the country", () => {
+    expect(on({ sells_eu: false, home_country: "DE" })).toBeNull();
+    expect(on({ sells_eu: false, home_country: null })).toBeNull();
+    expect(on({ sells_eu: true, home_country: "GB" })).toBe("1");
+  });
+
+  it("the legal texts are long texts of the settings; the switch has no default, so empty follows the country", () => {
+    for (const ref of ["legal_notice", "terms", "privacy", "withdrawal_info"]) {
+      expect(column("settings", ref), ref).toMatchObject({ type: "text", nullable: true });
+      expect(column("settings", ref).maxLength, ref).toBeUndefined();
+    }
+    expect(column("settings", "sells_eu")).toMatchObject({ type: "bool", nullable: true });
+    expect(column("settings", "sells_eu").default).toBeUndefined();
+  });
+});
+
+describe("prices with VAT", () => {
+  const vat = (row: Record<string, unknown>) => evaluateFormula(formulaOf("settings", "vat_in_prices"), row, 0);
+  const SET_UP = "2026-12-02T10:00:00Z";
+
+  it("a works set up from 0.2.8 includes VAT while its EU parts show; one from before keeps adding tax on top until its owner says", () => {
+    expect(vat({ tax_mode: null, set_up_at: SET_UP, eu_on: 1 })).toBe("1");
+    expect(vat({ tax_mode: null, set_up_at: SET_UP, eu_on: null })).toBe("0");
+    // The update gives a row from before no `set_up_at`: its maths stay as they were, EU or not.
+    expect(vat({ tax_mode: null, set_up_at: null, eu_on: 1 })).toBe("0");
+    expect(vat({ tax_mode: "included", set_up_at: null, eu_on: null })).toBe("1");
+    expect(vat({ tax_mode: "added", set_up_at: SET_UP, eu_on: 1 })).toBe("0");
+    expect(column("settings", "set_up_at").rules).toEqual({ stamp: { set: "now", on: "create" } });
+    expect(column("settings", "tax_mode").default).toBeUndefined();
+  });
+
+  it("an order or a quote takes the settings' answer when it is made; one from before is 0, so its figures never move", () => {
+    for (const t of ["orders", "saved_quotes"]) expect(column(t, "vat_in_prices"), t).toMatchObject({ type: "int", default: 0 });
+  });
+
+  it("tax on top: the goods and delivery, then the rate's tax added, as every order before 0.2.8", () => {
+    const row = { subtotal: "120.00", tax_rate: "20", vat_in_prices: 0 };
+    const tax = evaluateFormula(formulaOf("orders", "tax"), row, 2);
+    expect(tax).toBe("24.00");
+    expect(evaluateFormula(formulaOf("orders", "total"), { ...row, tax }, 2)).toBe("144.00");
+  });
+
+  it("VAT inside: the total is the typed prices, and the tax is the VAT inside it, rounded once", () => {
+    const row = { subtotal: "120.00", tax_rate: "20", vat_in_prices: 1 };
+    const tax = evaluateFormula(formulaOf("orders", "tax"), row, 2);
+    expect(tax).toBe("20.00");
+    expect(evaluateFormula(formulaOf("orders", "total"), { ...row, tax }, 2)).toBe("120.00");
+    expect(evaluateFormula(formulaOf("orders", "tax"), { subtotal: "59.95", tax_rate: "19", vat_in_prices: 1 }, 2)).toBe("9.57");
+  });
+
+  it("the delivery quote's total follows the same rule", () => {
+    const row = { goods_total: "100.00", delivery_quote: "19.00", tax_rate: "19", vat_in_prices: 1 };
+    const tax = evaluateFormula(formulaOf("orders", "quote_tax"), row, 2);
+    expect(tax).toBe("19.00");
+    expect(evaluateFormula(formulaOf("orders", "quote_total"), { ...row, quote_tax: tax }, 2)).toBe("119.00");
+  });
+});
+
+describe("the e-mails", () => {
+  it("the receipt goes at once to the address typed, the same e-mail whatever was typed", () => {
+    const producer = OUTBOX.producers.find((p) => p.kind === "withdrawal-receipt")!;
+    expect(producer).toEqual({ kind: "withdrawal-receipt", link: "withdrawal_id", onCreate: { table: "withdrawals" }, recipient: { column: "email", name: "name", language: "language" } });
+    const json = JSON.stringify(blocks("withdrawal-receipt"));
+    for (const v of ["withdrawal.number", "recipient.name", "withdrawal.order_ref", "withdrawal.scope.label", "withdrawal.received_at", "withdrawal.which"]) expect(json).toContain(`{{${v}}}`);
+    expect(json).not.toMatch(/\{\{order\./);
+    expect(templateOf("withdrawal-receipt", "de-DE").subject).toBe("Ihr Widerruf {{withdrawal.number}} ist bei uns eingegangen");
+  });
+
+  it.each(["order-received", "order-received-online", "delivery-quote-accepted"] as const)("%s carries the works' terms, and while EU is on the no-withdrawal line, the withdrawal information and the model form", (kind) => {
+    const b = blocks(kind);
+    expect(b.map((x) => x.id).slice(-7)).toEqual(["made-to-design", "terms-title", "terms", "withdraw-title", "withdraw", "form-title", "form"]);
+    const only = (id: string) => b.find((x) => x.id === id)!.data["onlyWith"];
+    expect(only("terms")).toBe("practice.terms");
+    for (const id of ["keep-it", "made-to-design", "withdraw-title", "withdraw", "form-title", "form"]) expect(only(id), id).toBe("practice.eu_on");
+    expect(b.find((x) => x.id === "made-to-design")!.data["paras"]).toEqual([NO_WITHDRAWAL["en-US"]]);
+    expect(b.find((x) => x.id === "withdraw")!.data["paras"]).toEqual(["{{practice.withdrawal_info|We have not written this text yet.}}"]);
+    const form = b.find((x) => x.id === "form")!.data["paras"] as string[];
+    expect(form[1]).toBe("To {{appName}}, {{practice.address|}}, {{practice.email|}}:");
+  });
+
+  it("says there is no right of withdrawal, never that a job can't be returned (V15)", () => {
+    for (const tag of ["en-US", "de-DE"] as const) {
+      const line = JSON.stringify(blocks("order-received", tag).find((x) => x.id === "made-to-design"));
+      expect(line).not.toMatch(/return|zurückgegeben/i);
+    }
+    expect(NO_WITHDRAWAL["de-DE"]).toContain("Es besteht kein Widerrufsrecht");
+    expect(NO_WITHDRAWAL["en-US"]).toContain("there is no right of withdrawal");
+  });
+
+  it("no other e-mail carries the legal parts", () => {
+    for (const kind of ["proof-ready", "order-ready", "order-dispatched", "quote-saved", "delivery-quote", "withdrawal-receipt"] as const) {
+      expect(blocks(kind).map((x) => x.id), kind).not.toContain("form");
+    }
+  });
+
+  it("the manifest carries the receipt template in all eight languages", () => {
+    const templates = buildManifest()["emailTemplates"] as { key: string; locales: Record<string, unknown> }[];
+    const receipt = templates.find((t) => t.key === "printing-withdrawal-receipt")!;
+    expect(Object.keys(receipt.locales).sort()).toEqual(["ar-EG", "cs-CZ", "da-DK", "de-DE", "en-US", "fr-FR", "zh-CN", "zh-TW"]);
+  });
+});
+
+describe("who may do what", () => {
+  it("the owner reads, links and checks a cancellation; nobody makes or removes one; prepress, the press and the counter never see one", () => {
+    const owner = ROLES.find((r) => r.key === "owner")!;
+    expect(owner.permissions.filter((p) => p.startsWith("table:@withdrawals:")).sort()).toEqual(["table:@withdrawals:read", "table:@withdrawals:read_pii", "table:@withdrawals:update"]);
+    expect((owner.limits as Record<string, unknown>)["withdrawals"]).toEqual({ writable: ["order_id", "checked", "staff_note"] });
+    for (const key of ["prepress", "press", "counter"]) expect(ROLES.find((r) => r.key === key)!.permissions.filter((p) => p.includes("withdrawals")), key).toEqual([]);
+  });
+});

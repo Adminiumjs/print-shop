@@ -22,6 +22,12 @@ export const ELSEWHERE = {
   delivery: "delivery",
   findUs: "find-us",
   savedDesign: "design",
+  // Plan 84, W0: the legal band's pages and "Cancel a contract".
+  legalNotice: "legal-notice",
+  terms: "terms",
+  privacy: "privacy",
+  withdrawalInfo: "withdrawal",
+  withdraw: "withdraw",
   // The sign-in link Adminium e-mails lands here, its code in the fragment.
   signIn: "c",
 } as const;
@@ -92,6 +98,11 @@ function liveBase(pathname: string, base: string): string {
   if (pathname.startsWith(clean)) return clean;
   const side = /^(\/apps\/[^/]+\/(?:[^/]+\/)?customer\/)/.exec(pathname);
   return side?.[1] ?? clean;
+}
+
+/** A place's address where the shop is served now: for a link that opens it in a new tab (the legal pages). */
+export function hrefOf(place: Place): string {
+  return `${liveBase(window.location.pathname, mountBase())}${pathOf(place)}`;
 }
 
 /**

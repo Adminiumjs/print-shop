@@ -21,6 +21,7 @@ import { ProductIcon, rich, tintOf } from "../parts.tsx";
 import { usePay } from "../pay.ts";
 import type { Catalogue, Id } from "../port.ts";
 import { abroadCountry, chooseCountry, chooseDelivery, editLine, editLineDesign, firstBadField, formErrors, goView, openArtwork, placeOrder, productById, removeLine, setDetails, useShop, type BasketLine, type Field } from "../store.ts";
+import { BeforeOrder, CheckoutStartLines, ContractButton } from "./CheckoutLegal.tsx";
 
 type T = ReturnType<typeof useI18n>["t"];
 
@@ -381,7 +382,6 @@ function Summary() {
   const quote = useShop((s) => s.basketQuote);
   const delivery = useShop((s) => s.delivery);
   const checking = useShop((s) => s.checking);
-  const moves = useShop((s) => s.priceMoves);
   const shown = useShop((s) => s.shownTotal);
   const failure = useShop((s) => s.failure);
   const basket = useShop((s) => s.basket);
@@ -390,6 +390,10 @@ function Summary() {
   const band = deliveryOf(order, catalogue.bands);
   const missing = basket.find((line) => line.design === null && line.artwork.length === 0);
   const ready = order?.["ready_by"];
+  // Prices with VAT (plan 84): the goods and delivery as typed, the total, and the VAT inside it under the total. The
+  // order's own answer once priced, the works' before; tax on top as it always was otherwise.
+  const vatInside = order !== null && order["vat_in_prices"] !== undefined ? Number(order["vat_in_prices"]) === 1 : catalogue.works.vatIncluded === true;
+  const rate = decimal(order?.["tax_rate"] ?? catalogue.works.taxRate ?? "0", locale);
   const place = async () => {
     if (missing !== undefined) return;
     const done = await placeOrder();
@@ -400,7 +404,7 @@ function Summary() {
     <aside className="mp-summary" aria-labelledby="mp-summary-title">
       <h2 id="mp-summary-title">{t("shop.basket.summary")}</h2>
       <dl className="mp-sums">
-        <dt>{t("shop.basket.goods")}</dt>
+        <dt>{t(vatInside ? "legal.vat.goods" : "shop.basket.goods")}</dt>
         <dd>{m(order?.["goods_total"])}</dd>
         {delivery === "deliver" && band.toQuote ? (
           <dt className="mp-sums-wide">{t("shop.basket.deliveryQuote")}</dt>
@@ -410,13 +414,23 @@ function Summary() {
             <dd>{m(order?.["delivery"])}</dd>
           </>
         )}
-        <dt>{t("shop.quote.tax", { rate: decimal(order?.["tax_rate"] ?? catalogue.works.taxRate ?? "0", locale) })}</dt>
-        <dd>{m(order?.["tax"])}</dd>
+        {!vatInside && (
+          <>
+            <dt>{t("shop.quote.tax", { rate })}</dt>
+            <dd>{m(order?.["tax"])}</dd>
+          </>
+        )}
       </dl>
       <dl className="mp-sum-total">
         <dt>{t("shop.quote.total")}</dt>
         <dd>{m(order?.["total"])}</dd>
       </dl>
+      {vatInside && (
+        <dl className="mp-sums" data-legal="vat-inside">
+          <dt>{t("legal.vat.inside", { rate })}</dt>
+          <dd>{m(order?.["tax"])}</dd>
+        </dl>
+      )}
       {typeof ready === "string" && ready !== "" && (
         <div className="mp-ready">
           <CalendarCheck size={16} aria-hidden="true" />
@@ -435,10 +449,12 @@ function Summary() {
           {t(failure === "closed" ? "shop.checkout.closed" : failure === "unreachable" ? "shop.checkout.unreachable" : "shop.checkout.refused")}
         </p>
       )}
-      <button type="button" className="mp-button mp-button--accent mp-button--wide" aria-busy={checking} aria-disabled={checking || missing !== undefined || shown === null} onClick={() => void place()}>
-        {checking && <span className="mp-spinner" aria-hidden="true" />}
-        {checking ? t("shop.checkout.checking") : moves !== null ? t("shop.checkout.orderAt", { total: m(shown) }) : t("shop.checkout.place")}
-      </button>
+      {/* Directly above the button: the main points with the total in mono, the guarantee and the locked line (EU), the pages it accepts. */}
+      <BeforeOrder />
+      {/* The law's own words, whatever the way to pay and after a price moved too (§ 312j(3) BGB): never the amount. */}
+      <ContractButton words="legal.orderButton" busy={checking} disabled={checking || missing !== undefined || shown === null} onPress={() => void place()}>
+        {checking ? t("shop.checkout.checking") : undefined}
+      </ContractButton>
     </aside>
   );
 }
@@ -480,6 +496,8 @@ export function BasketScreen() {
       <h1 id="mp-basket-title" className="mp-h1 mp-h1--basket">
         {t("shop.basket.title")}
       </h1>
+      {/* At the start (§ 312j(1) BGB): where the works delivers and how one pays, before anything is typed. */}
+      {basket.length > 0 && <CheckoutStartLines paying={payingLine} />}
       {moves !== null && (
         <div ref={alert} tabIndex={-1} role="alert" className="mp-alert">
           <TrendingUp size={18} aria-hidden="true" />

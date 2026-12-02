@@ -14,10 +14,11 @@ import { answerDelivery, answerProof, backFromPaying, followAnother, openCodes, 
 import { isPaid, mayPay, usePay, wentToPay } from "../pay.ts";
 import type { Row } from "../port.ts";
 import { jobViews, leavingOf, type JobView, type ProofView, type StageKey } from "../after-view.ts";
-import { dayFull, dayShort, money } from "../format.ts";
+import { dayFull, dayShort, decimal, money } from "../format.ts";
 import { tintOf } from "../parts.tsx";
 import { goView, useShop } from "../store.ts";
 import { Gate, SessionBar } from "./Gate.tsx";
+import { AcceptLine, ContractButton, MadeToDesign } from "./CheckoutLegal.tsx";
 
 const STAGE_LABELS: Record<StageKey, MessageKey> = {
   received: "after.stage.received",
@@ -528,6 +529,7 @@ export function ProofCard({ job, proof, compact = false }: { job: JobView; proof
 /** "Your delivery quote": the works' price for a delivery over every band, accepted or collected instead. */
 function DeliveryQuote() {
   const { t, locale } = useI18n();
+  const euOn = useShop((s) => s.catalogue?.works.euOn === true);
   const order = useAfter((s) => s.opened?.read?.order ?? null);
   const answer = useAfter((s) => s.deliveryAnswer);
   const currency = useShop((s) => s.config.currency);
@@ -547,10 +549,19 @@ function DeliveryQuote() {
         <h2 className="ma-proof-title">{t("after.delivery.title")}</h2>
       </div>
       <p className="ma-proof-body">{t("after.delivery.body", { price: money(order["delivery_quote"], currency, locale) })}</p>
+      {/* Accepting adds to what is owed: a contract button (plan 84, W0). The total with the delivery stands above it in
+          mono, then the pages it accepts; the button's words are the law's and never carry the amount. */}
+      <div className="lg-before" data-legal="before-accept">
+        <p className="lg-total-above">
+          <span>{t("legal.dq.total")}</span>
+          <span className="lg-mono">{money(order["quote_total"], currency, locale)}</span>
+        </p>
+        {Number(order["vat_in_prices"] ?? 0) === 1 && <p className="lg-vat-note">{t("legal.vat.inside", { rate: decimal(order["tax_rate"] ?? "0", locale) })}: <span className="mp-mono">{money(order["quote_tax"], currency, locale)}</span></p>}
+        {euOn && <MadeToDesign />}
+        <AcceptLine />
+      </div>
       <div className="ma-row">
-        <button type="button" className="mp-button mp-button--accent" aria-busy={answer.busy || undefined} onClick={() => void answerDelivery("accepted")}>
-          {t("after.delivery.accept")}
-        </button>
+        <ContractButton words="legal.acceptButton" busy={answer.busy} disabled={answer.busy} onPress={() => void answerDelivery("accepted")} />
         <button type="button" className="mp-button" aria-busy={answer.busy || undefined} onClick={() => void answerDelivery("collect")}>
           {t("after.delivery.instead")}
         </button>

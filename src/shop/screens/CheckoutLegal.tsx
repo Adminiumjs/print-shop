@@ -1,0 +1,197 @@
+/**
+ * The basket's legal lines (plan 84, W0; Maker Shop's B0, copied).
+ * Product research, not legal advice.
+ *
+ *   - At its start (§ 312j(1) BGB): where the works delivers (its own country
+ *     and the ones the owner listed, or collection) and how one pays (nothing
+ *     now; once the proofs are approved, online or the works' own way).
+ *   - Directly above the order button (§ 312j(2)): the order's main points
+ *     (each job and how many, the delivery, the ready-by, the total, each
+ *     figure in mono), the legal-guarantee box and the made-to-design line
+ *     while the EU parts are on, and the links to the terms, privacy and
+ *     withdrawal pages. No acceptance tick: the button is the acceptance.
+ *   - The button's own words (§ 312j(3)): "zahlungspflichtig bestellen",
+ *     "Order and pay", whatever the way to pay and after a price moved too;
+ *     the total stands above it, never in it (`ContractButton`).
+ *
+ * Every figure is the dry run's, as Adminium priced it: the page only labels.
+ */
+import { Lock, ReceiptText, Truck } from "lucide-react";
+import type { ReactNode } from "react";
+
+import "../legal.css";
+
+import { useI18n, type MessageKey } from "../../i18n/index.tsx";
+import { GUARANTEE, NO_WITHDRAWAL } from "../../legal/texts.ts";
+import type { Tag } from "../../manifest/labels.ts";
+import { dayFull, money } from "../format.ts";
+import { rich } from "../parts.tsx";
+import { hrefOf } from "../route.ts";
+import { productById, useShop, type ShopView } from "../store.ts";
+
+/** A country's name in the reader's language; its code where the browser has none. */
+function countryName(code: string, locale: string): string {
+  try {
+    return new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/** Names as the reader's language lists them. */
+function listOf(names: readonly string[], locale: string): string {
+  try {
+    return new Intl.ListFormat(locale, { style: "long", type: "conjunction" }).format(names);
+  } catch {
+    return names.join(", ");
+  }
+}
+
+const Mono = ({ children }: { children: ReactNode }) => <span className="mp-mono">{children}</span>;
+
+/** At the start of the basket: where the works delivers, and how one pays (`paying` is the page's own line). */
+export function CheckoutStartLines({ paying }: { paying: string }) {
+  const { t, locale } = useI18n();
+  const catalogue = useShop((s) => s.catalogue);
+  if (catalogue === null) return null;
+  const home = catalogue.works.homeCountry;
+  const codes = home === null ? [] : [...new Set([home, ...catalogue.countries.map((c) => c.code)])];
+  const names = codes.map((code) => countryName(code, locale)).sort((a, b) => a.localeCompare(b, locale));
+  return (
+    <div className="lg-co-start" data-legal="start">
+      <p>
+        <Truck size={16} aria-hidden="true" />
+        <span>
+          <strong>{t("legal.co.delivers")}</strong> <span className="lg-co-say">{names.length === 0 ? t("legal.co.addressCollect") : t("legal.co.countriesCollect", { countries: listOf(names, locale) })}</span>
+        </span>
+      </p>
+      <p>
+        <ReceiptText size={16} aria-hidden="true" />
+        <span>
+          <strong>{t("legal.co.pays")}</strong> <span className="lg-co-say">{paying}</span>
+        </span>
+      </p>
+    </div>
+  );
+}
+
+/** The legal-guarantee box, while the EU parts are on (`../../legal/texts.ts` has its words and why). */
+export function GuaranteeBox() {
+  const { locale } = useI18n();
+  const g = GUARANTEE[locale as Tag] ?? GUARANTEE["en-US"];
+  return (
+    <div className="lg-guarantee" role="note" aria-labelledby="lg-guarantee-h" data-legal="guarantee">
+      <span className="lg-guarantee-mark" aria-hidden="true">
+        EU
+      </span>
+      <div className="lg-guarantee-body">
+        {g.translation !== null && <span className="lg-tag">{g.translation}</span>}
+        <h3 id="lg-guarantee-h">{g.title}</h3>
+        {g.paras.map((p, i) => (
+          <p key={i}>{p}</p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The locked line: every job is printed to the customer's own design, so there is no right of withdrawal (V15). */
+export function MadeToDesign() {
+  const { locale } = useI18n();
+  return (
+    <p className="lg-locked" data-legal="made-to-design">
+      <Lock size={14} aria-hidden="true" />
+      <span>{NO_WITHDRAWAL[locale as Tag] ?? NO_WITHDRAWAL["en-US"]}</span>
+    </p>
+  );
+}
+
+/** A link to a legal page, in a new tab: the order in progress stays as it is. */
+function PageLink({ view, label }: { view: ShopView; label: MessageKey }) {
+  const { t } = useI18n();
+  return (
+    <a href={hrefOf({ view, code: null })} target="_blank" rel="noopener">
+      {t(label)}
+    </a>
+  );
+}
+
+/** "By ordering you accept our terms…": the pages the contract button accepts, the withdrawal information while EU is on. */
+export function AcceptLine() {
+  const { t } = useI18n();
+  const euOn = useShop((s) => s.catalogue?.works.euOn === true);
+  return (
+    <p className="lg-accept">
+      {euOn
+        ? rich(t, "legal.co.acceptEu", { terms: <PageLink view="terms" label="legal.co.terms" />, privacy: <PageLink view="privacy" label="legal.co.privacy" />, withdrawal: <PageLink view="withdrawalInfo" label="legal.co.withdrawal" /> })
+        : rich(t, "legal.co.accept", { terms: <PageLink view="terms" label="legal.co.terms" />, privacy: <PageLink view="privacy" label="legal.co.privacy" /> })}
+    </p>
+  );
+}
+
+/**
+ * THE CONTRACT BUTTON: every press that creates a duty to pay (the order, the delivery quote accepted). Its words are
+ * the law's and locked in the app's own component: never the amount, never a skin's face; the total stands above it.
+ */
+export function ContractButton({ words, busy, disabled, onPress, children }: { words: "legal.orderButton" | "legal.acceptButton"; busy: boolean; disabled: boolean; onPress: () => void; children?: ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <button type="button" className="mp-button mp-button--accent mp-button--wide lg-contract" data-legal="contract-button" aria-busy={busy} aria-disabled={disabled} onClick={onPress}>
+      {busy && <span className="mp-spinner" aria-hidden="true" />}
+      <span>{children ?? t(words)}</span>
+    </button>
+  );
+}
+
+/** Directly above the order button: the main points, the guarantee and the locked line (EU), and the pages it accepts. */
+export function BeforeOrder() {
+  const { t, locale } = useI18n();
+  const euOn = useShop((s) => s.catalogue?.works.euOn === true);
+  const currency = useShop((s) => s.config.currency);
+  const figures = useShop((s) => s.basketQuote?.figures ?? null);
+  const basket = useShop((s) => s.basket);
+  const delivery = useShop((s) => s.delivery);
+  const m = (value: unknown) => money(value, currency, locale);
+  const order = figures?.order ?? null;
+  const toQuote = delivery === "deliver" && Number(order?.["delivery_to_quote"] ?? 0) === 1;
+  const ready = order?.["ready_by"];
+  return (
+    <div className="lg-before" data-legal="before-order">
+      <section className="lg-points" aria-labelledby="lg-points-h">
+        <h3 id="lg-points-h">{t("legal.co.points")}</h3>
+        <ul>
+          {basket.map((line, i) => {
+            const job = figures?.jobs[i] ?? null;
+            return (
+              <li key={line.id}>
+                <span>{rich(t, "legal.co.line", { name: productById(line.productId)?.name ?? "", qty: <Mono>{new Intl.NumberFormat(locale).format(line.choice.qty)}</Mono> })}</span>
+                <Mono>{m(job?.["price"])}</Mono>
+              </li>
+            );
+          })}
+          {order !== null && (
+            <li>
+              <span>{t("legal.co.delivery")}</span>
+              {toQuote ? <span>{t("legal.co.toQuote")}</span> : <Mono>{m(order["delivery"])}</Mono>}
+            </li>
+          )}
+          {typeof ready === "string" && ready !== "" && (
+            <li>
+              <span>{t("legal.co.ready")}</span>
+              <Mono>{dayFull(ready, locale)}</Mono>
+            </li>
+          )}
+          {order !== null && (
+            <li className="lg-points-total">
+              <span>{t("legal.co.total")}</span>
+              <Mono>{m(order["total"])}</Mono>
+            </li>
+          )}
+        </ul>
+      </section>
+      {euOn && <GuaranteeBox />}
+      {euOn && <MadeToDesign />}
+      <AcceptLine />
+    </div>
+  );
+}

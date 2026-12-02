@@ -23,6 +23,7 @@ import { dayFull, decimal, money } from "../format.ts";
 import { ProductIcon, rich, tintOf } from "../parts.tsx";
 import type { Catalogue, Id, Option, Product, Row } from "../port.ts";
 import { addJobForArtwork, choose, chooseDelivery, goView, jobFigures, openProduct, productOf, stepFigures, toggleFinish, useShop } from "../store.ts";
+import { MadeToDesign } from "./CheckoutLegal.tsx";
 
 type T = ReturnType<typeof useI18n>["t"];
 const same = (a: Id | null, b: Id | null) => a !== null && b !== null && String(a) === String(b);
@@ -375,6 +376,8 @@ export function QuoteRows({ catalogue, choice }: { catalogue: Catalogue; choice:
     else rows.push({ key: "delivery", label: band.band === null ? t("shop.config.deliver") : t("shop.config.deliver.band", { band: band.band.name }), ...(about === undefined ? {} : { detail: about }), amount: m(order["delivery"]) });
   }
   const each = figure(job, EACH);
+  const vatInside = order !== null && order["vat_in_prices"] !== undefined ? Number(order["vat_in_prices"]) === 1 : catalogue.works.vatIncluded === true;
+  const rate = decimal(order?.["tax_rate"] ?? catalogue.works.taxRate ?? "0", locale);
   return (
     <dl className="mp-rows">
       {rows.map((row) => (
@@ -386,15 +389,28 @@ export function QuoteRows({ catalogue, choice }: { catalogue: Catalogue; choice:
           <dd>{row.amount}</dd>
         </div>
       ))}
-      {order !== null && (
+      {order !== null && !vatInside && (
         <>
           <div className="mp-row mp-row--tax">
-            <dt>{t("shop.quote.tax", { rate: decimal(order["tax_rate"] ?? catalogue.works.taxRate ?? "0", locale) })}</dt>
+            <dt>{t("shop.quote.tax", { rate })}</dt>
             <dd>{m(order["tax"])}</dd>
           </div>
           <div className="mp-row mp-row--total">
             <dt>{t("shop.quote.total")}</dt>
             <dd>{m(order["total"])}</dd>
+          </div>
+        </>
+      )}
+      {/* Prices with VAT (plan 84): the total, and the VAT inside it under it, never added on top. */}
+      {order !== null && vatInside && (
+        <>
+          <div className="mp-row mp-row--total">
+            <dt>{t("shop.quote.total")}</dt>
+            <dd>{m(order["total"])}</dd>
+          </div>
+          <div className="mp-row mp-row--tax" data-legal="vat-inside">
+            <dt>{t("legal.vat.inside", { rate })}</dt>
+            <dd>{m(order["tax"])}</dd>
           </div>
         </>
       )}
@@ -443,7 +459,7 @@ function QuotePanel({ catalogue, product, choice }: { catalogue: Catalogue; prod
     <aside className="mp-quote mp-quote--panel" aria-labelledby="mp-quote-title">
       <div className="mp-quote-head">
         <h2 id="mp-quote-title">{t("shop.quote.title")}</h2>
-        <span className="mp-small mp-mono">{t("shop.quote.exTax")}</span>
+        <span className="mp-small mp-mono">{t(catalogue.works.vatIncluded === true ? "legal.vat.incl" : "shop.quote.exTax")}</span>
       </div>
       {blocked ? (
         <div className="mp-quote-blocked">
@@ -471,6 +487,8 @@ function QuotePanel({ catalogue, product, choice }: { catalogue: Catalogue; prod
           {!busy && !failed && <QuoteRows catalogue={catalogue} choice={choice} />}
           <div className="mp-quote-foot">
             <Ready choice={choice} />
+            {/* While the EU parts are on: every job is printed to the customer's design, so there is no right of withdrawal. */}
+            {catalogue.works.euOn === true && <MadeToDesign />}
             {(moves.length > 0 || deliveryMoves) && (
               <>
                 <button type="button" className="mp-levers-button" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -557,6 +575,7 @@ function QuoteBar({ catalogue, product, choice }: { catalogue: Catalogue; produc
             <QuoteRows catalogue={catalogue} choice={choice} />
             <div className="mp-quote-foot">
               <Ready choice={choice} />
+              {catalogue.works.euOn === true && <MadeToDesign />}
             </div>
           </div>
         </div>

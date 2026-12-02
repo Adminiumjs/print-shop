@@ -31,6 +31,8 @@ import { OrderScreen } from "./screens/Order.tsx";
 import { ProofsScreen } from "./screens/Proofs.tsx";
 import { QuotesScreen, SaveQuoteSheet } from "./screens/Quotes.tsx";
 import { SamplesScreen } from "./screens/Samples.tsx";
+import { LegalNoticeScreen, PrivacyScreen, TermsScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
+import { LegalBand } from "./LegalBand.tsx";
 
 const NAV: [ShopView, MessageKey][] = [
   ["products", "chrome.nav.products"],
@@ -102,6 +104,17 @@ function Screen({ view }: { view: ShopView }): ReactNode {
       return <SignInScreen />;
     case "missing":
       return <Missing />;
+    // Plan 84, W0: the legal band's pages and "Cancel a contract".
+    case "legalNotice":
+      return <LegalNoticeScreen />;
+    case "terms":
+      return <TermsScreen />;
+    case "privacy":
+      return <PrivacyScreen />;
+    case "withdrawalInfo":
+      return <WithdrawalInfoScreen />;
+    case "withdraw":
+      return <WithdrawScreen />;
   }
 }
 
@@ -324,6 +337,7 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
           </div>
         )}
       </footer>
+      <LegalBand />
 
       <SaveQuoteSheet />
       <Toasts />

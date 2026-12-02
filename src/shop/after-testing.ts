@@ -240,6 +240,11 @@ export function fakeAfter(): FakeAfter {
       refuse();
       return { id: 1, status: "new" };
     },
+    async withdraw(values) {
+      record("withdraw", values);
+      refuse();
+      return { id: 7, number: "WD-1007", scope: values["scope"], received_at: "2026-08-06T16:41:00Z" };
+    },
     async payOffer() {
       return fake.paying ?? { online: false, test: false };
     },

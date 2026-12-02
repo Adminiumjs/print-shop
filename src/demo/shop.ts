@@ -396,6 +396,14 @@ export class DemoAfter implements AfterPort {
     return copy(w.get("saved_quotes", quoteId)!);
   }
 
+  /** "Cancel a contract" in the demo: kept as typed, the reference and the time back, nothing looked up. */
+  async withdraw(values: Row): Promise<Row> {
+    const w = this.world;
+    const again = w.all("withdrawals").find((r) => r["client_key"] !== undefined && r["client_key"] !== null && r["client_key"] === values["client_key"]);
+    const row = again ?? w.write(() => w.insert("withdrawals", { ...values, received_at: w.nowIso() }));
+    return copy({ id: row.id, number: row["number"] ?? `WD-${String(1000 + Number(row.id))}`, scope: row["scope"], received_at: row["received_at"] });
+  }
+
   async askSamples(write: { values: Record<string, unknown>; children: { sample_stocks: { values: { material_id: Id } }[] } }): Promise<Row> {
     const w = this.world;
     if (w.settings()["sample_packs"] === false) throw refusal("PUBLIC_SWITCHED_OFF", 409);

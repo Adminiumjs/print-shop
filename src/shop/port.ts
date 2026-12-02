@@ -158,6 +158,18 @@ export interface Works {
   artworkMaxMb: number;
   minDpi: number;
   takingOrders: boolean;
+  /**
+   * Plan 84, W0: while on, the shop shows its EU consumer parts (the withdrawal button and page, the legal-guarantee
+   * box, the made-to-design line). Adminium works it out from the owner's switch and the works' country (`eu_on`).
+   */
+  euOn?: boolean;
+  /** The works' own legal texts, each null until it is written (the page then says so). */
+  legalNotice?: string | null;
+  terms?: string | null;
+  privacy?: string | null;
+  withdrawalInfo?: string | null;
+  /** Whether the rate card's prices include VAT (`vat_in_prices`): the pages say "incl. VAT", never work a figure out. */
+  vatIncluded?: boolean;
 }
 
 export interface Catalogue {

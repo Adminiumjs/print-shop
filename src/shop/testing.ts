@@ -148,7 +148,8 @@ export interface FakePort extends ShopPort {
   afterPort: FakeAfter;
 }
 
-export function fakePort(catalogue: Catalogue = sampleCatalogue()): FakePort {
+/** `vat`: the prices include VAT (the works' rate card typed with it, plan 84): the total is the subtotal, the tax inside it. */
+export function fakePort(catalogue: Catalogue = sampleCatalogue(), options: { vat?: boolean } = {}): FakePort {
   const calls: FakeCall[] = [];
   let bump = 0;
   let refusal: Refused | null = null;
@@ -194,7 +195,7 @@ export function fakePort(catalogue: Catalogue = sampleCatalogue()): FakePort {
     const collect = body.values["delivery_method"] === "collect";
     const delivery = collect || band === null ? 0 : cents(Number(band.price));
     const subtotal = goods + delivery;
-    const tax = Math.round(subtotal * 0.2);
+    const tax = options.vat === true ? Math.round((subtotal * 20) / 120) : Math.round(subtotal * 0.2);
     return {
       order: {
         delivery_method: body.values["delivery_method"] ?? "collect",
@@ -206,8 +207,9 @@ export function fakePort(catalogue: Catalogue = sampleCatalogue()): FakePort {
         delivery_to_quote: !collect && band === null ? 1 : 0,
         subtotal: fixed(subtotal),
         tax_rate: "20.00",
+        ...(options.vat === true ? { vat_in_prices: 1 } : {}),
         tax: fixed(tax),
-        total: fixed(subtotal + tax),
+        total: fixed(options.vat === true ? subtotal : subtotal + tax),
         ready_by: jobs.map((j) => String(j["ready_by"])).sort().pop() ?? null,
       },
       jobs,

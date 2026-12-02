@@ -80,6 +80,11 @@
         "templates": "/templates",
         "delivery": "/delivery",
         "findUs": "/find-us",
+        "legalNotice": "/legal-notice",
+        "terms": "/terms",
+        "privacy": "/privacy",
+        "withdrawal": "/withdrawal",
+        "withdraw": "/withdraw",
         "customiserDesign": "/design",
         "link": "/c"
       },
@@ -1493,6 +1498,24 @@
                 "set": "now",
                 "on": "create"
               }
+            }
+          },
+          {
+            "ref": "vat_convert",
+            "type": "json",
+            "nullable": true,
+            "label": {
+              "en-US": "Price conversion in progress",
+              "de-DE": "Preisumrechnung läuft",
+              "fr-FR": "Conversion des prix en cours",
+              "da-DK": "Prisomregning i gang",
+              "cs-CZ": "Probíhá přepočet cen",
+              "ar-EG": "تحويل الأسعار قيد التنفيذ",
+              "zh-CN": "价格换算进行中",
+              "zh-TW": "價格換算進行中"
+            },
+            "rules": {
+              "personal": false
             }
           },
           {
@@ -5937,7 +5960,7 @@
             "label": {
               "en-US": "Shown with VAT inside",
               "de-DE": "Mit enthaltener MwSt. gezeigt",
-              "fr-FR": "Affiché TVA comprise",
+              "fr-FR": "Affiché TTC",
               "da-DK": "Vist inkl. moms",
               "cs-CZ": "Zobrazeno včetně DPH",
               "ar-EG": "يُعرض شاملًا الضريبة",
@@ -5981,7 +6004,7 @@
             "label": {
               "en-US": "Shown with VAT inside, delivery to quote",
               "de-DE": "Mit enthaltener MwSt. gezeigt, Lieferung nach Angebot",
-              "fr-FR": "Affiché TVA comprise, livraison sur devis",
+              "fr-FR": "Affiché TTC, livraison sur devis",
               "da-DK": "Vist inkl. moms, levering efter tilbud",
               "cs-CZ": "Zobrazeno včetně DPH, doručení podle nabídky",
               "ar-EG": "يُعرض شاملًا الضريبة، والتوصيل بعرض سعر",
@@ -14776,7 +14799,7 @@
             "label": {
               "en-US": "Shown with VAT inside",
               "de-DE": "Mit enthaltener MwSt. gezeigt",
-              "fr-FR": "Affiché TVA comprise",
+              "fr-FR": "Affiché TTC",
               "da-DK": "Vist inkl. moms",
               "cs-CZ": "Zobrazeno včetně DPH",
               "ar-EG": "يُعرض شاملًا الضريبة",
@@ -14820,7 +14843,7 @@
             "label": {
               "en-US": "Shown with VAT inside, delivery to quote",
               "de-DE": "Mit enthaltener MwSt. gezeigt, Lieferung nach Angebot",
-              "fr-FR": "Affiché TVA comprise, livraison sur devis",
+              "fr-FR": "Affiché TTC, livraison sur devis",
               "da-DK": "Vist inkl. moms, levering efter tilbud",
               "cs-CZ": "Zobrazeno včetně DPH, doručení podle nabídky",
               "ar-EG": "يُعرض شاملًا الضريبة، والتوصيل بعرض سعر",

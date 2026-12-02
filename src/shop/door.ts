@@ -199,6 +199,14 @@ function works(row: Row): Works {
     artworkMaxMb: num(row["artwork_max_mb"]) ?? 100,
     minDpi: num(row["min_dpi"]) ?? 150,
     takingOrders: row["taking_orders"] === undefined ? true : yes(row["taking_orders"]),
+    // Plan 84, W0: whether the EU parts show (Adminium works it out from the switch and the country), the legal texts,
+    // and whether the rate card's prices include VAT. An install from before serves none of them: all off, as it was.
+    euOn: yes(row["eu_on"]),
+    legalNotice: text(row["legal_notice"]),
+    terms: text(row["terms"]),
+    privacy: text(row["privacy"]),
+    withdrawalInfo: text(row["withdrawal_info"]),
+    vatIncluded: num(row["vat_in_prices"]) === 1,
   };
 }
 
@@ -261,8 +269,9 @@ export class AdminiumShop implements ShopPort {
         ...(humanCheck === undefined ? {} : { humanCheck }),
         ...(served.rehearsalToken === undefined ? {} : { csrfToken: served.rehearsalToken }),
       });
-    // Placing an order, saving a quote, asking for samples and saving a design all ask the human check: solved before they are sent.
-    const client = make(served.publishableKey, options.humanCheck ?? { refs: [this.refs.placeOrder, this.refs.saveQuote, this.refs.samplePack, CUSTOMISER_REFS.designs] });
+    // Placing an order, saving a quote, asking for samples, saving a design and "Cancel a contract" all ask the human check:
+    // solved before they are sent.
+    const client = make(served.publishableKey, options.humanCheck ?? { refs: [this.refs.placeOrder, this.refs.saveQuote, this.refs.samplePack, CUSTOMISER_REFS.designs, this.refs.withdraw] });
     if (client === null) throw new Error("The shop's key could not be used.");
     this.client = client;
     const orderKey = served.publicKeys?.[KEYS.order];
