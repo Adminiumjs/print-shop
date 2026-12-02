@@ -369,7 +369,6 @@ const DELIVERY_TO_QUOTE = { if: [{ and: [{ eq: ["delivery_method", "deliver"] },
 const DELIVERY_PRICED = { if: [{ eq: ["delivery_to_quote", 1] }, { div: [0, 0] }, "delivery"] };
 /** An order with the works' delivery quote on it, before the customer accepts it: its tax and total. */
 const QUOTED_SUBTOTAL = { add: ["goods_total", "delivery_quote"] };
-const QUOTED_TAX = { round: [{ div: [{ mul: [QUOTED_SUBTOTAL, { coalesce: ["tax_rate", 0] }] }, 100] }, 2] };
 /**
  * What is still to pay on an order: its total, less every payment taken for
  * it; never below nothing. Money given back is not owed again: a refund is
@@ -405,9 +404,22 @@ const PAID_BY_HAND = mark({ and: [...SETTLED, { lt: [{ coalesce: ["paid_online",
 /** The lines' prices added up, while every line has one; empty while one has none. */
 const GOODS = { if: [{ lt: [{ coalesce: ["priced_lines", 0] }, { coalesce: ["item_count", 0] }] }, { div: [0, 0] }, { coalesce: ["goods_sum", 0] }] };
 const SUBTOTAL = { add: ["goods_total", { coalesce: ["delivery", 0] }] };
+/** Whether the order's prices include VAT: as the settings said when it was made (`vat_in_prices`). */
+const INCLUDED = { eq: ["vat_in_prices", 1] };
+/**
+ * The tax on an amount, rounded to the penny: with prices that include VAT, the VAT inside it (amount × rate ÷ (100 +
+ * rate)); otherwise the settings' rate added on top (amount × rate ÷ 100), as every order before 0.2.8 was priced.
+ */
+const taxOn = (amount: unknown) => ({
+  round: [{ if: [INCLUDED, { div: [{ mul: [amount, { coalesce: ["tax_rate", 0] }] }, { add: [100, { coalesce: ["tax_rate", 0] }] }] }, { div: [{ mul: [amount, { coalesce: ["tax_rate", 0] }] }, 100] }] }, 2],
+});
+/** What the customer pays for an amount: the amount itself where it includes VAT, the amount and its tax otherwise. */
+const totalOf = (amount: unknown, tax: unknown) => ({ if: [INCLUDED, amount, { add: [amount, { coalesce: [tax, 0] }] }] });
 /** Tax on the goods and the delivery, at the settings' rate, rounded to the penny. */
-const TAX = { round: [{ div: [{ mul: ["subtotal", { coalesce: ["tax_rate", 0] }] }, 100] }, 2] };
-const TOTAL = { add: ["subtotal", { coalesce: ["tax", 0] }] };
+const TAX = taxOn("subtotal");
+const TOTAL = totalOf("subtotal", "tax");
+/** An order with the works' delivery quote on it: its tax, as the order's own. */
+const QUOTED_TAX = taxOn(QUOTED_SUBTOTAL);
 
 // ── a job's configuration, shared by a job and a saved quote's line ─────────
 
@@ -675,7 +687,7 @@ function basketMoney(lines: string, via: string, delivery: Record<string, unknow
     figure("item_count", "int", "Jobs", total({ count: true })),
     money("goods_sum", "Lines' prices added up", total({ sum: "price" })),
     figure("priced_lines", "int", "Lines with a price", total({ sum: "priced" })),
-    money("goods_total", "Goods (ex tax)", { formula: GOODS }),
+    money("goods_total", "Goods", { formula: GOODS }),
     figure("weight_kg", "decimal", "Weight (kg)", total({ sum: "weight_kg" }), 2),
     // Rolled in a tube when it holds large format and every large-format line rolls; else one box by weight.
     figure("rolled_lines", "int", "Lines that roll", total({ sum: "rolls" })),
@@ -690,10 +702,19 @@ function basketMoney(lines: string, via: string, delivery: Record<string, unknow
     figure("delivery_to_quote", "int", "Delivery to quote", { formula: DELIVERY_TO_QUOTE }),
     // The delivery as a priced figure, empty while the works is still to price it: what an e-mail prints.
     money("delivery_priced", "Delivery as priced", { formula: DELIVERY_PRICED }),
-    money("subtotal", "Subtotal (ex tax)", { formula: SUBTOTAL }),
+    money("subtotal", "Subtotal", { formula: SUBTOTAL }),
     figure("tax_rate", "decimal", "Tax rate (%)", fromSetting("tax_rate"), 2),
+    // 1 when its prices include VAT, as the settings said when it was made; 0 when tax is added on top. Every order and
+    // quote from before 0.2.8 is 0 (the update writes the literal default into them), so its figures never move.
+    { ref: "vat_in_prices", type: "int", nullable: true, default: 0, label: l("Prices include VAT"), rules: { personal: false, validation: { min: 0, max: 1 }, ...fromSetting("vat_in_prices") } },
     money("tax", "Tax", { formula: TAX }),
     money("total", "Total", { formula: TOTAL }),
+    // The e-mails' marks on how its money is shown, each empty unless it holds: tax on top or VAT inside its prices,
+    // with its delivery priced or still to quote by the works.
+    figure("money_net", "int", "Shown with tax on top", { formula: mark({ and: [{ neq: ["vat_in_prices", 1] }, { neq: ["delivery_to_quote", 1] }] }) }),
+    figure("money_net_to_quote", "int", "Shown with tax on top, delivery to quote", { formula: mark({ and: [{ neq: ["vat_in_prices", 1] }, { eq: ["delivery_to_quote", 1] }] }) }),
+    figure("money_vat", "int", "Shown with VAT inside", { formula: mark({ and: [INCLUDED, { neq: ["delivery_to_quote", 1] }] }) }),
+    figure("money_vat_to_quote", "int", "Shown with VAT inside, delivery to quote", { formula: mark({ and: [INCLUDED, { eq: ["delivery_to_quote", 1] }] }) }),
   ];
 }
 
@@ -713,6 +734,102 @@ const SPOIL_POSTINGS = [
   },
 ];
 
+// ── the legal duties of a shop that sells to consumers (plan 84, W0) ─────
+// Maker Shop's B0, copied. Product research, not legal advice. The texts are the works' own: the app writes no legal
+// prose, and an empty text is a placeholder its owner fills. Every job is printed to the customer's own artwork or
+// design (the basket takes no job without one), so no order carries a right of withdrawal (§ 312g(2) no. 1 BGB); the
+// shop still shows "Cancel a contract" while its EU parts are on, as the law lets it (Q10).
+
+/** The EU's member states (ISO 3166-1 alpha-2): a works whose country is one of them sells to EU consumers unless it says not. */
+export const EU_COUNTRIES = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"] as const;
+
+/**
+ * Whether the EU parts show: the owner said yes, or said nothing and the works' country is in the EU or not set yet
+ * (a works that has not said where it is gets the EU parts, and Today asks for the country).
+ */
+function euYes(): Record<string, unknown> {
+  const chunks: string[][] = [];
+  for (let i = 0; i < EU_COUNTRIES.length; i += 8) chunks.push(EU_COUNTRIES.slice(i, i + 8));
+  const inTheEu = { or: [{ isNull: "home_country" }, ...chunks.map((chunk) => ({ or: chunk.map((code) => ({ eq: ["home_country", code] })) }))] };
+  return { or: [{ eq: ["sells_eu", true] }, { and: [{ isNull: "sells_eu" }, inTheEu] }] };
+}
+
+/**
+ * The settings' legal columns. "Sells to consumers in the EU" is the owner's yes or no; left empty it follows the
+ * works' country (`home_country`), and `eu_on` is what everything reads: 1 while the EU parts show (the withdrawal
+ * button and page, the legal-guarantee box, the made-to-design line, the withdrawal parts of the order e-mails),
+ * empty while they do not. Worked out by Adminium on every write of the row, never typed. The texts carry no length:
+ * long texts (MySQL `MEDIUMTEXT`).
+ */
+const LEGAL_SETTINGS: Column[] = [
+  { ref: "sells_eu", type: "bool", nullable: true, label: l("Sells to consumers in the EU") },
+  { ref: "eu_on", type: "int", nullable: true, label: l("EU consumer parts shown"), rules: { personal: false, formula: { if: [euYes(), 1, { div: [0, 0] }] } } },
+  { ref: "legal_notice", type: "text", nullable: true, label: l("Legal notice") },
+  { ref: "terms", type: "text", nullable: true, label: l("Terms of sale") },
+  { ref: "privacy", type: "text", nullable: true, label: l("Privacy") },
+  { ref: "withdrawal_info", type: "text", nullable: true, label: l("Withdrawal information") },
+];
+
+/**
+ * Whether the prices typed on the rate card include VAT (plan 84, V13; product research, not legal advice). The
+ * owner's answer is `tax_mode`: "included" (the typed price is final, the VAT inside it shown on the order) or
+ * "added" (tax added on top at the settings' rate, as every works before 0.2.8). Left empty, a works set up before
+ * 0.2.8 keeps adding tax on top (its row has no `set_up_at`: the update leaves its maths as they were, and Today asks
+ * the owner), and one set up since includes VAT while its EU parts show. `vat_in_prices` is what an order takes when
+ * it is made: 1 or 0, worked out by Adminium.
+ */
+const VAT_SETTINGS: Column[] = [
+  choice("tax_mode", "Prices and VAT", { included: "Prices include VAT", added: "Tax added on top" }, opt),
+  at("set_up_at", "Set up", { ...opt, rules: stamp("now", onCreate) }),
+  {
+    ref: "vat_in_prices",
+    type: "int",
+    nullable: true,
+    label: l("Prices include VAT"),
+    rules: {
+      personal: false,
+      formula: { if: [{ eq: ["tax_mode", "included"] }, 1, { if: [{ eq: ["tax_mode", "added"] }, 0, { if: [{ isNull: "set_up_at" }, 0, { if: [{ isNull: "eu_on" }, 0, 1] }] }] }] },
+    },
+  },
+];
+
+/**
+ * "Cancel a contract" (§ 356a BGB, in force since 19 June 2026): what the customer typed, as typed, and when Adminium
+ * received it. NO LOOKUP of the order: every declaration gets the same answer and the same receipt, and the works
+ * links it to an order and marks it checked. The order row is never written from here.
+ */
+const WITHDRAWALS: Table = {
+  ref: "withdrawals",
+  keep: { law: "contract" },
+  label: l("Cancellation"),
+  labelPlural: l("Cancellations"),
+  keyField: "number",
+  columns: [
+    id,
+    int("number_seq", "Number (running)", { ...opt, rules: { sequence: { gapless: true, start: 1001 } } }),
+    text("number", 16, "Reference", { ...opt, unique: true, rules: { format: { from: "number_seq", prefix: "WD-" } } }),
+    // What was typed, kept as typed.
+    text("name", 80, "Name", { semantic: "name" }),
+    // Few digits: what is typed is quoted in a receipt to any address, so it never carries a phone number.
+    text("order_ref", 40, "Order number, as typed", { rules: { personal: false, plainText: { digits: 8, max: 40 } } }),
+    choice("scope", "What is cancelled", { all: "The whole order", some: "Some items" }, { default: "all" }),
+    text("which", 200, "Which items, as typed", { ...opt, rules: { personal: false, plainText: { digits: 6, max: 200 } } }),
+    text("email", 254, "E-mail for the receipt", { semantic: "email", rules: { normalize: "email", validation: { format: "email" } } }),
+    language("language"),
+    // The customer surface it came from: empty until an install has several.
+    text("surface", 40, "Surface", { ...opt, rules: { personal: false } }),
+    text("client_key", 64, "Retry key", { ...opt, unique: true }),
+    // Stamped by Adminium, never the browser's clock.
+    at("received_at", "Received at", { ...opt, rules: stamp("now", onCreate) }),
+    // The works' side: the order it is about, and the check that takes it off Today's list.
+    fk("order_id", "orders", "Order", opt),
+    bool("checked", "Checked", false),
+    at("checked_at", "Checked at", { ...opt, rules: stamp("now", { column: "checked", values: [true] }) }),
+    text("checked_by", 80, "Checked by", { ...opt, rules: stamp("user-name", { column: "checked", values: [true] }) }),
+    text("staff_note", 500, "Works note", opt),
+  ],
+};
+
 // ── the tables ──────────────────────────────────────────────────────────────
 
 export const TABLES: Table[] = [
@@ -731,7 +848,7 @@ export const TABLES: Table[] = [
       text("email", 254, "Works e-mail", { ...opt, rules: { personal: false, validation: { format: "email" } } }),
       text("hours", 80, "Opening hours", opt),
       // The country the works delivers inside, as a two-letter code: what a new order's country starts as. Never guessed.
-      text("home_country", 2, "Works' country", { ...opt, rules: { personal: false } }),
+      text("home_country", 2, "Works' country", { ...opt, rules: { personal: false, normalize: "code" } }),
       text("about", 400, "About the works", opt),
       // The order and quote numbers: their prefixes and the first number of each series.
       text("ref_prefix", 8, "Order number prefix", { default: "MP-" }),
@@ -767,6 +884,8 @@ export const TABLES: Table[] = [
       int("min_dpi", "Least resolution (dpi)", { default: 150, rules: { validation: { min: 72, max: 1200 } } }),
       bool("taking_orders", "Taking orders", true),
       bool("sample_packs", "Sending sample packs", true),
+      ...LEGAL_SETTINGS,
+      ...VAT_SETTINGS,
     ],
   },
   {
@@ -1083,7 +1202,7 @@ export const TABLES: Table[] = [
       }),
       // What the order comes to with the works' quote on it, as the quote's e-mail and page show it.
       money("quote_tax", "Tax with the delivery quote", { formula: QUOTED_TAX }),
-      money("quote_total", "Total with the delivery quote", { formula: { add: [QUOTED_SUBTOTAL, "quote_tax"] } }),
+      money("quote_total", "Total with the delivery quote", { formula: totalOf(QUOTED_SUBTOTAL, "quote_tax") }),
       // What came in for it, by its payments: taken, kept once refunds went back (online, and in all), given back; still
       // to pay; the latest payment.
       money("paid_in", "Taken", { rollup: { from: "payments", via: "order_id", sum: "amount" } }),
@@ -1459,6 +1578,7 @@ export const TABLES: Table[] = [
       fk("material_id", "materials", "Stock", { rules: { linkable: { where: [{ column: "active", eq: true }] } } }),
     ],
   },
+  WITHDRAWALS,
   {
     ref: "messages",
     label: l("E-mail"),
@@ -1478,6 +1598,8 @@ export const TABLES: Table[] = [
       fk("quote_id", "saved_quotes", "Quote", opt),
       fk("sample_id", "sample_requests", "Sample pack", opt),
       fk("customer_id", "customers", "Customer", opt),
+      // A cancellation's receipt, to the address the customer typed.
+      fk("withdrawal_id", "withdrawals", "Cancellation", opt),
       at("due", "Due", opt),
       at("created_at", "Created", { ...opt, rules: stamp("now", onCreate) }),
       at("sent_at", "Sent", opt),

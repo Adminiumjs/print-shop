@@ -32,6 +32,7 @@
  * languages it ships); the saved design's e-mail is the Customiser's.
  */
 import { EMAIL_TRANSLATIONS } from "./emails-i18n.ts";
+import { LEGAL_EMAIL_WORDS, type LegalEmailWords, type LegalKind } from "./emails-legal.ts";
 import type { Tag } from "./labels.ts";
 import { TO_WORKS, type Kind } from "./outbox.ts";
 import { STAGES } from "./tables.ts";
@@ -50,7 +51,8 @@ export interface Words {
   button?: string;
 }
 
-export type EmailWords = Record<Kind, Words> & {
+/** The kinds whose words are in `emails-legal.ts` (the cancellation's receipt) are not in this record. */
+export type EmailWords = Record<Exclude<Kind, LegalKind>, Words> & {
   /** "This link is just for you — don't forward it." */
   own: string;
   /** "Or copy this link:", before the link written out. */
@@ -341,32 +343,80 @@ const thisProof = (w: EmailWords): Block => facts("proof", [[w.proof, "{{proof.t
  * the collection), the tax at the order's own rate
  * and the total. While the works is still to price a delivery over the bands
  * the delivery line says so and the total is the goods and their tax.
+ *
+ * Its prices include VAT (`money_vat…`, plan 84): the goods and the delivery
+ * as typed, the total, and the VAT inside it under the total, never added on
+ * top. Tax added on top (`money_net…`, every order before 0.2.8): as before.
  */
-function orderMoney(w: EmailWords): Block[] {
-  const tax = `${w.tax} ({{order.tax_rate.percent}})`;
+function orderMoney(w: AllWords): Block[] {
+  return moneyOf("order", w);
+}
+
+/** The four money tables of an order or a saved quote: tax on top or VAT inside, the delivery priced or still to quote. */
+function moneyOf(of: "order" | "quote", w: AllWords): Block[] {
+  const tax = `${w.tax} ({{${of}.tax_rate.percent}})`;
+  const vat = `${w.vatIncluded} ({{${of}.tax_rate.percent}})`;
+  const delivery: [string, string] = [`{{${of}.delivery_method.label}}`, `{{${of}.delivery_priced.money}}`];
+  const toQuote: [string, string] = [w.deliveryToQuote, ""];
+  return [
+    facts("money", [[w.price, `{{${of}.goods_total.money}}`], delivery, [tax, `{{${of}.tax.money}}`], [w.total, `{{${of}.total.money}}`]], { onlyWith: `${of}.money_net` }),
+    facts("money-to-quote", [[w.price, `{{${of}.goods_total.money}}`], toQuote, [tax, `{{${of}.tax.money}}`], [w.total, `{{${of}.total.money}}`]], { onlyWith: `${of}.money_net_to_quote` }),
+    facts("money-vat", [[w.goodsGross, `{{${of}.goods_total.money}}`], delivery, [w.total, `{{${of}.total.money}}`], [vat, `{{${of}.tax.money}}`]], { onlyWith: `${of}.money_vat` }),
+    facts("money-vat-to-quote", [[w.goodsGross, `{{${of}.goods_total.money}}`], toQuote, [w.total, `{{${of}.total.money}}`], [vat, `{{${of}.tax.money}}`]], { onlyWith: `${of}.money_vat_to_quote` }),
+  ];
+}
+
+/**
+ * An order with the works' delivery quote on it (`amount` its delivery, `total` its total): tax on top, or VAT inside.
+ * Such an order is over every band, so its delivery stays "to quote" (`money_…_to_quote`) once the quote is in.
+ */
+function quotedMoney(w: AllWords, amount: string, taxAmount: string, total: string): Block[] {
   return [
     facts(
       "money",
       [
-        [w.price, "{{order.goods_total.money}}"],
-        ["{{order.delivery_method.label}}", "{{order.delivery_priced.money}}"],
-        [tax, "{{order.tax.money}}"],
-        [w.total, "{{order.total.money}}"],
+        [w.goods, "{{order.goods_total.money}}"],
+        ["{{order.delivery_method.label}}", amount],
+        [`${w.tax} ({{order.tax_rate.percent}})`, taxAmount],
+        [w.totalWithDelivery, total],
       ],
-      { onlyWith: "order.delivery_priced" },
+      { onlyWith: "order.money_net_to_quote" },
     ),
     facts(
-      "money-to-quote",
+      "money-vat",
       [
-        [w.price, "{{order.goods_total.money}}"],
-        [w.deliveryToQuote, ""],
-        [tax, "{{order.tax.money}}"],
-        [w.total, "{{order.total.money}}"],
+        [w.goodsGross, "{{order.goods_total.money}}"],
+        ["{{order.delivery_method.label}}", amount],
+        [w.totalWithDelivery, total],
+        [`${w.vatIncluded} ({{order.tax_rate.percent}})`, taxAmount],
       ],
-      { onlyWithout: "order.delivery_priced" },
+      { onlyWith: "order.money_vat_to_quote" },
     ),
   ];
 }
+
+/** A block sent only while a variable is filled. */
+const only = (block: Block, variable: string): Block => ({ ...block, data: { ...block.data, onlyWith: variable } });
+
+/**
+ * What an e-mail confirming an order carries below it, as the works' current texts (plan 84, W0; Maker Shop's B0):
+ * while its EU parts are on (`practice.eu_on`) the made-to-design line (there is no right of withdrawal: every job is
+ * printed to the customer's design), its terms (left out while it has none), and while its EU parts are on its
+ * withdrawal information (a placeholder line while it is empty) and the EU's model withdrawal form. An owner who edits
+ * these templates keeps them only by keeping these blocks (the CHANGELOG says so). Product research, not legal advice.
+ */
+const legalParts = (w: AllWords): Block[] => [
+  only(text("made-to-design", [w.madeToDesign]), "practice.eu_on"),
+  only({ block: "email.heading", id: "terms-title", data: { text: w.termsTitle, level: 2 } }, "practice.terms"),
+  only(text("terms", ["{{practice.terms}}"]), "practice.terms"),
+  only({ block: "email.heading", id: "withdraw-title", data: { text: w.withdrawTitle, level: 2 } }, "practice.eu_on"),
+  only(text("withdraw", [`{{practice.withdrawal_info|${w.notWritten}}}`]), "practice.eu_on"),
+  only({ block: "email.heading", id: "form-title", data: { text: w.form.title, level: 2 } }, "practice.eu_on"),
+  only(text("form", [w.form.intro, w.form.to, ...w.form.lines, w.form.note]), "practice.eu_on"),
+];
+
+/** The e-mails that confirm a contract: each says to keep it, and ends with the works' texts. */
+export const CONFIRMS: ReadonlySet<Kind> = new Set(["order-received", "order-received-online", "delivery-quote-accepted"]);
 
 /**
  * The order's pay link, while it can be paid online: a button that opens it,
@@ -385,11 +435,13 @@ const ways = (w: EmailWords): Block[] => [
 /** The private-link lines under a button: whose link it is, and the link written out. */
 const ownLink = (w: EmailWords, url: string): Block => text("own", [w.own, `${w.copy} ${url}`]);
 
-function body(kind: Kind, w: EmailWords): Block[] {
+function body(kind: Kind, w: AllWords): Block[] {
   const own = w[kind];
   const head: Block[] = [
     { block: "email.legal", id: "eyebrow", data: { text: own.eyebrow } },
     { block: "email.heading", id: "heading", data: { text: own.heading } },
+    // While the EU parts are on: this e-mail confirms the contract, so keep it.
+    ...(CONFIRMS.has(kind) ? [only(text("keep-it", [w.keepIt]), "practice.eu_on")] : []),
   ];
   const paras = own.paras.length === 0 ? [] : [text("body", own.paras)];
   const follow = (label: string) => [button("follow", label, ORDER_URL), ownLink(w, ORDER_URL)];
@@ -428,12 +480,7 @@ function body(kind: Kind, w: EmailWords): Block[] {
       return [
         ...head,
         jobs(true),
-        facts("money", [
-          [w.goods, "{{order.goods_total.money}}"],
-          ["{{order.delivery_method.label}}", "{{order.delivery_quote.money}}"],
-          [`${w.tax} ({{order.tax_rate.percent}})`, "{{order.tax.money}}"],
-          [w.totalWithDelivery, "{{order.total.money}}"],
-        ]),
+        ...quotedMoney(w, "{{order.delivery_quote.money}}", "{{order.tax.money}}", "{{order.total.money}}"),
         ...pay(w),
         ...ways(w),
         ...follow(own.button!),
@@ -482,26 +529,7 @@ function body(kind: Kind, w: EmailWords): Block[] {
         ...head,
         facts("saved", [[w.saved, "{{quote.created_at.date}}"]]),
         QUOTE_LINES,
-        facts(
-          "money",
-          [
-            [w.price, "{{quote.goods_total.money}}"],
-            ["{{quote.delivery_method.label}}", "{{quote.delivery_priced.money}}"],
-            [`${w.tax} ({{quote.tax_rate.percent}})`, "{{quote.tax.money}}"],
-            [w.total, "{{quote.total.money}}"],
-          ],
-          { onlyWith: "quote.delivery_priced" },
-        ),
-        facts(
-          "money-to-quote",
-          [
-            [w.price, "{{quote.goods_total.money}}"],
-            [w.deliveryToQuote, ""],
-            [`${w.tax} ({{quote.tax_rate.percent}})`, "{{quote.tax.money}}"],
-            [w.total, "{{quote.total.money}}"],
-          ],
-          { onlyWithout: "quote.delivery_priced" },
-        ),
+        ...moneyOf("quote", w),
         ...paras,
         button("open", own.button!, QUOTE_URL),
         ownLink(w, QUOTE_URL),
@@ -513,12 +541,7 @@ function body(kind: Kind, w: EmailWords): Block[] {
         ...head,
         text("body", [own.paras[0]!]),
         jobs(true),
-        facts("money", [
-          [w.goods, "{{order.goods_total.money}}"],
-          ["{{order.delivery_method.label}}", "{{order.delivery_quote.money}}"],
-          [`${w.tax} ({{order.tax_rate.percent}})`, "{{order.quote_tax.money}}"],
-          [w.totalWithDelivery, "{{order.quote_total.money}}"],
-        ]),
+        ...quotedMoney(w, "{{order.delivery_quote.money}}", "{{order.quote_tax.money}}", "{{order.quote_total.money}}"),
         button("follow", own.button!, ORDER_URL),
         text("own", [own.paras[1]!, w.own, `${w.copy} ${ORDER_URL}`]),
       ];
@@ -533,23 +556,47 @@ function body(kind: Kind, w: EmailWords): Block[] {
       ];
     case "warnings-accepted":
       return [...head, ...paras, jobs(false), facts("ready", [[w.readyBy, "{{order.ready_by}}"]]), button("works", w.openWorks, "{{staff_url}}", { onlyWith: "staff_url" })];
+    case "withdrawal-receipt":
+      // What was sent, as it was typed, and when Adminium received it: the same e-mail whatever was typed.
+      return [
+        ...head,
+        text("body", [own.paras[0]!]),
+        facts("declared", [
+          [w.reference, "{{withdrawal.number}}"],
+          [w.name, "{{recipient.name}}"],
+          [w.orderNumber, "{{withdrawal.order_ref}}"],
+          [w.cancelling, "{{withdrawal.scope.label}}"],
+          [w.received, "{{withdrawal.received_at}}"],
+        ]),
+        { block: "email.quote", id: "which", data: { text: "{{withdrawal.which}}", onlyWith: "withdrawal.which" } },
+        text("after", [own.paras[1]!]),
+      ];
   }
 }
 
+/** The body, and below an e-mail that confirms a contract, the works' texts. */
+function blocksOf(kind: Kind, w: AllWords): Block[] {
+  return CONFIRMS.has(kind) ? [...body(kind, w), ...legalParts(w)] : body(kind, w);
+}
+
 /** The works' name and where to find it, then why this e-mail came. */
-function footer(kind: Kind, w: EmailWords): string {
-  const why = TO_WORKS.has(kind) ? w.footWorks : kind === "quote-saved" ? w.footQuote : kind === "sample-pack-sent" ? w.footSample : w.footOrder;
+function footer(kind: Kind, w: AllWords): string {
+  const why = TO_WORKS.has(kind) ? w.footWorks : kind === "quote-saved" ? w.footQuote : kind === "sample-pack-sent" ? w.footSample : kind === "withdrawal-receipt" ? w.footWithdrawal : w.footOrder;
   return `{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n${why}`;
 }
 
-function layout(kind: Kind, w: EmailWords) {
+function layout(kind: Kind, w: AllWords) {
   const own = w[kind];
-  return { subject: own.subject, preheader: own.preheader, blocks: body(kind, w), footer: footer(kind, w) };
+  return { subject: own.subject, preheader: own.preheader, blocks: blocksOf(kind, w), footer: footer(kind, w) };
 }
 
-/** Every language's words: English here, the others in `emails-i18n.ts`. */
-export function emailWords(): Record<Tag, EmailWords> {
-  return { "en-US": EMAIL_EN, ...EMAIL_TRANSLATIONS };
+/** Every e-mail's words in one language: the e-mails' own and the legal duties' (plan 84, W0). */
+export type AllWords = EmailWords & LegalEmailWords;
+
+/** Every language's words: English here, the others in `emails-i18n.ts`, and the legal duties' in `emails-legal.ts`. */
+export function emailWords(): Record<Tag, AllWords> {
+  const own: Record<Tag, EmailWords> = { "en-US": EMAIL_EN, ...EMAIL_TRANSLATIONS };
+  return Object.fromEntries(Object.entries(own).map(([tag, w]) => [tag, { ...w, ...LEGAL_EMAIL_WORDS[tag as Tag] }])) as Record<Tag, AllWords>;
 }
 
 /** Every variable a template reads, `row.*` inside its lists included, and those with a backup (`{{x|}}`) marked. */
@@ -560,7 +607,7 @@ export function variablesOf(template: unknown): { name: string; backup: boolean 
 
 /** The variables each template reads, for the template editor's list. */
 function varsOf(kind: Kind): string[] {
-  const found = new Set(variablesOf(layout(kind, EMAIL_EN)).map((v) => v.name));
+  const found = new Set(variablesOf(layout(kind, emailWords()["en-US"])).map((v) => v.name));
   return [...found].filter((name) => !name.startsWith("row.")).sort();
 }
 

@@ -113,6 +113,7 @@ export const PRO_PHRASES: readonly {
   means: string;
 }[] = [
   { phrase: 'pro Stück', language: 'German', means: '“per item”, i.e. each' },
+  { phrase: 'pro odstoupení', language: 'Czech', means: '“for withdrawal”: the EU model withdrawal form’s own title (plan 84, W0)' },
   { phrase: 'pro kterou', language: 'Czech', means: '“for which”' },
   { phrase: 'pro účetnictví', language: 'Czech', means: '“for the accounts”' },
   {

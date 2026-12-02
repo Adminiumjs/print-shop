@@ -90,6 +90,7 @@ describe("the tables of the rate card, the orders and the works", () => {
       "quote_lines",
       "sample_requests",
       "sample_stocks",
+      "withdrawals",
       "messages",
     ]);
   });
@@ -392,6 +393,7 @@ describe("the e-mails", () => {
       "order-received-online": "service",
       "proof-approved-online": "service",
       "delivery-quote-accepted": "service",
+      "withdrawal-receipt": "service",
     });
     expect(Object.keys(manifest.outbox.kinds)).toContain("change-asked");
     expect(Object.keys(manifest.outbox.kinds)).toContain("warnings-accepted");

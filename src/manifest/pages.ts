@@ -75,6 +75,7 @@ const MONEY_FIELDS: Field[] = [
   money("goods_total"),
   money("subtotal"),
   number("tax_rate"),
+  number("vat_in_prices"),
   money("tax"),
   money("total"),
 ];
@@ -201,6 +202,19 @@ const SPECS: PageSpec[] = [
       [title("name"), f("status", { control: "segmented" }), when("created_at")],
       [f("email", { control: "email" }), f("address_line1"), f("address_line2"), f("town"), f("postcode"), f("language")],
       [when("posted_at"), f("posted_by")],
+    ),
+  },
+  // "Cancel a contract", as typed and received; the works' Today links each to an order and checks it.
+  {
+    ref: "printing-withdrawals",
+    title: "Cancellations",
+    group: "orders",
+    icon: "file-x",
+    order: 7,
+    table: "withdrawals",
+    config: form(
+      [title("number"), when("received_at"), f("name"), f("email", { control: "email" }), f("order_ref"), f("scope", { control: "segmented" }), wide("which", "text"), f("language")],
+      [ref("order_id"), toggle("checked"), when("checked_at"), f("checked_by"), wide("staff_note")],
     ),
   },
 
@@ -350,6 +364,7 @@ const SPECS: PageSpec[] = [
       ref("quote_id"),
       ref("sample_id"),
       ref("customer_id"),
+      ref("withdrawal_id"),
       when("due"),
       when("sent_at"),
       f("skip_reason", { control: "select" }),
@@ -369,6 +384,9 @@ const SPECS: PageSpec[] = [
       [money("setup"), money("print_single"), money("print_double"), number("standard_days"), number("express_days"), number("express_percent"), money("proof_post_price"), number("proof_post_days"), number("change_days")],
       [number("sheet_width_mm"), number("sheet_height_mm"), number("sheet_mm2"), money("large_format_minimum"), number("tube_max_mm"), number("sheet_packing_kg"), number("roll_packing_kg"), number("frame_grams")],
       [number("artwork_max_mb"), number("min_dpi")],
+      // The legal texts the shop's pages and order e-mails carry, the EU switch (empty: the works' country) and whether
+      // the rate card's prices include VAT (empty: as the works was set up; Today asks).
+      [f("home_country"), toggle("sells_eu"), f("tax_mode", { control: "select" }), number("vat_in_prices"), wide("legal_notice"), wide("terms"), wide("privacy"), wide("withdrawal_info")],
     ),
   },
 ];
