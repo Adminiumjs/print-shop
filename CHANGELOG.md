@@ -1,5 +1,61 @@
 # Print Shop releases
 
+## 0.2.8 (December 2026)
+
+Needs Adminium **0.3.83** (it was 0.3.74): update Adminium first. The add-ons
+stay at **1.0.26** or later. The update adds one table (cancellations), new
+columns to the works' settings, orders, saved quotes and e-mails, and leaves
+every figure you have as it was: no price, order or quote changes. Orders are
+never paused. Product research, not legal advice: the legal texts are your own,
+and the app writes none of them.
+
+**After updating, three things to do** (Today asks for each until it is done):
+
+1. **Set your country** if it is empty (Today, or Print Shop › Settings). With
+   no country the shop shows its EU parts, to be safe.
+2. **Check your prices.** If your works is in the EU (or "Sells to consumers in
+   the EU" is on) and your rate card is typed before tax, Today shows "Your
+   prices have tax added on top". Choose **"My prices already include VAT"** if
+   they do, or **"Convert my prices"**: every price on the rate card goes up by
+   the tax rate you charge today (shown on each row before anything changes),
+   so what a customer pays stays the same, and from then on each price is the
+   final price with the VAT inside it. Until you choose, nothing changes: tax
+   is still added on top. A works set up from 0.2.8 in the EU starts with
+   prices that include VAT.
+3. **Fill in your legal texts** in Print Shop › Settings: the legal notice,
+   terms of sale, privacy and withdrawal information. Today warns while one
+   the shop needs is empty.
+
+- **"Cancel a contract" on every page** (EU). A band under the footer links
+  your legal notice, terms of sale and privacy, and while the EU parts are on
+  your withdrawal information and the withdrawal button "Cancel a contract"
+  ("Vertrag widerrufen"). It needs no sign-in, and it opens on every customer
+  surface, one for invited customers only or one switched off too. The
+  customer gives their name, the order number, the whole order or some items,
+  and an e-mail, checks it on a second step and sends it. Nothing is looked
+  up, so every case gets the same answer and the same receipt e-mail.
+- **Cancellations to check on Today** (the owner's): each as the customer
+  typed it, oldest first, with "Receipt not delivered" when the e-mail did
+  not go. Link it to an order and mark it checked. Print Shop › Cancellations
+  lists them all.
+- **The order button says "Order and pay"** ("zahlungspflichtig bestellen"),
+  also after a price moved; it never carries the amount. Above it: each job
+  and how many, the delivery, the ready-by and the total, the EU's
+  legal-guarantee notice and the line "Every order is printed to your own
+  design: there is no right of withdrawal" (EU), and links to the terms,
+  privacy and withdrawal pages. The start of the basket says where you deliver
+  and how a customer pays. Accepting a delivery quote is **"Accept and pay"**
+  ("Angebot zahlungspflichtig annehmen"), with the new total above it.
+- **The order e-mails carry the contract.** The order confirmations (and the
+  delivery quote accepted) end with your terms, and while the EU parts are on
+  with the no-withdrawal line, your withdrawal information and the EU's model
+  withdrawal form. If you edited these templates in Adminium, your copies do
+  not get the new blocks: put the template back, or add them yourself.
+- **Prices with VAT.** While your prices include VAT, the shop, the quote panel,
+  the basket and the e-mails show the total and the VAT inside it ("incl. VAT
+  (19%)"), never tax added on top, and the product list says "Prices incl. VAT,
+  plus delivery". Every order keeps the maths it was placed with.
+
 ## 0.2.5 (11 November 2026)
 
 Needs Adminium **0.3.54** and asks for the add-ons at **1.0.26**.
