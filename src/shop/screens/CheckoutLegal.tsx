@@ -12,10 +12,12 @@
  *     withdrawal pages. No acceptance tick: the button is the acceptance.
  *   - The button's own words (§ 312j(3)): "zahlungspflichtig bestellen",
  *     "Order and pay", whatever the way to pay and after a price moved too;
- *     the total stands above it, never in it (`ContractButton`).
+ *     the total stands above it, never in it (`ContractButton`, the skin
+ *     kit's locked component: no skin rule or token reaches it).
  *
  * Every figure is the dry run's, as Adminium priced it: the page only labels.
  */
+import { ContractButton as KitContractButton } from "@adminiumjs/skin-kit/react";
 import { Lock, ReceiptText, Truck } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -134,16 +136,18 @@ export function AcceptLine({ quote = false }: { quote?: boolean }) {
 }
 
 /**
- * THE CONTRACT BUTTON: every press that creates a duty to pay (the order, the delivery quote accepted). Its words are
- * the law's and locked in the app's own component: never the amount, never a skin's face; the total stands above it.
+ * THE CONTRACT BUTTON: every press that creates a duty to pay (the order, the press again after a price moved, the
+ * delivery quote accepted). It is the skin kit's locked component (`kit-contract`): its words are the law's and a
+ * string, never the amount; it is drawn in the app's own text face and colours (`--app-contract-*` in `tokens.css`),
+ * which no skin rule or token reaches; the total stands above it, in mono. While it works, it says so (`busyWords`)
+ * and can't be pressed again; the spinner is the class's own `::before`, so the words stay the button's only child.
  */
-export function ContractButton({ words, busy, disabled, onPress, children }: { words: "legal.orderButton" | "legal.acceptButton"; busy: boolean; disabled: boolean; onPress: () => void; children?: ReactNode }) {
+export function ContractButton({ words, busy, disabled, onPress, busyWords }: { words: "legal.orderButton" | "legal.acceptButton"; busy: boolean; disabled: boolean; onPress: () => void; busyWords?: string }) {
   const { t } = useI18n();
   return (
-    <button type="button" className="mp-button mp-button--accent mp-button--wide lg-contract" data-legal="contract-button" aria-busy={busy} aria-disabled={disabled} onClick={onPress}>
-      {busy && <span className="mp-spinner" aria-hidden="true" />}
-      <span>{children ?? t(words)}</span>
-    </button>
+    <KitContractButton type="button" className="mp-button mp-button--accent mp-button--wide lg-contract" busy={busy} disabled={disabled} onClick={onPress}>
+      {busy && busyWords !== undefined ? busyWords : t(words)}
+    </KitContractButton>
   );
 }
 

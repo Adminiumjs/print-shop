@@ -12,6 +12,7 @@
  *
  * Product research, not legal advice.
  */
+import { contractButtonProblems } from "@adminiumjs/skin-kit/testing";
 import axe from "axe-core";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -244,8 +245,11 @@ describe("the order button and the lines above it", () => {
     resetShop(port);
     await mount();
     await basketWithAJob();
-    const button = document.querySelector<HTMLButtonElement>('.mp-summary [data-legal="contract-button"]')!;
+    const button = document.querySelector<HTMLButtonElement>('.mp-summary [data-kit-contract]')!;
     expect(button.textContent).toBe("Order and pay");
+    // The skin kit's locked button: its class and mark, no skin class, outside every slot, never the amount.
+    expect(button.classList.contains("kit-contract")).toBe(true);
+    expect(contractButtonProblems(document)).toEqual([]);
     const total = String(useShop.getState().basketQuote?.figures?.order["total"] ?? "");
     expect(button.textContent).not.toContain(total.split(".")[0]!);
     expect(document.querySelector('[data-legal="before-order"] .lg-points-total')!.textContent).toContain("Total");
@@ -264,9 +268,10 @@ describe("the order button and the lines above it", () => {
     expect(before.querySelector('[data-legal="guarantee"]')).not.toBeNull();
     expect(before.querySelector('[data-legal="made-to-design"]')!.textContent).toBe(NO_WITHDRAWAL["de-DE"]);
     expect(before.querySelector(".lg-accept")!.textContent).toContain("Widerrufsbelehrung");
-    expect(document.querySelector('.mp-summary [data-legal="contract-button"]')!.textContent).toBe("zahlungspflichtig bestellen");
+    expect(document.querySelector('.mp-summary [data-kit-contract]')!.textContent).toBe("zahlungspflichtig bestellen");
+    expect(contractButtonProblems(document)).toEqual([]);
     // Directly above the button.
-    expect(document.querySelector('.mp-summary [data-legal="contract-button"]')!.previousElementSibling).toBe(before);
+    expect(document.querySelector('.mp-summary [data-kit-contract]')!.previousElementSibling).toBe(before);
   });
 
   it("keeps the button's words after a price moved: the new total stands above it", async () => {
@@ -277,7 +282,7 @@ describe("the order button and the lines above it", () => {
     const lineId = useShop.getState().basket[0]!.id;
     await act(async () => useShop.setState({ priceMoves: [{ lineId, was: "10.00" }] as never }));
     await settle(1);
-    expect(document.querySelector('.mp-summary [data-legal="contract-button"]')!.textContent).toBe("Order and pay");
+    expect(document.querySelector('.mp-summary [data-kit-contract]')!.textContent).toBe("Order and pay");
   });
 
   it("draws the basket in Arabic with every legal part, and axe finds nothing", async () => {

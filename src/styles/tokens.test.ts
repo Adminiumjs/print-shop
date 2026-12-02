@@ -192,6 +192,20 @@ for (const theme of ["light", "dark"] as const) {
       expect(ratio(words, glass)).toBeGreaterThanOrEqual(4.5);
     });
 
+    it("draws the contract button's words on its own colour at 4.5:1, and its ring on every ground at 3:1", () => {
+      expect(on("--app-contract-fg", ground("--app-contract-bg"))).toBeGreaterThanOrEqual(4.5);
+      for (const g of GROUNDS) expect(on("--app-contract-ring", ground(g)), g).toBeGreaterThanOrEqual(3);
+    });
+
+    it("keeps the contract button's colours out of every skin token's reach", () => {
+      // Each resolves through the app's own tokens only: never a token a skin may set.
+      const SKIN = new Set(["--accent", "--accent-fg", "--focus-ring", "--bg", "--surface", "--surface-2", "--surface-3", "--fg", "--border-control"]);
+      for (const name of ["--app-contract-bg", "--app-contract-fg", "--app-contract-edge", "--app-contract-ring", "--app-contract-radius"]) {
+        const refs = [...(tokens.get(name) ?? "").matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]!);
+        expect(refs.filter((r) => SKIN.has(r)), name).toEqual([]);
+      }
+    });
+
     it("writes the colours a skin may set as #rrggbb where they are new to the set", () => {
       for (const t of ["--border-control", "--accent-2", "--accent-2-fg", "--scrim-fg"]) expect(tokens.get(t), t).toMatch(/^#[0-9a-f]{6}$/);
     });

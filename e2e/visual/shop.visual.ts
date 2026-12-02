@@ -168,7 +168,9 @@ async function checkout(page: Page): Promise<void> {
   await expect(page.locator(".mp-basket")).toBeVisible();
   await shortcut(page, "fill-harbour");
   await expect(page.locator("#mp-d-name").first()).not.toHaveValue("");
-  await expect(page.locator("[data-legal='contract-button']")).not.toHaveAttribute("aria-busy", "true");
+  // The order button settles: not working, and pressable once the basket's quote is shown (a loaded machine can be slow).
+  await expect(page.locator("[data-kit-contract]")).not.toHaveAttribute("aria-busy", "true");
+  await expect(page.locator("[data-kit-contract]")).toBeEnabled({ timeout: 15_000 });
 }
 
 /** Harbour Bakery's order MP-4113 looked up, the code e-mailed to it typed back. */
@@ -212,7 +214,7 @@ interface State {
   only?: Look[];
 }
 
-const CONTRACT = "[data-legal='contract-button']";
+const CONTRACT = "[data-kit-contract]";
 
 const STATES: State[] = [
   // The products: the home page, taken whole at 1280.

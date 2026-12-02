@@ -433,6 +433,16 @@
   letter-spacing: normal;
   text-transform: none;
 }
+/* While it works: the spinner beside its words, as the class's own, so the words stay the button's only child. */
+.lg-contract[aria-busy="true"]::before {
+  content: "";
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: var(--radius-pill);
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  animation: mp-spin 0.8s linear infinite;
+}
 .lg-total-above {
   display: flex;
   justify-content: space-between;

@@ -10,6 +10,8 @@
 import { CircleCheck, FileQuestion, FolderHeart, Info, Moon, Printer, ShoppingBasket, Sun, TriangleAlert } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
+// The contract button's look with no skin on, first: the shop's own rules lay it out and draw its states.
+import "@adminiumjs/skin-kit/contract.css";
 import "./shop.css";
 import "./after.css";
 

@@ -170,6 +170,18 @@
    * under 3:1 rather than trusting this comment.
    */
   --focus-ring: var(--accent);
+
+  /*
+   * THE CONTRACT BUTTON'S OWN COLOURS (the skin kit's `--app-contract-*`).
+   * "Order and pay" and "Accept and pay" are drawn in these whatever a skin
+   * sets: the accent pair below the skin tokens (the owner's held accent
+   * moves it, a skin never does), with the words the accent pair is held to.
+   */
+  --app-contract-bg: var(--accent-light);
+  --app-contract-fg: #ffffff;
+  --app-contract-edge: transparent;
+  --app-contract-ring: var(--accent-light);
+  --app-contract-radius: 12px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -178,6 +190,9 @@
     --accent-fg: #0f0f14;
     --accent-soft: color-mix(in srgb, var(--accent) 20%, transparent);
     --accent-hover: color-mix(in srgb, var(--accent) 88%, #fff);
+    --app-contract-bg: var(--accent-dark);
+    --app-contract-fg: #0f0f14;
+    --app-contract-ring: var(--accent-dark);
   }
 }
 
@@ -186,6 +201,9 @@
   --accent-fg: #0f0f14;
   --accent-soft: color-mix(in srgb, var(--accent) 20%, transparent);
   --accent-hover: color-mix(in srgb, var(--accent) 88%, #fff);
+  --app-contract-bg: var(--accent-dark);
+  --app-contract-fg: #0f0f14;
+  --app-contract-ring: var(--accent-dark);
 }
 
 /* ---------------------------------------------------------------------------

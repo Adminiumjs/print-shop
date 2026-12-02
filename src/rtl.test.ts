@@ -25,6 +25,7 @@
  * property; an entry that matches nothing fails too, so the list stays true.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -73,7 +74,8 @@ function stylesheets(sides: readonly Side[] = SIDES): { sheets: string[]; missin
   const found = new Set<string>([...sides, SHARED].flatMap((dir) => walk(join(SRC, dir)).filter((f) => f.endsWith(".css"))));
   const missing: string[] = [];
   for (const file of codeOf(sides)) {
-    for (const [, spec] of readFileSync(file, "utf8").matchAll(/import\s+["']([^"']+\.css)["']/g)) found.add(resolve(dirname(file), spec!));
+    // A package's sheet (the skin kit's contract button) by the package's own exports; the app's by its path.
+    for (const [, spec] of readFileSync(file, "utf8").matchAll(/import\s+["']([^"']+\.css)["']/g)) found.add(spec!.startsWith(".") ? resolve(dirname(file), spec!) : createRequire(file).resolve(spec!));
   }
   const queue = [...found];
   while (queue.length > 0) {
