@@ -75,7 +75,6 @@ const MONEY_FIELDS: Field[] = [
   money("goods_total"),
   money("subtotal"),
   number("tax_rate"),
-  number("vat_in_prices"),
   money("tax"),
   money("total"),
 ];

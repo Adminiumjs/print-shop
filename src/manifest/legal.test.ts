@@ -144,6 +144,20 @@ describe("prices with VAT", () => {
     expect(evaluateFormula(formulaOf("orders", "tax"), { subtotal: "59.95", tax_rate: "19", vat_in_prices: 1 }, 2)).toBe("9.57");
   });
 
+  it("prints one money table in an e-mail whatever the order holds, an empty answer read as tax on top", () => {
+    const marks = (row: Record<string, unknown>) => ["money_net", "money_net_to_quote", "money_vat", "money_vat_to_quote"].filter((c) => evaluateFormula(formulaOf("orders", c), row, 0) !== null);
+    expect(marks({ vat_in_prices: 0, delivery_to_quote: 0 })).toEqual(["money_net"]);
+    expect(marks({ vat_in_prices: null, delivery_to_quote: null })).toEqual(["money_net"]);
+    expect(marks({ vat_in_prices: 0, delivery_to_quote: 1 })).toEqual(["money_net_to_quote"]);
+    expect(marks({ vat_in_prices: 1, delivery_to_quote: 0 })).toEqual(["money_vat"]);
+    expect(marks({ vat_in_prices: 1, delivery_to_quote: 1 })).toEqual(["money_vat_to_quote"]);
+  });
+
+  it("an invoice prints the amount before tax above its tax, so the three add up", () => {
+    expect(evaluateFormula(formulaOf("orders", "net_subtotal"), { subtotal: "119.00", tax: "19.00", vat_in_prices: 1 }, 2)).toBe("100.00");
+    expect(evaluateFormula(formulaOf("orders", "net_subtotal"), { subtotal: "100.00", tax: "20.00", vat_in_prices: 0 }, 2)).toBe("100.00");
+  });
+
   it("the delivery quote's total follows the same rule", () => {
     const row = { goods_total: "100.00", delivery_quote: "19.00", tax_rate: "19", vat_in_prices: 1 };
     const tax = evaluateFormula(formulaOf("orders", "quote_tax"), row, 2);

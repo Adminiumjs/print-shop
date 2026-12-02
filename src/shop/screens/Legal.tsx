@@ -30,7 +30,7 @@ import type { Tag } from "../../manifest/labels.ts";
 import { afterDoor, pageLanguage } from "../after.ts";
 import { freshClientKey } from "../door.ts";
 import { isShopError, type Row, type Works } from "../port.ts";
-import { goView, useShop, type ShopView } from "../store.ts";
+import { goView, useShop, worksOf, type ShopView } from "../store.ts";
 import { rich } from "../parts.tsx";
 
 const Mono = ({ children }: { children: ReactNode }) => <span className="mp-mono">{children}</span>;
@@ -81,7 +81,7 @@ function TextPage({ id, title, text, tools, children }: { id: string; title: Mes
   );
 }
 
-const useStudio = (): Works | null => useShop((s) => s.catalogue?.works ?? null);
+const useStudio = (): Works | null => useShop((s) => worksOf(s));
 
 export function LegalNoticeScreen() {
   const { t } = useI18n();
@@ -271,7 +271,11 @@ export function WithdrawScreen() {
 
   const confirm = async () => {
     const door = afterDoor();
-    if (door === null || busy) return;
+    if (busy) return;
+    if (door === null) {
+      setRefusal("failed");
+      return;
+    }
     key.current ??= freshClientKey();
     setBusy(true);
     setRefusal(null);

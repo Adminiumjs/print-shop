@@ -20,8 +20,9 @@ and the app writes none of them.
    the tax rate you charge today (shown on each row before anything changes),
    so what a customer pays stays the same, and from then on each price is the
    final price with the VAT inside it. Until you choose, nothing changes: tax
-   is still added on top. A works set up from 0.2.8 in the EU starts with
-   prices that include VAT.
+   is still added on top. If a conversion stops half way, Today finishes it
+   without converting a price twice. A works set up from 0.2.8 in the EU starts
+   with prices that include VAT, and Today asks it once to confirm.
 3. **Fill in your legal texts** in Print Shop › Settings: the legal notice,
    terms of sale, privacy and withdrawal information. Today warns while one
    the shop needs is empty.
@@ -54,7 +55,11 @@ and the app writes none of them.
 - **Prices with VAT.** While your prices include VAT, the shop, the quote panel,
   the basket and the e-mails show the total and the VAT inside it ("incl. VAT
   (19%)"), never tax added on top, and the product list says "Prices incl. VAT,
-  plus delivery". Every order keeps the maths it was placed with.
+  plus delivery". The invoice prints the amount before tax, the tax and the
+  total. Every order keeps the maths it was placed with.
+- **The legal pages open on a closed shop too.** Where a customer surface is
+  for invited customers only or switched off, the legal notice, terms,
+  privacy, withdrawal information and "Cancel a contract" still open.
 
 ## 0.2.5 (11 November 2026)
 

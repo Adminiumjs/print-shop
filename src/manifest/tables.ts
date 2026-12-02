@@ -406,6 +406,8 @@ const GOODS = { if: [{ lt: [{ coalesce: ["priced_lines", 0] }, { coalesce: ["ite
 const SUBTOTAL = { add: ["goods_total", { coalesce: ["delivery", 0] }] };
 /** Whether the order's prices include VAT: as the settings said when it was made (`vat_in_prices`). */
 const INCLUDED = { eq: ["vat_in_prices", 1] };
+/** Its delivery is over every band, for the works to price by hand. */
+const TO_QUOTE = { eq: ["delivery_to_quote", 1] };
 /**
  * The tax on an amount, rounded to the penny: with prices that include VAT, the VAT inside it (amount × rate ÷ (100 +
  * rate)); otherwise the settings' rate added on top (amount × rate ÷ 100), as every order before 0.2.8 was priced.
@@ -711,10 +713,14 @@ function basketMoney(lines: string, via: string, delivery: Record<string, unknow
     money("total", "Total", { formula: TOTAL }),
     // The e-mails' marks on how its money is shown, each empty unless it holds: tax on top or VAT inside its prices,
     // with its delivery priced or still to quote by the works.
-    figure("money_net", "int", "Shown with tax on top", { formula: mark({ and: [{ neq: ["vat_in_prices", 1] }, { neq: ["delivery_to_quote", 1] }] }) }),
-    figure("money_net_to_quote", "int", "Shown with tax on top, delivery to quote", { formula: mark({ and: [{ neq: ["vat_in_prices", 1] }, { eq: ["delivery_to_quote", 1] }] }) }),
-    figure("money_vat", "int", "Shown with VAT inside", { formula: mark({ and: [INCLUDED, { neq: ["delivery_to_quote", 1] }] }) }),
-    figure("money_vat_to_quote", "int", "Shown with VAT inside, delivery to quote", { formula: mark({ and: [INCLUDED, { eq: ["delivery_to_quote", 1] }] }) }),
+    // Each reads `eq` only, so an empty `vat_in_prices` or `delivery_to_quote` reads as tax on top and a priced delivery,
+    // as the tax does: one table always prints.
+    figure("money_net", "int", "Shown with tax on top", { formula: { if: [INCLUDED, NONE, { if: [TO_QUOTE, NONE, 1] }] } }),
+    figure("money_net_to_quote", "int", "Shown with tax on top, delivery to quote", { formula: { if: [INCLUDED, NONE, { if: [TO_QUOTE, 1, NONE] }] } }),
+    figure("money_vat", "int", "Shown with VAT inside", { formula: { if: [INCLUDED, { if: [TO_QUOTE, NONE, 1] }, NONE] } }),
+    figure("money_vat_to_quote", "int", "Shown with VAT inside, delivery to quote", { formula: { if: [INCLUDED, { if: [TO_QUOTE, 1, NONE] }, NONE] } }),
+    // What an invoice prints above its tax: the amount before tax, whether the prices include VAT or not.
+    money("net_subtotal", "Subtotal before tax", { formula: { if: [INCLUDED, { sub: ["subtotal", { coalesce: ["tax", 0] }] }, "subtotal"] } }),
   ];
 }
 

@@ -116,15 +116,19 @@ function PageLink({ view, label }: { view: ShopView; label: MessageKey }) {
   );
 }
 
-/** "By ordering you accept our terms…": the pages the contract button accepts, the withdrawal information while EU is on. */
-export function AcceptLine() {
+/**
+ * "By ordering you accept our terms…": the pages the contract button accepts, the withdrawal information while EU is
+ * on; "By accepting the quote…" above the delivery quote's button.
+ */
+export function AcceptLine({ quote = false }: { quote?: boolean }) {
   const { t } = useI18n();
   const euOn = useShop((s) => s.catalogue?.works.euOn === true);
+  const links = { terms: <PageLink view="terms" label="legal.co.terms" />, privacy: <PageLink view="privacy" label="legal.co.privacy" /> };
   return (
     <p className="lg-accept">
       {euOn
-        ? rich(t, "legal.co.acceptEu", { terms: <PageLink view="terms" label="legal.co.terms" />, privacy: <PageLink view="privacy" label="legal.co.privacy" />, withdrawal: <PageLink view="withdrawalInfo" label="legal.co.withdrawal" /> })
-        : rich(t, "legal.co.accept", { terms: <PageLink view="terms" label="legal.co.terms" />, privacy: <PageLink view="privacy" label="legal.co.privacy" /> })}
+        ? rich(t, quote ? "legal.dq.acceptEu" : "legal.co.acceptEu", { ...links, withdrawal: <PageLink view="withdrawalInfo" label="legal.co.withdrawal" /> })
+        : rich(t, quote ? "legal.dq.accept" : "legal.co.accept", links)}
     </p>
   );
 }

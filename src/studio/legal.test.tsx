@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import { fixture } from "./testing/fixture.ts";
 import { FakeDoor } from "./testing/fakeDoor.ts";
 import { button, click, freshPage, mount, sweep, text, toasts } from "./testing/render.tsx";
-import { planOf, stepOf, vatAsks, withVat } from "./screens/Legal.tsx";
+import { planOf, stepOf, vatAsk, vatAsks, withVat } from "./screens/Legal.tsx";
 import type { WorksData } from "./door.ts";
 
 freshPage();
@@ -44,7 +44,11 @@ describe("the conversion's arithmetic", () => {
   });
 
   it("asks while the shop sells in the EU with tax on top and the owner has not said; not once they have", () => {
-    expect(vatAsks(inTheEu().settings)).toBe(true);
+    expect(vatAsk(inTheEu().settings)).toBe("before");
+    // Set up from 0.2.8: asked once, EU or not, so its default never flips unseen with the country.
+    expect(vatAsk(inTheEu({ set_up_at: "2026-12-02T10:00:00Z", vat_in_prices: 1 }).settings)).toBe("since");
+    expect(vatAsk(inTheEu({ set_up_at: "2026-12-02T10:00:00Z", eu_on: null }).settings)).toBe("since");
+    expect(vatAsk(inTheEu({ set_up_at: "2026-12-02T10:00:00Z", tax_mode: "included" }).settings)).toBeNull();
     expect(vatAsks(inTheEu({ tax_mode: "added" }).settings)).toBe(false);
     expect(vatAsks(inTheEu({ vat_in_prices: 1 }).settings)).toBe(false);
     expect(vatAsks(inTheEu({ eu_on: null }).settings)).toBe(false);
@@ -78,9 +82,11 @@ describe("prices with VAT on Today", () => {
     await sweep("today · the conversion's preview");
     expect(door.of("saveRate")).toEqual([]);
     await click(button("Convert the prices"));
+    // The plan and the answer in one write first (no customer pays tax on top of a converted price), the plan let go last.
     const settings = door.of("updateSettings");
-    expect(settings[0]!["values"]).toEqual({ vat_convert: expect.arrayContaining([{ key: "materials:1:rate", from: "0.42", to: "0.50" }]) });
-    expect(settings.at(-1)).toEqual({ id: 1, values: { tax_mode: "included", vat_convert: null } });
+    expect(settings).toHaveLength(2);
+    expect(settings[0]!["values"]).toEqual({ tax_mode: "included", vat_convert: expect.arrayContaining([{ key: "materials:1:rate", from: "0.42", to: "0.50" }]) });
+    expect(settings[1]).toEqual({ id: 1, values: { vat_convert: null } });
     expect(door.of("saveRate")).toEqual(expect.arrayContaining([{ table: "materials", id: 1, values: { rate: 0.5 } }, { table: "options", id: 90, values: { price: 5.95 } }, { table: "settings", id: 1, values: { setup: 21.42 } }]));
     expect(door.of("saveCountryPrice")).toEqual([{ country: "FR", amount: "28.56" }]);
     expect(toasts()).toContain("Prices converted: they now include VAT.");
@@ -92,7 +98,7 @@ describe("prices with VAT on Today", () => {
       { key: "materials:2:rate", from: "0.14", to: "0.17" },
       { key: "settings:1:setup", from: "18.00", to: "21.42" },
     ];
-    const data = inTheEu({ vat_convert: plan, setup: "20.00" });
+    const data = inTheEu({ vat_convert: plan, tax_mode: "included", vat_in_prices: 1, setup: "20.00" });
     data.materials[0] = { ...data.materials[0]!, rate: "0.50" };
     const door = new FakeDoor({ data });
     expect(planOf(data.settings)).toEqual(plan);
@@ -103,7 +109,7 @@ describe("prices with VAT on Today", () => {
     expect(steps).toEqual({ "materials:1:rate": "done", "materials:2:rate": "convert", "settings:1:setup": "changed" });
     await click(document.querySelector<HTMLButtonElement>(".lg-wk-dialog .wk-btn--primary"));
     expect(door.of("saveRate")).toEqual([{ table: "materials", id: 2, values: { rate: 0.17 } }]);
-    expect(door.of("updateSettings")).toEqual([{ id: 1, values: { tax_mode: "included", vat_convert: null } }]);
+    expect(door.of("updateSettings")).toEqual([{ id: 1, values: { vat_convert: null } }]);
   });
 
   it("is the owner's: prepress, the press and the counter see no VAT card, no warning and no cancellation", async () => {
@@ -115,6 +121,19 @@ describe("prices with VAT on Today", () => {
       expect(document.querySelector("[data-legal-gap]"), role).toBeNull();
       expect(text(), role).not.toContain("Cancellations to check");
     }
+  });
+});
+
+describe("a works set up from 0.2.8", () => {
+  it("is asked once how its rate card is typed, and its answer is kept", async () => {
+    const door = new FakeDoor({ data: inTheEu({ set_up_at: "2026-12-02T10:00:00Z", vat_in_prices: 1 }) });
+    await mount(door);
+    expect(text()).toContain("Do your prices include VAT?");
+    expect(button("Convert my prices")).toBeUndefined();
+    await sweep("today · asked once");
+    await click(button("Tax is added on top"));
+    expect(door.of("updateSettings")).toEqual([{ id: 1, values: { tax_mode: "added" } }]);
+    expect(toasts()).toContain("Saved: tax is added on top of your prices.");
   });
 });
 

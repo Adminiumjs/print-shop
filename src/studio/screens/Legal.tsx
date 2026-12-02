@@ -210,13 +210,20 @@ export function planOf(settings: Row | null): PricePlan[] | null {
   return plan.length === 0 ? null : plan;
 }
 
-/** Whether Today asks about VAT: EU on, tax added on top and the owner has not said, or a conversion stopped half way. */
-export function vatAsks(settings: Row | null): boolean {
-  if (settings === null) return false;
-  if (planOf(settings) !== null) return true;
-  const mode = text(settings["tax_mode"]);
-  return euOn(settings) && num(settings["vat_in_prices"]) !== 1 && mode === null;
+/**
+ * What Today asks about VAT, if anything: a conversion stopped half way ("resume"); a works from before 0.2.8 selling
+ * in the EU with tax added on top that has not said ("before": say so, or convert); a works set up since that has not
+ * said ("since": its default follows the EU parts until it does, so it is asked once, never left to flip unseen).
+ */
+export type VatAsk = "resume" | "before" | "since" | null;
+export function vatAsk(settings: Row | null): VatAsk {
+  if (settings === null) return null;
+  if (planOf(settings) !== null) return "resume";
+  if (text(settings["tax_mode"]) !== null) return null;
+  if (text(settings["set_up_at"]) !== null) return "since";
+  return euOn(settings) && num(settings["vat_in_prices"]) !== 1 ? "before" : null;
 }
+export const vatAsks = (settings: Row | null): boolean => vatAsk(settings) !== null;
 
 /** What each line of a plan does on the way: convert it, leave it (converted already), or leave it (changed by hand since). */
 export type Step = "convert" | "done" | "changed";
@@ -237,18 +244,33 @@ async function writeLine(door: WorksDoor, line: PriceLine, to: string): Promise<
   else await door.saveRate(line.table, line.row!, { [line.column]: Number(to) });
 }
 
-/** A small dialog of Today's own: focus inside it, Escape and the scrim close it, focus back to what opened it. */
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** A small dialog of Today's own: focus starts and stays inside it, Escape and the scrim close it, focus goes back. */
 function Dialog({ labelledBy, describedBy, onClose, children }: { labelledBy: string; describedBy: string; onClose: () => void; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
-    box.current?.querySelector<HTMLElement>("button, select, input")?.focus();
+    box.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
     return () => before?.focus?.();
   }, []);
   const onKey = (event: KeyboardEvent) => {
     if (event.key === "Escape") {
       event.stopPropagation();
       onClose();
+      return;
+    }
+    if (event.key !== "Tab" || box.current === null) return;
+    const all = [...box.current.querySelectorAll<HTMLElement>(FOCUSABLE)];
+    if (all.length === 0) return;
+    const first = all[0]!;
+    const last = all[all.length - 1]!;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
     }
   };
   return (
@@ -288,10 +310,11 @@ function ConvertSheet({ onClose }: { onClose: () => void }) {
   const rows = plan.map((entry) => ({ entry, line: lines.find((l) => l.key === entry.key) ?? null, step: stepOf(entry, nowOf(entry, lines)) }));
   const convert = () =>
     void run(async (d) => {
-      // The plan first: a conversion stopped half way is finished from it, never converted twice.
-      if (kept === null) await d.updateSettings(settings!, { vat_convert: plan });
+      // The plan and the answer first, in one write: a conversion stopped half way is finished from the plan, never
+      // converted twice, and meanwhile no customer pays tax on top of a price that already holds it.
+      if (kept === null) await d.updateSettings(settings!, { vat_convert: plan, tax_mode: "included" });
       for (const { entry, line, step } of rows) if (step === "convert" && line !== null) await writeLine(d, line, entry.to);
-      await d.updateSettings(settings!, { tax_mode: "included", vat_convert: null });
+      await d.updateSettings(settings!, { vat_convert: null });
       onClose();
       return t("works.vat.toastDone");
     });
@@ -364,9 +387,40 @@ export function VatCard() {
   // The owner's: the settings and every table of the rate card.
   const may = door.who().can("settings", "update") && mayEditRates(door.who());
   const settings = data.settings;
-  if (!may || !vatAsks(settings)) return null;
-  const resuming = planOf(settings) !== null;
+  const ask = vatAsk(settings);
+  if (!may || ask === null) return null;
+  const resuming = ask === "resume";
   const rate = fmt.number(num(settings!["tax_rate"]) ?? 0, 2);
+  const say = (mode: "included" | "added") =>
+    void run(async (d) => {
+      await d.updateSettings(settings!, { tax_mode: mode });
+      return t(mode === "included" ? "works.vat.toastAlready" : "works.vat.toastAdded");
+    });
+  if (ask === "since") {
+    // Set up from 0.2.8: asked once how the rate card is typed, so its default never flips unseen with the country.
+    return (
+      <section className="lg-wk-card lg-wk-vat" aria-labelledby="lg-vat-h" data-legal="vat-card">
+        <div className="lg-wk-card-head">
+          <Percent size={16} aria-hidden="true" />
+          <h2 id="lg-vat-h" className="lg-wk-card-title">
+            {t("works.vat.askTitle")}
+          </h2>
+        </div>
+        <p className="lg-wk-muted lg-wk-sub">{t("works.vat.askBody")}</p>
+        <div className="lg-wk-choices">
+          <div className="lg-wk-choice">
+            <button type="button" className="wk-btn" disabled={busy} onClick={() => say("included")}>
+              <Check size={14} aria-hidden="true" />
+              {t("works.vat.already")}
+            </button>
+            <button type="button" className="wk-btn" disabled={busy} onClick={() => say("added")}>
+              {t("works.vat.added")}
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="lg-wk-card lg-wk-vat" aria-labelledby="lg-vat-h" data-legal="vat-card">
       <div className="lg-wk-card-head">
@@ -379,17 +433,7 @@ export function VatCard() {
       <div className="lg-wk-choices">
         {!resuming && (
           <div className="lg-wk-choice">
-            <button
-              type="button"
-              className="wk-btn"
-              disabled={busy}
-              onClick={() =>
-                void run(async (d) => {
-                  await d.updateSettings(settings!, { tax_mode: "included" });
-                  return t("works.vat.toastAlready");
-                })
-              }
-            >
+            <button type="button" className="wk-btn" disabled={busy} onClick={() => say("included")}>
               <Check size={14} aria-hidden="true" />
               {t("works.vat.already")}
             </button>

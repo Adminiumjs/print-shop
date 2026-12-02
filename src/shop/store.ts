@@ -26,7 +26,7 @@ import { firstChoice, jobValues, optionById, optionsOf, settle, sidesOf, sizePro
 import { freshClientKey } from "./door.ts";
 import { loadOffer } from "./pay.ts";
 import type { Elsewhere } from "./route.ts";
-import { isShopError, type ArtworkValues, type Catalogue, type DeliveryCountry, type Figures, type Id, type JobNode, type OrderBody, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPort, type StoredChecks, type Uploaded } from "./port.ts";
+import { isShopError, type ArtworkValues, type Catalogue, type DeliveryCountry, type Figures, type Id, type JobNode, type OrderBody, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPort, type StoredChecks, type Uploaded, type Works } from "./port.ts";
 
 export type ShopView = "products" | "product" | "design" | "blank" | "artwork" | "basket" | "confirmed" | "missing" | Elsewhere;
 
@@ -125,6 +125,8 @@ export interface ShopState {
   port: ShopPort | null;
   config: ShopConfig;
   catalogue: Catalogue | null;
+  /** The works' settings alone, read where the catalogue could not be: the legal band and its pages stay open. */
+  legal: Works | null;
   loading: "loading" | "ok" | "failed";
   view: ShopView;
   productCode: string | null;
@@ -202,6 +204,7 @@ function initial(): Omit<ShopState, "port"> {
   return {
     config: { timezone: "UTC", currency: null },
     catalogue: null,
+    legal: null,
     loading: "loading",
     view: "products",
     productCode: null,
@@ -293,8 +296,18 @@ export async function loadShop(): Promise<void> {
     requoteBasket();
   } catch {
     set({ loading: "failed" });
+    // A surface closed to this visitor still serves the legal texts (Adminium 0.3.83): the band and its pages open.
+    try {
+      const legal = await port.works?.();
+      if (legal !== undefined) set({ legal });
+    } catch {
+      // nothing to show: the band links the pages, each says it is not written
+    }
   }
 }
+
+/** The works as the legal band and its pages read it: the catalogue's, or the settings alone where only they were read. */
+export const worksOf = (s: Pick<ShopState, "catalogue" | "legal">): Works | null => s.catalogue?.works ?? s.legal;
 
 // ── moving about ──────────────────────────────────────────────────────────
 

@@ -349,7 +349,7 @@
           ]
         },
         "subtotal": {
-          "column": "subtotal"
+          "column": "net_subtotal"
         },
         "tax": {
           "column": "tax"
@@ -5883,26 +5883,32 @@
               "formula": {
                 "if": [
                   {
-                    "and": [
-                      {
-                        "neq": [
-                          "vat_in_prices",
-                          1
-                        ]
-                      },
-                      {
-                        "neq": [
-                          "delivery_to_quote",
-                          1
-                        ]
-                      }
+                    "eq": [
+                      "vat_in_prices",
+                      1
                     ]
                   },
-                  1,
                   {
                     "div": [
                       0,
                       0
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "delivery_to_quote",
+                          1
+                        ]
+                      },
+                      {
+                        "div": [
+                          0,
+                          0
+                        ]
+                      },
+                      1
                     ]
                   }
                 ]
@@ -5927,26 +5933,32 @@
               "formula": {
                 "if": [
                   {
-                    "and": [
-                      {
-                        "neq": [
-                          "vat_in_prices",
-                          1
-                        ]
-                      },
+                    "eq": [
+                      "vat_in_prices",
+                      1
+                    ]
+                  },
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "if": [
                       {
                         "eq": [
                           "delivery_to_quote",
                           1
                         ]
+                      },
+                      1,
+                      {
+                        "div": [
+                          0,
+                          0
+                        ]
                       }
-                    ]
-                  },
-                  1,
-                  {
-                    "div": [
-                      0,
-                      0
                     ]
                   }
                 ]
@@ -5971,22 +5983,28 @@
               "formula": {
                 "if": [
                   {
-                    "and": [
+                    "eq": [
+                      "vat_in_prices",
+                      1
+                    ]
+                  },
+                  {
+                    "if": [
                       {
                         "eq": [
-                          "vat_in_prices",
+                          "delivery_to_quote",
                           1
                         ]
                       },
                       {
-                        "neq": [
-                          "delivery_to_quote",
-                          1
+                        "div": [
+                          0,
+                          0
                         ]
-                      }
+                      },
+                      1
                     ]
                   },
-                  1,
                   {
                     "div": [
                       0,
@@ -6015,28 +6033,74 @@
               "formula": {
                 "if": [
                   {
-                    "and": [
-                      {
-                        "eq": [
-                          "vat_in_prices",
-                          1
-                        ]
-                      },
+                    "eq": [
+                      "vat_in_prices",
+                      1
+                    ]
+                  },
+                  {
+                    "if": [
                       {
                         "eq": [
                           "delivery_to_quote",
                           1
                         ]
+                      },
+                      1,
+                      {
+                        "div": [
+                          0,
+                          0
+                        ]
                       }
                     ]
                   },
-                  1,
                   {
                     "div": [
                       0,
                       0
                     ]
                   }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "net_subtotal",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "label": {
+              "en-US": "Subtotal before tax",
+              "de-DE": "Zwischensumme ohne Steuer",
+              "fr-FR": "Sous-total HT",
+              "da-DK": "Subtotal ekskl. moms",
+              "cs-CZ": "Mezisoučet bez daně",
+              "ar-EG": "المجموع الفرعي قبل الضريبة",
+              "zh-CN": "税前小计",
+              "zh-TW": "稅前小計"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "vat_in_prices",
+                      1
+                    ]
+                  },
+                  {
+                    "sub": [
+                      "subtotal",
+                      {
+                        "coalesce": [
+                          "tax",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  "subtotal"
                 ]
               }
             }
@@ -14722,26 +14786,32 @@
               "formula": {
                 "if": [
                   {
-                    "and": [
-                      {
-                        "neq": [
-                          "vat_in_prices",
-                          1
-                        ]
-                      },
-                      {
-                        "neq": [
-                          "delivery_to_quote",
-                          1
-                        ]
-                      }
+                    "eq": [
+                      "vat_in_prices",
+                      1
                     ]
                   },
-                  1,
                   {
                     "div": [
                       0,
                       0
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "delivery_to_quote",
+                          1
+                        ]
+                      },
+                      {
+                        "div": [
+                          0,
+                          0
+                        ]
+                      },
+                      1
                     ]
                   }
                 ]
@@ -14766,26 +14836,32 @@
               "formula": {
                 "if": [
                   {
-                    "and": [
-                      {
-                        "neq": [
-                          "vat_in_prices",
-                          1
-                        ]
-                      },
+                    "eq": [
+                      "vat_in_prices",
+                      1
+                    ]
+                  },
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "if": [
                       {
                         "eq": [
                           "delivery_to_quote",
                           1
                         ]
+                      },
+                      1,
+                      {
+                        "div": [
+                          0,
+                          0
+                        ]
                       }
-                    ]
-                  },
-                  1,
-                  {
-                    "div": [
-                      0,
-                      0
                     ]
                   }
                 ]
@@ -14810,22 +14886,28 @@
               "formula": {
                 "if": [
                   {
-                    "and": [
+                    "eq": [
+                      "vat_in_prices",
+                      1
+                    ]
+                  },
+                  {
+                    "if": [
                       {
                         "eq": [
-                          "vat_in_prices",
+                          "delivery_to_quote",
                           1
                         ]
                       },
                       {
-                        "neq": [
-                          "delivery_to_quote",
-                          1
+                        "div": [
+                          0,
+                          0
                         ]
-                      }
+                      },
+                      1
                     ]
                   },
-                  1,
                   {
                     "div": [
                       0,
@@ -14854,28 +14936,74 @@
               "formula": {
                 "if": [
                   {
-                    "and": [
-                      {
-                        "eq": [
-                          "vat_in_prices",
-                          1
-                        ]
-                      },
+                    "eq": [
+                      "vat_in_prices",
+                      1
+                    ]
+                  },
+                  {
+                    "if": [
                       {
                         "eq": [
                           "delivery_to_quote",
                           1
                         ]
+                      },
+                      1,
+                      {
+                        "div": [
+                          0,
+                          0
+                        ]
                       }
                     ]
                   },
-                  1,
                   {
                     "div": [
                       0,
                       0
                     ]
                   }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "net_subtotal",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "label": {
+              "en-US": "Subtotal before tax",
+              "de-DE": "Zwischensumme ohne Steuer",
+              "fr-FR": "Sous-total HT",
+              "da-DK": "Subtotal ekskl. moms",
+              "cs-CZ": "Mezisoučet bez daně",
+              "ar-EG": "المجموع الفرعي قبل الضريبة",
+              "zh-CN": "税前小计",
+              "zh-TW": "稅前小計"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "vat_in_prices",
+                      1
+                    ]
+                  },
+                  {
+                    "sub": [
+                      "subtotal",
+                      {
+                        "coalesce": [
+                          "tax",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  "subtotal"
                 ]
               }
             }
@@ -20393,10 +20521,6 @@
                   "control": "number"
                 },
                 {
-                  "column": "vat_in_prices",
-                  "control": "number"
-                },
-                {
                   "column": "tax",
                   "control": "currency"
                 },
@@ -21154,10 +21278,6 @@
                 },
                 {
                   "column": "tax_rate",
-                  "control": "number"
-                },
-                {
-                  "column": "vat_in_prices",
                   "control": "number"
                 },
                 {
@@ -26540,7 +26660,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "This e-mail confirms your order. Keep it: it holds the order, our terms, the withdrawal information and the model form."
+                  "This e-mail confirms your order. Keep it: it holds the order, the withdrawal information and the model form."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -26815,7 +26935,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Diese E-Mail bestätigt Ihre Bestellung. Bewahren Sie sie auf: Sie enthält die Bestellung, unsere Geschäftsbedingungen, die Widerrufsbelehrung und das Muster-Widerrufsformular."
+                  "Diese E-Mail bestätigt Ihre Bestellung. Bewahren Sie sie auf: Sie enthält die Bestellung, die Widerrufsbelehrung und das Muster-Widerrufsformular."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -27090,7 +27210,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Cet e-mail confirme votre commande. Conservez-le : il contient la commande, nos conditions, les informations sur la rétractation et le formulaire type."
+                  "Cet e-mail confirme votre commande. Conservez-le : il contient la commande, les informations sur la rétractation et le formulaire type."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -27365,7 +27485,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Denne e-mail bekræfter din bestilling. Gem den: den indeholder bestillingen, vores betingelser, oplysningerne om fortrydelse og standardformularen."
+                  "Denne e-mail bekræfter din bestilling. Gem den: den indeholder bestillingen, oplysningerne om fortrydelse og standardformularen."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -27640,7 +27760,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Tento e-mail potvrzuje vaši objednávku. Uschovejte si ho: obsahuje objednávku, naše obchodní podmínky, poučení o odstoupení a vzorový formulář."
+                  "Tento e-mail potvrzuje vaši objednávku. Uschovejte si ho: obsahuje objednávku, poučení o odstoupení a vzorový formulář."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -27915,7 +28035,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "تؤكد هذه الرسالة طلبك. احتفظ بها: فهي تتضمن الطلب وشروطنا ومعلومات الانسحاب والنموذج الخاص به."
+                  "تؤكد هذه الرسالة طلبك. احتفظ بها: فهي تتضمن الطلب ومعلومات الانسحاب والنموذج الخاص به."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -28190,7 +28310,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "此邮件确认您的订单。请保存：其中包含订单、我们的条款、撤销须知及示范表格。"
+                  "此邮件确认您的订单。请保存：其中包含订单、撤销须知及示范表格。"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -28465,7 +28585,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "此郵件確認您的訂單。請保存：其中包含訂單、我們的條款、撤銷須知及示範表格。"
+                  "此郵件確認您的訂單。請保存：其中包含訂單、撤銷須知及示範表格。"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -37307,7 +37427,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "This e-mail confirms your order. Keep it: it holds the order, our terms, the withdrawal information and the model form."
+                  "This e-mail confirms your order. Keep it: it holds the order, the withdrawal information and the model form."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -37593,7 +37713,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Diese E-Mail bestätigt Ihre Bestellung. Bewahren Sie sie auf: Sie enthält die Bestellung, unsere Geschäftsbedingungen, die Widerrufsbelehrung und das Muster-Widerrufsformular."
+                  "Diese E-Mail bestätigt Ihre Bestellung. Bewahren Sie sie auf: Sie enthält die Bestellung, die Widerrufsbelehrung und das Muster-Widerrufsformular."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -37879,7 +37999,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Cet e-mail confirme votre commande. Conservez-le : il contient la commande, nos conditions, les informations sur la rétractation et le formulaire type."
+                  "Cet e-mail confirme votre commande. Conservez-le : il contient la commande, les informations sur la rétractation et le formulaire type."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -38165,7 +38285,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Denne e-mail bekræfter din bestilling. Gem den: den indeholder bestillingen, vores betingelser, oplysningerne om fortrydelse og standardformularen."
+                  "Denne e-mail bekræfter din bestilling. Gem den: den indeholder bestillingen, oplysningerne om fortrydelse og standardformularen."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -38451,7 +38571,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Tento e-mail potvrzuje vaši objednávku. Uschovejte si ho: obsahuje objednávku, naše obchodní podmínky, poučení o odstoupení a vzorový formulář."
+                  "Tento e-mail potvrzuje vaši objednávku. Uschovejte si ho: obsahuje objednávku, poučení o odstoupení a vzorový formulář."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -38737,7 +38857,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "تؤكد هذه الرسالة طلبك. احتفظ بها: فهي تتضمن الطلب وشروطنا ومعلومات الانسحاب والنموذج الخاص به."
+                  "تؤكد هذه الرسالة طلبك. احتفظ بها: فهي تتضمن الطلب ومعلومات الانسحاب والنموذج الخاص به."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -39023,7 +39143,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "此邮件确认您的订单。请保存：其中包含订单、我们的条款、撤销须知及示范表格。"
+                  "此邮件确认您的订单。请保存：其中包含订单、撤销须知及示范表格。"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -39309,7 +39429,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "此郵件確認您的訂單。請保存：其中包含訂單、我們的條款、撤銷須知及示範表格。"
+                  "此郵件確認您的訂單。請保存：其中包含訂單、撤銷須知及示範表格。"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -40562,7 +40682,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "This e-mail confirms your order. Keep it: it holds the order, our terms, the withdrawal information and the model form."
+                  "This e-mail confirms your order. Keep it: it holds the order, the withdrawal information and the model form."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -40805,7 +40925,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Diese E-Mail bestätigt Ihre Bestellung. Bewahren Sie sie auf: Sie enthält die Bestellung, unsere Geschäftsbedingungen, die Widerrufsbelehrung und das Muster-Widerrufsformular."
+                  "Diese E-Mail bestätigt Ihre Bestellung. Bewahren Sie sie auf: Sie enthält die Bestellung, die Widerrufsbelehrung und das Muster-Widerrufsformular."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -41048,7 +41168,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Cet e-mail confirme votre commande. Conservez-le : il contient la commande, nos conditions, les informations sur la rétractation et le formulaire type."
+                  "Cet e-mail confirme votre commande. Conservez-le : il contient la commande, les informations sur la rétractation et le formulaire type."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -41291,7 +41411,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Denne e-mail bekræfter din bestilling. Gem den: den indeholder bestillingen, vores betingelser, oplysningerne om fortrydelse og standardformularen."
+                  "Denne e-mail bekræfter din bestilling. Gem den: den indeholder bestillingen, oplysningerne om fortrydelse og standardformularen."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -41534,7 +41654,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Tento e-mail potvrzuje vaši objednávku. Uschovejte si ho: obsahuje objednávku, naše obchodní podmínky, poučení o odstoupení a vzorový formulář."
+                  "Tento e-mail potvrzuje vaši objednávku. Uschovejte si ho: obsahuje objednávku, poučení o odstoupení a vzorový formulář."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -41777,7 +41897,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "تؤكد هذه الرسالة طلبك. احتفظ بها: فهي تتضمن الطلب وشروطنا ومعلومات الانسحاب والنموذج الخاص به."
+                  "تؤكد هذه الرسالة طلبك. احتفظ بها: فهي تتضمن الطلب ومعلومات الانسحاب والنموذج الخاص به."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -42020,7 +42140,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "此邮件确认您的订单。请保存：其中包含订单、我们的条款、撤销须知及示范表格。"
+                  "此邮件确认您的订单。请保存：其中包含订单、撤销须知及示范表格。"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -42263,7 +42383,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "此郵件確認您的訂單。請保存：其中包含訂單、我們的條款、撤銷須知及示範表格。"
+                  "此郵件確認您的訂單。請保存：其中包含訂單、撤銷須知及示範表格。"
                 ],
                 "onlyWith": "practice.eu_on"
               }

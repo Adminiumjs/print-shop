@@ -552,13 +552,16 @@ function DeliveryQuote() {
       {/* Accepting adds to what is owed: a contract button (plan 84, W0). The total with the delivery stands above it in
           mono, then the pages it accepts; the button's words are the law's and never carry the amount. */}
       <div className="lg-before" data-legal="before-accept">
-        <p className="lg-total-above">
-          <span>{t("legal.dq.total")}</span>
-          <span className="lg-mono">{money(order["quote_total"], currency, locale)}</span>
-        </p>
+        {/* An install from before serves no `quote_total`: the line is left out rather than shown empty. */}
+        {order["quote_total"] !== undefined && order["quote_total"] !== null && (
+          <p className="lg-total-above">
+            <span>{t("legal.dq.total")}</span>
+            <span className="lg-mono">{money(order["quote_total"], currency, locale)}</span>
+          </p>
+        )}
         {Number(order["vat_in_prices"] ?? 0) === 1 && <p className="lg-vat-note">{t("legal.vat.inside", { rate: decimal(order["tax_rate"] ?? "0", locale) })}: <span className="mp-mono">{money(order["quote_tax"], currency, locale)}</span></p>}
         {euOn && <MadeToDesign />}
-        <AcceptLine />
+        <AcceptLine quote />
       </div>
       <div className="ma-row">
         <ContractButton words="legal.acceptButton" busy={answer.busy} disabled={answer.busy} onPress={() => void answerDelivery("accepted")} />

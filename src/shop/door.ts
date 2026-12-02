@@ -318,6 +318,10 @@ export class AdminiumShop implements ShopPort {
     });
   }
 
+  works(): Promise<Works> {
+    return answer(async () => works((await this.list(this.refs.settings))[0] ?? {}));
+  }
+
   quote(body: OrderBody): Promise<Figures> {
     return answer(async () => figuresOf(await this.client.quote<Row>(this.refs.placeOrder, { values: body.values, children: body.children as never })));
   }

@@ -16,7 +16,7 @@ import { FileX } from "lucide-react";
 import "./legal.css";
 
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
-import { goView, useShop, type ShopView } from "./store.ts";
+import { goView, useShop, worksOf, type ShopView } from "./store.ts";
 
 /** The band's links, in order; `eu` ones only while the shop's EU parts are on. */
 const LINKS: { view: ShopView; label: MessageKey; eu?: true }[] = [
@@ -28,7 +28,7 @@ const LINKS: { view: ShopView; label: MessageKey; eu?: true }[] = [
 
 export function LegalBand() {
   const { t } = useI18n();
-  const euOn = useShop((s) => s.catalogue?.works.euOn === true);
+  const euOn = useShop((s) => worksOf(s)?.euOn === true);
   const here = useShop((s) => s.view);
   return (
     <nav className="lg-band" data-kit-band="" data-noprint="" aria-label={t("legal.band.label")}>

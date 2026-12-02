@@ -43,6 +43,9 @@ const NAV: [ShopView, MessageKey][] = [
 
 const THEME_SLOT = "print-shop-theme";
 
+/** The screens that open whatever else the shop could read: the legal band's pages and "Cancel a contract". */
+const LEGAL_VIEWS: ReadonlySet<ShopView> = new Set(["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw"]);
+
 function initialTheme(): "light" | "dark" {
   try {
     const kept = localStorage.getItem(THEME_SLOT);
@@ -274,7 +277,8 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
       </header>
 
       <main className="mp-main">
-        <div className="mp-page">{loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} />}</div>
+        {/* The legal pages and "Cancel a contract" open even where the catalogue could not be read (a closed surface). */}
+        <div className="mp-page">{loading === "loading" ? <Loading /> : loading === "failed" && !LEGAL_VIEWS.has(view) ? <Failed /> : <Screen view={view} />}</div>
       </main>
 
       <footer className="mp-footer">

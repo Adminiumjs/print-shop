@@ -149,9 +149,11 @@ describe.skipIf(why !== null)(`Print 0.2.7 updated to this checkout, its prices 
 
         const after = (await rows("orders")).find((o) => String(o["id"]) === String(placed["id"]))!;
         for (const column of ["goods_total", "delivery", "subtotal", "tax", "total", "due"]) expect(money(after[column]), column).toBe(money(before[column]));
-        expect(Number(after["vat_in_prices"])).toBe(0);
+        // Written, not left empty: the literal default the update writes into every row that was there.
+        expect(String(after["vat_in_prices"])).toBe("0");
+        expect(after["money_net"] === null || after["money_net"] === undefined ? null : String(after["money_net"])).toBe("1");
         const settings = (await rows("settings"))[0]!;
-        expect([settings["set_up_at"] ?? null, settings["tax_mode"] ?? null, Number(settings["vat_in_prices"]), Number(settings["eu_on"])]).toEqual([null, null, 0, 1]);
+        expect([settings["set_up_at"] ?? null, settings["tax_mode"] ?? null, String(settings["vat_in_prices"]), String(settings["eu_on"])]).toEqual([null, null, "0", "1"]);
       });
 
       it("prices the same basket at the same price: tax still on top, while the EU parts now show", async () => {
@@ -160,7 +162,7 @@ describe.skipIf(why !== null)(`Print 0.2.7 updated to this checkout, its prices 
         expect(catalogue.works).toMatchObject({ euOn: true, vatIncluded: false });
         const now = (await shop.quote(basket(catalogue))).order;
         for (const column of ["goods_total", "delivery", "subtotal", "tax", "total"]) expect(money(now[column]), column).toBe(money(quotedBefore[column]));
-        expect(Number(now["vat_in_prices"])).toBe(0);
+        expect(String(now["vat_in_prices"])).toBe("0");
       });
 
       it("takes 'Cancel a contract' on the updated install", async () => {

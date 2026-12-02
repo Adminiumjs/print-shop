@@ -162,6 +162,21 @@ describe("the legal band", () => {
   });
 });
 
+describe("a surface closed to this visitor", () => {
+  it("still opens the legal pages and 'Cancel a contract' from the settings alone, when the catalogue cannot be read", async () => {
+    port = fakePort(works(EU));
+    port.catalogue = () => Promise.reject(new Error("closed to this visitor"));
+    port.works = async () => works(EU).works;
+    resetShop(port);
+    window.history.replaceState(null, "", "/legal-notice");
+    await mount();
+    expect([...document.querySelectorAll(".lg-text p")].map((p) => p.textContent)).toEqual(["Marlow Press GmbH", "Hauptstraße 1, Berlin"]);
+    expect(document.querySelector("[data-band-cancel]")).not.toBeNull();
+    await go("withdraw");
+    expect(text()).toContain("Step 1 of 2");
+  });
+});
+
 describe("'Cancel a contract'", () => {
   beforeEach(() => {
     port = fakePort(works(EU));

@@ -317,6 +317,11 @@ export interface ShopPort {
   after(): AfterPort;
   /** The app's own settings, as Adminium serves them (its working days, its cut-off). */
   settings(): Readonly<Record<string, unknown>>;
+  /**
+   * The works' settings row alone: what the legal band and its pages read where the catalogue cannot be (a customer
+   * surface closed to this visitor keeps the legal texts open, Adminium 0.3.83). Absent from a door that cannot say.
+   */
+  works?(): Promise<Works>;
 }
 
 /** A refusal is a thrown `ShopError`; anything else is a failure to reach Adminium. */

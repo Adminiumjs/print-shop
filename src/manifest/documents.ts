@@ -30,7 +30,8 @@ export const DOCUMENTS = [
           },
         ],
       },
-      subtotal: { column: "subtotal" },
+      // Before tax, whether the order's prices include VAT or not: the tax and the total under it add up.
+      subtotal: { column: "net_subtotal" },
       tax: { column: "tax" },
       total: { column: "total" },
       reference: { column: "number" },

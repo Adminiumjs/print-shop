@@ -151,6 +151,12 @@ const en = {
   "works.vat.toastAlready": "Saved: your prices include VAT.",
   "works.vat.toastDone": "Prices converted: they now include VAT.",
   "works.prices.ledeVat": "The rate card the quote panel works from, every price with VAT included.",
+  "works.vat.askTitle": "Do your prices include VAT?",
+  "works.vat.askBody": "Say once how your rate card is typed: the price you type is final with the VAT inside it, or tax is added on top at checkout. Orders still go through.",
+  "works.vat.added": "Tax is added on top",
+  "works.vat.toastAdded": "Saved: tax is added on top of your prices.",
+  "legal.dq.accept": "By accepting the quote you accept our {terms}. How we use your details is in {privacy}.",
+  "legal.dq.acceptEu": "By accepting the quote you accept our {terms}. How we use your details is in {privacy}, and the withdrawal information is in {withdrawal}.",
 };
 
 const de: Record<keyof typeof en, string> = {
@@ -208,7 +214,7 @@ const de: Record<keyof typeof en, string> = {
   "legal.co.delivery": "Versand",
   "legal.co.total": "Gesamt",
   "legal.co.accept": "Mit Ihrer Bestellung stimmen Sie unseren {terms} zu. Wie wir Ihre Daten verwenden, steht im {privacy}.",
-  "legal.co.acceptEu": "Mit Ihrer Bestellung stimmen Sie unseren {terms} zu. Wie wir Ihre Daten verwenden, steht im {privacy}, und die Widerrufsbelehrung in der {withdrawal}.",
+  "legal.co.acceptEu": "Mit Ihrer Bestellung stimmen Sie unseren {terms} zu. Wie wir Ihre Daten verwenden, steht im {privacy}. Lesen Sie auch die {withdrawal}.",
   "legal.co.terms": "Allgemeinen Geschäftsbedingungen",
   "legal.co.privacy": "Datenschutzhinweis",
   "legal.co.withdrawal": "Widerrufsbelehrung",
@@ -280,6 +286,12 @@ const de: Record<keyof typeof en, string> = {
   "works.vat.toastAlready": "Gespeichert: Ihre Preise enthalten die MwSt.",
   "works.vat.toastDone": "Preise umgerechnet: Sie enthalten jetzt die MwSt.",
   "works.prices.ledeVat": "Die Preisliste, mit der die Angebote rechnen, jeder Preis inklusive MwSt.",
+  "works.vat.askTitle": "Enthalten Ihre Preise die MwSt.?",
+  "works.vat.askBody": "Sagen Sie einmal, wie Ihre Preisliste eingegeben ist: Der eingegebene Preis ist der Endpreis mit enthaltener MwSt., oder die Steuer kommt bei der Bestellung dazu. Bestellungen gehen weiter durch.",
+  "works.vat.added": "Die Steuer kommt dazu",
+  "works.vat.toastAdded": "Gespeichert: Die Steuer kommt zu Ihren Preisen dazu.",
+  "legal.dq.accept": "Mit der Annahme des Angebots stimmen Sie unseren {terms} zu. Wie wir Ihre Daten verwenden, steht im {privacy}.",
+  "legal.dq.acceptEu": "Mit der Annahme des Angebots stimmen Sie unseren {terms} zu. Wie wir Ihre Daten verwenden, steht im {privacy}. Lesen Sie auch die {withdrawal}.",
 };
 
 const fr: Record<keyof typeof en, string> = {
@@ -409,15 +421,21 @@ const fr: Record<keyof typeof en, string> = {
   "works.vat.toastAlready": "Enregistré : vos prix sont TTC.",
   "works.vat.toastDone": "Prix convertis : ils sont désormais TTC.",
   "works.prices.ledeVat": "La liste de prix du panneau de devis, chaque prix TTC.",
+  "works.vat.askTitle": "Vos prix sont-ils TTC ?",
+  "works.vat.askBody": "Indiquez une fois comment votre liste de prix est saisie : le prix saisi est le prix final TTC, ou la taxe s’ajoute à la commande. Les commandes passent toujours.",
+  "works.vat.added": "La taxe s’ajoute",
+  "works.vat.toastAdded": "Enregistré : la taxe s’ajoute à vos prix.",
+  "legal.dq.accept": "En acceptant le devis, vous acceptez nos {terms}. L’usage de vos données est décrit dans {privacy}.",
+  "legal.dq.acceptEu": "En acceptant le devis, vous acceptez nos {terms}. L’usage de vos données est décrit dans {privacy}, et les informations sur la rétractation dans {withdrawal}.",
 };
 
 const da: Record<keyof typeof en, string> = {
   "legal.band.legalNotice": "Virksomhedsoplysninger",
-  "legal.band.withdrawal": "Fortrydelsesret",
+  "legal.band.withdrawal": "Oplysninger om fortrydelse",
   "legal.band.cancel": "Fortryd aftalen",
 
   "legal.page.legalNotice": "Virksomhedsoplysninger",
-  "legal.page.withdrawal": "Fortrydelsesret",
+  "legal.page.withdrawal": "Oplysninger om fortrydelse",
   "legal.notWritten": "Butikken har ikke skrevet denne side endnu.",
   "legal.print": "Udskriv siden",
   "legal.printForm": "Udskriv formularen",
@@ -466,10 +484,10 @@ const da: Record<keyof typeof en, string> = {
   "legal.co.delivery": "Levering",
   "legal.co.total": "I alt",
   "legal.co.accept": "Når du bestiller, accepterer du vores {terms}. Hvordan vi bruger dine oplysninger, står under {privacy}.",
-  "legal.co.acceptEu": "Når du bestiller, accepterer du vores {terms}. Hvordan vi bruger dine oplysninger, står under {privacy}, og oplysningerne om fortrydelse under {withdrawal}.",
+  "legal.co.acceptEu": "Når du bestiller, accepterer du vores {terms}. Hvordan vi bruger dine oplysninger, står under {privacy}. Læs også {withdrawal}.",
   "legal.co.terms": "salgsbetingelser",
   "legal.co.privacy": "Privatliv",
-  "legal.co.withdrawal": "Fortrydelsesret",
+  "legal.co.withdrawal": "Oplysninger om fortrydelse",
   "legal.orderButton": "Ordre med betalingsforpligtelse",
 
   "works.legal.cancelTitle": "Fortrydelser at tjekke",
@@ -538,6 +556,12 @@ const da: Record<keyof typeof en, string> = {
   "works.vat.toastAlready": "Gemt: Dine priser er inkl. moms.",
   "works.vat.toastDone": "Priserne er omregnet: De er nu inkl. moms.",
   "works.prices.ledeVat": "Prislisten, som tilbudspanelet regner ud fra, hver pris inkl. moms.",
+  "works.vat.askTitle": "Er dine priser inkl. moms?",
+  "works.vat.askBody": "Angiv én gang, hvordan din prisliste er indtastet: Den indtastede pris er slutprisen med momsen indregnet, eller momsen lægges oveni ved bestillingen. Bestillinger går stadig igennem.",
+  "works.vat.added": "Momsen lægges oveni",
+  "works.vat.toastAdded": "Gemt: Momsen lægges oven i dine priser.",
+  "legal.dq.accept": "Når du accepterer tilbuddet, accepterer du vores {terms}. Hvordan vi bruger dine oplysninger, står under {privacy}.",
+  "legal.dq.acceptEu": "Når du accepterer tilbuddet, accepterer du vores {terms}. Hvordan vi bruger dine oplysninger, står under {privacy}. Læs også {withdrawal}.",
 };
 
 const cs: Record<keyof typeof en, string> = {
@@ -667,6 +691,12 @@ const cs: Record<keyof typeof en, string> = {
   "works.vat.toastAlready": "Uloženo: vaše ceny obsahují DPH.",
   "works.vat.toastDone": "Ceny přepočítány: teď obsahují DPH.",
   "works.prices.ledeVat": "Ceník, ze kterého počítá panel nabídky, každá cena včetně DPH.",
+  "works.vat.askTitle": "Obsahují vaše ceny DPH?",
+  "works.vat.askBody": "Jednou nám řekněte, jak je váš ceník zadaný: zadaná cena je konečná a obsahuje DPH, nebo se daň připočítá při objednávce. Objednávky dál procházejí.",
+  "works.vat.added": "Daň se připočítává",
+  "works.vat.toastAdded": "Uloženo: daň se k vašim cenám připočítává.",
+  "legal.dq.accept": "Přijetím nabídky přijímáte naše {terms}. Jak nakládáme s vašimi údaji, najdete v části {privacy}.",
+  "legal.dq.acceptEu": "Přijetím nabídky přijímáte naše {terms}. Jak nakládáme s vašimi údaji, najdete v části {privacy} a poučení o odstoupení v části {withdrawal}.",
 };
 
 const ar: Record<keyof typeof en, string> = {
@@ -796,6 +826,12 @@ const ar: Record<keyof typeof en, string> = {
   "works.vat.toastAlready": "تم الحفظ: أسعارك شاملة الضريبة.",
   "works.vat.toastDone": "تم تحويل الأسعار: أصبحت شاملة الضريبة.",
   "works.prices.ledeVat": "قائمة الأسعار التي تحسب منها لوحة العروض، وكل سعر شامل الضريبة.",
+  "works.vat.askTitle": "هل تشمل أسعارك ضريبة القيمة المضافة؟",
+  "works.vat.askBody": "حدّد مرة واحدة كيف أُدخلت قائمة أسعارك: السعر المُدخل هو السعر النهائي وتشمله الضريبة، أو تُضاف الضريبة عند الطلب. الطلبات ما زالت تمر.",
+  "works.vat.added": "تُضاف الضريبة",
+  "works.vat.toastAdded": "تم الحفظ: تُضاف الضريبة إلى أسعارك.",
+  "legal.dq.accept": "بقبول العرض توافق على {terms}. وطريقة استخدامنا لبياناتك في {privacy}.",
+  "legal.dq.acceptEu": "بقبول العرض توافق على {terms}. وطريقة استخدامنا لبياناتك في {privacy}، ومعلومات الانسحاب في {withdrawal}.",
 };
 
 const zhCN: Record<keyof typeof en, string> = {
@@ -853,7 +889,7 @@ const zhCN: Record<keyof typeof en, string> = {
   "legal.co.delivery": "配送",
   "legal.co.total": "合计",
   "legal.co.accept": "下单即表示您接受我们的{terms}。我们如何使用您的信息，请见{privacy}。",
-  "legal.co.acceptEu": "下单即表示您接受我们的{terms}。我们如何使用您的信息，请见{privacy}；撤销须知请见{withdrawal}。",
+  "legal.co.acceptEu": "下单即表示您接受我们的{terms}。我们如何使用您的信息，请见{privacy}；另请阅读{withdrawal}。",
   "legal.co.terms": "销售条款",
   "legal.co.privacy": "隐私",
   "legal.co.withdrawal": "撤销须知",
@@ -925,6 +961,12 @@ const zhCN: Record<keyof typeof en, string> = {
   "works.vat.toastAlready": "已保存：您的价格含增值税。",
   "works.vat.toastDone": "价格已换算：现已含增值税。",
   "works.prices.ledeVat": "报价面板所用的价目表，每个价格均含增值税。",
+  "works.vat.askTitle": "您的价格含增值税吗？",
+  "works.vat.askBody": "请一次性说明您的价目表是如何填写的：填写的价格即含增值税的最终价格，或在下单时另加税费。订单照常进行。",
+  "works.vat.added": "税费另加",
+  "works.vat.toastAdded": "已保存：您的价格另加税费。",
+  "legal.dq.accept": "接受报价即表示您接受我们的{terms}。我们如何使用您的信息，请见{privacy}。",
+  "legal.dq.acceptEu": "接受报价即表示您接受我们的{terms}。我们如何使用您的信息，请见{privacy}；另请阅读{withdrawal}。",
 };
 
 const zhTW: Record<keyof typeof en, string> = {
@@ -982,7 +1024,7 @@ const zhTW: Record<keyof typeof en, string> = {
   "legal.co.delivery": "配送",
   "legal.co.total": "合計",
   "legal.co.accept": "下單即表示您接受我們的{terms}。我們如何使用您的資料，請見{privacy}。",
-  "legal.co.acceptEu": "下單即表示您接受我們的{terms}。我們如何使用您的資料，請見{privacy}；撤銷須知請見{withdrawal}。",
+  "legal.co.acceptEu": "下單即表示您接受我們的{terms}。我們如何使用您的資料，請見{privacy}；另請閱讀{withdrawal}。",
   "legal.co.terms": "銷售條款",
   "legal.co.privacy": "隱私",
   "legal.co.withdrawal": "撤銷須知",
@@ -1054,6 +1096,12 @@ const zhTW: Record<keyof typeof en, string> = {
   "works.vat.toastAlready": "已儲存：您的價格含增值稅。",
   "works.vat.toastDone": "價格已換算：現已含增值稅。",
   "works.prices.ledeVat": "報價面板所用的價目表，每個價格均含增值稅。",
+  "works.vat.askTitle": "您的價格含增值稅嗎？",
+  "works.vat.askBody": "請一次說明您的價目表是如何填寫的：填寫的價格即含增值稅的最終價格，或在下單時另加稅費。訂單照常進行。",
+  "works.vat.added": "稅費另加",
+  "works.vat.toastAdded": "已儲存：您的價格另加稅費。",
+  "legal.dq.accept": "接受報價即表示您接受我們的{terms}。我們如何使用您的資料，請見{privacy}。",
+  "legal.dq.acceptEu": "接受報價即表示您接受我們的{terms}。我們如何使用您的資料，請見{privacy}；另請閱讀{withdrawal}。",
 };
 
 export const legal = {

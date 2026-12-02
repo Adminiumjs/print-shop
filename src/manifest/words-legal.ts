@@ -41,4 +41,5 @@ export const LEGAL_WORDS: Record<string, Translation> = {
   "Shown with VAT inside": { "de-DE": "Mit enthaltener MwSt. gezeigt", "fr-FR": "Affiché TTC", "da-DK": "Vist inkl. moms", "cs-CZ": "Zobrazeno včetně DPH", "ar-EG": "يُعرض شاملًا الضريبة", "zh-CN": "按含增值税显示", "zh-TW": "按含增值稅顯示" },
   "Shown with VAT inside, delivery to quote": { "de-DE": "Mit enthaltener MwSt. gezeigt, Lieferung nach Angebot", "fr-FR": "Affiché TTC, livraison sur devis", "da-DK": "Vist inkl. moms, levering efter tilbud", "cs-CZ": "Zobrazeno včetně DPH, doručení podle nabídky", "ar-EG": "يُعرض شاملًا الضريبة، والتوصيل بعرض سعر", "zh-CN": "按含增值税显示，配送待报价", "zh-TW": "按含增值稅顯示，配送待報價" },
   "Price conversion in progress": { "de-DE": "Preisumrechnung läuft", "fr-FR": "Conversion des prix en cours", "da-DK": "Prisomregning i gang", "cs-CZ": "Probíhá přepočet cen", "ar-EG": "تحويل الأسعار قيد التنفيذ", "zh-CN": "价格换算进行中", "zh-TW": "價格換算進行中" },
+  "Subtotal before tax": { "de-DE": "Zwischensumme ohne Steuer", "fr-FR": "Sous-total HT", "da-DK": "Subtotal ekskl. moms", "cs-CZ": "Mezisoučet bez daně", "ar-EG": "المجموع الفرعي قبل الضريبة", "zh-CN": "税前小计", "zh-TW": "稅前小計" },
 };
