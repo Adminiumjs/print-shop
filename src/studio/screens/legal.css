@@ -1,0 +1,170 @@
+/*
+ * The works' legal parts on Today (as Maker Shop draws them): the owner's warnings for
+ * an empty page the shop needs, and "Cancellations to check" with its link
+ * dialog. The works' own tokens, logical properties only.
+ */
+
+.lg-wk-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-block-end: 12px;
+  padding-block: 11px;
+  padding-inline: 14px;
+  border: 1px solid var(--warn);
+  border-radius: 12px;
+  background: var(--warn-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.lg-wk-warn > svg {
+  flex: 0 0 auto;
+  margin-block-start: 2px;
+  color: var(--warn);
+}
+.lg-wk-where {
+  font-weight: 700;
+}
+
+.lg-wk-card {
+  margin-block-end: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.lg-wk-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lg-wk-card-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+.lg-wk-count {
+  margin-inline-start: auto;
+  min-inline-size: 24px;
+  padding-block: 2px;
+  padding-inline: 7px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+}
+.lg-wk-sub {
+  margin-block: 6px 12px;
+  font-size: 13px;
+}
+.lg-wk-list,
+.lg-wk-picks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lg-wk-wd {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.lg-wk-head,
+.lg-wk-body,
+.lg-wk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 13px;
+}
+.lg-wk-num {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+.lg-wk-strong {
+  font-weight: 700;
+}
+.lg-wk-muted {
+  color: var(--fg-muted);
+}
+.lg-wk-bad {
+  padding-block: 2px;
+  padding-inline: 8px;
+  border-radius: 999px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.lg-wk-dialog {
+  inline-size: min(560px, 94vw);
+}
+.lg-wk-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding-block: 8px;
+  border-block-end: 1px solid var(--border);
+  font-size: 13px;
+}
+.lg-wk-pick > .wk-btn {
+  margin-inline-start: auto;
+}
+.lg-wk-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.lg-wk-hint {
+  padding-block: 1px;
+  padding-inline: 7px;
+  border-radius: 999px;
+  background: var(--info-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* ── the country, and prices with VAT ─────────────────────── */
+
+.lg-wk-country {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: 4px;
+}
+.lg-wk-select {
+  inline-size: auto;
+  min-inline-size: 180px;
+}
+.lg-wk-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lg-wk-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 13px;
+}
+.lg-wk-table {
+  max-block-size: min(52vh, 480px);
+  overflow: auto;
+}
+.lg-wk-step {
+  font-weight: 400;
+  color: var(--fg-muted);
+}

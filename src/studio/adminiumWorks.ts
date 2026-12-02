@@ -41,6 +41,8 @@ export const MOMENTS: Readonly<Partial<Record<Table | AddOnTable, readonly strin
   proofs: ["sent_at", "answered_at"],
   spoils: ["spoiled_at"],
   payments: ["paid_at"],
+  withdrawals: ["received_at", "checked_at"],
+  messages: ["due", "created_at", "sent_at"],
   "customiser:designs": ["created_at", "updated_at"],
   "customiser:design_versions": ["made_at"],
   "customiser:version_files": ["made_at"],
@@ -56,7 +58,7 @@ export const HOLIDAY_SET = { country: "GB", region: "england-and-wales" } as con
 
 /** The yes/no columns each table holds: SQLite and MySQL hand back 0 or 1. */
 export const YES_NO: Readonly<Partial<Record<Table, readonly string[]>>> = {
-  settings: ["taking_orders", "sample_packs"],
+  settings: ["taking_orders", "sample_packs", "sells_eu"],
   materials: ["coated", "active"],
   sizes: ["direct", "active"],
   finishes: ["active"],
@@ -68,6 +70,7 @@ export const YES_NO: Readonly<Partial<Record<Table, readonly string[]>>> = {
   orders: ["link_stopped", "may_email"],
   jobs: ["proof_by_post", "express", "artwork_checked", "framed"],
   artwork: ["accepted"],
+  withdrawals: ["checked"],
 };
 
 const yesNo = (value: unknown): unknown =>
@@ -440,7 +443,17 @@ export class AdminiumWorks implements WorksDoor {
       // The public holidays of England and Wales, to add one as a closure: Holiday calendars on, and read by whoever may (the owner).
       const set = { and: [{ column: "country", op: "eq", value: HOLIDAY_SET.country }, { column: "region", op: "eq", value: HOLIDAY_SET.region }] };
       const holidays = on.has(HOLIDAYS) && reads("holiday-calendars:holidays") ? await this.listAddOn(`${HOLIDAYS}:holidays`, { where: set, order: "day.asc" }) : [];
+      // "Cancel a contract", for whoever reads it (the owner), and the receipts it sent (only those: "Receipt not delivered").
+      // An install from before has no such table: none were ever sent.
+      const [withdrawals, receipts] = await Promise.all([
+        this.list("withdrawals", "id.desc").catch((error: unknown) => (closed(error) ? [] : Promise.reject(error))),
+        who.can("messages", "read") && who.can("withdrawals", "read")
+          ? this.listReal("messages", this.real("messages"), { where: { column: "kind", op: "eq", value: "withdrawal-receipt" } }).catch((error: unknown) => (closed(error) ? [] : Promise.reject(error)))
+          : Promise.resolve([] as Row[]),
+      ]);
       return {
+        withdrawals,
+        receipts,
         settings: settings![0] ?? null,
         products: products!,
         options: options!,
@@ -510,6 +523,10 @@ export class AdminiumWorks implements WorksDoor {
 
   updateSettings(settings: Row, values: Record<string, unknown>): Promise<Row> {
     return this.run(() => this.change("settings", settings.id, values));
+  }
+
+  saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row> {
+    return this.run(() => this.change("withdrawals", withdrawal.id as Id, values));
   }
 
   updateOrder(order: Row, values: Record<string, unknown>): Promise<Row> {

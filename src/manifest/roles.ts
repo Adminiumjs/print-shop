@@ -231,10 +231,11 @@ export const ROLES = [
       "app:@:staff",
       ...TABLE_REFS.flatMap((table) =>
         // The e-mails are the works' record of what was sent: nobody deletes from it.
-        table === "messages" ? grant(table, "read", "create", "update") : grant(table, "read", "create", "update", "delete"),
+        // A cancellation is the customer's declaration: read and checked, never made or removed by the works.
+        table === "messages" ? grant(table, "read", "create", "update") : table === "withdrawals" ? grant(table, "read", "update") : grant(table, "read", "create", "update", "delete"),
       ),
       ...PAGE_REFS.flatMap((page) => [view(page), `page:@${page}:edit`]),
-      ...["orders", "customers", "saved_quotes", "sample_requests", "messages"].map(pii),
+      ...["orders", "customers", "saved_quotes", "sample_requests", "messages", "withdrawals"].map(pii),
       // The Customiser's set-up page (fonts, palettes, ready-made designs): the works' Designs opens it.
       view(CUSTOMISER),
       // Holiday calendars' one setting, the days the works is closed: the owner's to keep, not only an administrator's.
@@ -257,6 +258,8 @@ export const ROLES = [
         creatableValues: { method: BY_HAND },
       },
       orders: { writable: typed("orders", ...CUSTOMERS_OWN), creatable: typed("orders", ...CUSTOMERS_OWN) },
+      // What the customer typed stays as typed: the works links the order, checks it, and notes.
+      withdrawals: { writable: ["order_id", "checked", "staff_note"] },
       saved_quotes: { writable: typed("saved_quotes", ...CUSTOMERS_OWN), creatable: typed("saved_quotes", ...CUSTOMERS_OWN) },
     },
     tables: [...CUSTOMISER_SETUP, ...STOCK_READS, ...SHIPMENT_READS, ...HOLIDAY_READS],

@@ -20,6 +20,7 @@ import { go, toast, useWorks } from "../store.ts";
 import { DueChip, FamilyDot, Mono, Typed, useDueLabel } from "../ui.tsx";
 import { same, text, type Row } from "../wire.ts";
 import type { Person } from "../door.ts";
+import { CancellationsCard, LegalWarnings, VatCard } from "./Legal.tsx";
 import { useT, type MessageKey } from "../../i18n/index.tsx";
 
 export const STAGE_LABEL: Record<string, MessageKey> = {
@@ -91,6 +92,9 @@ export function TodayScreen() {
         </h1>
         <Mono className="wk-head-sub">{fmt.dayLong(today)}</Mono>
       </div>
+      {/* A warning for each empty page the shop needs and the country (the owner's). Orders are never paused. */}
+      <LegalWarnings />
+      <VatCard />
       <ul className="wk-kpis" role="list">
         {kpis.map((k) => (
           <li key={k.label} className={`wk-kpi${k.alarm ? " wk-kpi--alarm" : ""}`}>
@@ -99,6 +103,8 @@ export function TodayScreen() {
           </li>
         ))}
       </ul>
+      {/* "Cancel a contract" as typed, to link to an order and check (the owner's). */}
+      <CancellationsCard />
       <div className="wk-board" role="group" aria-label={t("works.board.label")}>
         {FLOOR.map((stage) => (
           <Column key={stage} stage={stage} jobs={data.jobs.filter((j) => j["stage"] === stage)} today={today} />

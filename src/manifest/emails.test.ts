@@ -28,7 +28,8 @@ const vars = (text: string) => [...text.matchAll(/\{\{([\w.|]+)\}\}/g)].map((m) 
 
 describe.each(LOCALES.filter((t) => t !== "en-US"))("the e-mails in %s", (tag) => {
   const words = emailWords()[tag];
-  const en = new Map(leaves(EMAIL_EN));
+  // The e-mails' own words and the legal duties', as English has them.
+  const en = new Map(leaves(emailWords()["en-US"]));
   const local = new Map(leaves(words));
 
   it("has every sentence English has, and no other", () => {
@@ -59,7 +60,7 @@ describe.each(LOCALES.filter((t) => t !== "en-US"))("the e-mails in %s", (tag) =
 });
 
 const columnsOf = (ref: string) => new Map(TABLES.find((t) => t.ref === ref)!.columns.map((c) => [c.ref, c]));
-const LINKED_TABLE: Record<string, string> = { order: "orders", quote: "saved_quotes", sample: "sample_requests", proof: "proofs" };
+const LINKED_TABLE: Record<string, string> = { order: "orders", quote: "saved_quotes", sample: "sample_requests", proof: "proofs", withdrawal: "withdrawals" };
 const linkNamed = (column: string) => Object.entries(OUTBOX.links).find(([, c]) => c === column)![0];
 /**
  * The rows a kind's template may read: the row its producer links, and the
@@ -124,12 +125,18 @@ describe("what the e-mails read", () => {
     expect(OUTBOX.pages).toEqual({ manage: "/order", booking: "/quote" });
   });
 
-  it("says the delivery is to quote when the works has not priced it, and its price when it has", () => {
+  it("says the delivery is to quote when the works has not priced it, and its price when it has: tax on top, or VAT inside", () => {
     const money = templateOf("order-received", "en-US").blocks.filter((b) => b.id.startsWith("money"));
     expect(money.map((b) => [b.id, b.data["onlyWith"] ?? null, b.data["onlyWithout"] ?? null])).toEqual([
-      ["money", "order.delivery_priced", null],
-      ["money-to-quote", null, "order.delivery_priced"],
+      ["money", "order.money_net", null],
+      ["money-to-quote", "order.money_net_to_quote", null],
+      ["money-vat", "order.money_vat", null],
+      ["money-vat-to-quote", "order.money_vat_to_quote", null],
     ]);
+    // Tax on top: the goods before tax, then the tax, then the total. VAT inside: the total, then the VAT in it.
+    const rows = (id: string) => ((money.find((b) => b.id === id)!.data["lines"] as { label: string }[]).map((l) => l.label));
+    expect(rows("money")).toEqual(["Price (ex tax)", "{{order.delivery_method.label}}", "Tax ({{order.tax_rate.percent}})", "Total"]);
+    expect(rows("money-vat")).toEqual(["Goods", "{{order.delivery_method.label}}", "Total", "Incl. VAT ({{order.tax_rate.percent}})"]);
   });
 
   it("lists rows only from a table that links to the e-mail's row", () => {

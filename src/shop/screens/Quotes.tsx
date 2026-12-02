@@ -86,6 +86,7 @@ export function QuotesScreen() {
           {t("after.quotes.title")}
         </h1>
         <p className="mp-lede">{t("after.quotes.lede")}</p>
+        {catalogue.works.euOn === true && listed.length > 0 && <p className="lg-vat-note">{t("legal.vat.incl")}</p>}
         {listed.length === 0 && heldState !== "loading" && <div className="ma-empty">{t("after.quotes.empty")}</div>}
         {!signed && listed.length > 0 && (
           <p className="ma-muted ma-gap">

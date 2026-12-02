@@ -26,6 +26,9 @@
  *                            the works' own way beside it;
  *   delivery-quote-accepted  the quote accepted and the pay button, sent only
  *                            when accepting made the order payable.
+ * To whoever used "Cancel a contract", at the address they typed:
+ *   withdrawal-receipt  the receipt: what they sent, as they typed it, and
+ *                       when it was received.
  * To the works' own address (staff mail, no class):
  *   change-asked        a customer asked for a change on a proof;
  *   warnings-accepted   a new order whose customer accepted artwork warnings.
@@ -50,6 +53,7 @@ export const KINDS = [
   "order-received-online",
   "proof-approved-online",
   "delivery-quote-accepted",
+  "withdrawal-receipt",
 ] as const;
 export type Kind = (typeof KINDS)[number];
 
@@ -72,6 +76,7 @@ export const KIND_NAMES: Record<Kind, string> = {
   "order-received-online": "Order received, paying online",
   "proof-approved-online": "Proof approved, paying online",
   "delivery-quote-accepted": "Delivery quote accepted",
+  "withdrawal-receipt": "Cancellation received",
 };
 
 const works = { setting: { table: "settings", column: "email" } };
@@ -89,7 +94,7 @@ export const OUTBOX = {
     skipReason: "skip_reason",
     repeatKey: "repeat_key",
   },
-  links: { order: "order_id", proof: "proof_id", quote: "quote_id", sample: "sample_id", customer: "customer_id" },
+  links: { order: "order_id", proof: "proof_id", quote: "quote_id", sample: "sample_id", customer: "customer_id", withdrawal: "withdrawal_id" },
   recipient: {
     via: "customer_id",
     table: "customers",
@@ -132,5 +137,8 @@ export const OUTBOX = {
     // Each change asked, about its own proof: a second change on the next proof is told the works too.
     { kind: "change-asked", link: "proof_id", onChange: { table: "proofs", column: "state", to: "change_asked" }, recipient: works },
     { kind: "warnings-accepted", link: "order_id", onCreate: { table: "orders", where: { column: "has_warnings", eq: 1 } }, recipient: works },
+    // "Cancel a contract" was sent. The receipt goes at once to the address typed, whatever was typed: the same e-mail
+    // whether an order of that number exists or not.
+    { kind: "withdrawal-receipt", link: "withdrawal_id", onCreate: { table: "withdrawals" }, recipient: { column: "email", name: "name", language: "language" } },
   ],
 };

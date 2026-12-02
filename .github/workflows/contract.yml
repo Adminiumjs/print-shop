@@ -29,7 +29,7 @@ on:
 
 env:
   # The Adminium release the contract runs on, and the add-ons release the app asks for.
-  ADMINIUM_REF: v0.3.75
+  ADMINIUM_REF: v0.3.83
   ADD_ONS_REF: v1.0.36
 
 jobs:
@@ -59,6 +59,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # The update proof reads the last release's files from its commit.
+          fetch-depth: 0
 
       - name: Set up Node 22
         uses: actions/setup-node@v4

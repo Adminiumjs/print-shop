@@ -32,7 +32,10 @@ export type Table =
   | "artwork"
   | "proofs"
   | "spoils"
-  | "payments";
+  | "payments"
+  // "Cancel a contract", as typed, and the outbox its receipts go through (the owner's).
+  | "withdrawals"
+  | "messages";
 
 /** The add-ons' tables the works reads, by add-on and table (`customiser:designs`; a carrier's `shipments`). */
 export type AddOnTable = `${string}:${string}`;
@@ -79,6 +82,10 @@ export interface WorksData {
   shipments: Row[];
   /** The public holidays Holiday calendars keeps, when it is on and the person may read them (the owner). */
   holidays: Row[];
+  /** Every "Cancel a contract" sent, newest first; empty for a role that reads none. */
+  withdrawals?: Row[];
+  /** The receipts those sent, as the outbox keeps them: "Receipt not delivered" reads their state. */
+  receipts?: Row[];
 }
 
 /** The works' facts that are not rows: its zone, money, working week, clock and add-ons. */
@@ -298,6 +305,8 @@ export interface WorksDoor {
   updateOrder(order: Row, values: Record<string, unknown>): Promise<Row>;
   /** The works' one settings row. */
   updateSettings(settings: Row, values: Record<string, unknown>): Promise<Row>;
+  /** A cancellation linked to an order, or checked. What the customer typed is never written. */
+  saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row>;
   /** A proof of a job: its PDF stored first, then the row that sends it (Adminium numbers it, sends the job's earlier one still out again, and e-mails it). */
   sendProof(input: { job: Row; kind: "email" | "post"; file: ProofFile; designVersionId: Id | null; note: string | null }): Promise<Row>;
   /** Sheets spoiled on a job's run: a row of their own, which Inventory is told of when it keeps the stock. */

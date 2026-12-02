@@ -18,7 +18,7 @@ import { deriveAll, newRow, nextWorkingDay, closuresIn, stamp, supersede, type M
 import { DEMO_START, DEMO_ZONE, sampleTables, type Row } from "./sample.ts";
 
 /** Tables the sample adds no rows to, which the screens still read or write. */
-const EMPTY = ["artwork", "spoils", "job_features", "messages", "sample_stocks", "version_files", "customers"];
+const EMPTY = ["artwork", "spoils", "job_features", "messages", "sample_stocks", "version_files", "customers", "withdrawals"];
 
 /** The add-ons a new demo starts with: the Customiser the app requires, and Invoices, which the install ticks. */
 export const START_ADD_ONS = ["customiser", "invoices"] as const;

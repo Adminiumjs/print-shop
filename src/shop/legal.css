@@ -1,0 +1,470 @@
+/*
+ * The shop's legal parts (as Maker Shop and the Online Shop draw them):
+ * the legal band and its "Cancel a contract", the legal pages' print tools and
+ * model form, "Cancel a contract", the lines at the start of the checkout and
+ * above its button, and the made-to-design line. The shop's own tokens only,
+ * logical properties only: a skin moves them by its tokens and never redraws
+ * them.
+ */
+
+/* ── the legal band: on --surface-2 with a 1 px --border ────────── */
+
+.lg-band {
+  border-block-start: 1px solid var(--border);
+  background: var(--surface-2);
+  padding-block: 12px;
+  padding-inline: 22px;
+}
+.lg-band-row {
+  max-inline-size: 1120px;
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+.lg-band-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-block-size: 24px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.lg-band-link:hover {
+  color: var(--accent);
+}
+.lg-band-link[aria-current="page"] {
+  color: var(--fg);
+  font-weight: 800;
+}
+.lg-band-cancel {
+  margin-inline-start: auto;
+  min-block-size: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-block: 4px;
+  padding-inline: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.lg-band-cancel:hover,
+.lg-band-cancel[aria-current="page"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ── the legal text pages ───────────────────────────────────────────────── */
+
+.lg-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.lg-text p {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.lg-text .lg-empty {
+  color: var(--fg-muted);
+}
+.lg-print {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.lg-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-color: var(--border-strong);
+}
+.lg-form-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.lg-form-head h2 {
+  margin: 0;
+  margin-inline-end: auto;
+}
+.lg-form p {
+  margin: 0;
+  line-height: 1.6;
+}
+.lg-to {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.lg-line {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.lg-rule {
+  display: block;
+  block-size: 1px;
+  background: var(--border-strong);
+  margin-block-end: 8px;
+}
+.lg-tag {
+  align-self: flex-start;
+  margin: 0;
+  padding-block: 2px;
+  padding-inline: 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--fg-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* ── "Cancel a contract" ────────────────────────────────────────────────── */
+
+.lg-wd .mp-h1 {
+  margin-block-end: 8px;
+}
+.lg-step {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+.lg-lead {
+  margin: 0 0 20px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--fg-muted);
+}
+.lg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+.lg-short {
+  max-inline-size: 260px;
+}
+.lg-scope {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lg-scope legend {
+  padding: 0;
+  margin-block-end: 8px;
+}
+.lg-choice {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-block-size: 48px;
+  padding-block: 12px;
+  padding-inline: 14px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lg-choice[data-on] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.lg-choice input {
+  inline-size: 18px;
+  block-size: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.lg-go {
+  inline-size: 100%;
+  justify-content: center;
+}
+.lg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.lg-actions .lg-go {
+  inline-size: auto;
+  flex: 1 1 220px;
+}
+.lg-flip:dir(rtl) {
+  transform: scaleX(-1);
+}
+.lg-facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--border);
+  overflow: hidden;
+}
+.lg-fact {
+  display: grid;
+  grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+  gap: 4px 14px;
+  padding-block: 12px;
+  padding-inline: 14px;
+  background: var(--surface-2);
+}
+.lg-fact dt {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+  padding-block-start: 2px;
+}
+.lg-fact dd {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.lg-done .mp-h1,
+.lg-done .lg-lead {
+  margin: 0;
+}
+@media (max-width: 480px) {
+  .lg-fact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lg-band-cancel {
+    margin-inline-start: 0;
+  }
+}
+
+/* ── the checkout: its start and above its button ─────────────────────── */
+
+.lg-co-start {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 13px;
+  padding-inline: 15px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.lg-co-start p {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.lg-co-start svg {
+  flex: 0 0 auto;
+  margin-block-start: 2px;
+  color: var(--accent);
+}
+.lg-co-start strong {
+  font-weight: 800;
+}
+.lg-co-say {
+  color: var(--fg-muted);
+}
+.lg-before {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lg-points {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lg-points h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+}
+.lg-points ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+}
+.lg-points li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lg-points .lg-points-total {
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--border);
+  font-size: 14.5px;
+  font-weight: 800;
+}
+.lg-guarantee {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding-block: 14px;
+  padding-inline: 15px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.lg-guarantee-mark {
+  inline-size: 46px;
+  block-size: 32px;
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--fg-subtle);
+}
+.lg-guarantee-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.lg-guarantee h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+}
+.lg-guarantee p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+.lg-accept {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--fg-muted);
+}
+.lg-accept a {
+  font-weight: 700;
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── the product page: a piece made to the shopper's design ─────────────── */
+
+.lg-made {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+
+/* ── on paper ───────────────────────────────────────────────────────────── */
+
+@media print {
+  [data-noprint],
+  .mp-app > header,
+  .mp-app > footer {
+    display: none !important;
+  }
+  body[data-print="form"] .lg-page > *:not([data-model-form]) {
+    display: none !important;
+  }
+}
+
+/* ── the locked line, the contract button and prices with VAT ─────────── */
+
+/*
+ * The made-to-design line and the contract buttons are the app's own: a lock icon beside a line no skin restyles,
+ * and a button set in the app's own text face, never small caps, never carrying the amount (the total stands in mono
+ * directly above it).
+ */
+.lg-locked {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--fg);
+}
+.lg-locked svg {
+  flex: none;
+  margin-block-start: 2px;
+  color: var(--fg-muted);
+}
+.lg-contract {
+  font-family: var(--font-sans);
+  font-variant-caps: normal;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.lg-total-above {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.lg-total-above .lg-mono {
+  font-family: var(--mp-mono, var(--font-mono));
+}
+.lg-vat-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--fg-subtle);
+}
+.lg-points .lg-mono,
+.lg-points li > span:last-child {
+  font-family: var(--mp-mono, var(--font-mono));
+}
+.lg-countries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.lg-done-icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}

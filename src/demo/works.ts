@@ -103,6 +103,9 @@ export class DemoWorks implements WorksDoor {
       stock: [],
       shipments: [],
       holidays: w.addOns.has("holiday-calendars") ? w.all("holidays") : [],
+      // The cancellations a visitor sent through the demo shop, newest first.
+      withdrawals: [...w.all("withdrawals")].sort((a, b) => Number(b.id) - Number(a.id)),
+      receipts: [],
     });
   }
 
@@ -136,6 +139,10 @@ export class DemoWorks implements WorksDoor {
 
   async updateSettings(settings: Row, values: Record<string, unknown>): Promise<Row> {
     return { ...settings, ...values };
+  }
+
+  async saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row> {
+    return this.change("withdrawals", withdrawal.id as Id, values);
   }
 
   /** The demo sells at home: no country is ever listed, and these screens are not reached from it. */

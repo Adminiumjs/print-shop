@@ -185,6 +185,12 @@ function port(): AfterPort | null {
   return shop === null ? null : shop.after();
 }
 
+/** The after-order door, for a page of its own ("Cancel a contract"): null while the shop is not open. */
+export const afterDoor = (): AfterPort | null => port();
+
+/** The language the customer reads the shop in: what an e-mail to them is written in. */
+export const pageLanguage = (): string => language();
+
 /** For tests: back to a fresh page, with this door. */
 export function resetAfter(next: AfterPort | null): void {
   useAfter.setState({ port: next, ...initial(), held: [] }, true);

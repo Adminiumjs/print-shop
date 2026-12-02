@@ -47,11 +47,11 @@ describe("manifest.json is what src/manifest/ writes", () => {
     expect(readFileSync(FILE, "utf8") === manifestText()).toBe(true);
   });
 
-  it("is prefixed, keyed printing, at 0.2.7, and needs the engine that reads its rules", () => {
+  it("is prefixed, keyed printing, at 0.2.8, and needs the engine that reads its rules", () => {
     expect(manifest.requiredSchema.prefixed).toBe(true);
     expect(manifest["key"]).toBe("printing");
-    expect(manifest["version"]).toBe("0.2.7");
-    expect((manifest["compatibility"] as Json)["minAdminiumVersion"]).toBe("0.3.74");
+    expect(manifest["version"]).toBe("0.2.8");
+    expect((manifest["compatibility"] as Json)["minAdminiumVersion"]).toBe("0.3.83");
     // Both sides may be installed once per database.
     expect((manifest["frontends"] as Json[]).map((f) => [f["side"], f["instances"]])).toEqual([["staff", true], ["customer", true]]);
   });
@@ -90,6 +90,7 @@ describe("the tables of the rate card, the orders and the works", () => {
       "quote_lines",
       "sample_requests",
       "sample_stocks",
+      "withdrawals",
       "messages",
     ]);
   });
@@ -392,6 +393,7 @@ describe("the e-mails", () => {
       "order-received-online": "service",
       "proof-approved-online": "service",
       "delivery-quote-accepted": "service",
+      "withdrawal-receipt": "service",
     });
     expect(Object.keys(manifest.outbox.kinds)).toContain("change-asked");
     expect(Object.keys(manifest.outbox.kinds)).toContain("warnings-accepted");

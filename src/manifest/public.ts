@@ -50,8 +50,13 @@ export const ORDER_SELECT = [
   "delivery_quote_state",
   "subtotal",
   "tax_rate",
+  // 1 when its prices include VAT (the tax line is the VAT inside the total), 0 when tax was added on top.
+  "vat_in_prices",
   "tax",
   "total",
+  // What it comes to with the works' delivery quote on it: the figure above "Accept and pay".
+  "quote_tax",
+  "quote_total",
   "placed_at",
   "ready_by",
   "ready_at",
@@ -166,6 +171,7 @@ export const QUOTE_SELECT = [
   "delivery_to_quote",
   "subtotal",
   "tax_rate",
+  "vat_in_prices",
   "tax",
   "total",
   "created_at",
@@ -226,6 +232,9 @@ export const PRODUCT_SELECT = [
 ];
 export const OPTION_SELECT = ["id", "product_id", "kind", "code", "name", "material_id", "size_id", "sides", "finish_id", "coated", "price", "feature_code", "feature_id", "preselected", "position"];
 
+/** The legal texts the shop's pages draw, and whether its EU parts show (worked out by Adminium: `eu_on`). */
+export const LEGAL_SELECT = ["eu_on", "legal_notice", "terms", "privacy", "withdrawal_info"];
+
 export const SETTINGS_SELECT = [
   "id",
   "works_name",
@@ -255,6 +264,9 @@ export const SETTINGS_SELECT = [
   "min_dpi",
   "taking_orders",
   "sample_packs",
+  // Whether the rate card's prices include VAT: the shop says "incl. VAT" or "plus VAT" by it, never works it out.
+  "vat_in_prices",
+  ...LEGAL_SELECT,
 ];
 
 /** The order key: one order, by its own link. */
@@ -266,6 +278,24 @@ export const PUBLIC_KEYS = { [ORDER_KEY]: {}, [QUOTE_KEY]: {} };
 
 /** A guest's create: a few a day from one address, a few an hour from one visitor. */
 const PLAIN_ADDRESS = ["name", "town", { column: "address_line1", digits: 4, max: 120 }, { column: "address_line2", digits: 4, max: 120 }];
+
+/**
+ * "Cancel a contract", for anyone, signed in or not (§ 356a BGB; product research, not legal advice): what was
+ * typed, stored as typed, `received_at` stamped by Adminium. NO LOOKUP: nothing is read back but the reference and
+ * the time, so the answer is the same whether an order of that number exists or not. Behind the human check, with
+ * caps per address and per IP like the works' other forms, and open on every customer surface (Adminium 0.3.83).
+ */
+const WITHDRAW = {
+  table: "withdrawals",
+  methods: ["POST"],
+  humanCheck: true,
+  everySurface: true,
+  select: ["id", "number", "scope", "received_at"],
+  writable: ["name", "order_ref", "scope", "which", "email", "language", "client_key"],
+  requires: ["name", "order_ref", "scope", "email"],
+  anonymous: { perValue: { columns: ["email"], n: 3 }, perIpHour: 6, perKeyHour: 120, plainText: ["name"] },
+  clientKey: "client_key",
+};
 
 export const PUBLIC_ACCESS = [
   // ── the customer who signs in with a link or code e-mailed to them ─────────
@@ -303,7 +333,9 @@ export const PUBLIC_ACCESS = [
       { column: "to_date", op: "from-today" },
     ],
   },
-  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT },
+  // On every customer surface (Adminium 0.3.83), a closed one too: they carry the legal texts and whether the EU parts
+  // show, and the name the works' legal pages are drawn under.
+  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, everySurface: true },
 
   // ── placing an order ─────────────────────────────────────────────────────────
   {
@@ -389,6 +421,9 @@ export const PUBLIC_ACCESS = [
     clientKey: "client_key",
   },
 
+  // ── "Cancel a contract" ──────────────────────────────────────────────────────
+  WITHDRAW,
+
   // ── one order, by its own link ───────────────────────────────────────────────
   {
     table: "orders",
@@ -445,6 +480,7 @@ export const PUBLIC_REFS = {
   placeOrder: "printing_orders_verified_2",
   saveQuote: "printing_saved_quotes_verified_2",
   samplePack: "printing_sample_requests",
+  withdraw: "printing_withdrawals",
   orderByLink: "printing_orders_claimed",
   linkJobs: "printing_jobs_verified_2",
   linkFeatures: "printing_job_features_verified_2",

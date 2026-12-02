@@ -186,7 +186,10 @@ describe("the writes and reads the pages after an order send", () => {
     expect(window.location.hash).toBe("");
     expect(text()).toContain("Opened from the link in your order e-mails.");
     expect(text()).toContain("£48.00");
-    await press([...document.querySelectorAll<HTMLButtonElement>(".ma-proof button")].find((b) => b.textContent === "Accept the quote")!);
+    // The contract button: the law's words, never the amount; the total with the delivery stands above it.
+    const accept = document.querySelector<HTMLButtonElement>('.ma-proof [data-legal="contract-button"]')!;
+    expect(accept.textContent).toBe("Accept and pay");
+    await press(accept);
     expect(calls("answerDelivery").map((c) => c.args)).toEqual([["link", 13, { delivery_quote_state: "accepted" }]]);
   });
 

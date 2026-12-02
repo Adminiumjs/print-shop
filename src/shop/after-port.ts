@@ -44,6 +44,8 @@ export const AFTER_REFS = {
   linkQuote: ["saved_quotes", "_claimed"],
   linkQuoteLines: ["quote_lines", "_verified_2"],
   samplePack: ["sample_requests", ""],
+  // "Cancel a contract", for anyone.
+  withdraw: ["withdrawals", ""],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type AfterRefName = keyof typeof AFTER_REFS;
@@ -143,6 +145,11 @@ export interface AfterPort {
   renameQuote(via: "mine" | HeldQuote, quoteId: Id, label: string): Promise<Row>;
   /** "Post me the pack": a guest's request, one to an address, with the stocks ticked. */
   askSamples(write: { values: Row; children: { sample_stocks: { values: { material_id: Id } }[] } }): Promise<Row>;
+  /**
+   * "Cancel a contract", as typed, with no lookup: the same answer whatever was typed (the reference and when
+   * Adminium received it). `client_key` keeps a retried send to one row.
+   */
+  withdraw(values: Row): Promise<Row>;
   /**
    * Whether the works takes payments online right now (`test`: someone who
    * manages payments is rehearsing on this address). Absent from a door that
@@ -366,6 +373,10 @@ export class AdminiumAfter implements AfterPort {
 
   renameQuote(via: "mine" | HeldQuote, quoteId: Id, label: string): Promise<Row> {
     return answer(() => (via === "mine" ? this.client.update<Row>(this.refs.myQuotes, String(quoteId), { label }) : this.quoteOn(via.session).update<Row>(this.refs.linkQuote, String(quoteId), { label })));
+  }
+
+  withdraw(values: Row): Promise<Row> {
+    return answer(() => this.client.create<Row>(this.refs.withdraw, values));
   }
 
   askSamples(write: { values: Row; children: { sample_stocks: { values: { material_id: Id } }[] } }): Promise<Row> {

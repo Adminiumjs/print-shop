@@ -158,6 +158,18 @@ export interface Works {
   artworkMaxMb: number;
   minDpi: number;
   takingOrders: boolean;
+  /**
+   * While on, the shop shows its EU consumer parts (the withdrawal button and page, the legal-guarantee
+   * box, the made-to-design line). Adminium works it out from the owner's switch and the works' country (`eu_on`).
+   */
+  euOn?: boolean;
+  /** The works' own legal texts, each null until it is written (the page then says so). */
+  legalNotice?: string | null;
+  terms?: string | null;
+  privacy?: string | null;
+  withdrawalInfo?: string | null;
+  /** Whether the rate card's prices include VAT (`vat_in_prices`): the pages say "incl. VAT", never work a figure out. */
+  vatIncluded?: boolean;
 }
 
 export interface Catalogue {
@@ -305,6 +317,11 @@ export interface ShopPort {
   after(): AfterPort;
   /** The app's own settings, as Adminium serves them (its working days, its cut-off). */
   settings(): Readonly<Record<string, unknown>>;
+  /**
+   * The works' settings row alone: what the legal band and its pages read where the catalogue cannot be (a customer
+   * surface closed to this visitor keeps the legal texts open, Adminium 0.3.83). Absent from a door that cannot say.
+   */
+  works?(): Promise<Works>;
 }
 
 /** A refusal is a thrown `ShopError`; anything else is a failure to reach Adminium. */

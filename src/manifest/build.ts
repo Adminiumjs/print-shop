@@ -21,7 +21,7 @@ import { rolesFor } from "./roles.ts";
 import { SETTINGS } from "./settings.ts";
 import { TABLES } from "./tables.ts";
 
-export const VERSION = "0.2.7";
+export const VERSION = "0.2.8";
 
 /**
  * The Adminium release that first reads everything below: delivery bands
@@ -60,9 +60,13 @@ export const VERSION = "0.2.7";
  * why. 0.3.72 reads `shipping` below, so a real carrier can be asked about an
  * order, and a role's `shipping:@:*` rights on its labels. 0.3.74 reads where
  * an order's goods are (`shipping.orders[].customs`), for a parcel going
- * abroad, and leaves a cancelled job off the declaration.
+ * abroad, and leaves a cancelled job off the declaration. 0.3.83 serves an
+ * install several customer surfaces and reads `publicAccess[].everySurface`:
+ * the legal texts and "Cancel a contract" stay open on every one, a surface
+ * for invited customers only or one switched off too; an older one refuses
+ * the manifest.
  */
-export const MIN_ADMINIUM = "0.3.74";
+export const MIN_ADMINIUM = "0.3.83";
 
 /**
  * Where a carrier reads an order. The number and carrier of a bought label go
@@ -141,6 +145,12 @@ export const CUSTOMER_ROUTES = {
   templates: "/templates",
   delivery: "/delivery",
   findUs: "/find-us",
+  // The legal notice, the terms, privacy, the withdrawal information, and "Cancel a contract".
+  legalNotice: "/legal-notice",
+  terms: "/terms",
+  privacy: "/privacy",
+  withdrawal: "/withdrawal",
+  withdraw: "/withdraw",
   // A saved design's link: the key the Customiser's own e-mail looks for.
   customiserDesign: "/design",
   // The sign-in link Adminium e-mails lands here, its code in the fragment.

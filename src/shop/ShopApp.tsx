@@ -31,6 +31,8 @@ import { OrderScreen } from "./screens/Order.tsx";
 import { ProofsScreen } from "./screens/Proofs.tsx";
 import { QuotesScreen, SaveQuoteSheet } from "./screens/Quotes.tsx";
 import { SamplesScreen } from "./screens/Samples.tsx";
+import { LegalNoticeScreen, PrivacyScreen, TermsScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
+import { LegalBand } from "./LegalBand.tsx";
 
 const NAV: [ShopView, MessageKey][] = [
   ["products", "chrome.nav.products"],
@@ -40,6 +42,9 @@ const NAV: [ShopView, MessageKey][] = [
 ];
 
 const THEME_SLOT = "print-shop-theme";
+
+/** The screens that open whatever else the shop could read: the legal band's pages and "Cancel a contract". */
+const LEGAL_VIEWS: ReadonlySet<ShopView> = new Set(["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw"]);
 
 function initialTheme(): "light" | "dark" {
   try {
@@ -102,6 +107,17 @@ function Screen({ view }: { view: ShopView }): ReactNode {
       return <SignInScreen />;
     case "missing":
       return <Missing />;
+    // The legal band's pages and "Cancel a contract".
+    case "legalNotice":
+      return <LegalNoticeScreen />;
+    case "terms":
+      return <TermsScreen />;
+    case "privacy":
+      return <PrivacyScreen />;
+    case "withdrawalInfo":
+      return <WithdrawalInfoScreen />;
+    case "withdraw":
+      return <WithdrawScreen />;
   }
 }
 
@@ -261,7 +277,8 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
       </header>
 
       <main className="mp-main">
-        <div className="mp-page">{loading === "loading" ? <Loading /> : loading === "failed" ? <Failed /> : <Screen view={view} />}</div>
+        {/* The legal pages and "Cancel a contract" open even where the catalogue could not be read (a closed surface). */}
+        <div className="mp-page">{loading === "loading" ? <Loading /> : loading === "failed" && !LEGAL_VIEWS.has(view) ? <Failed /> : <Screen view={view} />}</div>
       </main>
 
       <footer className="mp-footer">
@@ -324,6 +341,7 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
           </div>
         )}
       </footer>
+      <LegalBand />
 
       <SaveQuoteSheet />
       <Toasts />
