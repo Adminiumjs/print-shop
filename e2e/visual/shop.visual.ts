@@ -1,0 +1,440 @@
+/**
+ * PRINT SHOP'S CUSTOMER SIDE, DRAWN IN A REAL BROWSER: A SCREENSHOT AND AXE PER STATE.
+ *
+ * Why this exists. The jsdom suites (`src/shop/*.screens.test.tsx`) sweep the
+ * screens with axe but must switch `color-contrast` and `target-size` off,
+ * because jsdom lays nothing out; and nothing at all compared what the shop
+ * LOOKS like. The next change moves the shop's CSS onto the shared tokens and
+ * cuts its header, footer and product card into skin slots. This run is how
+ * that change proves it moved nothing: every state below is screenshotted
+ * against a Linux baseline, and swept by axe with both rules ON. A change that
+ * is meant to show updates the baselines in the same commit, says so in its
+ * message, and lists the move in `DECLARED-DIFFS.md`.
+ *
+ * What it drives. The demo build (`npm run build:demo`), served as the website
+ * frames it (`serve.mjs`), with no Adminium anywhere: the demo holds Marlow
+ * Press in the page and mounts the same `ShopApp` a real shop does. A state is
+ * reached by its address, by clicking what a customer clicks, or by the demo
+ * card's own messages (`adminium:demo:go` / `do` / `set`, the protocol in
+ * `src/demo-types.ts`, the screens and shortcuts in `src/demo/shortcuts.ts`),
+ * which a top-level page may post to itself.
+ *
+ * The EU parts. Marlow Press is in Britain, so the demo as the website opens
+ * it shows none of them. `?eu=on` (read once by `src/demo/boot.tsx`) makes the
+ * works say it sells to consumers in the EU: the guarantee box and the
+ * made-to-design line above the order button, the line on the quote panel, and
+ * "Withdrawal" and "Cancel a contract" in the legal band. Each state says
+ * which it shows; the checkout is taken both ways.
+ *
+ * Determinism. The demo's clock is its own (`DEMO_START`, Wed 5 Aug 2026,
+ * 10:20 in London); the browser's `Date` is pinned to the same moment. Fonts
+ * are waited for (`document.fonts.ready`), motion is reduced, animations and
+ * the caret are off in every screenshot, and the server answers nothing but
+ * the built files. Each test is a fresh browser context, so a fresh Marlow
+ * Press with an empty basket and nobody signed in.
+ *
+ * ─── THE STATE TABLE ───────────────────────────────────────────────────────
+ *
+ *   Every state at 1280 light, en-US. About twenty chosen ones again in dark
+ *   (1280), at 390, and in Arabic (390, right to left), on the busiest
+ *   screens; and the order button in German at 390, once. Long pages are taken
+ *   as the viewport shows them, from the top or with the part the state is
+ *   about scrolled into view; the home page at 1280 is taken whole.
+ *
+ *   The shop has no phone menu: at 390 its nav wraps under the name. The
+ *   Arabic phone shots of the home page and the product page show that header.
+ *
+ *   Not reachable in the demo, so not here: "we don't deliver to your
+ *   country" (the demo lists no country beyond the works' own), a delivery
+ *   quote waiting on the order page (only the works' side sends one), and the
+ *   toasts (each passes; `still()` waits them out).
+ *
+ * ─── THE AXE ALLOW-LIST ────────────────────────────────────────────────────
+ *
+ * The default look as it is today is the baseline. Each violation it already
+ * has is listed in `ALLOWED` with its rule, the element, and why, so the run
+ * is green today and red the moment anything adds a new one. The shop is NOT
+ * fixed here (this run changes nothing visible); an entry is deleted when the
+ * shop is fixed, and never widened to let a new element through.
+ */
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+// ── the looks ───────────────────────────────────────────────────────────────
+
+type Theme = "light" | "dark";
+type Lang = "en-US" | "ar-EG" | "de-DE";
+interface Look {
+  theme: Theme;
+  width: 390 | 1280;
+  lang: Lang;
+}
+
+const HEIGHT = { 390: 844, 1280: 900 } as const;
+
+const LIGHT: Look = { theme: "light", width: 1280, lang: "en-US" };
+const DARK: Look = { theme: "dark", width: 1280, lang: "en-US" };
+const PHONE: Look = { theme: "light", width: 390, lang: "en-US" };
+const ARABIC: Look = { theme: "light", width: 390, lang: "ar-EG" };
+const GERMAN: Look = { theme: "light", width: 390, lang: "de-DE" };
+
+// ── the demo ────────────────────────────────────────────────────────────────
+
+/** The demo's own "now" (`src/demo/sample.ts` `DEMO_START`): Wed 5 Aug 2026, 10:20 in London. */
+const DEMO_START = Date.parse("2026-08-05T09:20:00.000Z");
+
+/** A message of the demo card's protocol (`src/demo-types.ts`), posted by the page to itself. */
+type DemoMessage =
+  | { type: "adminium:demo:go"; dv: 1; screen: string }
+  | { type: "adminium:demo:do"; dv: 1; shortcut: string }
+  | { type: "adminium:demo:set"; dv: 1; theme?: Theme; locale?: string };
+
+async function card(page: Page, message: DemoMessage): Promise<void> {
+  await page.evaluate((m) => window.postMessage(m, window.location.origin), message);
+}
+const go = (page: Page, screen: string) => card(page, { type: "adminium:demo:go", dv: 1, screen });
+const shortcut = (page: Page, id: string) => card(page, { type: "adminium:demo:do", dv: 1, shortcut: id });
+
+/** A fresh Marlow Press at an address, in a look: the language as the customer's own saved choice, the theme as the card says it. */
+async function open(page: Page, look: Look, path: string, eu: boolean): Promise<void> {
+  await page.setViewportSize({ width: look.width, height: HEIGHT[look.width] });
+  await page.emulateMedia({ colorScheme: look.theme, reducedMotion: "reduce" });
+  await page.clock.setFixedTime(DEMO_START);
+  await page.addInitScript(
+    ([theme, lang]) => {
+      try {
+        localStorage.setItem("print-shop-theme", theme);
+        localStorage.setItem("print-shop-locale", lang);
+      } catch {
+        // storage shut: the card's `set` below still says both
+      }
+    },
+    [look.theme, look.lang] as const,
+  );
+  await page.goto(eu ? `${path}${path.includes("?") ? "&" : "?"}eu=on` : path);
+  await expect(page.locator(".mp-app")).toBeVisible();
+  await expect(page.locator(".mp-loading")).toHaveCount(0);
+  // The card says the same theme and language, so the demo's own state agrees with the page's.
+  await card(page, { type: "adminium:demo:set", dv: 1, theme: look.theme, locale: look.lang });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", look.theme);
+  await expect(page.locator("html")).toHaveAttribute("dir", look.lang === "ar-EG" ? "rtl" : "ltr");
+  await expect(page.locator("html")).toHaveAttribute("lang", look.lang);
+  // `?eu=on` was read: the band offers "Cancel a contract" exactly when the EU parts are on.
+  await expect(page.locator(".lg-band-cancel")).toHaveCount(eu ? 1 : 0);
+}
+
+/**
+ * Everything drawn and still: fonts in, no toast passing, every picture in, two frames painted. A screen
+ * is taken from its top, or with the part it is about (`at`) scrolled into the middle; an overlay where
+ * it is.
+ */
+async function still(page: Page, at: string | null, top: boolean): Promise<void> {
+  await expect(page.locator(".mp-toast")).toHaveCount(0, { timeout: 10_000 });
+  await page.waitForFunction(() => Array.from(document.images).every((img) => img.complete));
+  if (at !== null) await page.locator(at).first().evaluate((el) => el.scrollIntoView({ block: "center", inline: "nearest" }));
+  await page.evaluate(async (top) => {
+    if (top) window.scrollTo(0, 0);
+    await document.fonts.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }, top && at === null);
+}
+
+// ── the drives ──────────────────────────────────────────────────────────────
+
+/** The one of two buttons a width shows: the quote panel's at 1280, the quote bar's at 390. */
+const shown = (page: Page, selector: string) => page.locator(selector).filter({ visible: true }).first();
+
+/** 500 double-sided laminated business cards, set up on their page (the card's "Set up 500 cards"). */
+async function cards(page: Page): Promise<void> {
+  await shortcut(page, "cards");
+  await expect(page.locator(".mp-quote--panel, .mp-quote-bar").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: /./ }).filter({ visible: true })).toHaveCount(0);
+}
+
+/** The cards sent to their artwork step, as the customer presses "Send your artwork". */
+async function cardsToArtwork(page: Page): Promise<void> {
+  await cards(page);
+  await shown(page, ".mp-quote-cta, .mp-quote-bar .mp-button--accent").click();
+  await expect(page.locator(".mp-narrow")).toBeVisible();
+}
+
+/** The cards in the basket with a good file, and Harbour Bakery's details typed in. */
+async function checkout(page: Page): Promise<void> {
+  await cardsToArtwork(page);
+  await shortcut(page, "file-good");
+  const next = page.locator(".mp-narrow .mp-button--wide");
+  await expect(next).not.toHaveAttribute("aria-disabled", "true");
+  await next.click();
+  await expect(page.locator(".mp-basket")).toBeVisible();
+  await shortcut(page, "fill-harbour");
+  await expect(page.locator("#mp-d-name").first()).not.toHaveValue("");
+  await expect(page.locator("[data-legal='contract-button']")).not.toHaveAttribute("aria-busy", "true");
+}
+
+/** Harbour Bakery's order MP-4113 looked up, the code e-mailed to it typed back. */
+async function signedIn(page: Page): Promise<void> {
+  await go(page, "order");
+  await shortcut(page, "fill-lookup");
+  await page.locator(".ma-gate-send").click();
+  await expect(page.locator(".ma-code")).toBeVisible();
+  await shortcut(page, "fill-code");
+  await page.locator(".ma-code .mp-button--accent").click();
+  await expect(page.locator(".ma-session")).toBeVisible();
+}
+
+/** "Cancel a contract", step one, typed as a customer types it. */
+async function withdrawTyped(page: Page, name: string): Promise<void> {
+  await page.locator("#wd-name").fill(name);
+  await page.locator("#wd-order").fill("MP-4113");
+  await page.locator("#wd-email").fill("hello@harbourbakery.example");
+  await page.locator(".lg-wd .lg-go").click();
+}
+
+// ── the states ──────────────────────────────────────────────────────────────
+
+interface State {
+  id: string;
+  /** Where the page opens, relative to the demo's mount. */
+  path: string;
+  /** With `?eu=on`: the works sells to consumers in the EU. */
+  eu?: boolean;
+  /** What a customer (or the card) does after it opens. */
+  drive?: (page: Page) => Promise<void>;
+  /** The selector that proves the state was reached. */
+  proof: string;
+  /** Every state is taken at 1280 light; these are its other looks. */
+  also?: Look[];
+  /** A dialog or sheet: taken as the viewport shows it, where it is. */
+  overlay?: boolean;
+  /** The part the state is about, scrolled into view before the shot; the top when absent. */
+  at?: string;
+  /** Only in these looks (a state that exists only at one width); `[LIGHT, ...also]` when absent. */
+  only?: Look[];
+}
+
+const CONTRACT = "[data-legal='contract-button']";
+
+const STATES: State[] = [
+  // The products: the home page, taken whole at 1280.
+  { id: "home", path: "./", proof: ".mp-grid", also: [DARK, PHONE, ARABIC] },
+
+  // A product's page (the configurator), its sheets and dialogs.
+  { id: "product", path: "./", drive: cards, proof: ".mp-quote--panel, .mp-quote-bar", also: [DARK, PHONE, ARABIC] },
+  { id: "product-eu", path: "./", eu: true, drive: cards, proof: "[data-legal='made-to-design']", at: ".mp-quote--panel" },
+  { id: "product-large", path: "product/pvc-banners", proof: ".mp-quote--panel" },
+  { id: "product-too-big", path: "./", drive: (p) => shortcut(p, "too-big"), proof: ".mp-fix-text" },
+  {
+    id: "product-why",
+    path: "product/business-cards",
+    drive: async (p) => {
+      // The chip says `aria-disabled` (the finish is not offered), which Playwright reads as not clickable; a press still opens its reason.
+      await p.locator(".mp-choice--off").first().click({ force: true });
+    },
+    proof: "[aria-labelledby='mp-why-title']",
+    overlay: true,
+  },
+  {
+    id: "quote-sheet",
+    path: "./",
+    eu: true,
+    drive: async (p) => {
+      await cards(p);
+      await p.locator(".mp-quote-bar .mp-link").click();
+    },
+    proof: "[aria-labelledby='mp-sheet-title']",
+    overlay: true,
+    only: [PHONE, ARABIC],
+  },
+  {
+    id: "save-quote",
+    path: "./",
+    drive: async (p) => {
+      await cards(p);
+      await p.locator(".mp-quote-save").click();
+    },
+    proof: "[aria-labelledby='ma-save-title']",
+    overlay: true,
+  },
+
+  // The Customiser's two ways in: a design to fill in, or the editor on a blank card.
+  { id: "design", path: "product/business-cards/design", proof: ".mp-design" },
+  { id: "blank", path: "product/business-cards/blank", proof: ".mp-design canvas, .mp-design svg" },
+
+  // The artwork step: empty, a good file, a file with a warning to accept, two refused.
+  { id: "artwork", path: "./", drive: cardsToArtwork, proof: ".mp-narrow" },
+  { id: "artwork-good", path: "./", drive: async (p) => { await cardsToArtwork(p); await shortcut(p, "file-good"); }, proof: ".mp-narrow .mp-button--wide:not([aria-disabled='true'])" },
+  { id: "artwork-warn", path: "./", drive: async (p) => { await cardsToArtwork(p); await shortcut(p, "file-warn"); }, proof: ".mp-narrow .mp-accept", also: [PHONE] },
+  { id: "artwork-type", path: "./", drive: async (p) => { await cardsToArtwork(p); await shortcut(p, "file-type"); }, proof: ".mp-narrow .mp-refusal" },
+  { id: "artwork-big", path: "./", drive: async (p) => { await cardsToArtwork(p); await shortcut(p, "file-big"); }, proof: ".mp-narrow .mp-refusal" },
+
+  // The basket and the checkout in it: empty, filled (EU off and on), a price that moved, a job without artwork.
+  { id: "basket-empty", path: "basket", proof: ".mp-empty" },
+  { id: "checkout", path: "./", drive: checkout, proof: CONTRACT, at: CONTRACT, also: [DARK, PHONE, ARABIC] },
+  { id: "checkout-eu", path: "./", eu: true, drive: checkout, proof: "[data-legal='guarantee']", at: CONTRACT, also: [PHONE, GERMAN] },
+  {
+    id: "checkout-moved",
+    path: "./",
+    drive: async (p) => {
+      await checkout(p);
+      // The details just typed are quoted again 250 ms later; the price must move after that quote, not
+      // before it, or the page is shown the new total and nothing has moved under it.
+      await p.waitForTimeout(1_000);
+      await shortcut(p, "price-up");
+      // The shortcut reads the catalogue again after it moves the price, and says nothing when done; the
+      // basket's own quote is not asked again (nothing the customer chose changed), so the page still holds
+      // the total it showed. A second's wait is far longer than that local read takes.
+      await p.waitForTimeout(1_000);
+      await p.locator(CONTRACT).click();
+    },
+    proof: ".mp-alert",
+  },
+  { id: "basket-artwork", path: "./", drive: (p) => shortcut(p, "heavy"), proof: ".mp-lines" },
+  {
+    id: "confirmed",
+    path: "./",
+    drive: async (p) => {
+      await checkout(p);
+      await p.locator(CONTRACT).click();
+    },
+    proof: ".mp-confirmed",
+    also: [PHONE],
+  },
+
+  // After an order: the gate (look up, then the six-digit code), the order and what opens with it.
+  { id: "order-find", path: "order", proof: ".ma-gate", also: [ARABIC] },
+  { id: "order-find-errors", path: "order", drive: (p) => p.locator(".ma-gate-send").click(), proof: ".ma-gate .mp-field-error, #ma-lu-err" },
+  {
+    id: "order-code",
+    path: "order",
+    drive: async (p) => {
+      await shortcut(p, "fill-lookup");
+      await p.locator(".ma-gate-send").click();
+    },
+    proof: ".ma-code",
+  },
+  { id: "order", path: "./", drive: signedIn, proof: ".ma-pay-now", also: [DARK, PHONE] },
+  { id: "order-proof", path: "./", drive: (p) => shortcut(p, "proof-waiting"), proof: ".ma-proof" },
+  { id: "proofs-find", path: "proofs", proof: ".ma-gate" },
+  { id: "proofs", path: "./", drive: async (p) => { await signedIn(p); await go(p, "proof"); }, proof: ".ma-session" },
+  { id: "reorder-find", path: "reorder", proof: ".ma-gate" },
+  { id: "reorder", path: "./", drive: async (p) => { await signedIn(p); await go(p, "reorder"); }, proof: ".ma-session" },
+  { id: "quotes-find", path: "quotes", proof: ".ma-gate" },
+  { id: "quotes", path: "./", drive: async (p) => { await signedIn(p); await go(p, "saved"); }, proof: ".ma-session" },
+
+  // The pages before an order, and the rest of the routed views.
+  { id: "samples", path: "./", drive: (p) => shortcut(p, "same-address"), proof: ".ma-page--wide form, .ma-page--wide .mp-card" },
+  { id: "templates", path: "templates", proof: ".ma-page--wide" },
+  { id: "delivery", path: "delivery", proof: ".ma-page" },
+  { id: "find-us", path: "find-us", proof: ".ma-page" },
+  { id: "designs", path: "design", proof: ".ma-page" },
+  { id: "sign-in", path: "c", proof: ".ma-signin" },
+  { id: "missing", path: "no/such/page", proof: ".mp-empty-icon" },
+
+  // The legal band's pages (empty in the demo: the works has written none) and "Cancel a contract".
+  { id: "legal-notice", path: "legal-notice", proof: ".lg-page" },
+  { id: "terms", path: "terms", proof: ".lg-page", also: [DARK, ARABIC] },
+  { id: "privacy", path: "privacy", proof: ".lg-page" },
+  { id: "withdrawal", path: "withdrawal", eu: true, proof: ".lg-form-head", also: [PHONE] },
+  { id: "withdraw", path: "withdraw", eu: true, proof: ".lg-wd #wd-name", also: [DARK, PHONE, ARABIC] },
+  { id: "withdraw-refused", path: "withdraw", eu: true, drive: (p) => withdrawTyped(p, "Harbour <Bakery>"), proof: "#wd-name-err" },
+  { id: "withdraw-check", path: "withdraw", eu: true, drive: (p) => withdrawTyped(p, "Harbour Bakery"), proof: ".lg-wd dl, .lg-wd .lg-go" },
+  {
+    id: "withdraw-sent",
+    path: "withdraw",
+    eu: true,
+    drive: async (p) => {
+      await withdrawTyped(p, "Harbour Bakery");
+      await expect(p.locator("#wd-name")).toHaveCount(0);
+      await p.locator(".lg-wd .lg-go").click();
+    },
+    proof: ".lg-wd .lg-done",
+  },
+];
+
+// ── axe ─────────────────────────────────────────────────────────────────────
+
+/** The jsdom suites' tags, with the two rules jsdom cannot run switched ON. */
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+
+interface Allowed {
+  rule: string;
+  /** The node's axe target, joined with a space; a pattern matches any part of it. */
+  target: RegExp;
+  /** Only in these states; every state when absent. */
+  states?: string[];
+  /** Only in this theme; both when absent. */
+  theme?: Theme;
+  why: string;
+}
+
+/**
+ * TODAY'S VIOLATIONS, EACH ONE NAMED. The default look as it is on main;
+ * this run fixes nothing in the shop. Delete an entry when the shop is fixed;
+ * never widen one to let a new element through.
+ */
+const ALLOWED: Allowed[] = [
+  // The accent (#db2777) as text, light theme only: on the chosen chip's tint (#fbe9f1, 3.94:1), on the
+  // basket button holding a job (#fae9f1, 3.93:1) and on the page (#f6f6f8, 4.25:1). Fixed in A1 (comp map O1).
+  { rule: "color-contrast", target: /\.mp-choice/, theme: "light", why: "the chosen option's label in the accent on its tint, 3.94:1; fixed in A1 (comp map O1)" },
+  { rule: "color-contrast", target: /\.mp-basket-button > span/, theme: "light", why: "the basket button's words in the accent on its tint while it holds a job or is the page, 3.93:1; fixed in A1 (comp map O1)" },
+  { rule: "color-contrast", target: /(^|\s)\.mp-link(\.ma-small-link)?$/, theme: "light", why: "a text link in the accent on the page, 4.25:1; fixed in A1 (comp map O1)" },
+  { rule: "color-contrast", target: /(^|\s)\.cz-link$/, states: ["design"], theme: "light", why: "the Customiser's design picker link in the accent on the page, 4.25:1; fixed in A1 (comp map O1)" },
+  { rule: "color-contrast", target: /(^|\s)\.lg-step$/, states: ["withdraw", "withdraw-refused", "withdraw-check"], theme: "light", why: "the step counter of Cancel a contract in the accent on the page, 4.25:1; fixed in A1 (comp map O1)" },
+  // Not the accent: a refused file's name, near-white (#fafafa) on its greyed picture (#9a9a9c), 2.69:1 at 10px.
+  { rule: "color-contrast", target: /\.mp-file-name$/, states: ["artwork-type", "artwork-big"], theme: "light", why: "a refused file's name on its greyed picture, 2.69:1; a token's move in A1 decides it" },
+  // At 390 the order's progress strip (its seven steps) scrolls sideways, and nothing in it takes the focus.
+  { rule: "scrollable-region-focusable", target: /^ol$/, states: ["order"], why: "the order's progress strip scrolls sideways at 390 with nothing in it to focus; not a look, left for a later fix" },
+  // The home page's doors (samples, templates, delivery) are a nav named "Before you order", as is the footer's column.
+  { rule: "landmark-unique", target: /\.mp-doors$/, states: ["home"], why: "two nav landmarks named 'Before you order' (the home page's doors and the footer's column); not a look, left for a later fix" },
+];
+
+/** The two rules this run exists for: each must have looked at something, or the run proves nothing about it. */
+const MUST_RUN = ["color-contrast", "target-size"];
+
+function allowed(rule: string, target: string, state: string, theme: Theme): boolean {
+  return ALLOWED.some((a) => a.rule === rule && a.target.test(target) && (a.states === undefined || a.states.includes(state)) && (a.theme === undefined || a.theme === theme));
+}
+
+// ── the run ─────────────────────────────────────────────────────────────────
+
+for (const state of STATES) {
+  test.describe(state.id, () => {
+    for (const look of state.only ?? [LIGHT, ...(state.also ?? [])]) {
+      const name = `${state.id}--${look.theme}-${look.width}-${look.lang}`;
+      test(name, async ({ page }, info) => {
+        const outside: string[] = [];
+        page.on("request", (r) => {
+          const url = new URL(r.url());
+          if (url.protocol !== "data:" && url.protocol !== "blob:" && url.host !== new URL(info.project.use.baseURL!).host) outside.push(r.url());
+        });
+
+        await open(page, look, state.path, state.eu === true);
+        await state.drive?.(page);
+        await expect(page.locator(state.proof).filter({ visible: true }).first(), `never reached ${state.proof}`).toBeVisible({ timeout: 15_000 });
+        await still(page, state.overlay === true ? null : (state.at ?? null), state.overlay !== true);
+
+        // Long pages as the viewport shows them; the home page at 1280 whole.
+        const whole = state.id === "home" && look.width === 1280;
+        await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: whole });
+
+        const result = await new AxeBuilder({ page })
+          .withTags(TAGS)
+          .options({ rules: { "color-contrast": { enabled: true }, "target-size": { enabled: true } } })
+          .analyze();
+        const nodes = (rules: typeof result.violations) => rules.flatMap((v) => v.nodes.map((n) => ({ rule: v.id, impact: v.impact ?? "?", target: n.target.join(" "), summary: n.failureSummary ?? "" })));
+        const found = nodes(result.violations);
+        // What axe could not decide (text over a picture, a gradient) is kept for a reader, not failed on.
+        await info.attach("axe.json", { body: JSON.stringify({ violations: found, incomplete: nodes(result.incomplete) }, null, 2), contentType: "application/json" });
+        expect(result.passes.length, "axe examined nothing").toBeGreaterThan(0);
+        const looked = new Set([...result.passes, ...result.violations, ...result.incomplete].map((r) => r.id));
+        for (const rule of MUST_RUN) expect(looked.has(rule), `${rule} never ran`).toBe(true);
+        expect(
+          found.filter((f) => !allowed(f.rule, f.target, state.id, look.theme)).map((f) => `${f.rule} (${f.impact}): ${f.target}`),
+          `${name}: axe found violations not in ALLOWED`,
+        ).toEqual([]);
+
+        expect(outside, "the page reached outside the static server").toEqual([]);
+      });
+    }
+  });
+}
