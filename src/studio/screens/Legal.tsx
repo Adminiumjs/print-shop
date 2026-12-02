@@ -49,7 +49,8 @@ export type Gap = "legalNotice" | "terms" | "withdrawal";
 
 /** What the shop needs that is still empty: the legal notice always, and the terms and withdrawal text while EU is on. */
 export function legalGaps(settings: Row | null): Gap[] {
-  if (settings === null) return [];
+  // An install from before 0.2.8 (this bundle serves every install of the app) has no such columns yet: nothing to say.
+  if (settings === null || !Object.hasOwn(settings, "legal_notice")) return [];
   const empty = (key: string) => (text(settings[key]) ?? "").trim() === "";
   const eu = euOn(settings);
   return [...(empty("legal_notice") ? ["legalNotice" as const] : []), ...(eu && empty("terms") ? ["terms" as const] : []), ...(eu && empty("withdrawal_info") ? ["withdrawal" as const] : [])];
@@ -57,7 +58,7 @@ export function legalGaps(settings: Row | null): Gap[] {
 
 /** No country set, and no word on selling in the EU: the EU parts show until the owner says where the works is. */
 export function countryMissing(settings: Row | null): boolean {
-  if (settings === null) return false;
+  if (settings === null || !Object.hasOwn(settings, "sells_eu")) return false;
   return (text(settings["home_country"]) ?? "").trim() === "" && (settings["sells_eu"] === null || settings["sells_eu"] === undefined);
 }
 

@@ -21,7 +21,7 @@ freshPage();
 /** Marlow Press in Germany: its EU parts on, its rate card typed before tax (a works from before 0.2.8). */
 function inTheEu(more: Record<string, unknown> = {}): WorksData {
   const data = fixture();
-  data.settings = { ...data.settings!, home_country: "DE", tax_rate: "19", eu_on: 1, vat_in_prices: 0, tax_mode: null, legal_notice: "Marlow Press GmbH", terms: "§ 1", withdrawal_info: "No right of withdrawal.", ...more };
+  data.settings = { ...data.settings!, home_country: "DE", sells_eu: null, tax_rate: "19", eu_on: 1, vat_in_prices: 0, tax_mode: null, legal_notice: "Marlow Press GmbH", terms: "§ 1", withdrawal_info: "No right of withdrawal.", ...more };
   data.options = [...data.options, { id: 90, product_id: 1, kind: "feature", name: "Print the back", price: "5.00", active: true }];
   return data;
 }
@@ -160,6 +160,16 @@ describe("the warnings", () => {
     await click(button("Set the country"));
     expect(door.of("updateSettings")).toEqual([{ id: 1, values: { home_country: "DE" } }]);
     await sweep("today · the country asked");
+  });
+});
+
+describe("an install from before 0.2.8, served this bundle", () => {
+  it("says nothing of legal texts, the country or VAT: its settings have none of those columns yet", async () => {
+    const data = fixture();
+    data.settings = { ...data.settings!, home_country: "DE" };
+    await mount(new FakeDoor({ data }));
+    expect(document.querySelector("[data-legal-gap]")).toBeNull();
+    expect(document.querySelector('[data-legal="vat-card"]')).toBeNull();
   });
 });
 
