@@ -35,7 +35,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { firstChoice } from "../shop/config.ts";
 import { AdminiumShop, freshClientKey } from "../shop/door.ts";
 import type { Catalogue, Row } from "../shop/port.ts";
-import { orderBody, type BasketLine } from "../shop/store.ts";
+import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
 import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 import { ADMIN, emptyDatabase, WEDNESDAY } from "./works.ts";
@@ -126,6 +126,8 @@ describe.skipIf(why !== null)(`Print 0.2.7 updated to this checkout, its prices 
       it("this checkout's shop opens the 0.2.7 install, shows no EU part, sends nothing new, and its order is taken (V9)", async () => {
         const shop = browser();
         const catalogue = await shop.catalogue();
+        // The basket reads its products from the shop's store, as the page does.
+        useShop.setState({ catalogue });
         expect(catalogue.works).toMatchObject({ euOn: false, vatIncluded: false, terms: null, withdrawalInfo: null, legalNotice: null });
         const body = basket(catalogue);
         quotedBefore = (await shop.quote(body)).order;
@@ -159,6 +161,8 @@ describe.skipIf(why !== null)(`Print 0.2.7 updated to this checkout, its prices 
       it("prices the same basket at the same price: tax still on top, while the EU parts now show", async () => {
         const shop = browser();
         const catalogue = await shop.catalogue();
+        // The basket reads its products from the shop's store, as the page does.
+        useShop.setState({ catalogue });
         expect(catalogue.works).toMatchObject({ euOn: true, vatIncluded: false });
         const now = (await shop.quote(basket(catalogue))).order;
         for (const column of ["goods_total", "delivery", "subtotal", "tax", "total"]) expect(money(now[column]), column).toBe(money(quotedBefore[column]));
@@ -175,6 +179,8 @@ describe.skipIf(why !== null)(`Print 0.2.7 updated to this checkout, its prices 
         ok(await change("settings", settings["id"], { tax_mode: "included" }));
         const shop = browser();
         const catalogue = await shop.catalogue();
+        // The basket reads its products from the shop's store, as the page does.
+        useShop.setState({ catalogue });
         expect(catalogue.works.vatIncluded).toBe(true);
         const now = (await shop.quote(basket(catalogue))).order;
         expect(money(now["subtotal"])).toBe(money(quotedBefore["subtotal"]));

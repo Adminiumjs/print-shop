@@ -33,7 +33,7 @@ import { NO_WITHDRAWAL } from "../legal/texts.ts";
 import { firstChoice } from "../shop/config.ts";
 import { AdminiumShop, freshClientKey } from "../shop/door.ts";
 import { isShopError, type Catalogue, type Row } from "../shop/port.ts";
-import { orderBody, type BasketLine } from "../shop/store.ts";
+import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
 import { Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine } from "./harness.ts";
 import { sinkMail, type Mail } from "./mail.ts";
 import { openWorks, type Works } from "./works.ts";
@@ -156,6 +156,8 @@ describe.skipIf(why !== null)(`the legal duties and prices with VAT, on a built 
         it("carries the works' terms, the no-withdrawal line, its withdrawal information and the model form while EU is on", async () => {
           const shop = browser();
           const catalogue = await shop.catalogue();
+          // The basket reads its products from the shop's store, as the page does.
+          useShop.setState({ catalogue });
           const body = orderBody({ ...CUSTOMER, delivery_method: "collect" }, [lineOf(catalogue, "business-cards", 250)], true);
           const quoted = await shop.quote(body);
           await shop.place(body, KEYS.order, String(quoted.order["total"]));
@@ -181,6 +183,8 @@ describe.skipIf(why !== null)(`the legal duties and prices with VAT, on a built 
 
           const shop = browser();
           const catalogue = await shop.catalogue();
+          // The basket reads its products from the shop's store, as the page does.
+          useShop.setState({ catalogue });
           expect(catalogue.works.vatIncluded).toBe(true);
           const quoted = await shop.quote(orderBody({ ...CUSTOMER, delivery_method: "collect" }, [lineOf(catalogue, "business-cards", 250)], true));
           const o = quoted.order;
@@ -195,6 +199,8 @@ describe.skipIf(why !== null)(`the legal duties and prices with VAT, on a built 
           expect(Number((await settings())["vat_in_prices"])).toBe(0);
           const shop = browser();
           const catalogue = await shop.catalogue();
+          // The basket reads its products from the shop's store, as the page does.
+          useShop.setState({ catalogue });
           expect(catalogue.works.vatIncluded).toBe(false);
           const o = (await shop.quote(orderBody({ ...CUSTOMER, delivery_method: "collect" }, [lineOf(catalogue, "business-cards", 250)], true))).order;
           const cents = (v: unknown) => Math.round(Number(v) * 100);
