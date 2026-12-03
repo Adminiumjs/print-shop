@@ -18,8 +18,13 @@
  * - its receipt goes to the address typed, in the language it was sent in;
  * - the works links it to an order and checks it, and Adminium stamps when
  *   and by whom;
- * - an order's confirmation carries the works' terms, and while EU is on the
- *   no-withdrawal line, its withdrawal information and the model form;
+ * - an order's confirmation carries the terms of the version of the works'
+ *   texts it was placed under (published in Studio › Legal texts), and while
+ *   EU is on legal-kit's made-to-design line, its withdrawal information and
+ *   the model form;
+ * - what the works' texts still need, as Adminium tells its owner: every kind
+ *   while the works sells in the EU, the legal notice and privacy alone once
+ *   it says it does not (`eu_answer`), nothing once all are published;
  * - prices with VAT: a works whose settings row is made from 0.2.8 in the EU
  *   includes VAT (the total is the typed prices, the tax the VAT inside it),
  *   and the owner's "tax added on top" puts it back as it always was.
@@ -29,14 +34,16 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { NO_WITHDRAWAL } from "../legal/texts.ts";
+import { NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
 import { firstChoice } from "../shop/config.ts";
 import { AdminiumShop, freshClientKey } from "../shop/door.ts";
 import { isShopError, type Catalogue, type Row } from "../shop/port.ts";
 import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
 import { Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine } from "./harness.ts";
 import { sinkMail, type Mail } from "./mail.ts";
-import { openWorks, type Works } from "./works.ts";
+import { openWorks, WEDNESDAY, type Works } from "./works.ts";
+
+const HOUR = 3_600_000;
 
 const why = missing() ?? missingAddOn("customiser");
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
@@ -126,12 +133,15 @@ describe.skipIf(why !== null)(`the legal duties and prices with VAT, on a built 
         });
 
         it("refuses an order number with more than eight digits on its column, and stores nothing; eight are taken", async () => {
+          // Two hours on: this visitor's three declarations an hour (legal-kit's cap) are behind it, so the column says no.
+          await works.server.setClock(WEDNESDAY + 2 * HOUR);
           const refused = await withdraw({ name: "Ida Lund", order_ref: "123456789", scope: "all", email: "ida.lund@vogel-studio.dev", language: "en-US" }, KEYS.digits).then(
             () => null,
             (error: unknown) => error,
           );
           expect(isShopError(refused) ? refused.refused.column : refused).toBe("order_ref");
           expect((await works.rows("withdrawals")).length).toBe(2);
+          await works.server.setClock(WEDNESDAY + 4 * HOUR);
           await withdraw({ name: "Ida Lund", order_ref: "12345678", scope: "all", email: "ida.lund@vogel-studio.dev", language: "en-US" }, KEYS.eight);
           expect((await works.rows("withdrawals")).length).toBe(3);
         });
@@ -152,19 +162,38 @@ describe.skipIf(why !== null)(`the legal duties and prices with VAT, on a built 
         });
       });
 
+      describe("what the works' texts still need, as Adminium tells its owner", () => {
+        const needs = async () =>
+          ok(await works.staff.get<{ data: { installs: { key: string; missing: string[]; eu: boolean | null; identityMissing: boolean }[] } }>("/api/v1/legal/needs")).data.installs.find((one) => one.key === "printing") ?? null;
+
+        it("is every text while the works sells in the EU, the legal notice and privacy alone once it says it does not", async () => {
+          ok(await change("settings", settingsId, { sells_eu: null, home_country: "DE" }));
+          expect(await needs()).toMatchObject({ eu: true, missing: ["legal_notice", "privacy", "terms", "withdrawal_info"], identityMissing: false });
+          ok(await change("settings", settingsId, { sells_eu: false }));
+          expect(await needs()).toMatchObject({ eu: false, missing: ["legal_notice", "privacy"] });
+          ok(await change("settings", settingsId, { sells_eu: null }));
+        });
+      });
+
       describe("the order's confirmation", () => {
-        it("carries the works' terms, the no-withdrawal line, its withdrawal information and the model form while EU is on", async () => {
+        it("carries the terms of its version, legal-kit's made-to-design line, its withdrawal information and the model form while EU is on", async () => {
+          // The owner publishes the works' texts in Studio › Legal texts: they are what the shop shows and the order names.
+          for (const [kind, body] of Object.entries({ legal_notice: "Marlow Press GmbH, Berlin", privacy: "We keep your details to make your order.", terms: TERMS, withdrawal_info: WITHDRAWAL })) {
+            ok(await works.staff.put("/api/v1/legal/apps/printing/drafts/" + kind, { body }));
+          }
+          expect(ok(await works.staff.post<{ data: { number: number } }>("/api/v1/legal/apps/printing/publish", {})).data.number).toBe(1);
           const shop = browser();
           const catalogue = await shop.catalogue();
+          expect(catalogue.works.legal?.version).toBe(1);
           // The basket reads its products from the shop's store, as the page does.
           useShop.setState({ catalogue });
           const body = orderBody({ ...CUSTOMER, delivery_method: "collect" }, [lineOf(catalogue, "business-cards", 250)], true);
           const quoted = await shop.quote(body);
-          await shop.place(body, KEYS.order, String(quoted.order["total"]));
+          await shop.place(body, KEYS.order, String(quoted.order["total"]), catalogue.works.legal?.version ?? null);
           const confirmation = await mailTo(CUSTOMER.email, /Muster-Widerrufsformular/);
           expect(confirmation.text).toContain(TERMS);
           expect(confirmation.text).toContain(WITHDRAWAL);
-          expect(confirmation.text).toContain(NO_WITHDRAWAL["de-DE"]);
+          expect(confirmation.text).toContain(NO_WITHDRAWAL["de-DE"].printedToDesign);
           expect(confirmation.text).toContain("Hiermit widerrufe(n) ich/wir");
         });
       });

@@ -125,6 +125,12 @@ describe.skipIf(why !== null)(`a works' own skin on a built Adminium${why === nu
         if (![200, 201].includes(staged.status)) throw new Error(`upload: ${JSON.stringify(staged.body).slice(0, 1500)}`);
         await works("fern");
         await works("moss");
+        // Each works' legal texts written and published in Studio › Legal texts: the band links a page once it is.
+        for (const name of ["fern", "moss"]) {
+          const one = `?connectionId=${encodeURIComponent(db[name]!)}`;
+          for (const [kind, body] of Object.entries({ legal_notice: `${name} Press Ltd`, privacy: "We keep your details to make your order.", terms: "Every job is printed to your own design." })) ok(await staff.put(`/api/v1/legal/apps/printing/drafts/${kind}${one}`, { body }));
+          ok(await staff.post(`/api/v1/legal/apps/printing/publish${one}`, {}));
+        }
         ok(await staff.put("/api/v1/public-api", { enabled: true }));
         ok(await upload(skinBundle("skins/fernlight")));
         ok(

@@ -21,6 +21,10 @@
  *      settings have none of those columns and the shop keeps its own;
  *   5. AN ORDER IS TAKEN ON BOTH through this build's door, quoted and placed,
  *      with nothing sent the old install would refuse;
+ *   5b. THE LEGAL TEXTS VERSION goes only where the install takes it: New's
+ *      config names the column and New's order records the version its shop
+ *      showed; Old's config says nothing of it, so the door sends none to Old
+ *      even when told a version was shown, and Old's order is taken as before;
  *   6. in a real browser both shops draw with no error: Old in Press, New in
  *      its skin with its works' own line under the name.
  *
@@ -62,7 +66,7 @@ const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
 const CUSTOMER = { name: "Harbour Bakery", email: "orders@harbourbakery.example", address_line1: "12 Quay Street", town: "Marlow", postcode: "SL7 1BT", may_email: false, language: "en-US" };
 
 type Json = Record<string, unknown>;
-type Served = { publishableKey: string; tables?: Record<string, string>; publicKeys?: Record<string, string>; settings?: Record<string, unknown>; skin?: { key: string } };
+type Served = { publishableKey: string; tables?: Record<string, string>; publicKeys?: Record<string, string>; settings?: Record<string, unknown>; skin?: { key: string }; legal?: { version: number | null; legalVersion?: Record<string, string> } };
 
 /** This build's manifest, as the next version when it still says the released one (the release bumps it). */
 function thisBuild(released: string): { text: string; version: string } {
@@ -86,13 +90,23 @@ describe.skipIf(why !== null)(`two installs on one server, one on this build and
       const seeds = join(tmpdir(), `printing-two-installs-${engine}-${String(process.pid)}`);
       const mount = (name: string) => (slugs[name] === "" ? "/apps/printing/customer/" : `/apps/printing/${slugs[name]!}/customer/`);
       const config = async (name: string) => ok(await new Caller(server.base).get<Served>(`${mount(name)}surface-config.json`));
+      /** What a door wrote, by its address: the bodies of its creates. */
+      const written: { path: string; body: Json }[] = [];
       const door = (served: Served) =>
         new AdminiumShop(
-          { baseUrl: server.base, publishableKey: served.publishableKey, ...(served.tables === undefined ? {} : { tables: served.tables }), ...(served.publicKeys === undefined ? {} : { publicKeys: served.publicKeys }), ...(served.settings === undefined ? {} : { settings: served.settings }) },
+          {
+            baseUrl: server.base,
+            publishableKey: served.publishableKey,
+            ...(served.tables === undefined ? {} : { tables: served.tables }),
+            ...(served.publicKeys === undefined ? {} : { publicKeys: served.publicKeys }),
+            ...(served.settings === undefined ? {} : { settings: served.settings }),
+            ...(served.legal?.legalVersion === undefined ? {} : { legalVersion: served.legal.legalVersion }),
+          },
           {
             fetch: (input, init) => {
               const headers = new Headers(init?.headers);
               headers.set("origin", server.base);
+              if (init?.method === "POST" && typeof init.body === "string") written.push({ path: new URL(String(input)).pathname, body: JSON.parse(init.body) as Json });
               return fetch(input, { ...init, headers });
             },
           },
@@ -200,6 +214,41 @@ describe.skipIf(why !== null)(`two installs on one server, one on this build and
           const placed = (await shop.place(body, freshClientKey(), String(quoted["total"]))).order;
           expect(String(placed["number"]), name).toMatch(/^MP-\d+$/);
           expect(String(placed["total"]), name).toBe(String(quoted["total"]));
+        }
+      });
+
+      it("sends the legal texts version only where the install takes it: New records the one its shop showed, Old is sent none and orders as before", async () => {
+        // New's owner publishes its texts in Studio › Legal texts; Old's app keeps none with Adminium.
+        const one = `?connectionId=${encodeURIComponent(db["new"]!)}`;
+        for (const [kind, body] of Object.entries({ legal_notice: "Marlow Press Ltd, Marlow", privacy: "We keep your details to make your order.", terms: "Every job is printed to your own design." })) ok(await staff.put(`/api/v1/legal/apps/printing/drafts/${kind}${one}`, { body }));
+        expect(ok(await staff.post<{ data: { number: number } }>(`/api/v1/legal/apps/printing/publish${one}`, {})).data.number).toBe(1);
+        expect((await config("new")).legal).toMatchObject({ version: 1, legalVersion: { orders: "legal_version" } });
+        expect((await config("old")).legal).toBeUndefined();
+
+        for (const name of ["new", "old"]) {
+          const shop = door(await config(name));
+          const catalogue: Catalogue = await shop.catalogue();
+          expect(catalogue.works.legal?.version ?? null, name).toBe(name === "new" ? 1 : null);
+          useShop.setState({ catalogue });
+          const product = catalogue.products.find((p) => p.code === "business-cards")!;
+          const line: BasketLine = { id: `l-legal-${name}`, productId: product.id, choice: { ...firstChoice(catalogue, product), qty: 250 }, design: null, features: [], artwork: [] };
+          const body = orderBody({ ...CUSTOMER, delivery_method: "collect" }, [line], true);
+          const quoted = (await shop.quote(body)).order;
+          written.length = 0;
+          // Old is told a version was shown too: the door must still send it none.
+          const placed = (await shop.place(body, freshClientKey(), String(quoted["total"]), 1)).order;
+          const sent = written.find((w) => !w.path.endsWith("/dry-run"))!.body["values"] as Json;
+          const table = encodeURIComponent((await config(name)).tables?.["orders"] ?? "printing_orders");
+          const row = ok(await staff.get<{ data: Json }>(`/api/v1/data/${db[name]!}/${table}/${String(placed["id"])}`)).data;
+          if (name === "new") {
+            expect(sent["legal_version"]).toBe("1");
+            expect(String(row["legal_version"])).toMatch(/^lgv_/);
+            expect(row["terms_accepted_at"]).toBeTruthy();
+          } else {
+            expect(sent).not.toHaveProperty("legal_version");
+            expect(row).not.toHaveProperty("legal_version");
+            expect(String(placed["number"])).toMatch(/^MP-\d+$/);
+          }
         }
       });
 
