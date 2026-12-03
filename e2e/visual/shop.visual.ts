@@ -307,7 +307,8 @@ const STATES: State[] = [
   // colours, faces, corners, the home page's sections and the footer's own lines; and the pane's Preview, the shop
   // under its band.
   { id: "announcement", path: "./", home: "on", drive: announced, proof: '[data-slot="announcement"] a', also: [DARK, PHONE, ARABIC] },
-  { id: "announcement-rules", path: "./", drive: async (p) => { await announced(p); await go(p, "basket"); }, proof: '[data-slot="announcement"] a' },
+  // The basket drawn before the shot: the announcement shows on the front too, so it alone cannot prove the move.
+  { id: "announcement-rules", path: "./", drive: async (p) => { await announced(p); await go(p, "basket"); await expect(p.locator(".mp-empty")).toBeVisible(); }, proof: '[data-slot="announcement"] a' },
   { id: "owner-theme", path: "./", home: "on", drive: ownerTheme, proof: '[data-slot="home.benefits"]', also: [DARK, PHONE] },
   {
     id: "preview",
