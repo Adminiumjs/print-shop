@@ -4,10 +4,11 @@
  *
  * The works' screens send the state they saw with every move of an order
  * (`from`), so a move made on a row that moved on since is refused, never
- * applied to a state nobody looked at. Adminium 0.3.86 judges an order's
- * legal texts version in a before hook on every write of a table that keeps
- * one (`rules.legalVersion`); this proves the state the screen saw still
- * reaches the write there, on SQLite, Postgres and MySQL:
+ * applied to a state nobody looked at. Adminium judges an order's legal
+ * texts version in a before hook on every write of a table that keeps one
+ * (`rules.legalVersion`), and 0.3.86 lost the state the screen saw in that
+ * hook (engine finding E5, fixed in 0.3.87); this proves the state reaches
+ * the write there, with the rule on orders, on SQLite, Postgres and MySQL:
  *
  *   - a move named from the state the order is in is taken;
  *   - a move named from a state the order has left is refused, and the order
@@ -21,6 +22,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
+import { MANIFEST_TEXT } from "./release.ts";
 import { openWorks, type Row, type Works } from "./works.ts";
 
 const why = missing() ?? missingAddOn("customiser");
@@ -46,6 +48,13 @@ describe.skipIf(why !== null)(`the state the works' screen saw, on an order that
 
       afterAll(async () => {
         await works?.server.stop();
+      });
+
+      it("runs on an orders table that keeps the legal texts version (the rule is on)", () => {
+        type Column = { ref: string; rules?: Record<string, unknown> };
+        const manifest = JSON.parse(MANIFEST_TEXT) as { requiredSchema: { tables: { ref: string; columns: Column[] }[] } };
+        const orders = manifest.requiredSchema.tables.find((t) => t.ref === "orders")!;
+        expect(orders.columns.find((c) => c.ref === "legal_version")?.rules).toHaveProperty("legalVersion");
       });
 
       it("refuses a move named from a state the order has left, and leaves the order where it is", async () => {
