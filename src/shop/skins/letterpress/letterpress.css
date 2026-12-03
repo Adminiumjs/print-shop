@@ -1,0 +1,631 @@
+/*
+ * LETTERPRESS: Print Shop's own skin, its faces and rules, loaded only while
+ * the shop wears it and scoped to it, so Press never reads a line.
+ *
+ * A jobbing printer's proof: warm paper, black ink, a vermilion accent; hand-
+ * set corners of two to four pixels; impressions pressed into the paper,
+ * never a shadow dropped on it; double rules, small capitals, dotted leaders,
+ * crop and registration marks and a CMYK strip (each `aria-hidden`). Zilla
+ * Slab for display and headings, IBM Plex Sans for text, IBM Plex Sans Arabic
+ * for Arabic letters only, every figure in the shop's mono face. Logical
+ * properties only; every radius, size, weight, face and colour reads a token
+ * (`src/styles/sheets.test.ts` scans this file). The configurator and the
+ * basket are set as a job docket, rows on hairlines (a built-in skin may,
+ * CD43; their controls, order and keyboard path stay the shop's). Never a
+ * rule on the contract buttons, the legal band, the made-to-design line, the
+ * guarantee box, the model form or a figure's face (`../skins.test.ts`).
+ */
+@import "./tokens.css";
+
+/* ── faces (OFL 1.1; each licence beside its files in /fonts/letterpress/) ─ */
+/* Zilla Slab, semibold and bold; Latin and Latin Extended. */
+@font-face {
+  font-family: "Zilla Slab";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("/fonts/letterpress/zilla-slab-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Zilla Slab";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("/fonts/letterpress/zilla-slab-latin-ext-600-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Zilla Slab";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700 900;
+  src: url("/fonts/letterpress/zilla-slab-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Zilla Slab";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700 900;
+  src: url("/fonts/letterpress/zilla-slab-latin-ext-700-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* IBM Plex Sans, variable weight; Latin and Latin Extended. */
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 700;
+  src: url("/fonts/letterpress/ibm-plex-sans-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 700;
+  src: url("/fonts/letterpress/ibm-plex-sans-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* IBM Plex Sans Arabic, regular and semibold, for Arabic letters only: a Latin letter never reaches it. */
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 500;
+  src: url("/fonts/letterpress/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600 900;
+  src: url("/fonts/letterpress/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+/* ── the page and the shop's own blocks (CD43) ─────────────────────────── */
+:root[data-skin="letterpress"] .mp-h1,
+:root[data-skin="letterpress"] .mp-card-title,
+:root[data-skin="letterpress"] .mp-config-head h1,
+:root[data-skin="letterpress"] .mp-summary h2,
+:root[data-skin="letterpress"] .lg-text h2,
+:root[data-skin="letterpress"] .lg-text h3 {
+  font-family: var(--font-heading);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.005em;
+}
+:root[data-skin="letterpress"] .mp-h1 {
+  font-size: var(--text-3xl);
+}
+:root[data-skin="letterpress"] .mp-card,
+:root[data-skin="letterpress"] .mp-strip,
+:root[data-skin="letterpress"] .lg-toc {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: none;
+}
+:root[data-skin="letterpress"] .mp-quote,
+:root[data-skin="letterpress"] .mp-summary {
+  border: 1px solid var(--fg);
+  border-radius: 0;
+  box-shadow: none;
+}
+/* A button is an inked block, pressed deeper when pressed; the others are paper, pressed in. */
+:root[data-skin="letterpress"] .mp-button--accent:not(.lg-contract) {
+  background: var(--fg);
+  color: var(--bg);
+  box-shadow: var(--shadow);
+  letter-spacing: 0.02em;
+}
+:root[data-skin="letterpress"] .mp-button:not(.lg-contract):not(.mp-button--accent),
+:root[data-skin="letterpress"] .mp-door {
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-weight: var(--weight-semibold);
+}
+:root[data-skin="letterpress"] .mp-button:not(.lg-contract):active,
+:root[data-skin="letterpress"] .mp-door:active {
+  box-shadow: var(--shadow-md);
+}
+:root[data-skin="letterpress"] .mp-input {
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+:root[data-skin="letterpress"] .mp-choice {
+  background: var(--surface);
+}
+:root[data-skin="letterpress"] .mp-choice[aria-pressed="true"],
+:root[data-skin="letterpress"] .mp-choice[aria-checked="true"] {
+  box-shadow: var(--shadow-md);
+  background: var(--surface);
+}
+/* The job docket: the quote's and the basket's rows on hairlines, the total under a double rule. */
+:root[data-skin="letterpress"] .mp-quote-head {
+  border-block-end: 3px double var(--fg);
+}
+/* The legal pages' parts (LW): a part's heading in Zilla Slab, numbered in the accent; lists in small capitals' ink. */
+:root[data-skin="letterpress"] .lg-text h2 {
+  padding-block-end: 4px;
+  border-block-end: 1px dotted var(--border-strong);
+  font-size: var(--text-xl);
+}
+:root[data-skin="letterpress"] .lg-text li::marker {
+  color: var(--accent);
+}
+:root[data-skin="letterpress"] .lg-text a,
+:root[data-skin="letterpress"] .mp-link {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+:root[data-skin="letterpress"] .lg-toc {
+  padding: 12px 14px;
+}
+:root[data-skin="letterpress"] .lg-toc h2 {
+  font-family: var(--font-text);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.1em;
+  font-size: var(--text-md);
+}
+
+/* ── the header: a double rule under it, the nav in small capitals ─────── */
+:root[data-skin="letterpress"] .lp-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  background: var(--bg);
+  border-block-end: 3px double var(--fg);
+}
+:root[data-skin="letterpress"] .lp-header-in {
+  max-inline-size: 1180px;
+  margin-inline: auto;
+  padding: 12px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+:root[data-skin="letterpress"] .lp-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-block-size: 44px;
+  color: var(--fg);
+  text-decoration: none;
+}
+:root[data-skin="letterpress"] .lp-mark {
+  inline-size: 36px;
+  block-size: 36px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--fg);
+  color: var(--bg);
+}
+:root[data-skin="letterpress"] .lp-mark img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  background: var(--surface);
+}
+:root[data-skin="letterpress"] .lp-mark--small {
+  inline-size: 26px;
+  block-size: 26px;
+}
+:root[data-skin="letterpress"] .lp-brand-words {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+:root[data-skin="letterpress"] .lp-name {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+}
+:root[data-skin="letterpress"] .lp-tagline {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.1em;
+  font-size: calc(var(--text-sm) - 0.5px);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-muted);
+}
+:root[data-skin="letterpress"] .lp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-inline-start: auto;
+}
+:root[data-skin="letterpress"] .lp-header .mp-nav-item {
+  border-radius: var(--radius-control);
+  color: var(--fg);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  font-size: calc(var(--text-base) + 1px);
+  font-weight: var(--weight-semibold);
+}
+:root[data-skin="letterpress"] .lp-header .mp-nav-item[aria-current="page"] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+:root[data-skin="letterpress"] .lp-header .mp-basket-button,
+:root[data-skin="letterpress"] .lp-header .mp-icon-button {
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+:root[data-skin="letterpress"] .lp-header .mp-basket-button {
+  font-weight: var(--weight-semibold);
+}
+:root[data-skin="letterpress"] .lp-header .mp-count {
+  border-radius: var(--radius-chip);
+}
+
+/* ── the printer's marks: crop marks at four corners, a registration mark ─ */
+:root[data-skin="letterpress"] .lp-crop {
+  position: absolute;
+  inline-size: 16px;
+  block-size: 16px;
+  border: 0 solid var(--fg);
+}
+:root[data-skin="letterpress"] .lp-crop--ss {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  border-block-end-width: 1px;
+  border-inline-end-width: 1px;
+}
+:root[data-skin="letterpress"] .lp-crop--se {
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  border-block-end-width: 1px;
+  border-inline-start-width: 1px;
+}
+:root[data-skin="letterpress"] .lp-crop--es {
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  border-block-start-width: 1px;
+  border-inline-end-width: 1px;
+}
+:root[data-skin="letterpress"] .lp-crop--ee {
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  border-block-start-width: 1px;
+  border-inline-start-width: 1px;
+}
+:root[data-skin="letterpress"] .lp-reg {
+  position: absolute;
+  inset-block-start: 1px;
+  inset-inline-start: calc(50% - 7px);
+  inline-size: 14px;
+  block-size: 14px;
+  border: 1px solid var(--fg);
+  border-radius: 50%;
+}
+:root[data-skin="letterpress"] .lp-reg::before,
+:root[data-skin="letterpress"] .lp-reg::after {
+  content: "";
+  position: absolute;
+  background: var(--fg);
+}
+:root[data-skin="letterpress"] .lp-reg::before {
+  inset-block: -4px;
+  inset-inline-start: 6px;
+  inline-size: 1px;
+}
+:root[data-skin="letterpress"] .lp-reg::after {
+  inset-inline: -4px;
+  inset-block-start: 6px;
+  block-size: 1px;
+}
+
+/* ── the home page ─────────────────────────────────────────────────────── */
+:root[data-skin="letterpress"] .mp-home {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+:root[data-skin="letterpress"] .lp-hero {
+  position: relative;
+  padding: 34px 30px 30px;
+  margin-block-end: 26px;
+}
+:root[data-skin="letterpress"] .lp-hero-title {
+  margin: 0 0 14px;
+  max-inline-size: 20ch;
+  font-family: var(--font-display);
+  font-size: clamp(calc(var(--text-4xl) - 2px), 5.625vw, 72px);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  text-wrap: balance;
+}
+:root[data-skin="letterpress"] .lp-hero-text {
+  margin: 0;
+  max-inline-size: 58ch;
+  font-size: var(--text-lg);
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+:root[data-skin="letterpress"] .lp-h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-heading);
+  font-size: calc(var(--text-2xl) + 2px);
+  font-weight: var(--weight-semibold);
+}
+:root[data-skin="letterpress"] .lp-kinds-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--fg);
+}
+:root[data-skin="letterpress"] .lp-kind {
+  min-block-size: 48px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-block-end: 1px solid var(--border);
+  color: var(--fg);
+  text-decoration: none;
+}
+:root[data-skin="letterpress"] .lp-kind:hover .lp-kind-name {
+  color: var(--accent);
+}
+:root[data-skin="letterpress"] .lp-kind-name {
+  font-family: var(--font-display);
+  font-size: calc(var(--text-3xl) + 2px);
+  font-weight: var(--weight-semibold);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+:root[data-skin="letterpress"] .lp-kind-meta {
+  flex: 0 1 auto;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  font-size: var(--text-sm);
+  color: var(--fg-subtle);
+}
+:root[data-skin="letterpress"] .lp-kind-leader {
+  flex: 1 1 40px;
+  border-block-end: 2px dotted var(--border-strong);
+  transform: translateY(-6px);
+}
+:root[data-skin="letterpress"] .lp-kind-price {
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+:root[data-skin="letterpress"] .lp-kind-price .sk-from-figure {
+  font-size: calc(var(--text-base) + 1px);
+  color: var(--fg);
+}
+:root[data-skin="letterpress"] .lp-kind-price .sk-from-note {
+  display: none;
+}
+:root[data-skin="letterpress"] .lp-benefits {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-block-start: 30px;
+}
+:root[data-skin="letterpress"] .lp-benefit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid var(--fg);
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 4px var(--surface),
+    inset 0 0 0 5px var(--border-strong);
+}
+:root[data-skin="letterpress"] .lp-plate {
+  font-size: var(--text-xs);
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+:root[data-skin="letterpress"] .lp-benefit-title {
+  margin: 0;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+:root[data-skin="letterpress"] .lp-benefit-text {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+
+/* ── the catalogue's card: a ruled card, its picture on paper, a CMYK foot ─ */
+:root[data-skin="letterpress"] .lp-card {
+  inline-size: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 14px 14px 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--fg);
+  text-decoration: none;
+  transition: box-shadow 120ms;
+}
+:root[data-skin="letterpress"] .lp-card:hover {
+  box-shadow: var(--shadow);
+}
+:root[data-skin="letterpress"] .lp-card-art {
+  position: relative;
+  block-size: 136px;
+  display: grid;
+  place-items: center;
+}
+:root[data-skin="letterpress"] .lp-card-picture {
+  position: absolute;
+  inset: 8px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--fg);
+}
+:root[data-skin="letterpress"] .lp-card-picture img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+:root[data-skin="letterpress"] .lp-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0 14px;
+}
+:root[data-skin="letterpress"] .lp-card-name {
+  font-family: var(--font-heading);
+  font-size: calc(var(--text-xl) + 1px);
+  font-weight: var(--weight-bold);
+}
+:root[data-skin="letterpress"] .lp-card-sizes {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  font-size: var(--text-md);
+  color: var(--fg-muted);
+}
+:root[data-skin="letterpress"] .lp-card-price {
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+:root[data-skin="letterpress"] .lp-card-price .sk-from-figure {
+  font-size: var(--text-md);
+  color: var(--fg);
+}
+:root[data-skin="letterpress"] .lp-cmyk {
+  display: flex;
+  margin-inline: -14px;
+  border-block-start: 1px solid var(--border-strong);
+}
+:root[data-skin="letterpress"] .lp-cmyk > span {
+  flex: 1;
+  block-size: 12px;
+}
+:root[data-skin="letterpress"] .lp-cmyk > span:nth-child(1) {
+  background: var(--lp-cyan);
+}
+:root[data-skin="letterpress"] .lp-cmyk > span:nth-child(2) {
+  background: var(--lp-magenta);
+}
+:root[data-skin="letterpress"] .lp-cmyk > span:nth-child(3) {
+  background: var(--lp-yellow);
+}
+:root[data-skin="letterpress"] .lp-cmyk > span:nth-child(4) {
+  background: var(--lp-key);
+}
+
+/* ── the footer: a double rule over it, an imprint line under it ───────── */
+:root[data-skin="letterpress"] .lp-footer {
+  background: var(--bg);
+  border-block-start: 3px double var(--fg);
+}
+:root[data-skin="letterpress"] .lp-footer-in {
+  max-inline-size: 1180px;
+  margin-inline: auto;
+  padding: 28px 22px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 52px;
+}
+:root[data-skin="letterpress"] .lp-footer-brand {
+  flex: 1 1 240px;
+  max-inline-size: 400px;
+}
+:root[data-skin="letterpress"] .lp-footer-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+:root[data-skin="letterpress"] .lp-footer-brand p {
+  margin: 10px 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+:root[data-skin="letterpress"] .lp-footer-head {
+  margin: 0 0 8px;
+  font-family: var(--font-text);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.1em;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+:root[data-skin="letterpress"] .lp-footer-col ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-skin="letterpress"] .lp-footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 28px;
+  color: var(--fg);
+  font-size: var(--text-sm);
+}
+:root[data-skin="letterpress"] .lp-imprint {
+  max-inline-size: 1180px;
+  margin-inline: auto;
+  padding: 12px 22px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+  border-block-start: 1px solid var(--border-strong);
+  font-family: var(--app-font-mono);
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+  text-align: center;
+}
+:root[data-skin="letterpress"] .lp-imprint-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+:root[data-skin="letterpress"] .lp-imprint-contact a {
+  color: var(--fg);
+}
+
+/* ── a phone ──────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  :root[data-skin="letterpress"] .lp-header-in {
+    padding: 10px 16px;
+  }
+  :root[data-skin="letterpress"] .lp-hero {
+    padding: 26px 18px 22px;
+  }
+  :root[data-skin="letterpress"] .lp-kind {
+    flex-wrap: wrap;
+  }
+  :root[data-skin="letterpress"] .lp-kind-name {
+    font-size: var(--text-2xl);
+    white-space: normal;
+  }
+  :root[data-skin="letterpress"] .lp-kind-meta {
+    display: none;
+  }
+  :root[data-skin="letterpress"] .lp-benefits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
