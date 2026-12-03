@@ -8,6 +8,7 @@
  * the stock Inventory keeps. The door hands rows back as the API answers them
  * and never adds a figure of its own.
  */
+import type { PreviewValues } from "@adminiumjs/skin-kit/preview";
 import type { Id, Row } from "./wire.ts";
 import type { PanelId } from "../manifest/panels.ts";
 
@@ -343,4 +344,10 @@ export interface WorksDoor {
   activity(): Promise<ActivityEntry[]>;
   /** The person's Adminium session ended. Absent where nobody signed in (the demo): no sign-out is drawn. */
   signOut?(): Promise<void>;
+  /** The shop beside these screens (`/apps/printing[/<slug>]/customer/`), where the Skin pane's Preview opens; null where it can't be told. */
+  customerAddress?(): string | null;
+  /** The works' own skin package the shop wears, by its name, read as a shopper's page reads it; null for none. */
+  skinPackage?(): Promise<string | null>;
+  /** The demo only: its own shop shows the unsaved skin, in the page, with "Make it live" saving it here. */
+  previewHere?(values: PreviewValues, makeLive: () => Promise<boolean>): void;
 }

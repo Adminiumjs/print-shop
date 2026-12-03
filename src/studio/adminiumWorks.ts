@@ -121,6 +121,9 @@ export interface WorksDoorOptions {
   importBundle?: (url: string) => Promise<unknown>;
 }
 
+/** The works' screens' own mount, `/apps/<key>[/<slug>]/staff/`: the shop is beside it at `…/customer/`. */
+const STAFF_MOUNT = new RegExp("^(/apps/[^/]+/(?:[^/]+/)?)staff/");
+
 export class AdminiumWorks implements WorksDoor {
   private readonly t: SessionTransport;
   private readonly cfg: StaffConfig;
@@ -548,6 +551,28 @@ export class AdminiumWorks implements WorksDoor {
 
   updateSettings(settings: Row, values: Record<string, unknown>): Promise<Row> {
     return this.run(() => this.change("settings", settings.id, values));
+  }
+
+  /** The shop beside these screens: Adminium serves an app's two sides as `/apps/<key>[/<slug>]/staff/` and `…/customer/`. */
+  customerAddress(): string | null {
+    if (typeof window === "undefined") return null;
+    const m = STAFF_MOUNT.exec(window.location.pathname);
+    return m === null ? null : `${window.location.origin}${m[1]!}customer/`;
+  }
+
+  /** The skin package the shop's config hands out, by its name: what a shopper's page reads (`surface-config.json`). */
+  async skinPackage(): Promise<string | null> {
+    const at = this.customerAddress();
+    if (at === null) return null;
+    try {
+      const res = await this.fetchImpl(`${at}surface-config.json`, { credentials: "same-origin", cache: "no-store" });
+      if (!res.ok) return null;
+      const skin = ((await res.json()) as { skin?: { key?: unknown; name?: unknown } | null }).skin;
+      const name = typeof skin?.name === "string" && skin.name !== "" ? skin.name : skin?.key;
+      return typeof name === "string" && name !== "" ? name : null;
+    } catch {
+      return null;
+    }
   }
 
   saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row> {

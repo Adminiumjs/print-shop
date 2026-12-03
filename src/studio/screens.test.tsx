@@ -299,10 +299,10 @@ describe("the ticket's writes", () => {
 });
 
 describe("the shell", () => {
-  it("lists the works' screens a role reaches, and Shipments only with a delivery company on", () => {
+  it("lists the works' screens a role reaches, Shipments only with a delivery company on, and the Skin pane to the owner", () => {
     const door = new FakeDoor();
-    expect(screensFor(door.who(), false)).toEqual(["today", "jobs", "materials", "prices", "addons"]);
-    expect(screensFor(door.who(), true)).toEqual(["today", "jobs", "materials", "prices", "shipments", "addons"]);
+    expect(screensFor(door.who(), false)).toEqual(["today", "jobs", "materials", "prices", "addons", "skin"]);
+    expect(screensFor(door.who(), true)).toEqual(["today", "jobs", "materials", "prices", "shipments", "addons", "skin"]);
     expect(screensFor(new FakeDoor({ roles: ["press"] }).who(), true)).toEqual(["today", "jobs", "materials", "prices", "shipments"]);
   });
 
