@@ -5,8 +5,9 @@
  * props (`props.ts`) and its own words in the shopper's language (`t`, filled
  * here from the shop's messages), and is drawn by the worn skin package when
  * there is one (with Press as the fallback wherever the kit refuses it), and
- * by Press otherwise. With no skin runtime above it (until the shop's skin
- * start-up is wired), every slot draws Press.
+ * by Press otherwise. The skin start-up (`kit.tsx`) gives every slot below
+ * its `Provider` the loaded skin; with none (the demo, `?skin=off`, a skin the
+ * kit refused), every slot draws Press.
  *
  * The wrapper is `display: contents` (`.mp-slot`), so it draws no box and the
  * page lays out as it always did; it marks where a slot's DOM begins and ends
@@ -25,7 +26,6 @@ export const WORDS: { [K in SlotId]: (t: TFunction) => SlotProps[K]["t"] } = {
   "home.hero": () => ({}),
   "home.kinds": (t) => ({ title: t("shop.products.list"), from: t("shop.products.from") }),
   "home.benefits": () => ({}),
-  "page.text": (t) => ({ notWritten: t("legal.notWritten") }),
 };
 
 export const Slot = makeSlot<SlotProps, TFunction>({

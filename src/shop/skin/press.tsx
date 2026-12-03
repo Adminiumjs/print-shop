@@ -13,10 +13,10 @@
  * product's family tint, and the skeleton while the "from" prices are worked
  * out.
  */
-import { CalendarCheck, Flag, Printer, Scissors, type LucideIcon } from "lucide-react";
+import { Printer } from "lucide-react";
 import type { ComponentType } from "react";
 
-import { ProductIcon, tintOf } from "../parts.tsx";
+import { ProductIcon, STRIP_ICONS, tintOf } from "../parts.tsx";
 import { goView, useShop } from "../store.ts";
 import { Host } from "./hosts.tsx";
 import type { SlotId, SlotProps } from "./props.ts";
@@ -162,9 +162,6 @@ function Kinds({ items, t }: SlotProps["home.kinds"]) {
   );
 }
 
-/** The strip's icons, by the names its items carry. */
-const STRIP_ICONS: Readonly<Record<string, LucideIcon>> = { printer: Printer, flag: Flag, scissors: Scissors, "calendar-check": CalendarCheck };
-
 function Benefits({ items }: SlotProps["home.benefits"]) {
   return (
     <div className="mp-strip">
@@ -184,22 +181,6 @@ function Benefits({ items }: SlotProps["home.benefits"]) {
   );
 }
 
-function Text({ title, text, print, t }: SlotProps["page.text"]) {
-  return (
-    <>
-      <h1 className="mp-h1">{title}</h1>
-      {print && <Host id="print" />}
-      <div className="lg-text">
-        {text.length === 0 ? (
-          <p className="lg-empty">{t.notWritten}</p>
-        ) : (
-          text.map((block, i) => ("p" in block ? <p key={i}>{block.p.map((run) => run.text).join("")}</p> : null))
-        )}
-      </div>
-    </>
-  );
-}
-
 /** Press's drawing of each slot. */
 export const PRESS: { [K in SlotId]: ComponentType<SlotProps[K]> } = {
   header: Header,
@@ -207,5 +188,4 @@ export const PRESS: { [K in SlotId]: ComponentType<SlotProps[K]> } = {
   "home.hero": Hero,
   "home.kinds": Kinds,
   "home.benefits": Benefits,
-  "page.text": Text,
 };

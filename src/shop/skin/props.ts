@@ -2,35 +2,39 @@
  * THE SHOP'S SKIN SLOTS AND THEIR PROPS, AS TYPES.
  *
  * The shop's chrome is cut into slots a look may draw: the header and the
- * footer on every screen, the home page's three sections (the hero, the
- * catalogue's kinds and the reasons to order with the works) and the text of
- * a text page. Each slot is given exactly the props below and nothing else,
+ * footer on every screen, and the home page's three sections (the hero, the
+ * catalogue's kinds and the reasons to order with the works). Each slot is given exactly the props below and nothing else,
  * so a skin sees what the shop chooses to show and never the store behind
  * it. Press (`press.tsx`) is the built-in drawing of each, from the same
- * props. The contract as data (`skin-contract.json`) is written from this
- * file when the shop's contract is frozen.
+ * props. The contract as data (`public/skin-contract.json`, released ones in
+ * `skin-contracts/`) says the same, and `contract.test.ts` holds the two
+ * together.
  *
  * Never inside a slot, whatever the look (comp map CD32–34, CD42): the legal
  * band (`LegalBand.tsx`, after the footer; the footer is given its links
  * read-only as `legal`, so a skin may repeat them, never replace them), the
  * contract buttons ("Order and pay", "Accept and pay"), every figure on the
  * configurator, the basket and an order, the made-to-design line and the
- * guarantee box above the order button, and the EU's model withdrawal form
- * (the shop's block after `page.text`). The Customiser's design screen and
- * every screen that takes an order or money is a rules screen and draws no
- * slot of its own (`FREE_VIEWS` lists the screens a skin may dress).
+ * guarantee box above the order button, the legal text pages with their
+ * Print button and the EU's model withdrawal form. The Customiser's design
+ * screen and every screen that takes an order or money is a rules screen and
+ * draws no slot of its own (`FREE_VIEWS` lists the screens a skin may dress).
+ *
+ * No text page slot: the shop's only text pages are its legal pages, which
+ * are rules screens, and a rules screen's main content carries no slot
+ * (CD42). A free page of words (or the owner's pages at `/pages/`) adds one
+ * in a later minor of the contract.
  *
  * Prop kinds, as the kit names them:
  *   text    plain words, the shop's or the works'
  *   figure  words drawn in the shop's mono face: a price, a size, a day
  *   image   `{ url, alt } | null`, only ever drawn through `src`
  *   route   a route id the shop's router resolves (`products`, `product:<code>`)
- *   icon    one of the shop's own icon names
- *   rich    the kit's rich text (paragraphs)
+ *   icon    one of the shop's own icon names (`SHOP_ICONS`)
  * The shop's words for a slot come as `t`, each already in the shopper's
  * language.
  */
-import type { Figure, Image, Link as KitLink, Rich } from "@adminiumjs/skin-kit";
+import type { Figure, Image, Link as KitLink } from "@adminiumjs/skin-kit";
 
 import type { ShopView } from "../store.ts";
 
@@ -78,7 +82,7 @@ export interface KindItem {
   /** Up to four of its sizes' names ("A6", "A5"…). */
   sizes: string[];
   picture: Image;
-  /** The shop's own icon for it, drawn while it has no photo. */
+  /** The shop's own icon for it (one of `SHOP_ICONS`), drawn while it has no photo. */
   icon: string;
 }
 
@@ -118,41 +122,34 @@ export interface SlotProps {
   "home.hero": { title: string; text: string; t: Words<never> };
   "home.kinds": { items: KindItem[]; t: Words<"title" | "from"> };
   "home.benefits": { items: BenefitItem[]; t: Words<never> };
-  "page.text": {
-    title: string;
-    /** The works' text, a paragraph for each run of lines between blank lines; none while it is not written. */
-    text: Rich;
-    /** Whether the page offers the shop's Print button (the `print` host). */
-    print: boolean;
-    t: Words<"notWritten">;
-  };
 }
 
 export type SlotId = keyof SlotProps;
 
-export const SLOT_IDS = ["header", "footer", "home.hero", "home.kinds", "home.benefits", "page.text"] as const satisfies readonly SlotId[];
+export const SLOT_IDS = ["header", "footer", "home.hero", "home.kinds", "home.benefits"] as const satisfies readonly SlotId[];
 
 /**
  * The shop's own controls a skin may place in a slot but never change: each
  * is drawn by the shop (`hosts.tsx`).
  */
-export const HOST_IDS = ["nav", "basket", "theme", "print"] as const;
+export const HOST_IDS = ["nav", "basket", "theme"] as const;
 export type HostId = (typeof HOST_IDS)[number];
 
 /** Which hosts each slot may place. */
 export const SLOT_HOSTS: Partial<Record<SlotId, readonly HostId[]>> = {
   header: ["nav", "basket", "theme"],
-  "page.text": ["print"],
 };
 
 /** The slots a rules screen still draws: header and footer only. */
 export const RULES_SLOTS = ["header", "footer"] as const satisfies readonly SlotId[];
 
 /**
- * The screens a skin may dress (the kit's `free` list). Every other view is a
- * rules screen, the kit's fail-closed default: the product page and its
- * Customiser (design, blank), artwork, the basket, the confirmation, every
- * screen after an order, sample packs (a form), the sign-in link's page, the
- * legal pages and "Cancel a contract".
+ * The screens a skin may dress (the kit's `free` list, by the shop's view
+ * names; the contract writes them `kebab-case`). Every other view is a rules
+ * screen, the kit's fail-closed default: the product page and its Customiser
+ * (design, blank), artwork, the basket, the confirmation, every screen after
+ * an order, sample packs (a form), the sign-in link's page, the legal pages
+ * and "Cancel a contract". The contract lists each of them as `rules` too, so
+ * Studio and a skin's author read the same list (`contract.test.ts`).
  */
 export const FREE_VIEWS = ["products", "templates", "delivery", "findUs", "missing"] as const satisfies readonly ShopView[];

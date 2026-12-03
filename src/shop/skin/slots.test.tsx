@@ -5,14 +5,14 @@
  * The shop's chrome is cut into slots drawn from typed props, with the shop's
  * own controls (hosts) placed in them. What this holds:
  *
- *   - the header, the footer, the home page's three sections and a text
- *     page's words draw in their `[data-slot]` wrappers, with Press's own
- *     markup, and each wrapper draws no box;
+ *   - the header, the footer and the home page's three sections draw in
+ *     their `[data-slot]` wrappers, with Press's own markup, and each wrapper
+ *     draws no box;
  *   - the legal band, the doors, the VAT line, the main content, the contract
  *     button, the made-to-design line, the guarantee box, the model form and
  *     the live region are the shop's own, outside every slot (CD32–34);
  *   - a rules screen draws no slot of its own (CD42): only the header and the
- *     footer;
+ *     footer, and a legal page's words are the shop's own;
  *   - each host the header places is the shop's control, and works;
  *   - the slots are given plain values: a kind's route id and figures, never
  *     a row.
@@ -166,8 +166,7 @@ describe("the slots", () => {
     for (const view of ["basket", "order", "terms", "withdrawalInfo", "withdraw"] as const) {
       await go(view);
       expect(useShop.getState().view).toBe(view);
-      const drawn = slots().filter((s) => s !== "page.text");
-      expect(drawn, view).toEqual([...RULES_SLOTS.slice(0, 1), ...RULES_SLOTS.slice(1)]);
+      expect(slots(), view).toEqual([...RULES_SLOTS]);
       expect(contractButtonProblems(document), view).toEqual([]);
     }
   });
@@ -186,20 +185,18 @@ describe("the slots", () => {
     expect(contractButtonProblems(document)).toEqual([]);
   });
 
-  it("draws a legal page's words as page.text, with the model form the shop's own block after it", async () => {
+  it("draws a legal page's words, its Print button and the model form after them as the shop's own, outside every slot", async () => {
     port = fakePort(eu());
     resetShop(port);
     await mount();
     await go("withdrawalInfo");
-    const text = document.querySelector('[data-slot="page.text"]')!;
-    expect(text.querySelector("h1")!.textContent).toBe("Withdrawal");
-    expect(text.querySelector(".lg-print")).not.toBeNull();
-    outside("[data-model-form]");
-    const form = document.querySelector("[data-model-form]")!;
-    expect(text.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for (const selector of [".lg-page h1", ".lg-page .lg-print", ".lg-page .lg-text", "[data-model-form]"]) outside(selector);
+    expect(document.querySelector(".lg-page h1")!.textContent).toBe("Withdrawal");
+    const text = document.querySelector(".lg-page .lg-text")!;
+    expect(text.compareDocumentPosition(document.querySelector("[data-model-form]")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // Privacy offers no Print button.
     await go("privacy");
-    expect(document.querySelector('[data-slot="page.text"] .lg-print')).toBeNull();
+    expect(document.querySelector(".lg-page .lg-print")).toBeNull();
   });
 
   it("gives a kind plain values: a route id, a formatted price, its ready-by, never the row", async () => {
@@ -218,9 +215,9 @@ describe("the slots", () => {
 });
 
 describe("the slot list", () => {
-  it("gives every slot its words, and only the header and page.text hosts", () => {
+  it("gives every slot its words, and hosts to the header only", () => {
     expect(Object.keys(WORDS).sort()).toEqual([...SLOT_IDS].sort());
-    expect(SLOT_HOSTS).toEqual({ header: ["nav", "basket", "theme"], "page.text": ["print"] });
+    expect(SLOT_HOSTS).toEqual({ header: ["nav", "basket", "theme"] });
   });
 
   it("dresses only the home page and the shop's information pages; everything else is a rules screen", () => {

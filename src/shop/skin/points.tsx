@@ -6,13 +6,12 @@
  * `{ url, alt }`) and never a product row, a settings row or the store, so
  * what a skin can show is exactly what is built here.
  */
-import { richOf } from "@adminiumjs/skin-kit";
 import { useContext } from "react";
 
 import { useI18n, type MessageKey, type TFunction } from "../../i18n/index.tsx";
 import { dayShort, money } from "../format.ts";
 import type { Catalogue, Product, Works } from "../port.ts";
-import { familyKey } from "../parts.tsx";
+import { familyKey, productIconName } from "../parts.tsx";
 import { fromFigures, useShop } from "../store.ts";
 import { LookContext } from "./hosts.tsx";
 import type { BenefitItem, Image, KindItem, Link } from "./props.ts";
@@ -115,7 +114,7 @@ export function kindItem(product: Product, catalogue: Catalogue, from: { currenc
     size: product.kind === "large" ? t("shop.products.customSize") : first === undefined ? null : t("shop.mm2", { w: first.width, h: first.height }),
     sizes: product.kind === "large" ? [t("shop.products.customSize")] : presets.slice(0, 4).map((s) => s.name),
     picture: product.photo === null ? null : { url: product.photo, alt: product.name },
-    icon: product.icon ?? "printer",
+    icon: productIconName(product.icon),
   };
 }
 
@@ -138,9 +137,4 @@ export function BenefitsPoint({ works }: { works: Works }) {
     { icon: "calendar-check", title: t("shop.products.strip.days.title", undefined, days), text: t("shop.products.strip.days.body", { express: works.expressDays ?? 0 }, days) },
   ];
   return <Slot id="home.benefits" props={{ items }} />;
-}
-
-/** A text page's words: the works' own, a paragraph for each run of lines between blank lines, line breaks kept. */
-export function TextPoint({ title, text, print }: { title: string; text: string | null | undefined; print: boolean }) {
-  return <Slot id="page.text" props={{ title, text: richOf(text, { lines: "keep" }), print }} />;
 }

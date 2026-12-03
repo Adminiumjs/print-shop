@@ -2,10 +2,11 @@
  * THE SHOP'S OWN CONTROLS A SLOT MAY PLACE, IN ONE PLACE.
  *
  * A skin draws its header from data, but it never draws the nav, the basket
- * button, the theme switch or the Print button: those are the shop's, with
- * their behaviour, their words and their accessibility, and a slot only says
- * where each one goes (`<Host id="basket" />`). Press places them where they
- * always were.
+ * button or the theme switch: those are the shop's, with their behaviour,
+ * their words and their accessibility, and a slot only says where each one
+ * goes (`<Host id="basket" />`). Press places them where they always were.
+ * The legal pages' Print button is the shop's own too, on screens no skin
+ * dresses (`PrintButton`).
  *
  * The theme is held by the app (`ShopApp`, which the demo card can drive), so
  * the theme host reads and sets it through `LookContext`.
@@ -102,16 +103,10 @@ export function PrintButton({ part = "page", label }: { part?: "page" | "form"; 
   );
 }
 
-function PrintHost() {
-  const { t } = useI18n();
-  return <PrintButton label={t("legal.print")} />;
-}
-
 const HOSTS: Record<HostId, () => ReactNode> = {
   nav: () => <NavHost />,
   basket: () => <BasketHost />,
   theme: () => <ThemeHost />,
-  print: () => <PrintHost />,
 };
 
 /** One of the shop's own controls, where a slot places it. */

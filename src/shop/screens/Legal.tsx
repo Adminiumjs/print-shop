@@ -19,6 +19,7 @@
  *
  * Product research, not legal advice.
  */
+import { richOf } from "@adminiumjs/skin-kit";
 import { ArrowLeft, Check, CircleAlert } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -33,20 +34,24 @@ import { isShopError, type Row, type Works } from "../port.ts";
 import { goView, useShop, worksOf, type ShopView } from "../store.ts";
 import { rich } from "../parts.tsx";
 import { PrintButton } from "../skin/hosts.tsx";
-import { TextPoint } from "../skin/points.tsx";
 
 const Mono = ({ children }: { children: ReactNode }) => <span className="mp-mono">{children}</span>;
 
 /**
- * One of the works' legal texts, a blank line between paragraphs; "not written yet" while it is empty. Its title, the
- * Print button and the words are the `page.text` slot (a rules screen: Press draws it, never a skin); what follows (the
- * model form) is the shop's own block after it.
+ * One of the works' legal texts, a blank line between paragraphs; "not written yet" while it is empty. A rules
+ * screen (CD42): its title, the Print button and the words are the shop's own, never a skin's slot; what follows (the
+ * model form) is the shop's own block after them.
  */
 function TextPage({ title, text, print = false, children }: { title: MessageKey; text: string | null | undefined; print?: boolean; children?: ReactNode }) {
   const { t } = useI18n();
+  const blocks = richOf(text, { lines: "keep" });
   return (
     <section className="mp-screen ma-page lg-page" aria-label={t(title)}>
-      <TextPoint title={t(title)} text={text} print={print} />
+      <h1 className="mp-h1">{t(title)}</h1>
+      {print && <PrintButton label={t("legal.print")} />}
+      <div className="lg-text">
+        {blocks.length === 0 ? <p className="lg-empty">{t("legal.notWritten")}</p> : blocks.map((block, i) => ("p" in block ? <p key={i}>{block.p.map((run) => run.text).join("")}</p> : null))}
+      </div>
       {children}
       <div data-noprint="">
         <button type="button" className="mp-link" onClick={() => goView("products")}>
