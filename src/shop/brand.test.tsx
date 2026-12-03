@@ -16,7 +16,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { I18nProvider } from "../i18n/index.tsx";
-import { applyBrand, brandCss, heldAccent, PRESS_LOOK } from "./brand.ts";
+import { applyBrand, appliedBrandCss, brandCss, heldAccent, PRESS_LOOK } from "./brand.ts";
 import { catalogueFrom } from "./door.ts";
 import type { Catalogue, Works } from "./port.ts";
 import ShopApp from "./ShopApp.tsx";
@@ -83,15 +83,15 @@ describe("the accent pair", () => {
 
   it("writes only the two held colours, never what was typed", () => {
     const css = brandCss({ accent: "#ffcc00", accentDark: "url(https://x.example)" })!;
-    expect(css).toMatch(/^:root:root \{ --accent-light: #[0-9a-f]{6}; --accent-dark: #[0-9a-f]{6}; \}$/);
+    expect(css).toMatch(/^:root:root:root:root \{ --accent-light: #[0-9a-f]{6}; --accent-dark: #[0-9a-f]{6}; \}/);
     expect(css).not.toContain("url(");
   });
 
   it("puts the rule on the page and takes it away again", () => {
     const take = applyBrand({ accent: "#0b4f8a", accentDark: null });
-    expect(document.head.querySelector('style[data-brand="works"]')!.textContent).toContain("--accent-light: #0b4f8a");
+    expect(appliedBrandCss()).toContain("--accent-light: #0b4f8a");
     take();
-    expect(document.head.querySelector('style[data-brand="works"]')).toBeNull();
+    expect(appliedBrandCss()).toBeNull();
   });
 });
 
@@ -138,7 +138,7 @@ describe("the header and the footer", () => {
     expect(img.getAttribute("alt")).toBe("");
     expect(header.querySelector(".mp-brand-tag")!.textContent).toBe("Printers since Tuesday");
     expect(document.querySelector('[data-slot="footer"] .mp-brand-logo')).not.toBeNull();
-    expect(document.head.querySelector('style[data-brand="works"]')!.textContent).toMatch(/--accent-light: #[0-9a-f]{6}/);
+    expect(appliedBrandCss()).toMatch(/--accent-light: #[0-9a-f]{6}/);
   });
 
   it("falls back to the press mark and the shop's own line, and sets no accent", async () => {
@@ -147,6 +147,6 @@ describe("the header and the footer", () => {
     expect(header.querySelector(".mp-brand-logo")).toBeNull();
     expect(header.querySelector(".mp-brand-mark svg")).not.toBeNull();
     expect(header.querySelector(".mp-brand-tag")!.textContent).toBe("PRINT WORKS · EST 1994");
-    expect(document.head.querySelector('style[data-brand="works"]')).toBeNull();
+    expect(appliedBrandCss()).toBeNull();
   });
 });

@@ -38,7 +38,8 @@ import { SamplesScreen } from "./screens/Samples.tsx";
 import { LegalNoticeScreen, PrivacyScreen, TermsScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
 import { LegalBand } from "./LegalBand.tsx";
 import { applyBrand } from "./brand.ts";
-import { skinFor, skinOf, useWornSkin, WornSkin } from "./skins/index.ts";
+import { useWornSkin, WornSkin } from "./skins/index.ts";
+import { useWornLook } from "./look.ts";
 import { LookContext } from "./skin/hosts.tsx";
 import { ShopSkin, skin } from "./skin/kit.tsx";
 import { FooterPoint, HeaderPoint } from "./skin/points.tsx";
@@ -231,14 +232,12 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
     };
   }, []);
 
-  // The built-in skin the works chose (Print Shop › Settings › Skin), worn once its sheet is in; Press otherwise.
-  const chosen = useShop((s) => skinOf(s.catalogue?.works.skin));
-  const worn = useWornSkin(chosen);
-
-  // The works' own accent, held to AA in both themes over the skin it wears (Print Shop › Settings); none keeps the skin's.
-  const accent = useShop((s) => s.catalogue?.works.accent ?? null);
-  const accentDark = useShop((s) => s.catalogue?.works.accentDark ?? null);
-  useEffect(() => applyBrand({ accent, accentDark }, skinFor(worn).look), [accent, accentDark, worn]);
+  // The built-in skin the works chose on its Skin pane, worn once its sheet is in (Press otherwise), and the owner's
+  // theme over it (colours, faces, corners), every colour held to AA in both themes over the worn skin, or over the
+  // works' own skin package while one is worn (`brand.ts`, `look.ts`).
+  const wornLook = useWornLook();
+  const worn = useWornSkin(wornLook.skin);
+  useEffect(() => applyBrand(wornLook.owner, wornLook.look, { packageWorn: wornLook.packageWorn }), [wornLook]);
 
   // A new screen starts at its top.
   useEffect(() => {
