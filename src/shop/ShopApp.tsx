@@ -27,7 +27,7 @@ import { ConfirmedScreen } from "./screens/Confirmed.tsx";
 import { DesignScreen } from "./screens/Design.tsx";
 import { ProductsScreen } from "./screens/Products.tsx";
 import { HomeScreen } from "./screens/Home.tsx";
-import { homeOn } from "./home.ts";
+import { useHomeOn } from "./home.ts";
 import { AgainScreen } from "./screens/Again.tsx";
 import { DesignsScreen, SignInScreen } from "./screens/Designs.tsx";
 import { DeliveryScreen, FindUsScreen, TemplatesScreen } from "./screens/Info.tsx";
@@ -207,7 +207,7 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
   tellWords(t);
   const view = useShop((s) => s.view);
   const loading = useShop((s) => s.loading);
-  const home = useShop((s) => homeOn(s.catalogue?.works));
+  const home = useHomeOn();
   const [own, setOwn] = useState(initialTheme);
   const theme = given ?? own;
   const setTheme = (next: "light" | "dark") => (onTheme === undefined ? setOwn(next) : onTheme(next));

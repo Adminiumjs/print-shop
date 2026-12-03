@@ -19,16 +19,16 @@ import { Layers, Ruler, Truck } from "lucide-react";
 import "../legal.css";
 
 import { useI18n } from "../../i18n/index.tsx";
-import { homeOn } from "../home.ts";
+import { useHomeOn } from "../home.ts";
 import { BenefitsPoint, CardsPoint, HeroPoint } from "../skin/points.tsx";
 import { goView, useShop } from "../store.ts";
 
 export function ProductsScreen() {
   const { t } = useI18n();
   const catalogue = useShop((s) => s.catalogue);
+  const home = useHomeOn();
   if (catalogue === null) return null;
   const works = catalogue.works;
-  const home = homeOn(works);
   return (
     <section className="mp-screen" aria-labelledby="mp-products-title">
       {home ? (

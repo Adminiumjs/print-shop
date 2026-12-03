@@ -10,14 +10,15 @@
  * `/products`, where the nav's "Products" goes. `/products` answers either
  * way: one address for the catalogue.
  */
-import type { Works } from "./port.ts";
-import { useShop } from "./store.ts";
+import { useLook } from "./look.ts";
 
-/** Whether the works' shop opens on its home page. */
-export function homeOn(works: Pick<Works, "homePage"> | null | undefined): boolean {
-  return works?.homePage === true;
+/** Whether the works' shop opens on its home page, by the look's columns (`look.ts`): `home_page` on. */
+export function homeOn(look: Readonly<Record<string, unknown>> | null | undefined): boolean {
+  const v = look?.["home_page"];
+  return v === true || v === 1 || v === "1" || v === "true";
 }
 
+/** Whether the shop opens on its home page now (a preview's switch over the saved one). */
 export function useHomeOn(): boolean {
-  return useShop((s) => homeOn(s.catalogue?.works));
+  return homeOn(useLook());
 }
