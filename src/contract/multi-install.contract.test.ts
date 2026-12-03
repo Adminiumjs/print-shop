@@ -353,6 +353,32 @@ describe.skipIf(why !== null)(`two installs on one server, one on this build and
           await browser.close();
         }
       }, 180_000);
+
+      it("serves this build's pages and surface reading to both installs, and moves nothing where neither has any", async () => {
+        // Neither install has the Landing pages add-on, and each is its works' one surface, open to all.
+        for (const name of ["old", "new"]) {
+          const served = (await config(name)) as Served & { pages?: unknown; surface?: { id?: string; open?: boolean } };
+          expect(served.pages, name).toBeUndefined();
+          expect(served.surface === undefined || (served.surface.id === "main" && served.surface.open === true), name).toBe(true);
+        }
+        const { chromium } = await import("@playwright/test");
+        const browser = await chromium.launch();
+        try {
+          const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+          const errors: string[] = [];
+          page.on("pageerror", (e) => errors.push(String(e)));
+          for (const name of ["old", "new"]) {
+            // An address under /pages/ is the shop's own 404 on both; no gate on either.
+            await page.goto(`${server.base}${mount(name)}pages/our-story`);
+            await page.waitForSelector("main.mp-main #mp-404-title", { timeout: 20_000 });
+            expect(await page.locator("[data-surface-gate]").count(), name).toBe(0);
+            expect(await page.locator(".mp-basket-button").count(), name).toBe(1);
+          }
+          expect(errors).toEqual([]);
+        } finally {
+          await browser.close();
+        }
+      }, 180_000);
     });
   });
 });
