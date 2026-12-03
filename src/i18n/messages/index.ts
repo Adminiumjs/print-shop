@@ -55,6 +55,7 @@ import { works } from "../strings/works.ts";
 import { pay } from "../strings/pay.ts";
 import { legal } from "../strings/legal.ts";
 import { skin } from "../strings/skin.ts";
+import { surface } from "../strings/surface.ts";
 
 /**
  * Parity guard. `en-US` defines the keys; the other seven must each carry a
@@ -78,7 +79,9 @@ const AREAS: [
   Area<(typeof legal)["en-US"]>,
   // The owner's skin layer: the works' Skin pane, a preview's band and the announcement's name.
   Area<(typeof skin)["en-US"]>,
-] = [chrome, addOns, shop, after, works, pay, legal, skin];
+  // A customer surface's gate: closed, sign in, not invited.
+  Area<(typeof surface)["en-US"]>,
+] = [chrome, addOns, shop, after, works, pay, legal, skin, surface];
 
 export const MESSAGES = Object.fromEntries(
   LOCALE_TAGS.map((t) => [t, Object.assign({}, ...AREAS.map((a) => a[t] ?? {}))]),
@@ -93,7 +96,8 @@ export type MessageKey =
   | keyof (typeof works)["en-US"]
   | keyof (typeof pay)["en-US"]
   | keyof (typeof legal)["en-US"]
-  | keyof (typeof skin)["en-US"];
+  | keyof (typeof skin)["en-US"]
+  | keyof (typeof surface)["en-US"];
 
 /** One add-on's bundle, as it travels on the add-on object. */
 export type AddOnMessages = Readonly<Record<string, Readonly<Record<string, string>>>>;
