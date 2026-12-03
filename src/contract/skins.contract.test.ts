@@ -343,6 +343,8 @@ describe.skipIf(why !== null)(`a works' own skin on a built Adminium${why === nu
           await page.waitForSelector(".lg-page", { timeout: 20_000 });
           expect(await page.locator("main [data-kit-slot], main [data-slot]").count()).toBe(0);
           expect(await page.locator("[data-kit-band]").isVisible()).toBe(true);
+          // Its words in the shop's own face: the kit sets it on a rules screen's content (0.3.87), the shop no rule of its own.
+          expect(await page.locator("main [data-kit-rules-main] .lg-page").first().evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Manrope");
 
           // The shop without its skin: Press.
           await page.goto(`${server.base}${at("fern")}?skin=off`);
