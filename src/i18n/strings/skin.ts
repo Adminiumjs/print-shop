@@ -1,6 +1,7 @@
 /**
  * The words for the owner's skin layer: the works' Skin pane (`studio/screens/Skin.tsx`), the band across a
- * preview of the shop (`shop/preview.tsx`) and the announcement's name for a screen reader. Their own area, so the
+ * preview of the shop (`shop/preview.tsx`), the announcement's name for a screen reader, and the home page's heading
+ * over its reasons (a screen reader's outline, whatever order the owner set). Their own area, so the
  * other areas stay as they were. Most follow Bookings' and Maker Shop's skin panes, so the fleet says them alike;
  * the word is "skin" owner-facing (a theme is only ever light or dark). The skins' names are the ones the
  * Settings page's choice shows (`manifest/words.ts`). Drafts until a native speaker has read them.
@@ -115,6 +116,7 @@ export const skin = {
     "skin.preview.saved": "Live. Customers see this now.",
     "skin.preview.failed": "Not saved. Try again from the Skin pane.",
     "skin.preview.close": "Close preview",
+    "shop.home.reasons": "Why order with us",
     "shop.announcement.label": "Announcement",
   },
   "de-DE": {
@@ -225,6 +227,7 @@ export const skin = {
     "skin.preview.saved": "Live. Die Kundschaft sieht das jetzt.",
     "skin.preview.failed": "Nicht gespeichert. Versuchen Sie es im Skin-Bereich noch einmal.",
     "skin.preview.close": "Vorschau schließen",
+    "shop.home.reasons": "Warum bei uns bestellen",
     "shop.announcement.label": "Hinweis",
   },
   "fr-FR": {
@@ -335,6 +338,7 @@ export const skin = {
     "skin.preview.saved": "En ligne. Les clients voient ceci maintenant.",
     "skin.preview.failed": "Non enregistré. Réessayez depuis le volet Skin.",
     "skin.preview.close": "Fermer l’aperçu",
+    "shop.home.reasons": "Pourquoi commander chez nous",
     "shop.announcement.label": "Annonce",
   },
   "da-DK": {
@@ -445,6 +449,7 @@ export const skin = {
     "skin.preview.saved": "Live. Kunderne ser dette nu.",
     "skin.preview.failed": "Ikke gemt. Prøv igen fra skin-panelet.",
     "skin.preview.close": "Luk forhåndsvisning",
+    "shop.home.reasons": "Hvorfor bestille hos os",
     "shop.announcement.label": "Meddelelse",
   },
   "cs-CZ": {
@@ -555,6 +560,7 @@ export const skin = {
     "skin.preview.saved": "Zveřejněno. Zákazníci to teď vidí.",
     "skin.preview.failed": "Neuloženo. Zkuste to znovu v panelu Vzhled.",
     "skin.preview.close": "Zavřít náhled",
+    "shop.home.reasons": "Proč objednat u nás",
     "shop.announcement.label": "Oznámení",
   },
   "ar-EG": {
@@ -665,6 +671,7 @@ export const skin = {
     "skin.preview.saved": "نُشر. يرى العملاء هذا الآن.",
     "skin.preview.failed": "لم يُحفظ. حاول مجددًا من لوحة المظهر.",
     "skin.preview.close": "أغلق المعاينة",
+    "shop.home.reasons": "لماذا تطلب منا",
     "shop.announcement.label": "إعلان",
   },
   "zh-CN": {
@@ -775,6 +782,7 @@ export const skin = {
     "skin.preview.saved": "已发布，客户现在看到的就是这样。",
     "skin.preview.failed": "未保存。请在外观面板中重试。",
     "skin.preview.close": "关闭预览",
+    "shop.home.reasons": "为什么选择我们",
     "shop.announcement.label": "公告",
   },
   "zh-TW": {
@@ -885,6 +893,7 @@ export const skin = {
     "skin.preview.saved": "已發布，客戶現在看到的就是這樣。",
     "skin.preview.failed": "未儲存。請在外觀面板中重試。",
     "skin.preview.close": "關閉預覽",
+    "shop.home.reasons": "為什麼選擇我們",
     "shop.announcement.label": "公告",
   },
 } as const;

@@ -55,7 +55,13 @@ export function HomeScreen() {
               </div>
             </>
           )}
-          {section === "benefits" && shown && <BenefitsPoint works={works} />}
+          {section === "benefits" && shown && (
+            <>
+              {/* The reasons' own heading for a screen reader's outline, wherever the owner puts them: never in the slot. */}
+              <h2 className="mp-sr">{t("shop.home.reasons")}</h2>
+              <BenefitsPoint works={works} />
+            </>
+          )}
         </Fragment>
       ))}
     </section>
