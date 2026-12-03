@@ -20,37 +20,32 @@
  * skin rule names one of them (`skins.test.ts`); a skin's tokens colour them
  * as they colour the page, and the owner's own accent outweighs a skin's.
  */
-import type { HoldLook } from "@adminiumjs/skin-kit";
 import { createContext, useContext, useEffect, useLayoutEffect, useState, type ComponentType } from "react";
 
 import { DEMO } from "../../surface.ts";
-import { PRESS_LOOK } from "../brand.ts";
 import type { SlotId, SlotProps } from "../skin/props.ts";
-import { EDITORIAL, EDITORIAL_LOOK } from "./editorial/index.tsx";
-import { LETTERPRESS, LETTERPRESS_LOOK } from "./letterpress/index.tsx";
-import { POSTER, POSTER_LOOK } from "./poster/index.tsx";
+import { EDITORIAL } from "./editorial/index.tsx";
+import { LETTERPRESS } from "./letterpress/index.tsx";
+import { isSkinId, LOOKS, type SkinId, type SkinLook } from "./looks.ts";
+import { POSTER } from "./poster/index.tsx";
 
-/** The skins, Press first: the default keeps its id and its name, the shop's own (N5). */
-export const SKIN_IDS = ["press", "poster", "editorial", "letterpress"] as const;
-export type SkinId = (typeof SKIN_IDS)[number];
+export { SKIN_IDS, isSkinId, type SkinId } from "./looks.ts";
 
 export interface BuiltInSkin {
   /** Its own drawing of each slot. Press's are the shop's (`../skin/press.tsx`). */
   drawings: { [K in SlotId]?: ComponentType<SlotProps[K]> };
   /** Its stylesheet (tokens, faces, rules), loaded while it is worn. Press's is the shop's own sheets. */
   sheet?: () => Promise<unknown>;
-  /** Its colours as the owner's accent is held to them (`brand.ts`): each skin's `tokens.test.ts` holds this to its `tokens.css`. */
-  look: HoldLook;
+  /** Its colours and faces as the owner's theme is held to them (`looks.ts`, `brand.ts`): each skin's `tokens.test.ts` holds them to its `tokens.css`. */
+  look: SkinLook;
 }
 
 const SKINS: Record<SkinId, BuiltInSkin> = {
-  press: { drawings: {}, look: PRESS_LOOK },
-  poster: { drawings: POSTER, sheet: () => import("./poster/poster.css"), look: POSTER_LOOK },
-  editorial: { drawings: EDITORIAL, sheet: () => import("./editorial/editorial.css"), look: EDITORIAL_LOOK },
-  letterpress: { drawings: LETTERPRESS, sheet: () => import("./letterpress/letterpress.css"), look: LETTERPRESS_LOOK },
+  press: { drawings: {}, look: LOOKS.press },
+  poster: { drawings: POSTER, sheet: () => import("./poster/poster.css"), look: LOOKS.poster },
+  editorial: { drawings: EDITORIAL, sheet: () => import("./editorial/editorial.css"), look: LOOKS.editorial },
+  letterpress: { drawings: LETTERPRESS, sheet: () => import("./letterpress/letterpress.css"), look: LOOKS.letterpress },
 };
-
-export const isSkinId = (value: unknown): value is SkinId => typeof value === "string" && (SKIN_IDS as readonly string[]).includes(value);
 
 /** The address as the page opened: the shop's own moves rewrite it, and the demo's `?skin=` must outlive them. */
 const OPENED_WITH = typeof window === "undefined" ? "" : window.location.search;

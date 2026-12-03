@@ -184,6 +184,12 @@ export interface Works {
   /** Whether the shop opens on its home page (`home.ts`); off, as an update leaves an install, it opens on the catalogue. */
   homePage?: boolean;
   /**
+   * The look's columns of the settings row as they are (`theme.ts` `LOOK_COLUMNS`: the skin, the home page's switch,
+   * the owner's theme over the skin), read through `theme.ts` by the shop and by a preview alike; an install a release
+   * behind has none of them.
+   */
+  look?: Readonly<Record<string, unknown>>;
+  /**
    * Adminium's legal texts for this install (0.3.86, `legal-texts.ts`): the version shown (null while none is
    * published, and the settings texts above are shown) and the business named on them. Absent before it is read.
    */

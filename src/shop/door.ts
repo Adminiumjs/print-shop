@@ -17,6 +17,7 @@ import { AdminiumAfter, keyClient, type AfterPort } from "./after-port.ts";
 import { readLegal } from "./legal-read.ts";
 import { legalColumnOf, withLegal, type LegalAnswer } from "./legal-texts.ts";
 import { ARTWORK_COLUMN, KEYS, shopRefs, type ShopRefs } from "./refs.ts";
+import { lookOf } from "./theme.ts";
 import {
   ShopError,
   type Band,
@@ -234,6 +235,8 @@ function works(row: Row, logo: (row: Row) => string | null = () => null): Works 
     skin: text(row["skin"]),
     // An install from before serves no such column: the catalogue at the shop's address, as it was.
     homePage: yes(row["home_page"]),
+    // The look's columns as they are: the skin, the home page and the owner's theme, read through `theme.ts`.
+    look: lookOf(row),
   };
 }
 

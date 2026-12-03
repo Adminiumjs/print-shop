@@ -26,6 +26,7 @@
  */
 import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
 
+import { NEW_THEME_COLUMNS } from "../shop/theme.ts";
 import { NEWS_TICK } from "./people.ts";
 import { BREAKDOWN, BREAKDOWN_DETAIL, JOB_BREAKDOWN } from "./tables.ts";
 
@@ -256,6 +257,9 @@ export const SETTINGS_SELECT = [
   // The built-in skin it wears, and whether it opens on its home page.
   "skin",
   "home_page",
+  // The owner's theme over the skin (`src/shop/theme.ts`): an install a release behind serves none of them, and the
+  // shop reads a missing column as empty (V9).
+  ...NEW_THEME_COLUMNS,
   "tax_rate",
   // The works' own country: the checkout names it beside the countries listed.
   "home_country",

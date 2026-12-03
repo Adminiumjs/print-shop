@@ -19,21 +19,13 @@
  * Each reads only its props (`../../skin/props.ts`) and the shop's own
  * controls (`Host`); every link is the shop's own address (`../parts.tsx`).
  */
-import type { HoldLook } from "@adminiumjs/skin-kit";
 import type { ComponentType } from "react";
 
 import { Host } from "../../skin/hosts.tsx";
 import type { SlotId, SlotProps } from "../../skin/props.ts";
 import { Column, Contact, From, Picture, To } from "../parts.tsx";
 
-/** Editorial's colours as the owner's accent is held to them: `tokens.test.ts` holds this to `tokens.css`. */
-export const EDITORIAL_LOOK: HoldLook = {
-  accent: { light: "#8a1d14", dark: "#f2a091" },
-  tokens: {
-    light: { "--bg": "#f4f0e8", "--surface": "#fbf9f4", "--surface-2": "#f7f3ec", "--surface-3": "#ebe5d9", "--border-control": "#8c8270", "--fg": "#17150f", "--fg-muted": "#47423a", "--fg-subtle": "#57513f", "--accent-fg": "#ffffff", "--accent-2-fg": "#ffffff", "--pos": "#0a6b4c", "--warn": "#8c4a00", "--danger": "#b01e32", "--info": "#1a52cc" },
-    dark: { "--bg": "#12110e", "--surface": "#1a1915", "--surface-2": "#211f1a", "--surface-3": "#2b2822", "--border-control": "#8d8676", "--fg": "#f2eee4", "--fg-muted": "#c8c1b2", "--fg-subtle": "#ada596", "--accent-fg": "#17150f", "--accent-2-fg": "#12110e", "--pos": "#3ecf8e", "--warn": "#e0a458", "--danger": "#ff6b6b", "--info": "#6ea8ff" },
-  },
-};
+export { EDITORIAL_LOOK } from "../looks.ts";
 
 /** Two digits, as a magazine numbers its list: 01, 02 … */
 const two = (n: number) => String(n).padStart(2, "0");

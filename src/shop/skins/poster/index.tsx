@@ -19,7 +19,6 @@
  * Each reads only its props (`../../skin/props.ts`) and the shop's own
  * controls (`Host`); every link is the shop's own address (`../parts.tsx`).
  */
-import type { HoldLook } from "@adminiumjs/skin-kit";
 import type { ComponentType } from "react";
 
 import { ShopIcon } from "../../parts.tsx";
@@ -27,14 +26,7 @@ import { Host } from "../../skin/hosts.tsx";
 import type { SlotId, SlotProps } from "../../skin/props.ts";
 import { Column, Contact, cycleOf, From, Mark, Picture, To } from "../parts.tsx";
 
-/** Poster's colours as the owner's accent is held to them: `tokens.test.ts` holds this to `tokens.css`. */
-export const POSTER_LOOK: HoldLook = {
-  accent: { light: "#1c3dd1", dark: "#93a8ff" },
-  tokens: {
-    light: { "--bg": "#fff8e6", "--surface": "#ffffff", "--surface-2": "#fff2d1", "--surface-3": "#ffe6a6", "--border-control": "#18181c", "--fg": "#111114", "--fg-muted": "#3b3b43", "--fg-subtle": "#4a4a53", "--accent-fg": "#ffffff", "--accent-2-fg": "#111114", "--pos": "#0a6b4c", "--warn": "#8c4a00", "--danger": "#b01e32", "--info": "#1a52cc" },
-    dark: { "--bg": "#0e0e11", "--surface": "#18181d", "--surface-2": "#202027", "--surface-3": "#2b2b34", "--border-control": "#f3f1ea", "--fg": "#f8f6f0", "--fg-muted": "#cecbc3", "--fg-subtle": "#b3b0a8", "--accent-fg": "#0e0e11", "--accent-2-fg": "#0e0e11", "--pos": "#3ecf8e", "--warn": "#e0a458", "--danger": "#ff6b6b", "--info": "#6ea8ff" },
-  },
-};
+export { POSTER_LOOK } from "../looks.ts";
 
 function Header({ brand }: SlotProps["header"]) {
   return (

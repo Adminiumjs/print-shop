@@ -21,21 +21,13 @@
  * Each reads only its props (`../../skin/props.ts`) and the shop's own
  * controls (`Host`); every link is the shop's own address (`../parts.tsx`).
  */
-import type { HoldLook } from "@adminiumjs/skin-kit";
 import type { ComponentType } from "react";
 
 import { Host } from "../../skin/hosts.tsx";
 import type { SlotId, SlotProps } from "../../skin/props.ts";
 import { Column, Contact, From, Mark, Picture, To } from "../parts.tsx";
 
-/** Letterpress's colours as the owner's accent is held to them: `tokens.test.ts` holds this to `tokens.css`. */
-export const LETTERPRESS_LOOK: HoldLook = {
-  accent: { light: "#ab301a", dark: "#ff8a68" },
-  tokens: {
-    light: { "--bg": "#f2ead8", "--surface": "#f9f4e8", "--surface-2": "#efe6d1", "--surface-3": "#e6dbc2", "--border-control": "#7a6b54", "--fg": "#1d1a16", "--fg-muted": "#463f35", "--fg-subtle": "#574e41", "--accent-fg": "#fbf6ea", "--accent-2-fg": "#1d1a16", "--pos": "#2c6a37", "--warn": "#844a00", "--danger": "#a3261d", "--info": "#1f5590" },
-    dark: { "--bg": "#16130f", "--surface": "#1e1a15", "--surface-2": "#25201a", "--surface-3": "#2f2921", "--border-control": "#9a8b74", "--fg": "#f1e8d6", "--fg-muted": "#cfc3ad", "--fg-subtle": "#b6aa92", "--accent-fg": "#16130f", "--accent-2-fg": "#16130f", "--pos": "#6cc77f", "--warn": "#e7ac5c", "--danger": "#ff7a6b", "--info": "#82b4ee" },
-  },
-};
+export { LETTERPRESS_LOOK } from "../looks.ts";
 
 /** The four corners' crop marks and, where asked, a registration mark: a printer's marks, never read out. */
 function Marks({ registration }: { registration?: boolean }) {

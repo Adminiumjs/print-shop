@@ -761,6 +761,550 @@
             }
           },
           {
+            "ref": "accent_2",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Second accent",
+              "de-DE": "Zweite Akzentfarbe",
+              "fr-FR": "Seconde couleur d’accent",
+              "da-DK": "Anden accentfarve",
+              "cs-CZ": "Druhá zvýrazňující barva",
+              "ar-EG": "لون التمييز الثاني",
+              "zh-CN": "第二强调色",
+              "zh-TW": "第二強調色"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "accent_2_dark",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Second accent, dark theme",
+              "de-DE": "Zweite Akzentfarbe, dunkles Design",
+              "fr-FR": "Seconde couleur d’accent, thème sombre",
+              "da-DK": "Anden accentfarve, mørkt tema",
+              "cs-CZ": "Druhá zvýrazňující barva, tmavý motiv",
+              "ar-EG": "لون التمييز الثاني، المظهر الداكن",
+              "zh-CN": "第二强调色（深色主题）",
+              "zh-TW": "第二強調色（深色主題）"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "page_bg",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Page background",
+              "de-DE": "Seitenhintergrund",
+              "fr-FR": "Fond de page",
+              "da-DK": "Sidebaggrund",
+              "cs-CZ": "Pozadí stránky",
+              "ar-EG": "خلفية الصفحة",
+              "zh-CN": "页面背景",
+              "zh-TW": "頁面背景"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "page_bg_dark",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Page background, dark theme",
+              "de-DE": "Seitenhintergrund, dunkles Design",
+              "fr-FR": "Fond de page, thème sombre",
+              "da-DK": "Sidebaggrund, mørkt tema",
+              "cs-CZ": "Pozadí stránky, tmavý motiv",
+              "ar-EG": "خلفية الصفحة، المظهر الداكن",
+              "zh-CN": "页面背景（深色主题）",
+              "zh-TW": "頁面背景（深色主題）"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "surface_bg",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Surface colour",
+              "de-DE": "Flächenfarbe",
+              "fr-FR": "Couleur des surfaces",
+              "da-DK": "Fladefarve",
+              "cs-CZ": "Barva ploch",
+              "ar-EG": "لون الأسطح",
+              "zh-CN": "卡片底色",
+              "zh-TW": "卡片底色"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "surface_bg_dark",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Surface colour, dark theme",
+              "de-DE": "Flächenfarbe, dunkles Design",
+              "fr-FR": "Couleur des surfaces, thème sombre",
+              "da-DK": "Fladefarve, mørkt tema",
+              "cs-CZ": "Barva ploch, tmavý motiv",
+              "ar-EG": "لون الأسطح، المظهر الداكن",
+              "zh-CN": "卡片底色（深色主题）",
+              "zh-TW": "卡片底色（深色主題）"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "heading_face",
+            "type": "enum",
+            "enum": [
+              "manrope",
+              "system",
+              "serif",
+              "rounded",
+              "bricolage",
+              "dm-sans",
+              "fraunces",
+              "libre-franklin",
+              "zilla-slab",
+              "plex-sans"
+            ],
+            "label": {
+              "en-US": "Heading face",
+              "de-DE": "Schrift der Überschriften",
+              "fr-FR": "Police des titres",
+              "da-DK": "Skrift til overskrifter",
+              "cs-CZ": "Písmo nadpisů",
+              "ar-EG": "خط العناوين",
+              "zh-CN": "标题字体",
+              "zh-TW": "標題字型"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "manrope": {
+                    "en-US": "Manrope",
+                    "de-DE": "Manrope",
+                    "fr-FR": "Manrope",
+                    "da-DK": "Manrope",
+                    "cs-CZ": "Manrope",
+                    "ar-EG": "Manrope",
+                    "zh-CN": "Manrope",
+                    "zh-TW": "Manrope"
+                  },
+                  "system": {
+                    "en-US": "The device's own",
+                    "de-DE": "Die des Geräts",
+                    "fr-FR": "Celle de l’appareil",
+                    "da-DK": "Enhedens egen",
+                    "cs-CZ": "Písmo zařízení",
+                    "ar-EG": "خط الجهاز",
+                    "zh-CN": "设备自带字体",
+                    "zh-TW": "裝置內建字體"
+                  },
+                  "serif": {
+                    "en-US": "Serif",
+                    "de-DE": "Serifenschrift",
+                    "fr-FR": "À empattements",
+                    "da-DK": "Med seriffer",
+                    "cs-CZ": "Patkové",
+                    "ar-EG": "خط بزوائد",
+                    "zh-CN": "衬线体",
+                    "zh-TW": "襯線體"
+                  },
+                  "rounded": {
+                    "en-US": "Rounded",
+                    "de-DE": "Abgerundet",
+                    "fr-FR": "Arrondie",
+                    "da-DK": "Afrundet",
+                    "cs-CZ": "Zaoblené",
+                    "ar-EG": "مستدير",
+                    "zh-CN": "圆体",
+                    "zh-TW": "圓體"
+                  },
+                  "bricolage": {
+                    "en-US": "Bricolage Grotesque",
+                    "de-DE": "Bricolage Grotesque",
+                    "fr-FR": "Bricolage Grotesque",
+                    "da-DK": "Bricolage Grotesque",
+                    "cs-CZ": "Bricolage Grotesque",
+                    "ar-EG": "Bricolage Grotesque",
+                    "zh-CN": "Bricolage Grotesque",
+                    "zh-TW": "Bricolage Grotesque"
+                  },
+                  "dm-sans": {
+                    "en-US": "DM Sans",
+                    "de-DE": "DM Sans",
+                    "fr-FR": "DM Sans",
+                    "da-DK": "DM Sans",
+                    "cs-CZ": "DM Sans",
+                    "ar-EG": "DM Sans",
+                    "zh-CN": "DM Sans",
+                    "zh-TW": "DM Sans"
+                  },
+                  "fraunces": {
+                    "en-US": "Fraunces",
+                    "de-DE": "Fraunces",
+                    "fr-FR": "Fraunces",
+                    "da-DK": "Fraunces",
+                    "cs-CZ": "Fraunces",
+                    "ar-EG": "Fraunces",
+                    "zh-CN": "Fraunces",
+                    "zh-TW": "Fraunces"
+                  },
+                  "libre-franklin": {
+                    "en-US": "Libre Franklin",
+                    "de-DE": "Libre Franklin",
+                    "fr-FR": "Libre Franklin",
+                    "da-DK": "Libre Franklin",
+                    "cs-CZ": "Libre Franklin",
+                    "ar-EG": "Libre Franklin",
+                    "zh-CN": "Libre Franklin",
+                    "zh-TW": "Libre Franklin"
+                  },
+                  "zilla-slab": {
+                    "en-US": "Zilla Slab",
+                    "de-DE": "Zilla Slab",
+                    "fr-FR": "Zilla Slab",
+                    "da-DK": "Zilla Slab",
+                    "cs-CZ": "Zilla Slab",
+                    "ar-EG": "Zilla Slab",
+                    "zh-CN": "Zilla Slab",
+                    "zh-TW": "Zilla Slab"
+                  },
+                  "plex-sans": {
+                    "en-US": "IBM Plex Sans",
+                    "de-DE": "IBM Plex Sans",
+                    "fr-FR": "IBM Plex Sans",
+                    "da-DK": "IBM Plex Sans",
+                    "cs-CZ": "IBM Plex Sans",
+                    "ar-EG": "IBM Plex Sans",
+                    "zh-CN": "IBM Plex Sans",
+                    "zh-TW": "IBM Plex Sans"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "text_face",
+            "type": "enum",
+            "enum": [
+              "manrope",
+              "system",
+              "serif",
+              "rounded",
+              "bricolage",
+              "dm-sans",
+              "fraunces",
+              "libre-franklin",
+              "zilla-slab",
+              "plex-sans"
+            ],
+            "label": {
+              "en-US": "Text face",
+              "de-DE": "Schrift des Texts",
+              "fr-FR": "Police du texte",
+              "da-DK": "Skrift til tekst",
+              "cs-CZ": "Písmo textu",
+              "ar-EG": "خط النص",
+              "zh-CN": "正文字体",
+              "zh-TW": "內文字型"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "manrope": {
+                    "en-US": "Manrope",
+                    "de-DE": "Manrope",
+                    "fr-FR": "Manrope",
+                    "da-DK": "Manrope",
+                    "cs-CZ": "Manrope",
+                    "ar-EG": "Manrope",
+                    "zh-CN": "Manrope",
+                    "zh-TW": "Manrope"
+                  },
+                  "system": {
+                    "en-US": "The device's own",
+                    "de-DE": "Die des Geräts",
+                    "fr-FR": "Celle de l’appareil",
+                    "da-DK": "Enhedens egen",
+                    "cs-CZ": "Písmo zařízení",
+                    "ar-EG": "خط الجهاز",
+                    "zh-CN": "设备自带字体",
+                    "zh-TW": "裝置內建字體"
+                  },
+                  "serif": {
+                    "en-US": "Serif",
+                    "de-DE": "Serifenschrift",
+                    "fr-FR": "À empattements",
+                    "da-DK": "Med seriffer",
+                    "cs-CZ": "Patkové",
+                    "ar-EG": "خط بزوائد",
+                    "zh-CN": "衬线体",
+                    "zh-TW": "襯線體"
+                  },
+                  "rounded": {
+                    "en-US": "Rounded",
+                    "de-DE": "Abgerundet",
+                    "fr-FR": "Arrondie",
+                    "da-DK": "Afrundet",
+                    "cs-CZ": "Zaoblené",
+                    "ar-EG": "مستدير",
+                    "zh-CN": "圆体",
+                    "zh-TW": "圓體"
+                  },
+                  "bricolage": {
+                    "en-US": "Bricolage Grotesque",
+                    "de-DE": "Bricolage Grotesque",
+                    "fr-FR": "Bricolage Grotesque",
+                    "da-DK": "Bricolage Grotesque",
+                    "cs-CZ": "Bricolage Grotesque",
+                    "ar-EG": "Bricolage Grotesque",
+                    "zh-CN": "Bricolage Grotesque",
+                    "zh-TW": "Bricolage Grotesque"
+                  },
+                  "dm-sans": {
+                    "en-US": "DM Sans",
+                    "de-DE": "DM Sans",
+                    "fr-FR": "DM Sans",
+                    "da-DK": "DM Sans",
+                    "cs-CZ": "DM Sans",
+                    "ar-EG": "DM Sans",
+                    "zh-CN": "DM Sans",
+                    "zh-TW": "DM Sans"
+                  },
+                  "fraunces": {
+                    "en-US": "Fraunces",
+                    "de-DE": "Fraunces",
+                    "fr-FR": "Fraunces",
+                    "da-DK": "Fraunces",
+                    "cs-CZ": "Fraunces",
+                    "ar-EG": "Fraunces",
+                    "zh-CN": "Fraunces",
+                    "zh-TW": "Fraunces"
+                  },
+                  "libre-franklin": {
+                    "en-US": "Libre Franklin",
+                    "de-DE": "Libre Franklin",
+                    "fr-FR": "Libre Franklin",
+                    "da-DK": "Libre Franklin",
+                    "cs-CZ": "Libre Franklin",
+                    "ar-EG": "Libre Franklin",
+                    "zh-CN": "Libre Franklin",
+                    "zh-TW": "Libre Franklin"
+                  },
+                  "zilla-slab": {
+                    "en-US": "Zilla Slab",
+                    "de-DE": "Zilla Slab",
+                    "fr-FR": "Zilla Slab",
+                    "da-DK": "Zilla Slab",
+                    "cs-CZ": "Zilla Slab",
+                    "ar-EG": "Zilla Slab",
+                    "zh-CN": "Zilla Slab",
+                    "zh-TW": "Zilla Slab"
+                  },
+                  "plex-sans": {
+                    "en-US": "IBM Plex Sans",
+                    "de-DE": "IBM Plex Sans",
+                    "fr-FR": "IBM Plex Sans",
+                    "da-DK": "IBM Plex Sans",
+                    "cs-CZ": "IBM Plex Sans",
+                    "ar-EG": "IBM Plex Sans",
+                    "zh-CN": "IBM Plex Sans",
+                    "zh-TW": "IBM Plex Sans"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "shape",
+            "type": "enum",
+            "enum": [
+              "square",
+              "soft",
+              "round"
+            ],
+            "label": {
+              "en-US": "Corners",
+              "de-DE": "Ecken",
+              "fr-FR": "Coins",
+              "da-DK": "Hjørner",
+              "cs-CZ": "Rohy",
+              "ar-EG": "الزوايا",
+              "zh-CN": "圆角",
+              "zh-TW": "圓角"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "square": {
+                    "en-US": "Square",
+                    "de-DE": "Eckig",
+                    "fr-FR": "Carrés",
+                    "da-DK": "Firkantede",
+                    "cs-CZ": "Hranaté",
+                    "ar-EG": "حادة",
+                    "zh-CN": "直角",
+                    "zh-TW": "直角"
+                  },
+                  "soft": {
+                    "en-US": "Slightly rounded",
+                    "de-DE": "Leicht gerundet",
+                    "fr-FR": "Légèrement arrondis",
+                    "da-DK": "Let afrundede",
+                    "cs-CZ": "Mírně zaoblené",
+                    "ar-EG": "مستديرة قليلًا",
+                    "zh-CN": "小圆角",
+                    "zh-TW": "小圓角"
+                  },
+                  "round": {
+                    "en-US": "Round",
+                    "de-DE": "Rund",
+                    "fr-FR": "Ronds",
+                    "da-DK": "Runde",
+                    "cs-CZ": "Kulaté",
+                    "ar-EG": "مستديرة",
+                    "zh-CN": "大圆角",
+                    "zh-TW": "大圓角"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "home_sections",
+            "type": "text",
+            "maxLength": 60,
+            "label": {
+              "en-US": "Home page sections",
+              "de-DE": "Abschnitte der Startseite",
+              "fr-FR": "Sections de la page d’accueil",
+              "da-DK": "Forsidens afsnit",
+              "cs-CZ": "Oddíly úvodní stránky",
+              "ar-EG": "أقسام الصفحة الرئيسية",
+              "zh-CN": "首页板块",
+              "zh-TW": "首頁區塊"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "announcement_on",
+            "type": "bool",
+            "nullable": true,
+            "label": {
+              "en-US": "Announcement shown",
+              "de-DE": "Hinweis anzeigen",
+              "fr-FR": "Annonce affichée",
+              "da-DK": "Meddelelse vises",
+              "cs-CZ": "Zobrazit oznámení",
+              "ar-EG": "عرض الإعلان",
+              "zh-CN": "显示公告",
+              "zh-TW": "顯示公告"
+            }
+          },
+          {
+            "ref": "announcement_text",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Announcement",
+              "de-DE": "Hinweis",
+              "fr-FR": "Annonce",
+              "da-DK": "Meddelelse",
+              "cs-CZ": "Oznámení",
+              "ar-EG": "الإعلان",
+              "zh-CN": "公告",
+              "zh-TW": "公告"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "announcement_link",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Announcement link",
+              "de-DE": "Link im Hinweis",
+              "fr-FR": "Lien de l’annonce",
+              "da-DK": "Link i meddelelsen",
+              "cs-CZ": "Odkaz v oznámení",
+              "ar-EG": "رابط الإعلان",
+              "zh-CN": "公告链接",
+              "zh-TW": "公告連結"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "announcement_link_label",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Announcement link label",
+              "de-DE": "Text des Links im Hinweis",
+              "fr-FR": "Texte du lien de l’annonce",
+              "da-DK": "Tekst på linket i meddelelsen",
+              "cs-CZ": "Text odkazu v oznámení",
+              "ar-EG": "نص رابط الإعلان",
+              "zh-CN": "公告链接文字",
+              "zh-TW": "公告連結文字"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "footer_contact",
+            "type": "text",
+            "maxLength": 400,
+            "label": {
+              "en-US": "Footer contact lines",
+              "de-DE": "Kontaktzeilen in der Fußzeile",
+              "fr-FR": "Lignes de contact du pied de page",
+              "da-DK": "Kontaktlinjer i sidefoden",
+              "cs-CZ": "Kontaktní řádky v zápatí",
+              "ar-EG": "أسطر التواصل في التذييل",
+              "zh-CN": "页脚联系信息",
+              "zh-TW": "頁尾聯絡資訊"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "footer_links",
+            "type": "text",
+            "maxLength": 1000,
+            "label": {
+              "en-US": "Footer links",
+              "de-DE": "Links in der Fußzeile",
+              "fr-FR": "Liens du pied de page",
+              "da-DK": "Links i sidefoden",
+              "cs-CZ": "Odkazy v zápatí",
+              "ar-EG": "روابط التذييل",
+              "zh-CN": "页脚链接",
+              "zh-TW": "頁尾連結"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
             "ref": "ref_prefix",
             "type": "text",
             "maxLength": 8,
@@ -25394,6 +25938,22 @@
         "accent_dark",
         "skin",
         "home_page",
+        "accent_2",
+        "accent_2_dark",
+        "page_bg",
+        "page_bg_dark",
+        "surface_bg",
+        "surface_bg_dark",
+        "heading_face",
+        "text_face",
+        "shape",
+        "home_sections",
+        "announcement_on",
+        "announcement_text",
+        "announcement_link",
+        "announcement_link_label",
+        "footer_contact",
+        "footer_links",
         "tax_rate",
         "home_country",
         "setup",

@@ -810,6 +810,50 @@ const VAT_SETTINGS: Column[] = [
  */
 const WITHDRAWALS = withdrawalsTable() as unknown as Table;
 
+/** Every face a skin may offer, by the theme layer's id (`src/shop/skins/looks.ts`): which a skin allows is the shop's to check. */
+const FACE_CHOICES: Record<string, string> = {
+  manrope: "Manrope",
+  system: "The device's own",
+  serif: "Serif",
+  rounded: "Rounded",
+  bricolage: "Bricolage Grotesque",
+  "dm-sans": "DM Sans",
+  fraunces: "Fraunces",
+  "libre-franklin": "Libre Franklin",
+  "zilla-slab": "Zilla Slab",
+  "plex-sans": "IBM Plex Sans",
+};
+
+/**
+ * The owner's theme over the chosen skin (the works' Skin pane; `src/shop/theme.ts` reads them), each empty until set,
+ * so the skin decides and nothing a shopper sees changes on an update. The colours are `#rrggbb`, a light value and an
+ * optional dark one, each held to AA by the shop against the worn skin's own text before it is drawn; a value that is
+ * no colour is no colour. The faces come from the worn skin's own list only, never a heading-only face as text; the
+ * corners are square, soft or round. The home page's three sections in the owner's order, a hidden one marked with a
+ * `-` (`hero,-kinds,benefits`). The announcement: one line of plain words above the header on every page, shown while
+ * written unless switched off, with an optional link (one of the shop's pages by name, `delivery`, or an `https:` or
+ * `mailto:` address, checked before it is drawn) and the link's words. The footer's own contact lines, one a line, and
+ * its links to the works' pages elsewhere, one a line (`Instagram https://…`, `https:` only).
+ */
+const THEME_SETTINGS: Column[] = [
+  text("accent_2", 7, "Second accent", opt),
+  text("accent_2_dark", 7, "Second accent, dark theme", opt),
+  text("page_bg", 7, "Page background", opt),
+  text("page_bg_dark", 7, "Page background, dark theme", opt),
+  text("surface_bg", 7, "Surface colour", opt),
+  text("surface_bg_dark", 7, "Surface colour, dark theme", opt),
+  choice("heading_face", "Heading face", FACE_CHOICES, opt),
+  choice("text_face", "Text face", FACE_CHOICES, opt),
+  choice("shape", "Corners", { square: "Square", soft: "Slightly rounded", round: "Round" }, opt),
+  text("home_sections", 60, "Home page sections", opt),
+  { ref: "announcement_on", type: "bool", nullable: true, label: l("Announcement shown") },
+  text("announcement_text", 160, "Announcement", { ...opt, rules: { personal: false } }),
+  text("announcement_link", 300, "Announcement link", { ...opt, rules: { personal: false } }),
+  text("announcement_link_label", 40, "Announcement link label", { ...opt, rules: { personal: false } }),
+  text("footer_contact", 400, "Footer contact lines", { ...opt, rules: { personal: false } }),
+  text("footer_links", 1000, "Footer links", { ...opt, rules: { personal: false } }),
+];
+
 // ── the tables ──────────────────────────────────────────────────────────────
 
 export const TABLES: Table[] = [
@@ -841,6 +885,8 @@ export const TABLES: Table[] = [
       // The shop opens on a home page (the hero, the kinds, the reasons) with the catalogue at `/products`; off, as an
       // update leaves an install, the shop's address is the catalogue, as it always was (`src/shop/home.ts`).
       bool("home_page", "Home page", false),
+      // The owner's theme over the skin, set on the works' Skin pane (`src/shop/theme.ts`): empty, the skin's own.
+      ...THEME_SETTINGS,
       // The order and quote numbers: their prefixes and the first number of each series.
       text("ref_prefix", 8, "Order number prefix", { default: "MP-" }),
       int("first_order_number", "First order number", { default: 1001, rules: { validation: { min: 1 } } }),
