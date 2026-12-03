@@ -1,7 +1,8 @@
 /**
- * THE BUILT-IN SKINS: Press, and the three a works may wear instead (Print
- * Shop › Settings › Skin): Poster and Editorial, the family every shop app
- * wears, and Letterpress, Print Shop's own.
+ * THE BUILT-IN SKINS: Press, and the three a works may wear instead (the
+ * works' Skin pane, or Print Shop › Settings › Skin): Poster and Editorial,
+ * the family every shop app wears, and Letterpress, Print Shop's own. Their
+ * colours and faces, as the owner's theme is held to them, are `looks.ts`.
  *
  * A built-in skin is ours, compiled into the shop: its tokens and faces in a
  * stylesheet of its own, scoped to `:root[data-skin="<id>"]` and loaded only
