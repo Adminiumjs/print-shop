@@ -45,6 +45,8 @@ export const SETTINGS = {
   artwork_max_mb: 100,
   min_dpi: 150,
   taking_orders: true,
+  // A new works opens on its home page, in Press.
+  home_page: true,
   sample_packs: true,
 } satisfies Row;
 

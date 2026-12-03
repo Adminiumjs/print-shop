@@ -836,6 +836,11 @@ export const TABLES: Table[] = [
       text("tagline", 60, "Tagline", opt),
       text("accent", 7, "Accent colour", opt),
       text("accent_dark", 7, "Accent colour, dark theme", opt),
+      // The built-in skin the shop wears (`src/shop/skins/`): Press, the shop's own, when empty.
+      choice("skin", "Skin", { press: "Press", poster: "Poster", editorial: "Editorial", letterpress: "Letterpress" }, opt),
+      // The shop opens on a home page (the hero, the kinds, the reasons) with the catalogue at `/products`; off, as an
+      // update leaves an install, the shop's address is the catalogue, as it always was (`src/shop/home.ts`).
+      bool("home_page", "Home page", false),
       // The order and quote numbers: their prefixes and the first number of each series.
       text("ref_prefix", 8, "Order number prefix", { default: "MP-" }),
       int("first_order_number", "First order number", { default: 1001, rules: { validation: { min: 1 } } }),

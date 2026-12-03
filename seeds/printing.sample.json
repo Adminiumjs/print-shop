@@ -40,6 +40,7 @@
           "artwork_max_mb": 100,
           "min_dpi": 150,
           "taking_orders": true,
+          "home_page": true,
           "sample_packs": true
         }
       ]

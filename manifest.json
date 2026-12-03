@@ -679,6 +679,88 @@
             "nullable": true
           },
           {
+            "ref": "skin",
+            "type": "enum",
+            "enum": [
+              "press",
+              "poster",
+              "editorial",
+              "letterpress"
+            ],
+            "label": {
+              "en-US": "Skin",
+              "de-DE": "Skin",
+              "fr-FR": "Skin",
+              "da-DK": "Skin",
+              "cs-CZ": "Vzhled",
+              "ar-EG": "المظهر",
+              "zh-CN": "外观",
+              "zh-TW": "外觀"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "press": {
+                    "en-US": "Press",
+                    "de-DE": "Presse",
+                    "fr-FR": "Presse",
+                    "da-DK": "Presse",
+                    "cs-CZ": "Lis",
+                    "ar-EG": "مطبعة",
+                    "zh-CN": "印刷机",
+                    "zh-TW": "印刷機"
+                  },
+                  "poster": {
+                    "en-US": "Poster",
+                    "de-DE": "Plakat",
+                    "fr-FR": "Affiche",
+                    "da-DK": "Plakat",
+                    "cs-CZ": "Plakát",
+                    "ar-EG": "ملصق",
+                    "zh-CN": "海报",
+                    "zh-TW": "海報"
+                  },
+                  "editorial": {
+                    "en-US": "Editorial",
+                    "de-DE": "Magazin",
+                    "fr-FR": "Éditorial",
+                    "da-DK": "Redaktionel",
+                    "cs-CZ": "Redakční",
+                    "ar-EG": "تحريري",
+                    "zh-CN": "杂志",
+                    "zh-TW": "雜誌"
+                  },
+                  "letterpress": {
+                    "en-US": "Letterpress",
+                    "de-DE": "Buchdruck",
+                    "fr-FR": "Typographie",
+                    "da-DK": "Bogtryk",
+                    "cs-CZ": "Knihtisk",
+                    "ar-EG": "طباعة بارزة",
+                    "zh-CN": "凸版印刷",
+                    "zh-TW": "凸版印刷"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "home_page",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Home page",
+              "de-DE": "Startseite",
+              "fr-FR": "Page d’accueil",
+              "da-DK": "Forside",
+              "cs-CZ": "Úvodní stránka",
+              "ar-EG": "الصفحة الرئيسية",
+              "zh-CN": "首页",
+              "zh-TW": "首頁"
+            }
+          },
+          {
             "ref": "ref_prefix",
             "type": "text",
             "maxLength": 8,
@@ -22670,6 +22752,13 @@
                 {
                   "column": "accent_dark",
                   "control": "mono"
+                },
+                {
+                  "column": "skin"
+                },
+                {
+                  "column": "home_page",
+                  "control": "toggle-row"
                 }
               ]
             },
@@ -25303,6 +25392,8 @@
         "tagline",
         "accent",
         "accent_dark",
+        "skin",
+        "home_page",
         "tax_rate",
         "home_country",
         "setup",

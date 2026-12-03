@@ -19,9 +19,9 @@ const TAGS: Tag[] = ["de-DE", "fr-FR", "da-DK", "cs-CZ", "ar-EG", "zh-CN", "zh-T
 
 /** Labels that are the same word in English and in the language. */
 const SAME_AS_ENGLISH: Partial<Record<Tag, string[]>> = {
-  "de-DE": ["Code", "Express", "Express (+%)", "Logo", "Material", "Matt", "Name", "Online", "Option", "Position", "Proof", "Proofs", "Status"],
-  "fr-FR": ["Code", "E-mail", "E-mails", "Express", "Express (+%)", "Logo", "Machine", "Machines", "Note", "Option", "Options", "Photo", "Position", "Total"],
-  "da-DK": ["Design", "E-mail", "E-mails", "Logo", "Note", "Online", "Prepress", "Side", "Status"],
+  "de-DE": ["Code", "Express", "Express (+%)", "Logo", "Material", "Matt", "Name", "Online", "Option", "Position", "Proof", "Proofs", "Skin", "Status"],
+  "fr-FR": ["Code", "E-mail", "E-mails", "Express", "Express (+%)", "Logo", "Machine", "Machines", "Note", "Option", "Options", "Photo", "Position", "Skin", "Total"],
+  "da-DK": ["Design", "E-mail", "E-mails", "Logo", "Note", "Online", "Prepress", "Side", "Skin", "Status"],
   "cs-CZ": ["E-mail", "Logo", "Online"],
 };
 

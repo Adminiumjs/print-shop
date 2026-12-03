@@ -179,6 +179,10 @@ export interface Works {
   tagline?: string | null;
   accent?: string | null;
   accentDark?: string | null;
+  /** The built-in skin the works chose (`skins/`), as typed; anything the shop has none of is Press. */
+  skin?: string | null;
+  /** Whether the shop opens on its home page (`home.ts`); off, as an update leaves an install, it opens on the catalogue. */
+  homePage?: boolean;
   /**
    * Adminium's legal texts for this install (0.3.86, `legal-texts.ts`): the version shown (null while none is
    * published, and the settings texts above are shown) and the business named on them. Absent before it is read.

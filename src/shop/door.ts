@@ -231,6 +231,9 @@ function works(row: Row, logo: (row: Row) => string | null = () => null): Works 
     tagline: text(row["tagline"]),
     accent: text(row["accent"]),
     accentDark: text(row["accent_dark"]),
+    skin: text(row["skin"]),
+    // An install from before serves no such column: the catalogue at the shop's address, as it was.
+    homePage: yes(row["home_page"]),
   };
 }
 

@@ -253,6 +253,9 @@ export const SETTINGS_SELECT = [
   "tagline",
   "accent",
   "accent_dark",
+  // The built-in skin it wears, and whether it opens on its home page.
+  "skin",
+  "home_page",
   "tax_rate",
   // The works' own country: the checkout names it beside the countries listed.
   "home_country",
