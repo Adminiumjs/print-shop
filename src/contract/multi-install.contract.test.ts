@@ -25,8 +25,15 @@
  *      Old's its settings' own; neither config names a column for an order's
  *      version (orders keep none on 0.3.86), so the door sends none to either
  *      even when told a version was shown, and both orders are taken;
- *   6. in a real browser both shops draw with no error: Old in Press, New in
- *      its skin with its works' own line under the name.
+ *   5c. THE THEME LAYER (the works' Skin pane, 1.2): the update adds its
+ *      columns empty, so New's shop draws as it did; what the pane saves
+ *      reaches the shop, held and checked (a grey page held, a footer link
+ *      nobody could draw never shown); Old has none of the columns, so the
+ *      pane offers and writes none, a write is refused, and the shop reads no
+ *      theme at all;
+ *   6. in a real browser both shops draw with no error: Old in Press with no
+ *      announcement, New in its skin with its works' own line under the name
+ *      and the owner's announcement above the header.
  *
  * It runs with `CONTRACT=1` where a built Adminium is, after
  * `npm run build:surface`, in a checkout that holds the release's commit.
@@ -43,6 +50,10 @@ import { firstChoice } from "../shop/config.ts";
 import { AdminiumShop, freshClientKey } from "../shop/door.ts";
 import type { Catalogue } from "../shop/port.ts";
 import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
+import { brandCss } from "../shop/brand.ts";
+import { LOOKS } from "../shop/skins/looks.ts";
+import { announcementOf, contactLinesOf, footerLinksOf, HOME_SECTIONS, LOOK_COLUMNS, NEW_THEME_COLUMNS, ownerThemeOf, shownSections } from "../shop/theme.ts";
+import { draftOf, saveOf, takes, withSkin } from "../studio/skin.ts";
 import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, skinBundle, until, type Bundle, type Engine, type Server } from "./harness.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 import { ADMIN, emptyDatabase, WEDNESDAY } from "./works.ts";
@@ -201,6 +212,67 @@ describe.skipIf(why !== null)(`two installs on one server, one on this build and
         expect([before.works.logo, before.works.tagline, before.works.accent, before.works.accentDark]).toEqual([null, null, null, null]);
       });
 
+      it("adds the theme layer empty on the update, then serves the owner's theme as the Skin pane saves it", async () => {
+        const table = async (name: string) => encodeURIComponent((await config(name)).tables?.["settings"] ?? "printing_settings");
+        // The update from 0.2.8 added every column empty: the shop reads no theme over its skin.
+        const before = await settingsRow("new");
+        for (const column of NEW_THEME_COLUMNS) expect(before[column] ?? null, column).toBeNull();
+        const shown = (await door(await config("new")).catalogue()).works.look ?? {};
+        expect(Object.keys(shown)).toEqual(expect.arrayContaining([...LOOK_COLUMNS]));
+        expect([shownSections(shown["home_sections"]), announcementOf(shown), footerLinksOf(shown["footer_links"])]).toEqual([[...HOME_SECTIONS], null, []]);
+
+        // The owner's Skin pane saves what changed, and only what the install's row has.
+        const pane = draftOf(before);
+        const values = saveOf(
+          {
+            ...withSkin(pane, "poster"),
+            colours: { ...pane.colours, bg: { light: "#333333", dark: "" }, accent2: { light: "#ffe14d", dark: "" } },
+            headingFace: "bricolage",
+            shape: "round",
+            homePage: true,
+            sections: [...pane.sections].reverse().map((row) => (row.section === "kinds" ? { ...row, shown: false } : row)),
+            annText: "Proofs by e-mail within the hour.",
+            annLinkKind: "delivery",
+            annLabel: "Delivery times",
+            contact: ["Ring the bell at the green door"],
+            links: [{ network: "Instagram", url: "https://instagram.com/marlowpress" }],
+          },
+          pane,
+          takes(before),
+        );
+        expect(Object.keys(values)).toEqual(expect.arrayContaining(["skin", "page_bg", "accent_2", "heading_face", "shape", "home_page", "home_sections", "announcement_text", "announcement_link", "announcement_link_label", "footer_contact", "footer_links"]));
+        ok(await staff.patch(`/api/v1/data/${db["new"]!}/${await table("new")}/${String(before["id"])}`, { values }));
+        // A footer link nobody could draw, written past the pane on the dashboard's form: kept, never shown.
+        const saved = await settingsRow("new");
+        ok(await staff.patch(`/api/v1/data/${db["new"]!}/${await table("new")}/${String(saved["id"])}`, { values: { footer_links: `${String(saved["footer_links"])}\nFacebook javascript:alert(1)` } }));
+
+        const works = (await door(await config("new")).catalogue()).works;
+        const look = works.look ?? {};
+        expect(look["skin"]).toBe("poster");
+        const css = brandCss(ownerThemeOf(look), LOOKS.poster)!;
+        // The dark grey page is held: Poster's words read on what is drawn, never the grey typed.
+        expect(css).not.toContain("--bg: #333333");
+        expect(css).toMatch(/--bg: #[0-9a-f]{6}/);
+        expect(css).toContain('--font-heading: "Bricolage Grotesque"');
+        expect(css).toContain("--radius-card: 24px");
+        expect(shownSections(look["home_sections"])).toEqual(["benefits", "hero"]);
+        expect(announcementOf(look)).toEqual({ text: "Proofs by e-mail within the hour.", link: { label: "Delivery times", to: "delivery" } });
+        expect([contactLinesOf(look["footer_contact"]), footerLinksOf(look["footer_links"])]).toEqual([["Ring the bell at the green door"], [{ network: "Instagram", to: "https://instagram.com/marlowpress" }]]);
+
+        // Old, a release behind: its row has none of the columns, so the pane (this build's too) offers and writes none,
+        // a write is refused, and the shop it is served reads no theme.
+        const old = await settingsRow("old");
+        expect([...takes(old)]).toEqual([]);
+        expect(saveOf({ ...withSkin(draftOf(old), "poster"), annText: "x" }, draftOf(old), takes(old))).toEqual({});
+        const refused = await staff.patch(`/api/v1/data/${db["old"]!}/${await table("old")}/${String(old["id"])}`, { values: { announcement_text: "Not here" } });
+        expect(refused.status).toBeGreaterThanOrEqual(400);
+        const oldLook = (await door(await config("old")).catalogue()).works.look ?? {};
+        expect(oldLook).toEqual({});
+        expect([brandCss(ownerThemeOf(oldLook), LOOKS.press), announcementOf(oldLook)]).toEqual([null, null]);
+        // The fields the theme hands out are in New's public read, and none of them in Old's.
+        for (const column of NEW_THEME_COLUMNS) expect(old, column).not.toHaveProperty(column);
+      }, 180_000);
+
       it("takes an order on both through this build's door, sending nothing the old install would refuse", async () => {
         for (const name of ["old", "new"]) {
           const shop = door(await config(name));
@@ -259,10 +331,17 @@ describe.skipIf(why !== null)(`two installs on one server, one on this build and
           await page.waitForSelector(".mp-grid .mp-tile", { timeout: 20_000 });
           expect(await page.locator("[data-kit-slot]").count()).toBe(0);
           expect(await page.getAttribute("html", "data-kit-skin")).toBeNull();
+          // Old's row has no theme: no announcement, Press's own colours.
+          expect(await page.locator('[role="region"][aria-label="Announcement"]').count()).toBe(0);
           await page.goto(`${server.base}${mount("new")}`);
           await page.waitForSelector('[data-kit-slot="header"]', { timeout: 20_000 });
           expect(await page.getAttribute("html", "data-kit-skin")).toBe("local-fernlight-skin");
           await page.waitForFunction(() => document.querySelector('[data-kit-slot="header"]')?.textContent?.includes("Letterpress since 1994") === true, null, { timeout: 20_000 });
+          // The owner's announcement above the package's header: the package (contract 1.0) knows none, so the shop draws its own.
+          const line = page.locator('[role="region"][aria-label="Announcement"]');
+          await line.waitFor({ timeout: 20_000 });
+          expect(await line.textContent()).toContain("Proofs by e-mail within the hour.");
+          expect(await line.locator("a").getAttribute("href")).toBe(`${mount("new")}delivery`);
           expect(errors).toEqual([]);
         } finally {
           await browser.close();
