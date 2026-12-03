@@ -1,0 +1,605 @@
+/*
+ * POSTER: the skin's faces and its own rules, loaded only while the shop
+ * wears it (`../index.ts`). Every rule is scoped to `:root[data-skin="poster"]`
+ * and reads its colour, radius, size, weight and face from a token
+ * (`src/styles/sheets.test.ts` scans this file); only logical properties, so
+ * a page written right to left lays out from the right.
+ *
+ * What it draws: the slots Poster draws itself (`index.tsx`, classes `po-`),
+ * the shop's own controls where Poster's header places them, and the shop's
+ * shared blocks in Poster's shape (2 px outlines, pill buttons with a hard
+ * shadow that presses in: a built-in skin may, CD43). Never a rule on the
+ * contract buttons, the legal band, the made-to-design line, the guarantee
+ * box, the model form or a figure's face (`../skins.test.ts`).
+ */
+@import "./tokens.css";
+
+/* ── faces (OFL 1.1; each licence beside its files in /fonts/poster/) ───── */
+/* ── faces (OFL 1.1; each licence beside its files in /fonts/poster/) ───── */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/poster/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/poster/bricolage-grotesque-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url("/fonts/poster/dm-sans-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url("/fonts/poster/dm-sans-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* The Arabic companion: only Arabic's range, so Latin stays in the two faces above. */
+@font-face {
+  font-family: "Changa";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/poster/changa-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+/* A lift goes up and away from the shadow, a press into it: mirrored right to left (`--mp-dir`), as the shadow is. */
+
+/* ── the page and the shop's own blocks (CD43) ─────────────────────────── */
+:root[data-skin="poster"] .mp-h1,
+:root[data-skin="poster"] .mp-card-title,
+:root[data-skin="poster"] .mp-config-head h1,
+:root[data-skin="poster"] .mp-summary h2,
+:root[data-skin="poster"] .lg-text h2,
+:root[data-skin="poster"] .lg-text h3 {
+  font-family: var(--font-heading);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.03em;
+}
+:root[data-skin="poster"] .mp-card,
+:root[data-skin="poster"] .mp-quote,
+:root[data-skin="poster"] .mp-summary,
+:root[data-skin="poster"] .mp-strip,
+:root[data-skin="poster"] .lg-toc {
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--shadow);
+}
+:root[data-skin="poster"] .mp-button:not(.lg-contract),
+:root[data-skin="poster"] .mp-door {
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow);
+  transition:
+    transform 120ms steps(2),
+    box-shadow 120ms steps(2);
+}
+:root[data-skin="poster"] .mp-button:not(.lg-contract):active,
+:root[data-skin="poster"] .mp-door:active {
+  transform: translate(calc(3px * var(--mp-dir, 1)), 3px);
+  box-shadow: none;
+}
+:root[data-skin="poster"] .mp-input,
+:root[data-skin="poster"] .mp-choice {
+  border-width: 2px;
+}
+:root[data-skin="poster"] .mp-choice[aria-pressed="true"],
+:root[data-skin="poster"] .mp-choice[aria-checked="true"] {
+  box-shadow: var(--shadow);
+  background: var(--surface-3);
+  color: var(--fg);
+}
+:root[data-skin="poster"] .mp-link,
+:root[data-skin="poster"] .lg-text a {
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+/* The legal pages' parts (LW): a part's heading in Poster's face, its lists marked in the accent. */
+:root[data-skin="poster"] .lg-text h2 {
+  font-size: var(--text-xl);
+}
+:root[data-skin="poster"] .lg-text li::marker {
+  color: var(--accent);
+}
+:root[data-skin="poster"] .lg-toc {
+  background: var(--surface-2);
+  border-radius: var(--radius-card);
+  padding: 14px 16px;
+}
+
+/* ── the header: an outlined bar on the page, the nav as chips ─────────── */
+:root[data-skin="poster"] .po-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  background: var(--bg);
+  border-block-end: 2px solid var(--border-strong);
+}
+:root[data-skin="poster"] .po-header-in {
+  max-inline-size: 1180px;
+  margin-inline: auto;
+  padding: 12px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+:root[data-skin="poster"] .po-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-block-size: 44px;
+  color: var(--fg);
+  text-decoration: none;
+}
+:root[data-skin="poster"] .po-mark {
+  inline-size: 38px;
+  block-size: 38px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--accent-2);
+  color: var(--accent-2-fg);
+}
+:root[data-skin="poster"] .po-mark img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  background: var(--surface);
+}
+:root[data-skin="poster"] .po-mark--small {
+  inline-size: 28px;
+  block-size: 28px;
+}
+:root[data-skin="poster"] .po-brand-words {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.02;
+}
+:root[data-skin="poster"] .po-name {
+  font-family: var(--font-display);
+  font-size: calc(var(--text-xl) + 1px);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.03em;
+}
+:root[data-skin="poster"] .po-tagline {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  color: var(--fg-muted);
+}
+:root[data-skin="poster"] .po-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+:root[data-skin="poster"] .po-header .mp-nav-item {
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  color: var(--fg);
+  font-weight: var(--weight-bold);
+}
+:root[data-skin="poster"] .po-header .mp-nav-item[aria-current="page"] {
+  background: var(--surface-3);
+}
+:root[data-skin="poster"] .po-header .mp-basket-button {
+  margin: 0;
+  block-size: 38px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--accent-2);
+  color: var(--accent-2-fg);
+  box-shadow: var(--shadow);
+}
+:root[data-skin="poster"] .po-header .mp-basket-button[aria-current="page"] {
+  background: var(--surface-3);
+  color: var(--fg);
+}
+:root[data-skin="poster"] .po-header .mp-count {
+  background: var(--surface);
+  color: var(--fg);
+  border: 2px solid var(--border-strong);
+}
+:root[data-skin="poster"] .po-header .mp-icon-button {
+  margin: 0;
+  inline-size: 38px;
+  block-size: 38px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--fg);
+}
+
+/* ── the home page ─────────────────────────────────────────────────────── */
+:root[data-skin="poster"] .mp-home {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+:root[data-skin="poster"] .po-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 36px;
+  align-items: center;
+  margin-block-end: 26px;
+}
+:root[data-skin="poster"] .po-hero-title {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-4xl), 6.25vw, 80px);
+  font-weight: var(--weight-heavy);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+:root[data-skin="poster"] .po-hero-text {
+  margin: 0;
+  max-inline-size: 46ch;
+  font-size: calc(var(--text-lg) - 0.5px);
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+:root[data-skin="poster"] .po-hero-blocks {
+  position: relative;
+  block-size: 260px;
+}
+:root[data-skin="poster"] .po-block {
+  position: absolute;
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+}
+:root[data-skin="poster"] .po-block--a {
+  inset-block: 0 22%;
+  inset-inline: 0 18%;
+  border-radius: var(--radius-card);
+  background: var(--surface-3);
+}
+:root[data-skin="poster"] .po-block--b {
+  inset-block: 34% 0;
+  inset-inline: 30% 0;
+  border-radius: var(--radius-card);
+  background: var(--accent);
+}
+:root[data-skin="poster"] .po-block--c {
+  inset-block-start: 8%;
+  inset-inline-end: 6%;
+  inline-size: 96px;
+  block-size: 96px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  transform: rotate(-8deg);
+}
+:root[dir="rtl"][data-skin="poster"] .po-block--c {
+  transform: rotate(8deg);
+}
+:root[data-skin="poster"] .po-h2 {
+  margin: 0 0 14px;
+  font-family: var(--font-heading);
+  font-size: calc(var(--text-2xl) + 2px);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.03em;
+}
+:root[data-skin="poster"] .po-kinds-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-skin="poster"] .po-kind {
+  block-size: 100%;
+  min-block-size: 128px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  color: var(--fg);
+  text-decoration: none;
+  transition:
+    transform 120ms steps(2),
+    box-shadow 120ms steps(2);
+}
+:root[data-skin="poster"] .po-kind:hover,
+:root[data-skin="poster"] .po-card:hover {
+  transform: translate(calc(-2px * var(--mp-dir, 1)), -2px);
+  box-shadow: var(--shadow-md);
+}
+/* Four grounds a tile cycles through, each holding its words at AA: the two papers, the page's white, the tomato. */
+:root[data-skin="poster"] .po-tone--0 {
+  background: var(--surface-2);
+}
+:root[data-skin="poster"] .po-tone--1 {
+  background: var(--surface-3);
+}
+:root[data-skin="poster"] .po-tone--2 {
+  background: var(--accent-2);
+  color: var(--accent-2-fg);
+}
+:root[data-skin="poster"] .po-tone--3 {
+  background: var(--surface);
+}
+:root[data-skin="poster"] .po-kind-name {
+  font-family: var(--font-heading);
+  font-size: calc(var(--text-2xl) - 2px);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+:root[data-skin="poster"] .po-kind-meta {
+  flex: 1 1 auto;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+:root[data-skin="poster"] .po-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: var(--text-xs);
+}
+:root[data-skin="poster"] .po-chip .sk-from-figure {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+:root[data-skin="poster"] .po-benefits {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-block-start: 30px;
+}
+:root[data-skin="poster"] .po-benefit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+  box-shadow: var(--shadow);
+}
+:root[data-skin="poster"] .po-benefit-icon {
+  inline-size: 40px;
+  block-size: 40px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+:root[data-skin="poster"] .po-benefit-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.02em;
+}
+:root[data-skin="poster"] .po-benefit-text {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+
+/* ── the catalogue's card ──────────────────────────────────────────────── */
+:root[data-skin="poster"] .po-card {
+  inline-size: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--fg);
+  text-decoration: none;
+  transition:
+    transform 120ms steps(2),
+    box-shadow 120ms steps(2);
+}
+:root[data-skin="poster"] .po-card-art {
+  position: relative;
+  block-size: 118px;
+  display: grid;
+  place-items: center;
+  border-block-end: 2px solid var(--border-strong);
+}
+:root[data-skin="poster"] .po-card-picture,
+:root[data-skin="poster"] .po-card-picture img {
+  display: grid;
+  place-items: center;
+}
+:root[data-skin="poster"] .po-card-picture img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+:root[data-skin="poster"] .po-card-family {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 10px;
+  padding: 3px 9px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  transform: rotate(6deg);
+}
+:root[dir="rtl"][data-skin="poster"] .po-card-family {
+  transform: rotate(-6deg);
+}
+:root[data-skin="poster"] .po-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 15px 16px;
+}
+:root[data-skin="poster"] .po-card-name {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.03em;
+}
+:root[data-skin="poster"] .po-card-sizes {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-muted);
+}
+
+/* ── the footer: an outlined card, the works' name huge across the foot ── */
+:root[data-skin="poster"] .po-footer {
+  padding: 16px;
+  background: var(--bg);
+  overflow: hidden;
+}
+:root[data-skin="poster"] .po-footer-card {
+  max-inline-size: 1180px;
+  margin-inline: auto;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+:root[data-skin="poster"] .po-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 48px;
+  padding: 24px 22px 16px;
+}
+:root[data-skin="poster"] .po-footer-brand {
+  flex: 1 1 220px;
+  max-inline-size: 360px;
+}
+:root[data-skin="poster"] .po-footer-brand p {
+  margin: 8px 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+:root[data-skin="poster"] .po-footer-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.03em;
+}
+:root[data-skin="poster"] .po-footer-head {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  font-weight: var(--weight-heavy);
+}
+:root[data-skin="poster"] .po-footer-col ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-skin="poster"] .po-footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 28px;
+  color: var(--fg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+:root[data-skin="poster"] .po-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 12px 22px 14px;
+  border-block-start: 2px solid var(--border-strong);
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+:root[data-skin="poster"] .po-footer-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+:root[data-skin="poster"] .po-footer-contact a {
+  color: var(--fg);
+}
+:root[data-skin="poster"] .po-giant {
+  max-inline-size: 1180px;
+  margin-inline: auto;
+  padding-block: 18px 4px;
+  font-family: var(--font-display);
+  font-size: clamp(56px, 13vw, 168px);
+  font-weight: var(--weight-heavy);
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  color: var(--fg);
+}
+
+/* ── a phone ──────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  :root[data-skin="poster"] .po-header-in {
+    padding: 10px 16px;
+  }
+  :root[data-skin="poster"] .po-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  :root[data-skin="poster"] .po-hero-blocks {
+    block-size: 150px;
+  }
+  :root[data-skin="poster"] .po-benefits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-skin="poster"] .po-giant {
+    font-size: calc(var(--text-4xl) + 3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin="poster"] .po-block--c,
+  :root[data-skin="poster"] .po-card-family {
+    transform: none;
+  }
+}
