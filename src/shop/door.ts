@@ -14,8 +14,7 @@ import { createPublicClient, newClientKey, pictureUrl, PublicApiError, type Publ
 
 import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type CustomiserApi } from "../../vendor/customiser/index.js";
 import { AdminiumAfter, keyClient, type AfterPort } from "./after-port.ts";
-import { readLegal } from "./legal-read.ts";
-import { legalColumnOf, withLegal, type LegalAnswer } from "./legal-texts.ts";
+import { legalAnswerOf, legalColumnOf, withLegal, type LegalAnswer } from "./legal-texts.ts";
 import { ARTWORK_COLUMN, KEYS, shopRefs, type ShopRefs } from "./refs.ts";
 import { lookOf } from "./theme.ts";
 import {
@@ -90,23 +89,13 @@ const yes = (value: unknown): boolean => value === true || value === 1 || value 
 const id = (value: unknown): Id | null => (value === null || value === undefined || value === "" ? null : (value as Id));
 const byPosition = (a: Row, b: Row) => Number(a["position"] ?? 0) - Number(b["position"] ?? 0) || Number(a["id"]) - Number(b["id"]);
 
-/**
- * The refusal's code. Adminium refuses a legal texts version the page showed but no longer takes (0.3.86) with
- * `409 LEGAL_VERSION_MOVED` and the newest number (`params.latest`); the public client does not know that code yet
- * and reads it as `PUBLIC_UPSTREAM_UNAVAILABLE`, so the shop tells it by its status and its `latest`.
- */
-function codeOf(error: PublicApiError): string {
-  if (error.code === "PUBLIC_UPSTREAM_UNAVAILABLE" && error.status === 409 && Object.hasOwn(error.params, "latest")) return "LEGAL_VERSION_MOVED";
-  return error.code;
-}
-
 /** The client's refusal as the pages read one. */
 export function refusalOf(error: unknown): Refused | null {
   if (!(error instanceof PublicApiError)) return null;
   const params = error.params;
   const changed = error.priceChanged;
   return {
-    code: codeOf(error),
+    code: error.code,
     status: error.status,
     column: typeof params["column"] === "string" ? params["column"] : null,
     child: typeof params["child"] === "string" ? params["child"] : null,
@@ -352,12 +341,12 @@ export class AdminiumShop implements ShopPort {
   }
 
   /**
-   * Adminium's legal texts for this install (0.3.86, `GET /public/legal`, open on every surface): the newest published
-   * version, its texts and the business. Null where Adminium keeps none for the works (an older Adminium, a read that
-   * failed): the shop then shows its own settings texts. Read once a page; `fresh` reads again.
+   * Adminium's legal texts for this install (the public client's `legal()`, open on every surface, never cached): the
+   * newest published version, its texts and the business. Null where Adminium keeps none for the works (a read refused
+   * or that failed): the shop then shows its own settings texts. Read once a page; `fresh` reads again.
    */
   legalTexts(fresh = false): Promise<LegalAnswer | null> {
-    if (fresh || this.legal$ === null) this.legal$ = readLegal(this.served.baseUrl, this.served.publishableKey, this.fetchImpl);
+    if (fresh || this.legal$ === null) this.legal$ = this.client.legal().then((data) => legalAnswerOf({ data }), () => null);
     return this.legal$;
   }
   private legal$: Promise<LegalAnswer | null> | null = null;
@@ -377,7 +366,7 @@ export class AdminiumShop implements ShopPort {
 
   place(body: OrderBody, clientKey: string, expectTotal: string, legalVersion: number | null = null): Promise<Placed> {
     return answer(async () => {
-      // The legal texts version the page showed, only where this install takes one (Adminium 0.3.86).
+      // The legal texts version the page showed, only where this install takes one (`config().legal.legalVersion`).
       const column = legalVersion === null ? null : legalColumnOf(await this.clientConfig(), this.refs.placeOrder, this.served.legalVersion ?? null);
       const made = await this.client.createTree<Row>(this.refs.placeOrder, {
         values: { ...body.values, client_key: clientKey, ...(column === null ? {} : { [column]: String(legalVersion) }) },

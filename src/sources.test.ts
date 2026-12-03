@@ -252,14 +252,6 @@ const DECLARED_SENDERS: Readonly<Record<string, { means: readonly string[]; why:
    * Adminium handed out for their order (`payments.start`): Adminium's pay
    * page, never an address of this app's.
    */
-  /*
-   * Adminium's legal texts for this install, which the public client does not
-   * name yet: one GET to the same Adminium the client talks to.
-   */
-  'shop/legal-read.ts': {
-    means: ['fetch reached through a global'],
-    why: 'one GET of /api/v1/public/legal at the baseUrl the shop\u2019s own config names (the Adminium its public client already talks to), with its publishable key and nothing else',
-  },
   'shop/pay.ts': {
     means: ['location.assign()/replace(), a navigation'],
     why: 'the customer goes to the pay page their own Adminium handed out for the order, and comes back to it',
