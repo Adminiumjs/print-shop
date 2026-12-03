@@ -13,6 +13,7 @@
  *
  * DEMO BUILD ONLY — nothing in a real build imports it.
  */
+import { LOOK_COLUMNS } from "../shop/theme.ts";
 import { dayIn, momentOf } from "../studio/time.ts";
 import { deriveAll, newRow, nextWorkingDay, closuresIn, stamp, supersede, type Moment, type Tables } from "./rules.ts";
 import { DEMO_START, DEMO_ZONE, sampleTables, type Row } from "./sample.ts";
@@ -83,6 +84,9 @@ export class DemoWorld {
       deriveAll(this.tables);
     }
     this.tables["holidays"] = DEMO_HOLIDAYS.map((h) => ({ ...h }));
+    // The settings row as Adminium serves it: the look's columns there, empty where the sample sets none (the works'
+    // Skin pane edits only the columns an install's row has).
+    for (const row of this.tables["settings"] ?? []) for (const column of LOOK_COLUMNS) if (!Object.hasOwn(row, column)) row[column] = null;
     for (const [table, rows] of Object.entries(this.tables)) this.nextIds[table] = Math.max(0, ...rows.map((r) => r.id)) + 1;
     this.addOns = new Set(START_ADD_ONS);
     deriveAll(this.tables);
