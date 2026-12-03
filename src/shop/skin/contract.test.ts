@@ -58,7 +58,8 @@ describe("the shop's skin contract", () => {
         routes: FIXED_ROUTES,
         icons: SHOP_ICONS,
         words,
-        views: ALL_VIEWS.map(kebabView),
+        // The router's views, and the customer surface's gate drawn in place of any of them.
+        views: [...ALL_VIEWS.map(kebabView), "gate"],
         free: FREE_VIEWS.map(kebabView),
       }),
     ).toEqual([]);
@@ -74,7 +75,8 @@ describe("the shop's skin contract", () => {
     expect(placeOf("no/such/page").view).toBe("missing");
     const free = FREE_VIEWS.map(kebabView);
     expect(free).toEqual(["home", "products", "templates", "delivery", "find-us", "page", "missing"]);
-    expect([...contract.screens.rules].sort()).toEqual(ALL_VIEWS.map(kebabView).filter((v) => !free.includes(v)).sort());
+    // Every view no skin dresses, and the customer surface's gate (no address names it: it is drawn in a view's place).
+    expect([...contract.screens.rules].sort()).toEqual([...ALL_VIEWS.map(kebabView).filter((v) => !free.includes(v)), "gate"].sort());
     expect(contract.screens.bare).toEqual([]);
   });
 
