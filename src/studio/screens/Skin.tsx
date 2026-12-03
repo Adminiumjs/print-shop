@@ -397,7 +397,7 @@ function SkinPane({ settings }: { settings: Readonly<Record<string, unknown>> })
       </div>
 
       {/* ── the skin ── */}
-      <section className="wk-panel wk-skin-sec" aria-labelledby="wk-skin-pick-h">
+      <div className="wk-panel wk-skin-sec" role="group" aria-labelledby="wk-skin-pick-h">
         <div>
           <h2 className="wk-skin-h2" id="wk-skin-pick-h">
             {t("skin.pick.title")}
@@ -415,11 +415,11 @@ function SkinPane({ settings }: { settings: Readonly<Record<string, unknown>> })
             <span>{t("skin.package", { name: pkg, skin: t(NAME[draft.skin]) })}</span>
           </p>
         )}
-      </section>
+      </div>
 
       {/* ── the colours ── */}
       {COLOURS.some((c) => has(COLOUR_COLUMNS[c].light)) && (
-        <section className="wk-panel wk-skin-sec" aria-labelledby="wk-skin-col-h">
+        <div className="wk-panel wk-skin-sec" role="group" aria-labelledby="wk-skin-col-h">
           <div>
             <h2 className="wk-skin-h2" id="wk-skin-col-h">
               {t("skin.colour.title")}
@@ -441,12 +441,12 @@ function SkinPane({ settings }: { settings: Readonly<Record<string, unknown>> })
                 ))}
             </div>
           ))}
-        </section>
+        </div>
       )}
 
       {/* ── the faces and the corners ── */}
       {(has("heading_face") || has("shape")) && (
-        <section className="wk-panel wk-skin-sec" aria-labelledby="wk-skin-type-h">
+        <div className="wk-panel wk-skin-sec" role="group" aria-labelledby="wk-skin-type-h">
           <h2 className="wk-skin-h2" id="wk-skin-type-h">
             {t("skin.type.title")}
           </h2>
@@ -488,12 +488,12 @@ function SkinPane({ settings }: { settings: Readonly<Record<string, unknown>> })
               </div>
             </fieldset>
           )}
-        </section>
+        </div>
       )}
 
       {/* ── the home page ── */}
       {(has("home_page") || has("home_sections")) && (
-        <section className="wk-panel wk-skin-sec" aria-labelledby="wk-skin-sec-h">
+        <div className="wk-panel wk-skin-sec" role="group" aria-labelledby="wk-skin-sec-h">
           <div className="wk-skin-switch-row">
             <span>
               <strong className="wk-skin-h2" id="wk-skin-sec-h">
@@ -534,12 +534,12 @@ function SkinPane({ settings }: { settings: Readonly<Record<string, unknown>> })
               })}
             </ol>
           )}
-        </section>
+        </div>
       )}
 
       {/* ── the announcement ── */}
       {has("announcement_text") && (
-        <section className="wk-panel wk-skin-sec" aria-labelledby="wk-skin-ann-h">
+        <div className="wk-panel wk-skin-sec" role="group" aria-labelledby="wk-skin-ann-h">
           <div className="wk-skin-switch-row">
             <span>
               <strong className="wk-skin-h2" id="wk-skin-ann-h">
@@ -597,12 +597,12 @@ function SkinPane({ settings }: { settings: Readonly<Record<string, unknown>> })
               )}
             </div>
           )}
-        </section>
+        </div>
       )}
 
       {/* ── the footer ── */}
       {(has("footer_contact") || has("footer_links")) && (
-        <section className="wk-panel wk-skin-sec" aria-labelledby="wk-skin-foot-h">
+        <div className="wk-panel wk-skin-sec" role="group" aria-labelledby="wk-skin-foot-h">
           <div>
             <h2 className="wk-skin-h2" id="wk-skin-foot-h">
               {t("skin.footer.title")}
@@ -680,7 +680,7 @@ function SkinPane({ settings }: { settings: Readonly<Record<string, unknown>> })
               </div>
             )}
           </div>
-        </section>
+        </div>
       )}
     </div>
   );
