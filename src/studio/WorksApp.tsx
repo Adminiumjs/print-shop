@@ -12,12 +12,12 @@
  * add-ons to the owner. What their roles cannot do, Adminium refuses anyway.
  */
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { FileQuestion, LayoutGrid, LayoutTemplate, Layers, List, LogOut, Menu, Moon, Package, Printer, Puzzle, ReceiptText, Search, Sun, UserX, X } from "lucide-react";
+import { FileQuestion, LayoutGrid, LayoutTemplate, Layers, List, LogOut, Menu, Moon, Package, Palette, Printer, Puzzle, ReceiptText, Search, Sun, UserX, X } from "lucide-react";
 
 import { useData, useEnv } from "./env.tsx";
 import { onBoard, orderOf, refOf } from "./facts.ts";
 import { navOf, WORKS_NAV, type WorksNavEntry } from "./nav.ts";
-import { mayErase, mayManageAddOns, maySetUpDesigns } from "./roles.ts";
+import { mayDressShop, mayErase, mayManageAddOns, maySetUpDesigns } from "./roles.ts";
 import { go, useWorks, type View } from "./store.ts";
 import { TodayScreen } from "./screens/Today.tsx";
 import { TicketScreen } from "./screens/Ticket.tsx";
@@ -29,6 +29,7 @@ import { ShipFromScreen } from "./screens/ShipFrom.tsx";
 import { ShipmentsScreen } from "./screens/Shipments.tsx";
 import { ActivityScreen, AddOnScreen, AddOnsScreen } from "./screens/AddOns.tsx";
 import { Overlays } from "./screens/Overlays.tsx";
+import { SkinScreen } from "./screens/Skin.tsx";
 import { Mono, Typed } from "./ui.tsx";
 import { text } from "./wire.ts";
 import type { Person, WorksData, WorksDoor } from "./door.ts";
@@ -41,6 +42,7 @@ const ICON: Record<string, ReactNode> = {
   "receipt-text": <ReceiptText size={17} aria-hidden="true" />,
   package: <Package size={17} aria-hidden="true" />,
   puzzle: <Puzzle size={17} aria-hidden="true" />,
+  palette: <Palette size={17} aria-hidden="true" />,
 };
 
 const ROLE_WORD: Record<string, MessageKey> = {
@@ -62,6 +64,9 @@ export function screensFor(who: Person, carrier: boolean): string[] {
         return who.can("materials", "read");
       case "prices":
         return who.can("settings", "read");
+      // The shop's skin and the owner's theme over it: whoever may change the works' settings (the owner).
+      case "skin":
+        return mayDressShop(who);
       default:
         return who.can("jobs", "read");
     }
@@ -390,6 +395,8 @@ function Screen({ view, reach }: { view: View; reach: string[] }) {
       return <AddOnScreen />;
     case "activity":
       return <ActivityScreen />;
+    case "skin":
+      return <SkinScreen />;
     default:
       return <NotFoundScreen />;
   }

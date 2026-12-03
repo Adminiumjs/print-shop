@@ -7,6 +7,7 @@
  */
 import type { CustomiserApi } from "../../vendor/customiser/index.js";
 import type { AfterPort } from "./after-port.ts";
+import type { LegalAnswer } from "./legal-texts.ts";
 
 export type Id = string | number;
 export type Row = Record<string, unknown>;
@@ -170,6 +171,37 @@ export interface Works {
   withdrawalInfo?: string | null;
   /** Whether the rate card's prices include VAT (`vat_in_prices`): the pages say "incl. VAT", never work a figure out. */
   vatIncluded?: boolean;
+  /**
+   * The works' own look (`brand.ts`), each null where the shop keeps its own: its logo's address, the line under its
+   * name, its accent (#rrggbb, or anything typed: the hold ignores what is no colour) in light and dark.
+   */
+  logo?: string | null;
+  tagline?: string | null;
+  accent?: string | null;
+  accentDark?: string | null;
+  /** The built-in skin the works chose (`skins/`), as typed; anything the shop has none of is Press. */
+  skin?: string | null;
+  /** Whether the shop opens on its home page (`home.ts`); off, as an update leaves an install, it opens on the catalogue. */
+  homePage?: boolean;
+  /**
+   * The look's columns of the settings row as they are (`theme.ts` `LOOK_COLUMNS`: the skin, the home page's switch,
+   * the owner's theme over the skin), read through `theme.ts` by the shop and by a preview alike; an install a release
+   * behind has none of them.
+   */
+  look?: Readonly<Record<string, unknown>>;
+  /**
+   * Adminium's legal texts for this install (0.3.86, `legal-texts.ts`): the version shown (null while none is
+   * published, and the settings texts above are shown) and the business named on them. Absent before it is read.
+   */
+  legal?: { version: number | null; identity: LegalIdentity | null };
+}
+
+/** The business named on the legal texts: the owner's in Studio, else the works' settings, as Adminium answers it. */
+export interface LegalIdentity {
+  name: string;
+  address: string | null;
+  email: string | null;
+  phone: string | null;
 }
 
 export interface Catalogue {
@@ -298,13 +330,70 @@ export interface Refused {
   raw: unknown;
 }
 
+/** One of the works' live Landing pages, as the list of them names it (Adminium 0.3.83, the Landing pages add-on). */
+export interface PageEntry {
+  address: string;
+  title: string;
+  language: string;
+}
+
+/**
+ * A live Landing page as the shop's own read serves it: exactly the skin kit's served page document (`{ v: 1, title,
+ * description, language?, picture?, blocks }`), each picture's `file` its address beside the shop and each link to
+ * another page that page's address. The kit checks it again before drawing.
+ */
+export interface ServedPage {
+  v: 1;
+  title: string;
+  description: string;
+  /** The language the page is written in (a BCP 47 tag), and so its direction. */
+  language?: string;
+  picture?: unknown;
+  blocks: unknown[];
+}
+
+/** The works' Landing pages the shop may show; absent where Adminium serves none to this install. */
+export interface ShopPages {
+  /** The live pages, in Adminium's order. Never throws: no answer is none. */
+  list(): Promise<PageEntry[]>;
+  /** One live page, or null for any page that isn't (a draft, switched off, never made: one same answer). */
+  page(address: string): Promise<ServedPage | null>;
+}
+
+/**
+ * Which of the install's customer surfaces the shop is drawn on, as Adminium hands it in `surface-config.json`
+ * (0.3.83): `main` is the shop's own and the default; another is one the owner added (a trade shop on its own
+ * domain, a shop for invited customers).
+ */
+export interface ShopSurface {
+  id: string;
+  /** The owner's name for it; null for `main`, which is the app's own. */
+  name: string | null;
+  /** Who may open it: anyone, a customer who signs in, or the customers the works invited. */
+  audience: "open" | "signed-in" | "group";
+  /** False while the owner has it switched off: only the legal pages and "Cancel a contract" answer. */
+  open: boolean;
+  /** The domain its e-mail links name, or null where it has none. */
+  primary: string | null;
+}
+
+/**
+ * Why Adminium keeps the shop from this visitor, as its public API refuses (`SURFACE_SIGN_IN_REQUIRED`,
+ * `SURFACE_NOT_MEMBER`, `SURFACE_CLOSED`): they must sign in, they signed in with an address the works has not
+ * invited, or the surface is switched off.
+ */
+export type SurfaceGate = "sign-in" | "not-member" | "closed";
+
 export interface ShopPort {
   config(): Promise<ShopConfig>;
   catalogue(): Promise<Catalogue>;
   /** A dry run of the order: every figure the save would write, nothing kept. */
   quote(body: OrderBody): Promise<Figures>;
-  /** The order, saved once, at the total the customer was shown. */
-  place(body: OrderBody, clientKey: string, expectTotal: string): Promise<Placed>;
+  /**
+   * The order, saved once, at the total the customer was shown, with the legal texts version the page showed (null:
+   * none was). The door sends the version only where the install takes one.
+   */
+  place(body: OrderBody, clientKey: string, expectTotal: string, legalVersion?: number | null): Promise<Placed>;
   /** One artwork file, taken for a job of the order about to be placed. */
   upload(file: Blob, name: string, signal?: AbortSignal): Promise<Uploaded>;
   /** The Customiser's calls, through the shop's own clients. */
@@ -322,6 +411,17 @@ export interface ShopPort {
    * surface closed to this visitor keeps the legal texts open, Adminium 0.3.83). Absent from a door that cannot say.
    */
   works?(): Promise<Works>;
+  /**
+   * Adminium's legal texts for this install read again (a new version was published while the customer ordered):
+   * what `withLegal` puts in the works' place. Absent: a door with no legal texts kept by Adminium.
+   */
+  legalTexts?(fresh?: boolean): Promise<LegalAnswer | null>;
+  /** The works' Landing pages; null (or absent) where Adminium serves none to this install. */
+  pages?(): ShopPages | null;
+  /** The customer surface the shop is drawn on; null (or absent) where Adminium names none (before 0.3.83, a build of its own). */
+  surface?(): ShopSurface | null;
+  /** Told whenever Adminium refuses a request for the surface's own reason; null stops telling. */
+  onSurfaceRefused?(listener: ((gate: SurfaceGate) => void) | null): void;
 }
 
 /** A refusal is a thrown `ShopError`; anything else is a failure to reach Adminium. */

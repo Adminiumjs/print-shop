@@ -8,6 +8,7 @@
  * the stock Inventory keeps. The door hands rows back as the API answers them
  * and never adds a figure of its own.
  */
+import type { PreviewValues } from "@adminiumjs/skin-kit/preview";
 import type { Id, Row } from "./wire.ts";
 import type { PanelId } from "../manifest/panels.ts";
 
@@ -86,7 +87,16 @@ export interface WorksData {
   withdrawals?: Row[];
   /** The receipts those sent, as the outbox keeps them: "Receipt not delivered" reads their state. */
   receipts?: Row[];
+  /**
+   * What this install's legal texts still need, as Adminium keeps them (0.3.86, `/api/v1/legal/apps/printing`, told only to
+   * whoever may write them): absent where the works reads them from its own settings (the demo, an Adminium from
+   * before, a read that failed).
+   */
+  legalNeeds?: LegalNeed[];
 }
+
+/** One thing the install's legal texts still need: a text, the business named on them, or the earlier texts copied in. */
+export type LegalNeed = "legalNotice" | "privacy" | "terms" | "withdrawal" | "identity" | "import";
 
 /** The works' facts that are not rows: its zone, money, working week, clock and add-ons. */
 export interface WorksFacts {
@@ -334,4 +344,10 @@ export interface WorksDoor {
   activity(): Promise<ActivityEntry[]>;
   /** The person's Adminium session ended. Absent where nobody signed in (the demo): no sign-out is drawn. */
   signOut?(): Promise<void>;
+  /** The shop beside these screens (`/apps/printing[/<slug>]/customer/`), where the Skin pane's Preview opens; null where it can't be told. */
+  customerAddress?(): string | null;
+  /** The works' own skin package the shop wears, by its name, read as a shopper's page reads it; null for none. */
+  skinPackage?(): Promise<string | null>;
+  /** The demo only: its own shop shows the unsaved skin, in the page, with "Make it live" saving it here. */
+  previewHere?(values: PreviewValues, makeLive: () => Promise<boolean>): void;
 }

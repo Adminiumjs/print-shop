@@ -69,7 +69,7 @@ const linkNamed = (column: string) => Object.entries(OUTBOX.links).find(([, c]) 
  */
 const LINKS_OF: Record<Kind, Set<string>> = Object.fromEntries(
   KINDS.map((kind) => {
-    const own = [...new Set(OUTBOX.producers.filter((p) => p.kind === kind).map((p) => linkNamed(p.link)))];
+    const own = [...new Set(OUTBOX.producers.filter((p) => p.kind === kind).map((p) => linkNamed(String(p.link))))];
     if (own.length !== 1) throw new Error(`${kind} is linked ${String(own.length)} ways`);
     const row = columnsOf(LINKED_TABLE[own[0]!]!);
     const filled = Object.entries(OUTBOX.links).filter(([name, column]) => name !== own[0] && LINKED_TABLE[name] !== undefined && row.get(column)?.type === "fk").map(([name]) => name);
@@ -81,6 +81,7 @@ const PERSONAL = new Set(["name", "email", "address_line1", "address_line2", "to
 const SETTINGS = columnsOf("settings");
 const FORMS = new Set(["money", "number", "percent", "label", "date", "time", "day_month", "relative_day", "days_since"]);
 const GLOBALS = new Set(["appName", "manage_url", "booking_url", "staff_url", "pay_url", "recipient.name", "recipient.first_name"]);
+const LEGAL_VARS = new Set(["legal.version", "legal.business.name", "legal.business.address", "legal.business.email", "legal.business.phone"]);
 
 describe("what the e-mails read", () => {
   it.each(KINDS)("%s reads only what Adminium fills for it", (kind) => {
@@ -89,6 +90,13 @@ describe("what the e-mails read", () => {
     for (const tag of LOCALES) {
       for (const { name, backup } of variablesOf(templateOf(kind, tag))) {
         if (GLOBALS.has(name) || name.startsWith("row.")) continue;
+        // Adminium's legal texts (0.3.86): the install's business and its newest version, and the texts of the version a
+        // linked order was placed under. A backup is the placeholder an empty one prints (or nothing, for an address).
+        if (LEGAL_VARS.has(name)) continue;
+        if (/^order\.legal\.(terms|privacy|withdrawal_info|legal_notice|version|accepted_at)$/.test(name)) {
+          if (!links.has("order")) wrong.push(`${tag} ${name}: the e-mail is about no order`);
+          continue;
+        }
         const [head, column, form, ...rest] = name.split(".");
         if (head === "practice") {
           if (!SETTINGS.has(column!) || form !== undefined) wrong.push(`${tag} ${name}`);

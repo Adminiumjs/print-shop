@@ -20,6 +20,7 @@ export const WORKS_NAV = [
   { id: "prices", path: "prices", view: "prices", side: "staff", icon: "receipt-text", labelKey: "works.nav.prices" },
   { id: "shipments", path: "shipments", view: "shipments", side: "staff", icon: "package", labelKey: "works.nav.shipments" },
   { id: "addons", path: "add-ons", view: "addons", side: "staff", icon: "puzzle", labelKey: "works.nav.addOns" },
+  { id: "skin", path: "skin", view: "skin", side: "staff", icon: "palette", labelKey: "skin.nav" },
 ] as const satisfies readonly WorksNavEntry[];
 
 /**

@@ -11,12 +11,14 @@
 import { create } from "zustand";
 
 import { openSavedLink, readDesigns, type SavedDesign } from "../../vendor/customiser/index.js";
+import { browserKey, KEYS } from "../browser-keys.ts";
 import { freshClientKey } from "./door.ts";
 import type { AfterPort, CodeAnswer, DeliveryAnswer, HeldQuote, Me, MyRows, OrderRead, ProofAnswer, QuoteRead, Via } from "./after-port.ts";
 import { choiceOf, jobValues } from "./config.ts";
 import { isShopError, type Id, type JobValues, type QuoteBody, type Row } from "./port.ts";
-import { addLinesToBasket, goView, keepHeld, openProductAs, productById, toast, useShop, type BasketLine } from "./store.ts";
+import { addLinesToBasket, goView, keepHeld, openProductAs, productById, reopenShop, toast, useShop, type BasketLine } from "./store.ts";
 import { checking, forgetPaying, payNow, settle, usePay, wentToPay } from "./pay.ts";
+import { elsewhereOf, leaveForHome } from "./gate.ts";
 
 // ── finding an order: a reference and the e-mail, then the code ────────────
 
@@ -111,8 +113,6 @@ export interface AfterState {
   signIn: { token: string | null; name: string | null; state: "idle" | "peeking" | "ready" | "opening" | "used" | "done" };
 }
 
-const HELD_QUOTES = "printing.shop.quotes";
-const LOOKED_FOR = "printing.shop.lookedFor";
 
 function tab(): Storage | null {
   try {
@@ -124,7 +124,7 @@ function tab(): Storage | null {
 
 function readHeld(): HeldQuote[] {
   try {
-    const raw = tab()?.getItem(HELD_QUOTES) ?? null;
+    const raw = tab()?.getItem(browserKey(KEYS.quotes)) ?? null;
     const parsed: unknown = raw === null ? [] : JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as HeldQuote[]).filter((q) => typeof q?.number === "string" && typeof q?.session?.token === "string") : [];
   } catch {
@@ -134,8 +134,8 @@ function readHeld(): HeldQuote[] {
 
 function keepHeldQuotes(held: readonly HeldQuote[]): void {
   try {
-    if (held.length === 0) tab()?.removeItem(HELD_QUOTES);
-    else tab()?.setItem(HELD_QUOTES, JSON.stringify(held));
+    if (held.length === 0) tab()?.removeItem(browserKey(KEYS.quotes));
+    else tab()?.setItem(browserKey(KEYS.quotes), JSON.stringify(held));
   } catch {
     // not kept: listed until the page goes
   }
@@ -236,15 +236,15 @@ export function typeLookup(patch: Partial<Pick<Lookup, "ref" | "email" | "digits
 /** The reference the page last looked for, kept for the tab: a sign-in link opened later opens that order. */
 function remember(ref: string | null): void {
   try {
-    if (ref === null) tab()?.removeItem(LOOKED_FOR);
-    else tab()?.setItem(LOOKED_FOR, ref);
+    if (ref === null) tab()?.removeItem(browserKey(KEYS.lookedFor));
+    else tab()?.setItem(browserKey(KEYS.lookedFor), ref);
   } catch {
     // not kept
   }
 }
 function remembered(): string | null {
   try {
-    return tab()?.getItem(LOOKED_FOR) ?? null;
+    return tab()?.getItem(browserKey(KEYS.lookedFor)) ?? null;
   } catch {
     return null;
   }
@@ -1028,6 +1028,14 @@ export async function continueSignIn(): Promise<boolean> {
       return false;
     }
     set({ signIn: { ...get().signIn, state: "done" } });
+    // A surface that asked them to sign in is read again, as them; one that still keeps them out draws its gate.
+    if (useShop.getState().gate !== null) {
+      await reopenShop();
+      if (useShop.getState().gate !== null || remembered() === null) {
+        goView("home");
+        return true;
+      }
+    }
     await loadMine();
     const wanted = remembered();
     if (wanted !== null && isQuoteRef(wanted)) {
@@ -1039,7 +1047,9 @@ export async function continueSignIn(): Promise<boolean> {
     goView("order");
     if (found !== undefined) await openMine(found);
     return true;
-  } catch {
+  } catch (error) {
+    // A link for another customer surface: refused here having spent nothing; the same link opens there.
+    if (leaveForHome(elsewhereOf(error), `c#${token}`)) return true;
     set({ signIn: { ...get().signIn, state: "used" } });
     return false;
   }

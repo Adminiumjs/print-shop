@@ -11,6 +11,8 @@
  *
  * DEMO BUILD ONLY — nothing in a real build imports it.
  */
+import type { PreviewValues } from "@adminiumjs/skin-kit/preview";
+
 import type { ActivityEntry, CatalogEntry, InstalledAddOn, Person, ProofFile, Table, WorksData, WorksDoor, WorksFacts } from "../studio/door.ts";
 import { ApiError, type Id, type Row } from "../studio/wire.ts";
 import { APP_SETTINGS, mayMove, WORKING_DAYS } from "./rules.ts";
@@ -138,8 +140,20 @@ export class DemoWorks implements WorksDoor {
   }
 
   async updateSettings(settings: Row, values: Record<string, unknown>): Promise<Row> {
-    return { ...settings, ...values };
+    return this.change("settings", settings.id, values);
   }
+
+  /**
+   * The Skin pane's Preview, in the demo: no second tab and no handshake, the demo's own shop drawn in the page with
+   * the unsaved values over its rows, read through the same checks (`shop/preview.tsx`). "Make it live" there saves
+   * them as the pane's button does; "Close preview" goes back to the pane.
+   */
+  previewHere(values: PreviewValues, makeLive: () => Promise<boolean>): void {
+    this.onPreview?.(values, makeLive);
+  }
+
+  /** Who draws the demo's preview (`boot.tsx`): the card's persona and the shop live in the page, not here. */
+  onPreview: ((values: PreviewValues, makeLive: () => Promise<boolean>) => void) | null = null;
 
   async saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row> {
     return this.change("withdrawals", withdrawal.id as Id, values);

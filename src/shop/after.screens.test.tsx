@@ -13,6 +13,7 @@
  * designs and the sign-in link's page. Every state is swept by axe in
  * English and in Arabic, and every write's body is held to its exact shape.
  */
+import { contractButtonProblems } from "@adminiumjs/skin-kit/testing";
 import axe from "axe-core";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -187,8 +188,9 @@ describe("the writes and reads the pages after an order send", () => {
     expect(text()).toContain("Opened from the link in your order e-mails.");
     expect(text()).toContain("£48.00");
     // The contract button: the law's words, never the amount; the total with the delivery stands above it.
-    const accept = document.querySelector<HTMLButtonElement>('.ma-proof [data-legal="contract-button"]')!;
+    const accept = document.querySelector<HTMLButtonElement>('.ma-proof [data-kit-contract]')!;
     expect(accept.textContent).toBe("Accept and pay");
+    expect(contractButtonProblems(document)).toEqual([]);
     await press(accept);
     expect(calls("answerDelivery").map((c) => c.args)).toEqual([["link", 13, { delivery_quote_state: "accepted" }]]);
   });

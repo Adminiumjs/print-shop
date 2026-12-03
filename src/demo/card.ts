@@ -40,6 +40,7 @@ const WORDS: Record<string, [string, string, string, string, string, string, str
   "do.file-type": ["Not a PDF", "Keine PDF-Datei", "Pas un PDF", "Ikke en PDF", "Není to PDF", "ليس ملف PDF", "不是 PDF", "不是 PDF"],
   "do.fill-harbour": ["Fill Harbour Bakery's details", "Angaben von Harbour Bakery eintragen", "Remplir pour Harbour Bakery", "Udfyld Harbour Bakerys oplysninger", "Vyplnit údaje Harbour Bakery", "املأ بيانات Harbour Bakery", "填入 Harbour Bakery 的信息", "填入 Harbour Bakery 的資料"],
   "do.price-up": ["A price goes up", "Ein Preis steigt", "Un prix augmente", "En pris stiger", "Cena stoupne", "يرتفع سعر", "价格上涨", "價格上漲"],
+  "do.terms-new": ["New terms published", "Neue AGB veröffentlicht", "Nouvelles conditions publiées", "Nye betingelser offentliggjort", "Zveřejněny nové podmínky", "نُشرت شروط جديدة", "已发布新条款", "已發布新條款"],
   "do.heavy": ["Over 30 kg", "Über 30 kg", "Plus de 30 kg", "Mere end 30 kg", "Přes 30 kg", "أكثر من ٣٠ كغ", "超过 30 公斤", "超過 30 公斤"],
   "do.fill-lookup": ["Fill MP-4113 and its e-mail", "MP-4113 und die E-Mail eintragen", "Remplir MP-4113 et son e-mail", "Udfyld MP-4113 og e-mailen", "Vyplnit MP-4113 a e-mail", "املأ MP-4113 وبريده", "填入 MP-4113 及其邮箱", "填入 MP-4113 及其電郵"],
   "do.fill-code": ["Fill the code", "Code eintragen", "Saisir le code", "Udfyld koden", "Vyplnit kód", "املأ الرمز", "填入验证码", "填入驗證碼"],
@@ -78,6 +79,7 @@ const APP_KEYS = [
   "works.nav.jobs",
   "works.nav.materials",
   "works.nav.prices",
+  "skin.nav",
 ] as const;
 
 export const CARD_MESSAGES: Record<Locale, Record<string, string>> = Object.fromEntries(
@@ -138,6 +140,7 @@ export const DEMO_CARD: Omit<DemoEmitOptions, "messages"> = {
     customer("basket", "basket", "shopping-basket", "screen.basket", [
       ["fill-harbour", "wand-sparkles"],
       ["price-up", "trending-up"],
+      ["terms-new", "file-text"],
       ["heavy", "weight"],
     ]),
     customer("confirm", "confirmed", "party-popper", "screen.confirm"),
@@ -159,6 +162,7 @@ export const DEMO_CARD: Omit<DemoEmitOptions, "messages"> = {
     shop("jobs", "jobs", "list", "works.nav.jobs"),
     shop("materials", "materials", "layers", "works.nav.materials"),
     shop("prices", "prices", "receipt", "works.nav.prices"),
+    shop("skin", "skin", "palette", "skin.nav"),
     shop("shop-missing", "notfound", "file-x", "screen.404"),
   ],
   clock: {

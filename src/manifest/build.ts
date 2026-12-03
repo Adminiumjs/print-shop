@@ -9,6 +9,8 @@
  * `manifest-drift.test.ts` fails when it and the modules disagree
  * (`npm run manifest` writes it again).
  */
+import { euLegalSwitch } from "@adminiumjs/legal-kit";
+
 import { ADD_ONS } from "./add-ons.ts";
 import { DOCUMENTS } from "./documents.ts";
 import { emailTemplates } from "./emails.ts";
@@ -21,7 +23,27 @@ import { rolesFor } from "./roles.ts";
 import { SETTINGS } from "./settings.ts";
 import { TABLES } from "./tables.ts";
 
-export const VERSION = "0.2.8";
+export const VERSION = "0.2.9";
+
+/**
+ * The works' legal texts, kept by Adminium for each install (Studio › Legal texts), numbered as versions: the shop reads
+ * the newest from the public API and falls back to its own settings texts while Adminium has none published. The
+ * terms and the withdrawal information are needed while the EU parts show (legal-kit's `euLegalSwitch()`, the
+ * settings' `eu_on`: from 0.3.87 Adminium reads its empty value as off, so a works outside the EU that never said yes
+ * is not told to write them); the business named on them is the owner's in Studio, else the
+ * works' own settings, read live. The four texts the settings kept before become the install's version 1 at the
+ * update, once.
+ */
+export const LEGAL = {
+  kinds: ["legal_notice", "privacy", "terms", "withdrawal_info"],
+  whenEu: ["terms", "withdrawal_info"],
+  eu: euLegalSwitch("settings", "eu_on"),
+  identity: { table: "settings", name: "works_name", address: ["address"], email: "email", phone: "phone" },
+  import: { settings: { table: "settings", columns: { legal_notice: "legal_notice", privacy: "privacy", terms: "terms", withdrawal_info: "withdrawal_info" } } },
+};
+
+/** The skin contract the customer side speaks (`public/skin-contract.json`): a shop's own skin package is written for it. */
+export const SKIN_CONTRACT = "1.2";
 
 /**
  * The Adminium release that first reads everything below: delivery bands
@@ -64,9 +86,20 @@ export const VERSION = "0.2.8";
  * install several customer surfaces and reads `publicAccess[].everySurface`:
  * the legal texts and "Cancel a contract" stay open on every one, a surface
  * for invited customers only or one switched off too; an older one refuses
- * the manifest.
+ * the manifest. It also reads the skin contract the customer side speaks
+ * (`frontends[].skin`, from 0.3.82), serves an install its own skin package
+ * and lets a second one be attached (from 0.3.83, one per customer surface).
+ * 0.3.86 keeps the legal texts for each install (`legal`) and copies the ones
+ * the settings kept into it once, sends at most so many withdrawal receipts
+ * a day (`dailyCap`) and keeps the legal lines in an e-mail the owner edited
+ * (`mustCarry`); an older one refuses the manifest. 0.3.87 keeps the state a
+ * works' screen saw on a table with a before hook, so an order records the
+ * legal texts version it was placed under (`rules.legalVersion`) and a move
+ * named from a state the order left is still refused; it reads an empty
+ * worked-out EU switch as off, and its public client knows the refusal
+ * `LEGAL_VERSION_MOVED`.
  */
-export const MIN_ADMINIUM = "0.3.83";
+export const MIN_ADMINIUM = "0.3.87";
 
 /**
  * Where a carrier reads an order. The number and carrier of a bought label go
@@ -182,7 +215,7 @@ export function buildManifest(options: { floor?: string } = {}): Record<string, 
     capabilities: ["email-delivery", "file-storage"],
     frontends: [
       { side: "staff", kind: "spa", entry: "index.html", env: ENV, placement: "external", routes: STAFF_ROUTES, instances: true },
-      { side: "customer", kind: "spa", entry: "index.html", env: ENV, routes: CUSTOMER_ROUTES, instances: true },
+      { side: "customer", kind: "spa", entry: "index.html", env: ENV, routes: CUSTOMER_ROUTES, instances: true, skin: { contract: SKIN_CONTRACT } },
     ],
     settings: SETTINGS,
     addOns: ADD_ONS,
@@ -198,6 +231,7 @@ export function buildManifest(options: { floor?: string } = {}): Record<string, 
     people: peopleFor(newer),
     emailTemplates: emailTemplates(KINDS),
     payments: PAYMENTS,
+    legal: LEGAL,
     sampleData: { file: "seeds/printing.sample.json", addOns: { customiser: { file: "seeds/printing.customiser.sample.json" } } },
   };
 }

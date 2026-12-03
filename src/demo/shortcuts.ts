@@ -39,9 +39,9 @@ function optionId(product: string, kind: string, code: string): Id | null {
 
 // ── the screens ─────────────────────────────────────────────────────────────
 
-/** The card's customer screens, by the shop's own view. */
+/** The card's customer screens, by the shop's own view. "Products" is the shop's front: its home page, or the catalogue while the home page is off. */
 const SHOP_SCREENS: Record<string, ShopView> = {
-  products: "products",
+  products: "home",
   config: "product",
   artwork: "artwork",
   basket: "basket",
@@ -64,6 +64,7 @@ const WORKS_SCREENS: Record<string, View> = {
   jobs: "jobs",
   materials: "materials",
   prices: "prices",
+  skin: "skin",
   "shop-missing": "notfound",
 };
 
@@ -126,6 +127,8 @@ export function currentScreen(): string {
   }
   const view = useShop.getState().view;
   if (view === "design" || view === "blank") return "config";
+  // The catalogue at its own address is the card's "Products" too.
+  if (view === "products") return "products";
   return Object.entries(SHOP_SCREENS).find(([, v]) => v === view)?.[0] ?? "missing";
 }
 
@@ -212,6 +215,12 @@ const SHORTCUTS: Record<string, () => Promise<void>> = {
     await loadShop();
     requoteBasket();
   },
+  async "terms-new"() {
+    await ready();
+    // The works publishes new legal texts while the customer is at the checkout: the page still shows the ones before,
+    // so pressing the order button is refused and the basket shows the new ones (as Adminium answers it).
+    demo().shop.publishLegal();
+  },
   async heavy() {
     await ready();
     const s = useShop.getState();
@@ -297,5 +306,5 @@ export async function resetWorld(): Promise<void> {
   window.history.replaceState(window.history.state, "", import.meta.env.BASE_URL);
   await loadShop();
   if (useDemo.getState().persona === "shop") await reload(fresh.works);
-  else goView("products");
+  else goView("home");
 }

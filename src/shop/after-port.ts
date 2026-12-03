@@ -258,7 +258,8 @@ export class AdminiumAfter implements AfterPort {
   }
 
   openSignInLink(token: string): Promise<boolean> {
-    return answer(() => this.client.openLink(token));
+    // The client answers the surface the session is on; the shop has one surface a link opens on.
+    return answer(async () => (await this.client.openLink(token)) !== false);
   }
 
   peekSignInLink(token: string): Promise<string | null> {

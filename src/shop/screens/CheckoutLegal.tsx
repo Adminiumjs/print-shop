@@ -12,18 +12,19 @@
  *     withdrawal pages. No acceptance tick: the button is the acceptance.
  *   - The button's own words (§ 312j(3)): "zahlungspflichtig bestellen",
  *     "Order and pay", whatever the way to pay and after a price moved too;
- *     the total stands above it, never in it (`ContractButton`).
+ *     the total stands above it, never in it (`ContractButton`, the skin
+ *     kit's locked component: no skin rule or token reaches it).
  *
  * Every figure is the dry run's, as Adminium priced it: the page only labels.
  */
-import { Lock, ReceiptText, Truck } from "lucide-react";
-import type { ReactNode } from "react";
+import { GUARANTEE, localeOf, NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
+import { ContractButton as KitContractButton } from "@adminiumjs/skin-kit/react";
+import { FileText, Lock, ReceiptText, Truck } from "lucide-react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import "../legal.css";
 
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
-import { GUARANTEE, NO_WITHDRAWAL } from "../../legal/texts.ts";
-import type { Tag } from "../../manifest/labels.ts";
 import { dayFull, money } from "../format.ts";
 import { rich } from "../parts.tsx";
 import { hrefOf } from "../route.ts";
@@ -75,10 +76,10 @@ export function CheckoutStartLines({ paying }: { paying: string }) {
   );
 }
 
-/** The legal-guarantee box, while the EU parts are on (`../../legal/texts.ts` has its words and why). */
+/** The legal-guarantee box, while the EU parts are on (legal-kit's `GUARANTEE` has its words and why). */
 export function GuaranteeBox() {
   const { locale } = useI18n();
-  const g = GUARANTEE[locale as Tag] ?? GUARANTEE["en-US"];
+  const g = GUARANTEE[localeOf(locale)];
   return (
     <div className="lg-guarantee" role="note" aria-labelledby="lg-guarantee-h" data-legal="guarantee">
       <span className="lg-guarantee-mark" aria-hidden="true">
@@ -95,13 +96,16 @@ export function GuaranteeBox() {
   );
 }
 
-/** The locked line: every job is printed to the customer's own design, so there is no right of withdrawal. */
+/**
+ * The locked line: every job is printed to the customer's own design, so there is no right of withdrawal (legal-kit's
+ * `printedToDesign`, § 312g(2) Nr. 1 BGB: it says no right exists, never that a job "can't be returned").
+ */
 export function MadeToDesign() {
   const { locale } = useI18n();
   return (
     <p className="lg-locked" data-legal="made-to-design">
       <Lock size={14} aria-hidden="true" />
-      <span>{NO_WITHDRAWAL[locale as Tag] ?? NO_WITHDRAWAL["en-US"]}</span>
+      <span>{NO_WITHDRAWAL[localeOf(locale)].printedToDesign}</span>
     </p>
   );
 }
@@ -134,16 +138,53 @@ export function AcceptLine({ quote = false }: { quote?: boolean }) {
 }
 
 /**
- * THE CONTRACT BUTTON: every press that creates a duty to pay (the order, the delivery quote accepted). Its words are
- * the law's and locked in the app's own component: never the amount, never a skin's face; the total stands above it.
+ * THE CONTRACT BUTTON: every press that creates a duty to pay (the order, the press again after a price moved, the
+ * delivery quote accepted). It is the skin kit's locked component (`kit-contract`): its words are the law's and a
+ * string, never the amount; it is drawn in the app's own text face and colours (`--app-contract-*` in `tokens.css`),
+ * which no skin rule or token reaches; the total stands above it, in mono. While it works, it says so (`busyWords`)
+ * and can't be pressed again; the spinner is the class's own `::before`, so the words stay the button's only child.
+ *
+ * The kit's button is never natively disabled (skin-kit 0.3.87): while it works or can't be pressed it keeps the focus
+ * and its place in the tab order, says so (`aria-busy`, `aria-disabled`) and swallows the press; why it can't be
+ * pressed (a job with no artwork) is its description while it can't (`reasonId`). The kit says nothing aloud while
+ * it works, so the words it shows then are also said in a live region beside it.
  */
-export function ContractButton({ words, busy, disabled, onPress, children }: { words: "legal.orderButton" | "legal.acceptButton"; busy: boolean; disabled: boolean; onPress: () => void; children?: ReactNode }) {
+export function ContractButton({ words, busy, unavailable, onPress, busyWords, reasonId }: { words: "legal.orderButton" | "legal.acceptButton"; busy: boolean; unavailable: boolean; onPress: () => void; busyWords?: string; reasonId?: string }) {
   const { t } = useI18n();
   return (
-    <button type="button" className="mp-button mp-button--accent mp-button--wide lg-contract" data-legal="contract-button" aria-busy={busy} aria-disabled={disabled} onClick={onPress}>
-      {busy && <span className="mp-spinner" aria-hidden="true" />}
-      <span>{children ?? t(words)}</span>
-    </button>
+    <>
+      <KitContractButton type="button" className="mp-button mp-button--accent mp-button--wide lg-contract" busy={busy} unavailable={unavailable} onClick={onPress} {...(reasonId === undefined ? {} : { reasonId })}>
+        {busy && busyWords !== undefined ? busyWords : t(words)}
+      </KitContractButton>
+      {busyWords !== undefined && (
+        <span className="mp-sr" role="status">
+          {busy ? busyWords : ""}
+        </span>
+      )}
+    </>
+  );
+}
+
+/**
+ * Adminium refused the legal texts version the page showed (the works published new texts while the customer
+ * ordered): nothing was ordered, the texts were read again, and this line says so above the button, with the pages
+ * as they are now. It takes the focus once, so a screen reader hears it and the next Tab reaches the pages and the
+ * button; the next press sends the version now shown.
+ */
+export function TermsMoved() {
+  const { t } = useI18n();
+  const euOn = useShop((s) => s.catalogue?.works.euOn === true);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => box.current?.focus(), []);
+  const links = { terms: <PageLink view="terms" label="legal.co.terms" />, privacy: <PageLink view="privacy" label="legal.co.privacy" />, button: t("legal.orderButton") };
+  return (
+    <div ref={box} tabIndex={-1} role="alert" className="mp-alert lg-moved" data-legal="terms-moved">
+      <FileText size={18} aria-hidden="true" />
+      <span>
+        {t("legal.moved.title")}
+        <span className="mp-alert-sub">{euOn ? rich(t, "legal.moved.bodyEu", { ...links, withdrawal: <PageLink view="withdrawalInfo" label="legal.co.withdrawal" /> }) : rich(t, "legal.moved.body", links)}</span>
+      </span>
+    </div>
   );
 }
 

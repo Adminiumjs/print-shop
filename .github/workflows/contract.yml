@@ -8,9 +8,18 @@
 #                  Postgres 16 and MySQL 8.4 — every price worked out by
 #                  Adminium against the old browser code, a customer's order
 #                  and what follows it, the works' floor from proof to
-#                  collected, every e-mail sent to the SMTP sink, and the
+#                  collected, every e-mail sent to the SMTP sink, the
 #                  rework installed into a database still holding the old
-#                  example's tables. It skips without the checkouts; here
+#                  example's tables, a works' own skin package on two
+#                  installs (and the hostile ones refused) in a real
+#                  Chromium, the works' Landing pages drawn inside the shop
+#                  at /pages/ (the Landing pages add-on attached; a draft is
+#                  the shop's own 404), the customer surfaces' gate (closed,
+#                  sign in, not invited; the legal pages open behind it; a
+#                  sign-in link for another surface sent there) on a
+#                  domain of each surface's own, and two installs on one
+#                  server, one on the last release and one on this build.
+#                  It skips without the checkouts; here
 #                  `ADMINIUM_REQUIRE_CONTRACT=1` makes a skip a failure, so it
 #                  cannot go quietly green.
 #   the builds     both hosted sides and the website's demo (`demo.json`).
@@ -29,7 +38,7 @@ on:
 
 env:
   # The Adminium release the contract runs on, and the add-ons release the app asks for.
-  ADMINIUM_REF: v0.3.83
+  ADMINIUM_REF: v0.3.87
   ADD_ONS_REF: v1.0.36
 
 jobs:
@@ -95,14 +104,16 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm turbo run build --filter="@adminium/e2e..."
 
-      # The add-ons the contract installs: the Customiser, which the app requires, and DHL, whose
-      # booking the counter's dispatch screen draws.
-      - name: Build the Customiser and DHL
+      # The add-ons the contract installs: the Customiser, which the app requires, DHL, whose
+      # booking the counter's dispatch screen draws, and Landing pages, whose live pages the
+      # shop shows at /pages/ (the pages contract attaches it).
+      - name: Build the Customiser, DHL and Landing pages
         run: |
           cd .add-ons
           npm ci
           npm run build -w packages/customiser
           npm run build -w packages/shipping-dhl
+          npm run build -w packages/pages
 
       - name: Move the checkouts out of the workspace
         run: |
@@ -111,6 +122,14 @@ jobs:
 
       - name: Types
         run: npx tsc -b
+
+      # The skins and two-install contracts serve the built customer side and
+      # its skin contract, and draw it in a real Chromium.
+      - name: Both hosted sides
+        run: npm run build:surface
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
 
       - name: The contract, on three engines
         env:
@@ -122,8 +141,7 @@ jobs:
         # One file at a time: each boots a server on every engine.
         run: npx vitest run src/contract --no-file-parallelism
 
-      - name: Both hosted sides, and the website's demo
+      - name: The website's demo
         run: |
-          npm run build:surface
           npm run build:demo
           test -f dist/demo.json

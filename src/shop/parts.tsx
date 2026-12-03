@@ -2,7 +2,7 @@
  * Small pieces the shop's screens share: a product's icon by the name its row
  * keeps, a family's tint, and a sentence with a figure set in mono inside it.
  */
-import { CreditCard, FileText, Flag, Image, Mail, Printer, Sticker, type LucideIcon } from "lucide-react";
+import { CalendarCheck, CreditCard, FileText, Flag, Image, Mail, Printer, Scissors, Sticker, type LucideIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 
 import type { MessageKey, TFunction } from "../i18n/index.tsx";
@@ -20,6 +20,26 @@ const ICONS: Record<string, LucideIcon> = {
 export function ProductIcon({ name, size }: { name: string | null; size: number }) {
   const Icon = (name === null ? undefined : ICONS[name]) ?? Printer;
   return <Icon size={size} aria-hidden="true" />;
+}
+
+/** A product's icon by the name a slot is given: its row's when the shop draws that one, the printer otherwise. */
+export const productIconName = (name: string | null): string => (name !== null && Object.hasOwn(ICONS, name) ? name : "printer");
+
+/** The icons of the home page's strip, by the names its items carry. */
+export const STRIP_ICONS: Readonly<Record<string, LucideIcon>> = { printer: Printer, flag: Flag, scissors: Scissors, "calendar-check": CalendarCheck };
+
+/** Every icon a slot can be given, by name: the products' and the strip's. A skin draws them by these names (`icons` in the contract). */
+const SHOP_ICON_SET: Readonly<Record<string, LucideIcon>> = { ...ICONS, ...STRIP_ICONS };
+export const SHOP_ICONS: readonly string[] = Object.keys(SHOP_ICON_SET).sort();
+
+/** One of the shop's icons, for a skin's icon block: the shop's own drawing, never the skin's. */
+export function ShopIcon({ name, size, className }: { name: string; size: number; className?: string }) {
+  const Icon = SHOP_ICON_SET[name] ?? Printer;
+  return (
+    <span className={className}>
+      <Icon size={size} aria-hidden="true" />
+    </span>
+  );
 }
 
 const FAMILIES = ["card", "paper", "mail", "sticker", "image", "banner"];

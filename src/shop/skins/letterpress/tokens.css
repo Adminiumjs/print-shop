@@ -1,0 +1,178 @@
+/*
+ * LETTERPRESS'S TOKENS: Print Shop's own skin, a jobbing printer's proof.
+ * Warm paper grounds (never white), black ink, a vermilion accent and a
+ * process-cyan second one, corners of two to four pixels, shadows pressed in
+ * (an impression, never a drop), Zilla Slab for display and headings, IBM
+ * Plex Sans for text, IBM Plex Sans Arabic for Arabic letters, and every
+ * figure in the shop's own mono face (`--app-font-mono`). The values are the
+ * comp's (`designs/plan-84/MarlowShop.dc.html`, `[data-skin=letterpress]`, and
+ * its Tokens screen: 90 pairs, none under AA).
+ *
+ * Scoped to the skin (`:root[data-skin="letterpress"]`), loaded only while it
+ * is worn (`letterpress.css` imports this). The same shape as the family's
+ * skins: light on the skin's root, dark twice (the device's preference, and
+ * the shopper's own choice), each dark block one step more specific, so a
+ * dark page never reads the light values.
+ *
+ * The accent pair is `--accent-light` / `--accent-dark`, at the weight of a
+ * plain `:root` (`:where`), so an owner's own accent (`brand.ts`, on
+ * `:root:root`) still wins over the skin's.
+ *
+ * `tokens.test.ts` beside this file measures every pair a skin is held to,
+ * in both themes, on these values.
+ */
+
+:root:where([data-skin="letterpress"]) {
+  --accent-light: #ab301a;
+  --accent-dark: #ff8a68;
+}
+
+:root[data-skin="letterpress"] {
+  color-scheme: light;
+
+  --bg: #f2ead8;
+  --surface: #f9f4e8;
+  --surface-2: #efe6d1;
+  --surface-3: #e6dbc2;
+  --border: #d5c8ab;
+  --border-strong: #a8977a;
+  --border-control: #7a6b54;
+  --fg: #1d1a16;
+  --fg-muted: #463f35;
+  --fg-subtle: #574e41;
+
+  --accent: var(--accent-light);
+  --accent-fg: #fbf6ea;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --accent-2: #0091c8;
+  --accent-2-fg: #1d1a16;
+
+  --pos: #2c6a37;
+  --warn: #844a00;
+  --danger: #a3261d;
+  --info: #1f5590;
+  --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+
+  /* Pressed in, never dropped: an impression at rest, a deeper one pressed, a rule round a plate. */
+  --shadow-color: rgba(29, 26, 22, 0.34);
+  --shadow: inset 0 1px 2px var(--shadow-color);
+  --shadow-md: inset 0 2px 4px var(--shadow-color);
+  --shadow-lg: inset 0 0 0 1px var(--shadow-color);
+
+  /* Words over a photo: white on this scrim, over a white photo, is 6.6:1. */
+  --scrim-photo: rgba(29, 26, 22, 0.66);
+  --scrim-fg: #ffffff;
+
+  /* Hand-set corners: two pixels, three on a control, four on a pill. */
+  --radius-card: 2px;
+  --radius-control: 3px;
+  --radius-chip: 2px;
+  --radius-pill: 4px;
+
+  /* Latin in the skin's own faces; an Arabic letter falls through to IBM Plex Sans Arabic, served for Arabic only. */
+  --font-display: "Zilla Slab", "IBM Plex Sans Arabic", Rockwell, serif;
+  --font-heading: "Zilla Slab", "IBM Plex Sans Arabic", Rockwell, serif;
+  --font-text: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+
+  /* The four process inks, for the CMYK strip and the registration marks (decoration only, never words). */
+  --lp-cyan: #0091c8;
+  --lp-magenta: #c8327f;
+  --lp-yellow: #f2c230;
+  --lp-key: #1d1a16;
+
+  /*
+   * Print Shop's own (not the kit's): the families' tiles are plain paper, the
+   * words on them ink (only Press wears the families' gradients, CD41), and
+   * the shop's card shadows are the skin's impressions.
+   */
+  --mp-tile-card: var(--surface-2);
+  --mp-tile-paper: var(--surface-2);
+  --mp-tile-mail: var(--surface-2);
+  --mp-tile-sticker: var(--surface-2);
+  --mp-tile-image: var(--surface-2);
+  --mp-tile-banner: var(--surface-2);
+  --mp-tile-other: var(--surface-2);
+  --mp-on-tile: var(--fg);
+  --mp-tile-shade: var(--surface);
+  --mp-shadow: var(--shadow);
+  --mp-shadow-lift: var(--shadow-md);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="letterpress"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #16130f;
+    --surface: #1e1a15;
+    --surface-2: #25201a;
+    --surface-3: #2f2921;
+    --border: #3c352b;
+    --border-strong: #5c5244;
+    --border-control: #9a8b74;
+    --fg: #f1e8d6;
+    --fg-muted: #cfc3ad;
+    --fg-subtle: #b6aa92;
+    --accent: var(--accent-dark);
+    --accent-fg: #16130f;
+    --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    --accent-2: #5cc6ee;
+    --accent-2-fg: #16130f;
+    --pos: #6cc77f;
+    --warn: #e7ac5c;
+    --danger: #ff7a6b;
+    --info: #82b4ee;
+    --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+    --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+    --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+    --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+    --shadow-color: rgba(0, 0, 0, 0.6);
+    --shadow: inset 0 1px 2px var(--shadow-color);
+    --shadow-md: inset 0 2px 4px var(--shadow-color);
+    --shadow-lg: inset 0 0 0 1px var(--shadow-color);
+    --lp-cyan: #3fb6e6;
+    --lp-magenta: #e06aa6;
+    --lp-yellow: #f2c94c;
+    --lp-key: #f1e8d6;
+    --mp-shadow: var(--shadow);
+    --mp-shadow-lift: var(--shadow-md);
+  }
+}
+
+:root[data-skin="letterpress"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #16130f;
+  --surface: #1e1a15;
+  --surface-2: #25201a;
+  --surface-3: #2f2921;
+  --border: #3c352b;
+  --border-strong: #5c5244;
+  --border-control: #9a8b74;
+  --fg: #f1e8d6;
+  --fg-muted: #cfc3ad;
+  --fg-subtle: #b6aa92;
+  --accent: var(--accent-dark);
+  --accent-fg: #16130f;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --accent-2: #5cc6ee;
+  --accent-2-fg: #16130f;
+  --pos: #6cc77f;
+  --warn: #e7ac5c;
+  --danger: #ff7a6b;
+  --info: #82b4ee;
+  --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+  --shadow-color: rgba(0, 0, 0, 0.6);
+  --shadow: inset 0 1px 2px var(--shadow-color);
+  --shadow-md: inset 0 2px 4px var(--shadow-color);
+  --shadow-lg: inset 0 0 0 1px var(--shadow-color);
+  --lp-cyan: #3fb6e6;
+  --lp-magenta: #e06aa6;
+  --lp-yellow: #f2c94c;
+  --lp-key: #f1e8d6;
+  --mp-shadow: var(--shadow);
+  --mp-shadow-lift: var(--shadow-md);
+}

@@ -48,6 +48,9 @@
  * on a run are a row each (`spoils`), added up on the job, and Inventory is
  * told of them when it keeps the stock.
  */
+import { EU_COUNTRIES, euOnFormula } from "@adminiumjs/legal-kit";
+import { withdrawalsTable } from "@adminiumjs/legal-kit/manifest";
+
 import { l, type Labels } from "./labels.ts";
 import { KIND_NAMES } from "./outbox.ts";
 import { DESIGN_POSTING, CUSTOMISER, HOLIDAYS } from "./postings.ts";
@@ -748,19 +751,8 @@ const SPOIL_POSTINGS = [
 // shop still shows "Cancel a contract" while its EU parts are on, as the law lets it: a stock item
 // added later would carry the right, and the button misleads no one meanwhile.
 
-/** The EU's member states (ISO 3166-1 alpha-2): a works whose country is one of them sells to EU consumers unless it says not. */
-export const EU_COUNTRIES = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"] as const;
-
-/**
- * Whether the EU parts show: the owner said yes, or said nothing and the works' country is in the EU or not set yet
- * (a works that has not said where it is gets the EU parts, and Today asks for the country).
- */
-function euYes(): Record<string, unknown> {
-  const chunks: string[][] = [];
-  for (let i = 0; i < EU_COUNTRIES.length; i += 8) chunks.push(EU_COUNTRIES.slice(i, i + 8));
-  const inTheEu = { or: [{ isNull: "home_country" }, ...chunks.map((chunk) => ({ or: chunk.map((code) => ({ eq: ["home_country", code] })) }))] };
-  return { or: [{ eq: ["sells_eu", true] }, { and: [{ isNull: "sells_eu" }, inTheEu] }] };
-}
+/** The EU's member states (ISO 3166-1 alpha-2), legal-kit's: a works whose country is one of them sells to EU consumers unless it says not. */
+export { EU_COUNTRIES };
 
 /**
  * The settings' legal columns. "Sells to consumers in the EU" is the owner's yes or no; left empty it follows the
@@ -771,7 +763,9 @@ function euYes(): Record<string, unknown> {
  */
 const LEGAL_SETTINGS: Column[] = [
   { ref: "sells_eu", type: "bool", nullable: true, label: l("Sells to consumers in the EU") },
-  { ref: "eu_on", type: "int", nullable: true, label: l("EU consumer parts shown"), rules: { personal: false, formula: { if: [euYes(), 1, { div: [0, 0] }] } } },
+  // Legal-kit's rule: the owner said yes, or said nothing and the works' country is in the EU or not set yet (a works
+  // that has not said where it is gets the EU parts, and Today asks for the country).
+  { ref: "eu_on", type: "int", nullable: true, label: l("EU consumer parts shown"), rules: { personal: false, formula: euOnFormula({ switch: "sells_eu", country: "home_country" }) } },
   { ref: "legal_notice", type: "text", nullable: true, label: l("Legal notice") },
   { ref: "terms", type: "text", nullable: true, label: l("Terms of sale") },
   { ref: "privacy", type: "text", nullable: true, label: l("Privacy") },
@@ -805,41 +799,57 @@ const VAT_SETTINGS: Column[] = [
 ];
 
 /**
- * "Cancel a contract" (§ 356a BGB, in force since 19 June 2026): what the customer typed, as typed, and when Adminium
- * received it. NO LOOKUP of the order: every declaration gets the same answer and the same receipt, and the works
- * links it to an order and marks it checked. The order row is never written from here.
+ * "Cancel a contract" (§ 356a BGB, in force since 19 June 2026), as legal-kit builds it (`withdrawalsTable`): what the
+ * customer typed, as typed, and when Adminium received it. NO LOOKUP of the order: every declaration gets the same
+ * answer and the same receipt, and the works links it to an order and marks it checked. The order row is never
+ * written from here. At most 8 digits in the order number and 6 in "which items", so a receipt sent to any address
+ * never quotes a phone number.
  */
-const WITHDRAWALS: Table = {
-  ref: "withdrawals",
-  keep: { law: "contract" },
-  label: l("Cancellation"),
-  labelPlural: l("Cancellations"),
-  keyField: "number",
-  columns: [
-    id,
-    int("number_seq", "Number (running)", { ...opt, rules: { sequence: { gapless: true, start: 1001 } } }),
-    text("number", 16, "Reference", { ...opt, unique: true, rules: { format: { from: "number_seq", prefix: "WD-" } } }),
-    // What was typed, kept as typed.
-    text("name", 80, "Name", { semantic: "name" }),
-    // Few digits: what is typed is quoted in a receipt to any address, so it never carries a phone number.
-    text("order_ref", 40, "Order number, as typed", { rules: { personal: false, plainText: { digits: 8, max: 40 } } }),
-    choice("scope", "What is cancelled", { all: "The whole order", some: "Some items" }, { default: "all" }),
-    text("which", 200, "Which items, as typed", { ...opt, rules: { personal: false, plainText: { digits: 6, max: 200 } } }),
-    text("email", 254, "E-mail for the receipt", { semantic: "email", rules: { normalize: "email", validation: { format: "email" } } }),
-    language("language"),
-    // The customer surface it came from: empty until an install has several.
-    text("surface", 40, "Surface", { ...opt, rules: { personal: false } }),
-    text("client_key", 64, "Retry key", { ...opt, unique: true }),
-    // Stamped by Adminium, never the browser's clock.
-    at("received_at", "Received at", { ...opt, rules: stamp("now", onCreate) }),
-    // The works' side: the order it is about, and the check that takes it off Today's list.
-    fk("order_id", "orders", "Order", opt),
-    bool("checked", "Checked", false),
-    at("checked_at", "Checked at", { ...opt, rules: stamp("now", { column: "checked", values: [true] }) }),
-    text("checked_by", 80, "Checked by", { ...opt, rules: stamp("user-name", { column: "checked", values: [true] }) }),
-    text("staff_note", 500, "Works note", opt),
-  ],
+const WITHDRAWALS = withdrawalsTable() as unknown as Table;
+
+/** Every face a skin may offer, by the theme layer's id (`src/shop/skins/looks.ts`): which a skin allows is the shop's to check. */
+const FACE_CHOICES: Record<string, string> = {
+  manrope: "Manrope",
+  system: "The device's own",
+  serif: "Serif",
+  rounded: "Rounded",
+  bricolage: "Bricolage Grotesque",
+  "dm-sans": "DM Sans",
+  fraunces: "Fraunces",
+  "libre-franklin": "Libre Franklin",
+  "zilla-slab": "Zilla Slab",
+  "plex-sans": "IBM Plex Sans",
 };
+
+/**
+ * The owner's theme over the chosen skin (the works' Skin pane; `src/shop/theme.ts` reads them), each empty until set,
+ * so the skin decides and nothing a shopper sees changes on an update. The colours are `#rrggbb`, a light value and an
+ * optional dark one, each held to AA by the shop against the worn skin's own text before it is drawn; a value that is
+ * no colour is no colour. The faces come from the worn skin's own list only, never a heading-only face as text; the
+ * corners are square, soft or round. The home page's three sections in the owner's order, a hidden one marked with a
+ * `-` (`hero,-kinds,benefits`). The announcement: one line of plain words above the header on every page, shown while
+ * written unless switched off, with an optional link (one of the shop's pages by name, `delivery`, or an `https:` or
+ * `mailto:` address, checked before it is drawn) and the link's words. The footer's own contact lines, one a line, and
+ * its links to the works' pages elsewhere, one a line (`Instagram https://…`, `https:` only).
+ */
+const THEME_SETTINGS: Column[] = [
+  text("accent_2", 7, "Second accent", opt),
+  text("accent_2_dark", 7, "Second accent, dark theme", opt),
+  text("page_bg", 7, "Page background", opt),
+  text("page_bg_dark", 7, "Page background, dark theme", opt),
+  text("surface_bg", 7, "Surface colour", opt),
+  text("surface_bg_dark", 7, "Surface colour, dark theme", opt),
+  choice("heading_face", "Heading face", FACE_CHOICES, opt),
+  choice("text_face", "Text face", FACE_CHOICES, opt),
+  choice("shape", "Corners", { square: "Square", soft: "Slightly rounded", round: "Round" }, opt),
+  text("home_sections", 60, "Home page sections", opt),
+  { ref: "announcement_on", type: "bool", nullable: true, label: l("Announcement shown") },
+  text("announcement_text", 160, "Announcement", { ...opt, rules: { personal: false } }),
+  text("announcement_link", 300, "Announcement link", { ...opt, rules: { personal: false } }),
+  text("announcement_link_label", 40, "Announcement link label", { ...opt, rules: { personal: false } }),
+  text("footer_contact", 400, "Footer contact lines", { ...opt, rules: { personal: false } }),
+  text("footer_links", 1000, "Footer links", { ...opt, rules: { personal: false } }),
+];
 
 // ── the tables ──────────────────────────────────────────────────────────────
 
@@ -861,6 +871,19 @@ export const TABLES: Table[] = [
       // The country the works delivers inside, as a two-letter code: what a new order's country starts as. Never guessed.
       text("home_country", 2, "Works' country", { ...opt, rules: { personal: false, normalize: "code" } }),
       text("about", 400, "About the works", opt),
+      // The works' own look on the shop (`src/shop/brand.ts`): its logo, the line under its name, its accent in each
+      // theme. Each empty keeps the shop's own; an accent is held to AA whatever is typed, a non-colour is ignored.
+      picture("logo", "Logo"),
+      text("tagline", 60, "Tagline", opt),
+      text("accent", 7, "Accent colour", opt),
+      text("accent_dark", 7, "Accent colour, dark theme", opt),
+      // The built-in skin the shop wears (`src/shop/skins/`): Press, the shop's own, when empty.
+      choice("skin", "Skin", { press: "Press", poster: "Poster", editorial: "Editorial", letterpress: "Letterpress" }, opt),
+      // The shop opens on a home page (the hero, the kinds, the reasons) with the catalogue at `/products`; off, as an
+      // update leaves an install, the shop's address is the catalogue, as it always was (`src/shop/home.ts`).
+      bool("home_page", "Home page", false),
+      // The owner's theme over the skin, set on the works' Skin pane (`src/shop/theme.ts`): empty, the skin's own.
+      ...THEME_SETTINGS,
       // The order and quote numbers: their prefixes and the first number of each series.
       text("ref_prefix", 8, "Order number prefix", { default: "MP-" }),
       int("first_order_number", "First order number", { default: 1001, rules: { validation: { min: 1 } } }),
@@ -1266,6 +1289,12 @@ export const TABLES: Table[] = [
       text("client_key", 64, "Retry key", { ...opt, unique: true }),
       // The tick the customer gave at checkout: theirs, written by nobody else.
       bool("may_email", "News from the print works", false),
+      // The legal texts the order was placed under (Adminium's `legalVersion`): the version the shop's page showed, kept
+      // as Adminium's id of it and written once; when the customer accepted it, stamped by Adminium; and whether no
+      // version was sent (a page from before), so the newest was taken. Its e-mails print that version's texts.
+      { ref: "legal_version", type: "text", maxLength: 30, nullable: true, label: l("Legal texts version"), rules: { legalVersion: { acceptedAt: "terms_accepted_at", assumed: "legal_assumed" } } },
+      at("terms_accepted_at", "Terms accepted", opt),
+      { ref: "legal_assumed", type: "bool", nullable: true, label: l("Legal texts version assumed") },
     ],
   },
   {
@@ -1598,9 +1627,10 @@ export const TABLES: Table[] = [
     columns: [
       id,
       choice("kind", "Kind", KIND_NAMES),
-      choice("status", "Status", { queued: "Going out", sent: "Sent", failed: "Not sent", skipped: "Skipped" }, {
+      // `held`: a cancellation's receipt past the day's cap (legal-kit's `dailyCap`), kept until staff let it go.
+      choice("status", "Status", { queued: "Going out", sent: "Sent", failed: "Not sent", skipped: "Skipped", held: "Held: today's limit reached" }, {
         default: "queued",
-        tones: { queued: "info", sent: "pos", failed: "danger", skipped: "neutral" },
+        tones: { queued: "info", sent: "pos", failed: "danger", skipped: "neutral", held: "warn" },
       }),
       text("to_address", 254, "Sent to", { ...opt, semantic: "email" }),
       text("language", 16, "Language", opt),

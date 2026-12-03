@@ -1,0 +1,180 @@
+/**
+ * THE SHOP'S SKIN CONTRACT, HELD TO THE SHOP'S OWN CODE.
+ *
+ *  - `public/skin-contract.json` is a contract the kit reads, served beside
+ *    the customer side's `index.html` (where Adminium reads it), and the
+ *    released copy of its version in `skin-contracts/` is the same file.
+ *  - It says what the shop's code does (the kit's `contractConformance`): the
+ *    slots, hosts, hosts per slot, rules slots, routes, words and icons of
+ *    `props.ts`, `hosts.tsx`, `routes.ts`, `slot.tsx` and `parts.tsx`.
+ *  - Its screens come from the shop's router, not its manifest (N3): every
+ *    view the address bar can name is in exactly one of rules, bare and free,
+ *    and every one of them is reached by its own path.
+ *  - Every route it lists resolves to a place of the shop's; a product route
+ *    names one product and nothing else.
+ *  - The faces it reserves are every family the shop's own stacks name; the
+ *    derived tint it measures is the one the shop draws.
+ *  - A minor only adds: every released contract stays additive to the
+ *    current one (the kit's `assertAdditive`).
+ *  - The manifest says the contract the customer side speaks.
+ */
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { contractProblems, parseContract, type SkinContract } from "@adminiumjs/skin-kit";
+import { kebabView } from "@adminiumjs/skin-kit/boot";
+import { assertAdditive, checkSkin, contractConformance } from "@adminiumjs/skin-kit/testing";
+import { describe, expect, it } from "vitest";
+
+import { SKIN_CONTRACT } from "../../manifest/build.ts";
+import { SHOP_ICONS } from "../parts.tsx";
+import { ALL_VIEWS, pathOf, placeOf } from "../route.ts";
+import { FIXED_ROUTES, FREE_VIEWS, HOST_IDS, RULES_SLOTS, SLOT_HOSTS, SLOT_IDS } from "./props.ts";
+import { placeOfRoute } from "./routes.ts";
+import { WORDS } from "./slot.tsx";
+
+const root = join(__dirname, "..", "..", "..");
+const text = (path: string): string => readFileSync(join(root, path), "utf8");
+const read = (path: string): unknown => JSON.parse(text(path));
+const contract = read("public/skin-contract.json") as SkinContract;
+
+/** Each slot's own word keys, as `slot.tsx` hands them. */
+const words = Object.fromEntries(SLOT_IDS.map((id) => [id, Object.keys(WORDS[id](((key: string) => key) as never))]));
+
+describe("the shop's skin contract", () => {
+  it("is a contract the kit reads, and the released copy of its version is the same file", () => {
+    expect(contractProblems(contract)).toEqual([]);
+    expect(parseContract(contract).app).toBe("printing");
+    expect(text(`skin-contracts/${contract.contract}.json`)).toBe(text("public/skin-contract.json"));
+  });
+
+  it("says what the shop's own code draws, and every view of its router is a rules, bare or free screen", () => {
+    expect(
+      contractConformance(contract, {
+        slots: SLOT_IDS,
+        hosts: HOST_IDS,
+        slotHosts: SLOT_HOSTS as Record<string, readonly string[]>,
+        rulesSlots: RULES_SLOTS,
+        routes: FIXED_ROUTES,
+        icons: SHOP_ICONS,
+        words,
+        // The router's views, and the customer surface's gate drawn in place of any of them.
+        views: [...ALL_VIEWS.map(kebabView), "gate"],
+        free: FREE_VIEWS.map(kebabView),
+      }),
+    ).toEqual([]);
+    // Each icon it lists is one the shop draws, too.
+    expect([...(contract.icons ?? [])].sort()).toEqual([...SHOP_ICONS].sort());
+    // Every host the header places is required: a skin can't leave out the nav, the basket or the theme switch.
+    expect(contract.slots["header"]?.requiredHosts).toEqual([["nav"], ["basket"], ["theme"]]);
+  });
+
+  it("takes its screens from the router: every view is reached by its own path, and only the listed ones are free", () => {
+    const codeOf = (view: string) => (view === "product" || view === "design" || view === "blank" ? "business-cards" : view === "page" ? "our-story" : null);
+    for (const view of ALL_VIEWS) expect(placeOf(pathOf({ view, code: codeOf(view) })).view, view).toBe(view === "missing" ? "home" : view);
+    expect(placeOf("no/such/page").view).toBe("missing");
+    const free = FREE_VIEWS.map(kebabView);
+    expect(free).toEqual(["home", "products", "templates", "delivery", "find-us", "page", "missing"]);
+    // Every view no skin dresses, and the customer surface's gate (no address names it: it is drawn in a view's place).
+    expect([...contract.screens.rules].sort()).toEqual([...ALL_VIEWS.map(kebabView).filter((v) => !free.includes(v)), "gate"].sort());
+    expect(contract.screens.bare).toEqual([]);
+  });
+
+  it("resolves every route it lists to a place of the shop's, and a product route to one product only", () => {
+    for (const route of contract.routes) expect(placeOfRoute(route), route).not.toBeNull();
+    expect(placeOfRoute("product:business-cards")).toEqual({ view: "product", code: "business-cards" });
+    for (const bad of ["product:../x", "product:", "https://example.com", "javascript:alert(1)", "//evil.example", "checkout"]) expect(placeOfRoute(bad), bad).toBeNull();
+  });
+
+  it("shows the works' pages at /pages/, as kit 1.1 reads it, and resolves a page's route id to its address only", () => {
+    expect(parseContract(contract).pages).toEqual({ prefix: "/pages/" });
+    expect(contract.kit).toBe("1.1");
+    expect(placeOfRoute("page:our-story")).toEqual({ view: "page", code: "our-story" });
+    expect(pathOf({ view: "page", code: "our-story" })).toBe("pages/our-story");
+    expect(placeOf("pages/our-story")).toEqual({ view: "page", code: "our-story" });
+    for (const bad of ["page:", "page:Our-Story", "page:a/b", "page:-a", "page:../x", `page:${"a".repeat(81)}`]) expect(placeOfRoute(bad), bad).toBeNull();
+    for (const bad of ["pages/Our-Story", "pages/a%2Fb", "pages/%E0%A4%A", "pages/-a", "pages/a/b", "pages"]) expect(placeOf(bad).view, bad).toBe("missing");
+  });
+
+  it("reserves every family the shop's own stacks name, and measures the tint the shop draws", () => {
+    const tokens = text("src/styles/tokens.css");
+    const stack = (name: string) =>
+      (new RegExp(`${name}:\\s*([^;]+);`).exec(tokens)?.[1] ?? "")
+        .split(",")
+        .map((f) => f.trim().replace(/^"|"$/g, ""))
+        .filter((f) => !["ui-sans-serif", "system-ui", "sans-serif", "ui-monospace", "monospace"].includes(f));
+    expect([...contract.reservedFaces].sort()).toEqual([...stack("--app-font-text"), ...stack("--app-font-mono")].sort());
+    // The accent's tint, light: the accent at 10% (`--accent-soft`); the pair the shop's chosen chips and the basket button draw on.
+    expect(tokens).toMatch(/--accent-soft: color-mix\(in srgb, var\(--accent\) 10%, transparent\);/);
+    expect(contract.derived).toEqual({ "--accent-soft": ["--accent", "--surface", 10] });
+    expect(contract.aaPairs).toEqual([{ fg: "--accent", on: "--accent-soft", need: 4.5 }]);
+  });
+
+  it("keeps the legal band and the main content guarded, never a slot or a host", () => {
+    expect(contract.guards).toEqual(["[data-kit-band]", "main.mp-main"]);
+    for (const id of Object.keys(contract.slots)) expect(id).not.toMatch(/legal|contract|page\.text/);
+    expect(Object.keys(contract.hosts)).not.toContain("legal");
+  });
+
+  it("only adds within a major", () => {
+    for (const file of readdirSync(join(root, "skin-contracts"))) {
+      const released = read(join("skin-contracts", file)) as SkinContract;
+      if (released.contract.split(".")[0] === contract.contract.split(".")[0]) expect(() => assertAdditive(released, contract), file).not.toThrow();
+    }
+  });
+
+  it("is the contract the manifest says the customer side speaks, with the owner's pages at /pages/", () => {
+    expect(contract.contract).toBe(SKIN_CONTRACT);
+    const manifest = read("manifest.json") as { frontends: { side: string; skin?: { contract: string } }[] };
+    expect(manifest.frontends.find((f) => f.side === "customer")?.skin?.contract).toBe(contract.contract);
+    expect(manifest.frontends.find((f) => f.side === "staff")?.skin).toBeUndefined();
+    expect(contract.pages).toEqual({ prefix: "/pages/" });
+  });
+
+  it("adds the announcement and the footer's own lines in 1.2, and draws no package's announcement on a rules screen", () => {
+    // One line of the works' words and its checked link: a page of the shop's, or an https: or mailto: address.
+    expect(contract.slots["announcement"]?.props).toEqual({ text: { kind: "text" }, link: { kind: "object", props: { label: { kind: "text" }, to: { kind: "target" } }, optional: true } });
+    expect(contract.slots["announcement"]?.words).toEqual(["label"]);
+    expect(contract.rulesSlots).toEqual(["header", "footer"]);
+    expect(contract.slots["footer"]!.props["lines"]).toEqual({ kind: "list", of: { kind: "text" }, optional: true });
+    expect(contract.slots["footer"]!.props["social"]).toEqual({ kind: "list", of: { kind: "object", props: { label: { kind: "text" }, to: { kind: "target" } } }, optional: true });
+    // 1.0 and 1.1, as released, have neither.
+    for (const minor of ["1.0", "1.1"]) {
+      const released = read(`skin-contracts/${minor}.json`) as SkinContract;
+      expect(Object.keys(released.slots), minor).not.toContain("announcement");
+      expect(Object.keys(released.slots["footer"]!.props), minor).not.toEqual(expect.arrayContaining(["lines"]));
+    }
+  });
+});
+
+describe("packages written for each minor", () => {
+  const manifest = read("skins/fernlight/manifest.json") as { addOn: { skin: { assets: string[] } } };
+  const files = manifest.addOn.skin.assets;
+  /** Fernlight (written for 1.0), as a works' package for another minor of the contract. */
+  const fernlight = (minor: string, change: (skin: Record<string, unknown> & { slots: Record<string, unknown> }) => void = () => undefined) => {
+    const skin = structuredClone(read("skins/fernlight/skin.json")) as Record<string, unknown> & { slots: Record<string, unknown>; of: { contract: string } };
+    skin.of = { ...skin.of, contract: minor };
+    change(skin);
+    return skin;
+  };
+  const card = { t: "stack", cls: "card", c: [{ t: "link", to: "{to}", cls: "a", text: "{name}" }, { t: "text", cls: "from", when: "fromPrice", parts: [{ text: "{t.from} " }, { text: "{fromPrice}", mono: true }] }] };
+  const announcement = { t: "stack", cls: "ann", c: [{ t: "text", cls: "line", text: "{text}" }, { t: "link", when: "link", to: "{link.to}", cls: "a", text: "{link.label}" }] };
+
+  it("fits a 1.0 package and a 1.1 package to 1.2 as they are", () => {
+    const released = { "1.0": read("skin-contracts/1.0.json") as SkinContract, "1.1": read("skin-contracts/1.1.json") as SkinContract };
+    expect(checkSkin(released["1.0"], fernlight("1.0"), files).problems).toEqual([]);
+    expect(checkSkin(contract, fernlight("1.0"), files).problems).toEqual([]);
+    const withCard = fernlight("1.1", (s) => (s.slots["product.card"] = card));
+    expect(checkSkin(released["1.1"], withCard, files).problems).toEqual([]);
+    expect(checkSkin(contract, withCard, files).problems).toEqual([]);
+  });
+
+  it("fits a 1.2 package that draws the announcement to 1.2, and to no older minor", () => {
+    const withAnnouncement = fernlight("1.2", (s) => (s.slots["announcement"] = announcement));
+    expect(checkSkin(contract, withAnnouncement, files).problems).toEqual([]);
+    expect(checkSkin(read("skin-contracts/1.1.json") as SkinContract, withAnnouncement, files).problems).not.toEqual([]);
+    // A link to anything but a target the shop checked is no link at all: an announcement's `to` is never a raw address.
+    const scripted = fernlight("1.2", (s) => (s.slots["announcement"] = { t: "link", to: "javascript:alert(1)", text: "{text}" }));
+    expect(checkSkin(contract, scripted, files).problems).not.toEqual([]);
+  });
+});

@@ -5,8 +5,11 @@
  * steps and its one done page.
  *
  * Rules screens: the shop draws them itself, never a skin. The texts are the
- * works' own, from its settings; an empty one says it has not been written
- * yet. The model form is the statutory one (`../../legal/texts.ts`).
+ * works' own, as Adminium keeps them for this install (the newest published
+ * version; the works' settings texts while none is), read by legal-kit's
+ * small Markdown and drawn as text, never as HTML; an empty one says it has
+ * not been written yet. The model form is the statutory one (legal-kit's
+ * `MODEL_FORM`), naming the business Adminium names on the texts.
  *
  * "Cancel a contract" looks nothing up, so it tells no one whether an order exists. Step 1 asks for the name, the
  * order number as typed, the whole order or some items (as typed, never a
@@ -19,58 +22,105 @@
  *
  * Product research, not legal advice.
  */
-import { ArrowLeft, Check, CircleAlert, Printer } from "lucide-react";
+import { checkWithdrawal, localeOf, MODEL_FORM, parse, sectionsOf, TOC_FROM, WITHDRAW_FIELDS, written, type Block, type FieldProblem, type Inline } from "@adminiumjs/legal-kit";
+import { ArrowLeft, Check, CircleAlert } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import "../legal.css";
 
 import { useI18n, type MessageKey, type TFunction } from "../../i18n/index.tsx";
-import { MODEL_FORM } from "../../legal/texts.ts";
-import type { Tag } from "../../manifest/labels.ts";
 import { afterDoor, pageLanguage } from "../after.ts";
 import { freshClientKey } from "../door.ts";
 import { isShopError, type Row, type Works } from "../port.ts";
 import { goView, useShop, worksOf, type ShopView } from "../store.ts";
 import { rich } from "../parts.tsx";
+import { PrintButton } from "../skin/hosts.tsx";
 
 const Mono = ({ children }: { children: ReactNode }) => <span className="mp-mono">{children}</span>;
 
-/** Print the page, or only its model form (`legal.css` keeps the rest off the paper). */
-export function printPart(part: "page" | "form"): void {
-  if (typeof window === "undefined" || typeof window.print !== "function") return;
-  document.body.dataset["print"] = part;
-  try {
-    window.print();
-  } catch {
-    // a browser that prints nothing (a test's) says nothing
-  } finally {
-    delete document.body.dataset["print"];
-  }
-}
-
-function PrintButton({ part = "page", label }: { part?: "page" | "form"; label: string }) {
-  return (
-    <button type="button" className="mp-button lg-print" data-noprint="" onClick={() => printPart(part)}>
-      <Printer size={15} aria-hidden="true" />
-      {label}
-    </button>
+/** A line of a text: its words, and its links to web, e-mail and phone addresses (legal-kit keeps no other). */
+function Words({ parts }: { parts: readonly Inline[] }) {
+  return parts.map((part, i) =>
+    part.kind === "link" ? (
+      <a key={i} href={part.href} rel="noopener noreferrer" target={part.href.startsWith("http") ? "_blank" : undefined}>
+        {part.text}
+      </a>
+    ) : (
+      <span key={i}>{part.text}</span>
+    ),
   );
 }
 
-/** One of the works' legal texts, a blank line between paragraphs; "not written yet" while it is empty. */
-function TextPage({ id, title, text, tools, children }: { id: string; title: MessageKey; text: string | null | undefined; tools?: ReactNode; children?: ReactNode }) {
+/** One part's blocks, as text nodes: a heading inside a part is an `h3`, the part's own is drawn by the page. */
+function Blocks({ blocks }: { blocks: readonly Block[] }) {
+  return blocks.map((block, i) => {
+    if (block.kind === "heading") return <h3 key={i}>{block.text}</h3>;
+    if (block.kind === "para") {
+      return (
+        <p key={i}>
+          <Words parts={block.text} />
+        </p>
+      );
+    }
+    const items = block.items.map((item, j) => (
+      <li key={j}>
+        <Words parts={item} />
+      </li>
+    ));
+    return block.ordered ? <ol key={i}>{items}</ol> : <ul key={i}>{items}</ul>;
+  });
+}
+
+/**
+ * One of the works' legal texts, cut at its headings into numbered parts (legal-kit's `sectionsOf`), with "On this
+ * page" above them from five parts; "not written yet" while it is empty. A rules screen: its title, the Print button
+ * and the words are the shop's own, never a skin's slot; what follows (the model form) is the shop's own block after
+ * them.
+ */
+function TextPage({ id, title, text, print = false, children }: { id: string; title: MessageKey; text: string | null | undefined; print?: boolean; children?: ReactNode }) {
   const { t } = useI18n();
-  const paragraphs = (text ?? "")
-    .split(/\n\s*\n/)
-    .map((p) => p.trim())
-    .filter((p) => p !== "");
+  const sections = written(text) ? sectionsOf(parse(text), `${id}-part`) : [];
+  const headed = sections.filter((part) => part.heading !== null);
+  const jump = (to: string) => {
+    const heading = document.getElementById(to);
+    heading?.scrollIntoView?.({ block: "start" });
+    heading?.focus();
+  };
   return (
     <section className="mp-screen ma-page lg-page" aria-labelledby={id}>
       <h1 id={id} className="mp-h1">
         {t(title)}
       </h1>
-      {tools}
-      <div className="lg-text">{paragraphs.length === 0 ? <p className="lg-empty">{t("legal.notWritten")}</p> : paragraphs.map((p, i) => <p key={i}>{p}</p>)}</div>
+      {print && <PrintButton label={t("legal.print")} />}
+      <div className="lg-text">
+        {sections.length === 0 && <p className="lg-empty">{t("legal.notWritten")}</p>}
+        {headed.length >= TOC_FROM && (
+          <nav className="lg-toc" aria-labelledby={`${id}-toc`} data-noprint="">
+            <h2 id={`${id}-toc`}>{t("legal.toc")}</h2>
+            <ol>
+              {headed.map((part) => (
+                <li key={part.id}>
+                  <button type="button" className="mp-link" onClick={() => jump(part.id)}>
+                    {part.heading}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+        {sections.map((part) =>
+          part.heading === null ? (
+            <Blocks key={part.id} blocks={part.blocks} />
+          ) : (
+            <section key={part.id} aria-labelledby={part.id}>
+              <h2 id={part.id} tabIndex={-1}>
+                {part.heading}
+              </h2>
+              <Blocks blocks={part.blocks} />
+            </section>
+          ),
+        )}
+      </div>
       {children}
       <div data-noprint="">
         <button type="button" className="mp-link" onClick={() => goView("products")}>
@@ -84,13 +134,11 @@ function TextPage({ id, title, text, tools, children }: { id: string; title: Mes
 const useStudio = (): Works | null => useShop((s) => worksOf(s));
 
 export function LegalNoticeScreen() {
-  const { t } = useI18n();
-  return <TextPage id="lg-notice-title" title="legal.page.legalNotice" text={useStudio()?.legalNotice} tools={<PrintButton label={t("legal.print")} />} />;
+  return <TextPage id="lg-notice-title" title="legal.page.legalNotice" text={useStudio()?.legalNotice} print />;
 }
 
 export function TermsScreen() {
-  const { t } = useI18n();
-  return <TextPage id="lg-terms-title" title="legal.band.terms" text={useStudio()?.terms} tools={<PrintButton label={t("legal.print")} />} />;
+  return <TextPage id="lg-terms-title" title="legal.band.terms" text={useStudio()?.terms} print />;
 }
 
 export function PrivacyScreen() {
@@ -98,20 +146,25 @@ export function PrivacyScreen() {
 }
 
 export function WithdrawalInfoScreen() {
-  const { t } = useI18n();
   return (
-    <TextPage id="lg-withdrawal-title" title="legal.page.withdrawal" text={useStudio()?.withdrawalInfo} tools={<PrintButton label={t("legal.print")} />}>
+    <TextPage id="lg-withdrawal-title" title="legal.page.withdrawal" text={useStudio()?.withdrawalInfo} print>
       <ModelFormBlock />
     </TextPage>
   );
 }
 
-/** The EU's model withdrawal form, after the works' own text: its name, address and e-mail fill the first line. */
+/**
+ * The EU's model withdrawal form, after the works' own text: the business's name, address and e-mail fill the first
+ * line. The business is the one Adminium names on this install's texts (the owner's in Studio, else the works'
+ * settings), never another install's; the works' own settings where Adminium names none.
+ */
 export function ModelFormBlock() {
   const { t, locale } = useI18n();
-  const form = MODEL_FORM[locale as Tag] ?? MODEL_FORM["en-US"];
+  const form = MODEL_FORM[localeOf(locale)];
   const studio = useStudio();
-  const trader = [studio?.name ?? null, studio?.address ?? null, studio?.email ?? null].filter((p) => p !== null && p.trim() !== "").join(", ");
+  const named = studio?.legal?.identity ?? null;
+  const parts = named === null ? [studio?.name ?? null, studio?.address ?? null, studio?.email ?? null] : [named.name, named.address?.split("\n").join(", ") ?? null, named.email];
+  const trader = parts.filter((p): p is string => p !== null && p.trim() !== "").join(", ");
   return (
     <section className="mp-card lg-form" data-model-form="" aria-labelledby="lg-form-h">
       <div className="lg-form-head">
@@ -147,38 +200,35 @@ interface Typed {
 type FieldName = "name" | "order" | "which" | "email";
 type Errors = Partial<Record<FieldName, string>>;
 
-/** The `withdrawals` columns' lengths. */
-const MAX = { name: 80, order: 40, which: 200, email: 254 } as const;
+/** The declaration's fields, as legal-kit holds them (the same numbers build the `withdrawals` table). */
+const MAX = { name: WITHDRAW_FIELDS.name.max, order: WITHDRAW_FIELDS.order_ref.max, which: WITHDRAW_FIELDS.which.max, email: WITHDRAW_FIELDS.email.max } as const;
 const FIELD_ID: Record<FieldName, string> = { name: "wd-name", order: "wd-order", which: "wd-which", email: "wd-email" };
 /** The column Adminium names in a refusal, as the form's field. */
 const FIELD_OF: Record<string, FieldName | undefined> = { name: "name", order_ref: "order", which: "which", email: "email" };
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-/**
- * What Adminium's plain-text rule refuses in what is typed (`plainText` on the columns): no `/ # @ < > = %`, no web
- * address, and no more digits than the column takes (so a receipt to any address never carries a phone number).
- * Said on the field before step 2, rather than as a refusal after it.
- */
-const NOT_PLAIN = /[/#@<>=%]|:\/\/|www\./i;
-const DIGITS = { name: 0, order: 8, which: 6 } as const;
-const digitsIn = (s: string) => (s.match(/\p{Nd}/gu) ?? []).length;
 /** One line, as the column keeps it: a new line typed in the box is a space. */
 const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
 
-function plainError(value: string, field: "name" | "order" | "which", t: TFunction): string | undefined {
-  if (NOT_PLAIN.test(value)) return t("legal.wd.err.plain");
-  if (digitsIn(value) > DIGITS[field]) return t("legal.wd.err.digits");
-  return undefined;
+const MISSING: Record<FieldName, MessageKey> = { name: "legal.wd.err.name", order: "legal.wd.err.order", which: "legal.wd.err.which", email: "legal.wd.err.email" };
+
+/** A field's problem in the shop's words: what legal-kit's form rules say of it (plain text, few digits). */
+function problemWords(field: FieldName, problem: FieldProblem, t: TFunction): string {
+  if (problem === "missing" || (problem === "email" && field === "email")) return t(MISSING[field]);
+  if (problem === "digits") return t("legal.wd.err.digits");
+  return t("legal.wd.err.plain");
 }
 
+/**
+ * Every field's problem before step 2, by legal-kit's rules (`checkWithdrawal`): no web or e-mail address, ordinary
+ * punctuation, and no more digits than the column takes (8 in the order number, 6 in which items), so a receipt to
+ * any address never carries a phone number. Adminium holds the stored row to the same rules, and its answer wins.
+ */
 function errorsOf(v: Typed, t: TFunction): Errors {
+  const found = checkWithdrawal({ name: v.name, order_ref: v.order, scope: v.scope, which: v.scope === "some" ? oneLine(v.which) : null, email: v.email });
   const e: Errors = {};
-  if (v.name.trim() === "") e.name = t("legal.wd.err.name");
-  else if (plainError(v.name, "name", t) !== undefined) e.name = plainError(v.name, "name", t);
-  if (v.order.trim() === "") e.order = t("legal.wd.err.order");
-  else if (plainError(v.order, "order", t) !== undefined) e.order = plainError(v.order, "order", t);
-  if (v.scope === "some" && v.which.trim() === "") e.which = t("legal.wd.err.which");
-  else if (v.scope === "some" && plainError(v.which, "which", t) !== undefined) e.which = plainError(v.which, "which", t);
-  if (!EMAIL.test(v.email.trim())) e.email = t("legal.wd.err.email");
+  if (found.name !== undefined) e.name = problemWords("name", found.name, t);
+  if (found.order_ref !== undefined) e.order = problemWords("order", found.order_ref, t);
+  if (v.scope === "some" && found.which !== undefined) e.which = problemWords("which", found.which, t);
+  if (found.email !== undefined) e.email = problemWords("email", found.email, t);
   return e;
 }
 

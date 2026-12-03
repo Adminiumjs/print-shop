@@ -1,5 +1,180 @@
 # Print Shop releases
 
+## 0.2.9 (December 2026)
+
+Needs Adminium **0.3.87** (it was 0.3.83): update Adminium first. The add-ons
+stay at **1.0.26** or later. Product research, not legal advice: the legal
+texts are your own, and the app writes none of them.
+
+**Updating**
+
+- **Update every copy of Print Shop on one server, one after the other.**
+  Adminium serves every copy the newest shop page it holds, so a copy still on
+  0.2.8 is already shown this one. It keeps working (no skin, no home page, its
+  legal texts from its settings, nothing new sent with an order), but it looks
+  and reads as this release only once it is updated too.
+- **Your legal texts move to Adminium.** The update copies the four texts in
+  Print Shop › Settings (legal notice, terms of sale, privacy, withdrawal
+  information) into **Studio › Legal texts** as version 1, and from then on the
+  shop and the e-mails read them from there. The four fields leave the
+  Settings page. Read version 1 once in Studio, and publish a new version when
+  you change one. Adminium lists what the update widens (the owner may edit
+  the legal texts; the shop's pages read them) and updates once you allow it
+  (**Update** in the dashboard).
+- **The shop looks as it did.** The skin stays Press, the shop's own; the home
+  page is off, so `/` still opens on the products; every new setting below is
+  added empty. Nothing changes for customers until you choose it.
+- **Orders keep going.** An order placed before the update keeps no legal
+  version; its e-mails say its terms came with its first confirmation.
+
+**Your legal texts live in Adminium** (Studio › Legal texts). Each order records
+the version of the texts the customer saw when they pressed "Order and pay",
+and its confirmation prints that version's terms and withdrawal information,
+never a text published since. A page left open when you publish new texts
+still orders under the texts it showed for two hours; after that nothing is
+ordered, and the basket shows the new texts and asks for the press again
+("Our terms changed while you were ordering…").
+
+- **The legal pages** show the published text with its headings, lists and
+  links, and "On this page" once a text has five parts or more. The band under
+  the footer links a page only once it is written; withdrawal information only
+  while the EU parts are on. "Cancel a contract" shows while the EU parts are
+  on, written or not.
+- **Today** warns while a text the shop needs is not written (privacy and the
+  legal notice always; terms and withdrawal information while you sell in the
+  EU), while the business's name and address are missing, and if the copy into
+  Adminium failed, and says where to fix it: "In Adminium: Studio › Legal
+  texts". A works outside the EU that never said it sells there is no longer
+  asked for terms and withdrawal information.
+- **The model withdrawal form and every e-mail's foot** name the business as
+  Adminium keeps it for this copy of the app (Studio's name and address, else
+  your settings).
+- **Your edited e-mails keep their legal parts.** The order confirmations (and
+  the delivery quote accepted) keep their terms, no-withdrawal line, withdrawal
+  information and model form even in a copy you edited in Adminium.
+- **"Cancel a contract" has new limits:** two a day from one e-mail address,
+  three an hour from one visitor, thirty an hour in all. Its receipt e-mail
+  goes to at most 50 a day; past that it waits as "Held: today's limit
+  reached", and Today's cancellations card says "Receipt not delivered".
+- The order button reads "Zahlungspflichtig bestellen" in German, and the
+  lines above it, the receipt and the e-mails use Adminium's shared legal
+  wording in every language.
+
+**Skins.** The shop can wear one of four built-in skins: **Press** (the shop's
+own, as before), **Poster**, **Editorial** or **Letterpress**. Each is
+readable in light and dark, and in Arabic. The order button keeps its own
+face, shape and words in every skin; its colour follows the skin's accent, or
+yours.
+
+**The home page** ("Home page" in Settings; off after the update, on in the
+sample): `/` opens on a welcome, what you print with its "from" prices, and
+the reasons to order, and the whole catalogue moves to `/products` ("See
+everything we print").
+
+**Your name, logo and colours.** Settings takes a logo, a tagline under the
+name and an accent colour (a light and a dark value). Left empty, the shop
+shows Press's own mark and accent.
+
+**The Skin pane** (the works' own screens, **Skin** in the sidebar; the
+owner's): what customers see of the shop, set without a build of your own.
+Nothing changes for customers until you press **Make it live**; **Preview**
+opens the shop in a new tab with your unsaved changes, marked "Preview: not
+live", which only you see.
+
+- **The skin**: Press, Poster, Editorial or Letterpress, each thumbnail drawn
+  in your colours, faces and corners.
+- **Colours**: the accent, a second accent, the page background and the
+  surface, each a light value and an optional dark one. Hex values only. A
+  colour that would make text hard to read (or the order button's words) is
+  shown as a nearby colour that keeps it readable, and the pane says which
+  ("Shown as #… so text stays readable").
+- **Faces and corners**: headings and text from the chosen skin's own faces,
+  Manrope or the device's own, and square, slightly rounded or round corners.
+- **Home page**: the switch, and its three sections (the welcome, what you
+  print, the reasons to order) in your order, each shown or hidden.
+- **Announcement**: one line above the header on every page, with an optional
+  link to one of the shop's pages or an https: or mailto: address.
+- **Footer**: your own contact lines (shown in place of the phone, e-mail and
+  hours) and links to your pages on Instagram, Facebook, Pinterest, LinkedIn or
+  Mastodon (https: only).
+
+Any field that can't be saved (a colour that is no hex value, a link with no
+words, an address the shop would not show) keeps **Make it live** off, and the
+bar names it. Preview opens the shop at its own address with a one-time number
+after `#`, never in the address a server sees; the values stay in that tab.
+
+**Your own skin package** (attached to Print Shop in Studio › Apps): the shop
+wears it in place of the built-in skin, for that copy of the app only. A
+package that does not fit the shop, or breaks a rule (a remote picture, a
+script, a hidden basket, text that can't be read), is not worn: the shop
+stays in Press, and Studio says why. `?skin=off` on the shop's address shows
+it without the package. Your colours and corners still apply over a package,
+held to the package's own colours so its text stays readable; your faces do
+not, because a package keeps its own. The order button, the legal band and
+the checkout's legal lines are always the shop's own. `skins/fernlight/` is an
+example package.
+
+**Your Landing pages inside the shop:** with the Landing pages add-on attached
+to Print Shop and switched on, each live page shows at `/pages/<its address>`
+inside the shop's header and footer, in the skin it wears, and the nav and the
+footer's "Before you order" list them (in the order Adminium lists them). A
+draft, a page switched off and an address nobody made all show the shop's own
+"This one never went to press." A page's form is not drawn inside the shop (it
+stays at its own address under `/x/pages/`). Without the add-on nothing
+changes. A skin package's own pages show at the same addresses where no
+Landing page has that address.
+
+**Customer surfaces** (set on the app's page in Studio): a second shop on its
+own domain, open to everyone, to customers who sign in, or to the customers
+you invite, or switched off.
+
+- **Switched off:** "This shop is closed", with the legal pages and "Cancel a
+  contract" still open.
+- **For customers who sign in, or invited ones:** the shop asks for an e-mail
+  and sends a sign-in link and a code (no password); signed in, the shop opens
+  as usual. Someone signed in with an address you have not invited is told to
+  ask you, with a button to write to you and one to sign in with another
+  address.
+- Behind any of these, the nav, the basket and the footer's shop links are
+  gone; the legal pages, "Cancel a contract" and the sign-in link's page (`/c`)
+  always open.
+- **A sign-in link for another of your shops**, opened here, goes to that
+  shop's address with the same link; it is never spent on the wrong one.
+- A shop whose key was taken back says "This shop is closed" and nothing else.
+
+**Easier to read and to use**
+
+- The accent is a shade darker (`#ba2165`) so text in it reads at 4.5:1;
+  buttons, fields, choices and ticks have a visible edge; the size on a
+  product's tile and a refused file's name read clearly.
+- The order button can be reached with Tab while it can't be pressed yet
+  (missing artwork), and says why; while an order is sent it keeps the focus
+  and a screen reader hears that it is working.
+- The home page's "Before you order" links and the footer's no longer read as
+  two places of the same name, and the order's progress strip can be scrolled
+  with the keyboard.
+
+**Fixed**
+
+- **Two copies of the shop on the dashboard's host no longer share a basket.**
+  At `/apps/printing/<name>/customer/` each copy keeps its own basket, saved
+  quotes and designs, language and theme. The shop at its bare address or on
+  its own domain keeps what customers had.
+- A printed legal page no longer prints the shop's header and footer.
+
+**For skin authors:** the shop's skin contract is **1.2**
+(`public/skin-contract.json`; 1.0 and 1.1 packages keep working). Slots:
+`header`, `footer`, `home.hero`, `home.kinds`, `home.benefits`,
+`product.card` (1.1) and `announcement` (1.2: `text`, and `link` with `label`
+and a checked `to`), drawn above the header on every screen but a rules
+screen, where the shop draws its own. The footer gains the optional `lines`
+(plain words) and `social` (each `label` and an https: `to`). 1.2 also names
+the works' pages (`page`, a screen a skin dresses; links to them are
+`page:<address>` routes) and the gate (`gate`, a rules screen, where the nav
+and the basket are drawn as off). On rules screens (the product page, the
+basket, every page after the order, the legal pages) a package draws only
+the header and footer.
+
 ## 0.2.8 (December 2026)
 
 Needs Adminium **0.3.83** (it was 0.3.74): update Adminium first. The add-ons

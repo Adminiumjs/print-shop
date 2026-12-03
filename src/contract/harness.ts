@@ -166,6 +166,19 @@ function filesUnder(root: string, into: string, files: Record<string, Buffer>): 
 }
 
 /**
+ * A skin package from a folder of this repo (`skins/fernlight`), its files
+ * changed first by `change` (another key, a hostile file): what an owner
+ * uploads in Studio.
+ */
+export function skinBundle(dir: string, change: (files: Record<string, Buffer>) => void = () => undefined): Bundle & { key: string; version: string } {
+  const files: Record<string, Buffer> = {};
+  filesUnder(join(REPO, dir), "", files);
+  change(files);
+  const manifest = JSON.parse((files["manifest.json"] ?? Buffer.from("{}")).toString("utf8")) as { key: string; version: string };
+  return { ...bundle(files), key: manifest.key, version: manifest.version };
+}
+
+/**
  * An app package: this repo's manifest and sample (or another app's, given),
  * and a page for each side — a placeholder page, or with `built: true` the
  * surfaces `npm run build:surface` made (`dist-surface/<key>/<side>`), as a
@@ -231,7 +244,7 @@ export async function boot(engine: Engine, port: number, now: number, options: B
     ...process.env,
     // An add-on packed from a checkout has no catalogue to vouch for its bytes:
     // a developer's server runs it by name. Ignored in production.
-    ADMINIUM_ADD_ON_DEV_TRUST: "customiser,holiday-calendars,shipping-dhl,shipping-shippo",
+    ADMINIUM_ADD_ON_DEV_TRUST: "customiser,holiday-calendars,shipping-dhl,shipping-shippo,pages",
     E2E_ENGINE: engine,
     E2E_PORT: String(port),
     E2E_SMTP_PORT: String(port + 1),

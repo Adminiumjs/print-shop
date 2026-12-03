@@ -331,7 +331,8 @@ function Strip({ job }: { job: JobView }) {
   const { t } = useI18n();
   const day = useDay();
   return (
-    <ol className="ma-strip" aria-label={t("after.stage.label", { product: job.name })}>
+    // On a phone the seven stages scroll sideways: the list takes the focus, so the arrow keys scroll it too.
+    <ol className="ma-strip" tabIndex={0} aria-label={t("after.stage.label", { product: job.name })}>
       {job.stages.map((stage, i) => (
         <li key={stage.key} className={stage.done ? "ma-stage ma-stage--done" : stage.current ? "ma-stage ma-stage--current" : "ma-stage"} aria-current={stage.current ? "step" : undefined}>
           {i > 0 && <span className="ma-stage-line" aria-hidden="true" />}
@@ -564,7 +565,7 @@ function DeliveryQuote() {
         <AcceptLine quote />
       </div>
       <div className="ma-row">
-        <ContractButton words="legal.acceptButton" busy={answer.busy} disabled={answer.busy} onPress={() => void answerDelivery("accepted")} />
+        <ContractButton words="legal.acceptButton" busy={answer.busy} unavailable={false} onPress={() => void answerDelivery("accepted")} />
         <button type="button" className="mp-button" aria-busy={answer.busy || undefined} onClick={() => void answerDelivery("collect")}>
           {t("after.delivery.instead")}
         </button>

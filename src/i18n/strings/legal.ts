@@ -7,27 +7,51 @@
  * the works' "Cancellations to check", its warnings and the prices-and-VAT
  * card. Their own area, so the shop's other words stay as they were.
  *
- * Product research, not legal advice. The two contract buttons carry the
- * law's own words where a language has them: German "zahlungspflichtig
- * bestellen" and "Angebot zahlungspflichtig annehmen" (§ 312j(3) BGB), and
- * "Vertrag widerrufen" and "Widerruf bestätigen" (§ 356a BGB); French,
- * Danish and Czech the wording of the EU directives' own language versions;
- * Arabic and Chinese an equally plain wording. The buttons never carry the
- * amount: the total stands above them. A person checks each. The works' own
- * texts (its legal notice, terms, privacy, withdrawal information) are never
- * here: they are its settings. The made-to-design line is the app's locked
- * line in `../../legal/texts.ts`.
+ * Product research, not legal advice. The two contract buttons, the two
+ * withdrawal buttons and the checkout's fixed lines are legal-kit's
+ * (`kitWords`), so every app says them alike: the law's own words where a
+ * language has them (German "Zahlungspflichtig bestellen" and "Angebot
+ * zahlungspflichtig annehmen", § 312j(3) BGB; "Vertrag widerrufen" and
+ * "Widerruf bestätigen", § 356a BGB), the EU directives' own language versions
+ * in French, Danish and Czech, and an equally plain wording in Arabic and
+ * Chinese. The buttons never carry the amount: the total stands above them. A
+ * person checks each. The works' own texts (its legal notice, terms, privacy,
+ * withdrawal information) are never here: Adminium keeps them per install. The
+ * made-to-design line is legal-kit's too (`NO_WITHDRAWAL`).
  */
+import { BUTTON_WORDS, CHECKOUT_WORDS, WITHDRAWAL_BUTTONS, type Locale } from "@adminiumjs/legal-kit";
+
+/**
+ * The lines the law fixes, from `@adminiumjs/legal-kit` in every language: the order button and the delivery quote's
+ * accept button, "Cancel a contract" and its confirm, and the checkout's start and summary lines. The shop places
+ * them and never words them.
+ */
+function kitWords(locale: Locale) {
+  const co = CHECKOUT_WORDS[locale];
+  return {
+    "legal.band.cancel": WITHDRAWAL_BUTTONS[locale].start,
+    "legal.wd.title": WITHDRAWAL_BUTTONS[locale].start,
+    "legal.wd.confirm": WITHDRAWAL_BUTTONS[locale].confirm,
+    "legal.co.delivers": co.delivers,
+    "legal.co.pays": co.pays,
+    "legal.co.points": co.points.order,
+    "legal.co.total": co.total,
+    "legal.orderButton": BUTTON_WORDS[locale].order,
+    "legal.acceptButton": BUTTON_WORDS[locale].acceptQuote,
+  };
+}
+
 const en = {
+  ...kitWords("en-US"),
   // ── the legal band, on every screen ──
   "legal.band.legalNotice": "Legal notice",
   "legal.band.withdrawal": "Withdrawal",
-  "legal.band.cancel": "Cancel a contract",
 
   // ── the legal text pages ──
   "legal.page.legalNotice": "Legal notice",
   "legal.page.withdrawal": "Withdrawal",
   "legal.notWritten": "The shop hasn’t written this page yet.",
+  "legal.toc": "On this page",
   "legal.print": "Print this page",
   "legal.printForm": "Print the form",
   "legal.form.translation": "A translation, for your information",
@@ -35,7 +59,6 @@ const en = {
   // ── "Cancel a contract" ──
   "legal.wd.step1": "Step 1 of 2",
   "legal.wd.step2": "Step 2 of 2",
-  "legal.wd.title": "Cancel a contract",
   "legal.wd.lead": "You don’t need an account. Tell us who you are and which order it is; on the next step you check it and send it.",
   "legal.wd.name": "Your name",
   "legal.wd.order": "Order number",
@@ -52,7 +75,6 @@ const en = {
   "legal.wd.err.email": "Put in an e-mail address for the receipt, like name@example.com.",
   "legal.wd.check": "Check it and send it",
   "legal.wd.checkLead": "This is what we’ll receive.",
-  "legal.wd.confirm": "Confirm the cancellation",
   "legal.wd.back": "Go back and change it",
   "legal.wd.tooMany": "Too many tries from here. Wait a few minutes, then send it again.",
   "legal.wd.k.name": "Name",
@@ -72,16 +94,13 @@ const en = {
   "legal.band.privacy": "Privacy",
 
   // ── the checkout ──
-  "legal.co.points": "What you’re ordering",
   "legal.co.line": "{name} × {qty}",
   "legal.co.delivery": "Delivery",
-  "legal.co.total": "Total",
   "legal.co.accept": "By ordering you accept our {terms}. How we use your details is in {privacy}.",
   "legal.co.acceptEu": "By ordering you accept our {terms}. How we use your details is in {privacy}, and the withdrawal information is in {withdrawal}.",
   "legal.co.terms": "Terms of sale",
   "legal.co.privacy": "Privacy",
   "legal.co.withdrawal": "Withdrawal",
-  "legal.orderButton": "Order and pay",
 
   // ── the desk ──
   "works.legal.cancelTitle": "Cancellations to check",
@@ -108,16 +127,13 @@ const en = {
   "works.legal.missing.legalNotice": "Your legal notice is empty. Every shop needs one. Orders still go through.",
   "works.legal.missing.terms": "Your terms of sale are empty. A shop selling to consumers in the EU needs them. Orders still go through.",
   "works.legal.missing.withdrawal": "Your withdrawal information is empty. A shop selling to consumers in the EU needs it. Orders still go through.",
-  "works.legal.fill": "In Adminium: Print Shop › Settings.",
+  "works.legal.fill": "In Adminium: Studio › Legal texts.",
 
   // ── the start lines, the accept button, prices with VAT, the works' VAT card ──
-  "legal.co.delivers": "Where we deliver:",
-  "legal.co.pays": "How you pay:",
   "legal.co.countriesCollect": "We deliver to {countries}, or you collect from the works.",
   "legal.co.addressCollect": "To the address you give below, or you collect from the works.",
   "legal.co.ready": "Ready by",
   "legal.co.toQuote": "We e-mail you a quote for the delivery",
-  "legal.acceptButton": "Accept and pay",
   "legal.dq.total": "Total with delivery",
   "legal.vat.list": "Prices incl. VAT, plus delivery",
   "legal.vat.listNet": "Prices before VAT, plus delivery",
@@ -157,23 +173,29 @@ const en = {
   "works.vat.toastAdded": "Saved: tax is added on top of your prices.",
   "legal.dq.accept": "By accepting the quote you accept our {terms}. How we use your details is in {privacy}.",
   "legal.dq.acceptEu": "By accepting the quote you accept our {terms}. How we use your details is in {privacy}, and the withdrawal information is in {withdrawal}.",
+  "legal.moved.title": "Our terms changed while you were ordering",
+  "legal.moved.body": "Nothing was ordered. Read our {terms} and {privacy} as they are now, then press “{button}” again.",
+  "legal.moved.bodyEu": "Nothing was ordered. Read our {terms}, {privacy} and {withdrawal} as they are now, then press “{button}” again.",
+  "works.legal.missing.privacy": "Your privacy notice is empty. Every shop needs one. Orders still go through.",
+  "works.legal.missing.identity": "Your legal texts name no business yet: fill in the works’ name, or the business in Studio. Orders still go through.",
+  "works.legal.missing.import": "The legal texts your settings kept could not be copied into Adminium yet. The next update tries again. Orders still go through.",
 };
 
 const de: Record<keyof typeof en, string> = {
+  ...kitWords("de-DE"),
   "legal.band.legalNotice": "Impressum",
   "legal.band.withdrawal": "Widerrufsbelehrung",
-  "legal.band.cancel": "Vertrag widerrufen",
 
   "legal.page.legalNotice": "Impressum",
   "legal.page.withdrawal": "Widerrufsbelehrung",
   "legal.notWritten": "Der Shop hat diese Seite noch nicht geschrieben.",
+  "legal.toc": "Auf dieser Seite",
   "legal.print": "Diese Seite drucken",
   "legal.printForm": "Formular drucken",
   "legal.form.translation": "Übersetzung, zur Information",
 
   "legal.wd.step1": "Schritt 1 von 2",
   "legal.wd.step2": "Schritt 2 von 2",
-  "legal.wd.title": "Vertrag widerrufen",
   "legal.wd.lead": "Sie brauchen kein Konto. Sagen Sie uns, wer Sie sind und um welche Bestellung es geht; im nächsten Schritt prüfen Sie es und senden es ab.",
   "legal.wd.name": "Ihr Name",
   "legal.wd.order": "Bestellnummer",
@@ -190,7 +212,6 @@ const de: Record<keyof typeof en, string> = {
   "legal.wd.err.email": "Geben Sie eine E-Mail-Adresse für die Bestätigung ein, z. B. name@example.com.",
   "legal.wd.check": "Prüfen und absenden",
   "legal.wd.checkLead": "Das erhalten wir von Ihnen.",
-  "legal.wd.confirm": "Widerruf bestätigen",
   "legal.wd.back": "Zurück und ändern",
   "legal.wd.tooMany": "Zu viele Versuche von hier. Warten Sie ein paar Minuten und senden Sie es dann noch einmal.",
   "legal.wd.k.name": "Name",
@@ -209,16 +230,13 @@ const de: Record<keyof typeof en, string> = {
   "legal.band.terms": "AGB",
   "legal.band.privacy": "Datenschutz",
 
-  "legal.co.points": "Was Sie bestellen",
   "legal.co.line": "{name} × {qty}",
   "legal.co.delivery": "Versand",
-  "legal.co.total": "Gesamt",
   "legal.co.accept": "Mit Ihrer Bestellung stimmen Sie unseren {terms} zu. Wie wir Ihre Daten verwenden, steht im {privacy}.",
   "legal.co.acceptEu": "Mit Ihrer Bestellung stimmen Sie unseren {terms} zu. Wie wir Ihre Daten verwenden, steht im {privacy}. Lesen Sie auch die {withdrawal}.",
   "legal.co.terms": "Allgemeinen Geschäftsbedingungen",
   "legal.co.privacy": "Datenschutzhinweis",
   "legal.co.withdrawal": "Widerrufsbelehrung",
-  "legal.orderButton": "zahlungspflichtig bestellen",
 
   "works.legal.cancelTitle": "Widerrufe zu prüfen",
   "works.legal.cancelSub": "Über „Vertrag widerrufen“ gesendet, so wie die Kundin oder der Kunde es eingegeben hat. Nichts wurde nachgeschlagen: Ordnen Sie jeden der Bestellung zu und markieren Sie ihn dann als geprüft.",
@@ -244,15 +262,12 @@ const de: Record<keyof typeof en, string> = {
   "works.legal.missing.legalNotice": "Ihr Impressum ist leer. Jeder Shop braucht eines. Bestellungen gehen weiter durch.",
   "works.legal.missing.terms": "Ihre Geschäftsbedingungen sind leer. Ein Shop, der an Verbraucher in der EU verkauft, braucht sie. Bestellungen gehen weiter durch.",
   "works.legal.missing.withdrawal": "Ihre Widerrufsbelehrung ist leer. Ein Shop, der an Verbraucher in der EU verkauft, braucht sie. Bestellungen gehen weiter durch.",
-  "works.legal.fill": "Im Adminium unter Print Shop › Einstellungen.",
+  "works.legal.fill": "Im Adminium unter Studio › Rechtstexte.",
 
-  "legal.co.delivers": "Wohin wir liefern:",
-  "legal.co.pays": "Wie Sie bezahlen:",
   "legal.co.countriesCollect": "Wir liefern nach {countries}, oder Sie holen in der Druckerei ab.",
   "legal.co.addressCollect": "An die Adresse, die Sie unten angeben, oder Sie holen in der Druckerei ab.",
   "legal.co.ready": "Fertig am",
   "legal.co.toQuote": "Für die Lieferung schicken wir Ihnen ein Angebot",
-  "legal.acceptButton": "Angebot zahlungspflichtig annehmen",
   "legal.dq.total": "Gesamtbetrag mit Lieferung",
   "legal.vat.list": "Preise inkl. MwSt., zzgl. Versand",
   "legal.vat.listNet": "Preise zzgl. MwSt. und Versand",
@@ -292,23 +307,29 @@ const de: Record<keyof typeof en, string> = {
   "works.vat.toastAdded": "Gespeichert: Die Steuer kommt zu Ihren Preisen dazu.",
   "legal.dq.accept": "Mit der Annahme des Angebots stimmen Sie unseren {terms} zu. Wie wir Ihre Daten verwenden, steht im {privacy}.",
   "legal.dq.acceptEu": "Mit der Annahme des Angebots stimmen Sie unseren {terms} zu. Wie wir Ihre Daten verwenden, steht im {privacy}. Lesen Sie auch die {withdrawal}.",
+  "legal.moved.title": "Unsere Rechtstexte haben sich während Ihrer Bestellung geändert",
+  "legal.moved.body": "Es wurde nichts bestellt. Lesen Sie die aktuellen {terms} und den {privacy}, und klicken Sie dann erneut auf „{button}“.",
+  "legal.moved.bodyEu": "Es wurde nichts bestellt. Lesen Sie die aktuellen {terms}, den {privacy} und die {withdrawal}, und klicken Sie dann erneut auf „{button}“.",
+  "works.legal.missing.privacy": "Ihr Datenschutzhinweis ist leer. Jeder Shop braucht einen. Bestellungen gehen weiter durch.",
+  "works.legal.missing.identity": "Ihre Rechtstexte nennen noch kein Unternehmen: Tragen Sie den Namen der Druckerei ein oder das Unternehmen im Studio. Bestellungen gehen weiter durch.",
+  "works.legal.missing.import": "Die Rechtstexte aus Ihren Einstellungen konnten noch nicht ins Adminium übernommen werden. Das nächste Update versucht es erneut. Bestellungen gehen weiter durch.",
 };
 
 const fr: Record<keyof typeof en, string> = {
+  ...kitWords("fr-FR"),
   "legal.band.legalNotice": "Mentions légales",
   "legal.band.withdrawal": "Rétractation",
-  "legal.band.cancel": "Se rétracter du contrat",
 
   "legal.page.legalNotice": "Mentions légales",
   "legal.page.withdrawal": "Rétractation",
   "legal.notWritten": "La boutique n’a pas encore rédigé cette page.",
+  "legal.toc": "Sur cette page",
   "legal.print": "Imprimer cette page",
   "legal.printForm": "Imprimer le formulaire",
   "legal.form.translation": "Traduction, pour information",
 
   "legal.wd.step1": "Étape 1 sur 2",
   "legal.wd.step2": "Étape 2 sur 2",
-  "legal.wd.title": "Se rétracter du contrat",
   "legal.wd.lead": "Pas besoin de compte. Dites-nous qui vous êtes et de quelle commande il s’agit ; à l’étape suivante, vous vérifiez et vous envoyez.",
   "legal.wd.name": "Votre nom",
   "legal.wd.order": "Numéro de commande",
@@ -325,7 +346,6 @@ const fr: Record<keyof typeof en, string> = {
   "legal.wd.err.email": "Indiquez une adresse e-mail pour l’accusé de réception, par exemple nom@example.com.",
   "legal.wd.check": "Vérifiez et envoyez",
   "legal.wd.checkLead": "Voici ce que nous recevrons.",
-  "legal.wd.confirm": "Confirmer la rétractation",
   "legal.wd.back": "Revenir et modifier",
   "legal.wd.tooMany": "Trop de tentatives depuis cet appareil. Attendez quelques minutes, puis renvoyez-la.",
   "legal.wd.k.name": "Nom",
@@ -344,16 +364,13 @@ const fr: Record<keyof typeof en, string> = {
   "legal.band.terms": "Conditions générales de vente",
   "legal.band.privacy": "Confidentialité",
 
-  "legal.co.points": "Ce que vous commandez",
   "legal.co.line": "{name} × {qty}",
   "legal.co.delivery": "Livraison",
-  "legal.co.total": "Total",
   "legal.co.accept": "En commandant, vous acceptez nos {terms}. L’usage de vos données est décrit dans {privacy}.",
   "legal.co.acceptEu": "En commandant, vous acceptez nos {terms}. L’usage de vos données est décrit dans {privacy}, et les informations sur la rétractation dans {withdrawal}.",
   "legal.co.terms": "conditions générales de vente",
   "legal.co.privacy": "Confidentialité",
   "legal.co.withdrawal": "Rétractation",
-  "legal.orderButton": "Commande avec obligation de paiement",
 
   "works.legal.cancelTitle": "Rétractations à vérifier",
   "works.legal.cancelSub": "Envoyées par « Se rétracter du contrat », telles que le client les a saisies. Rien n’a été recherché : reliez chacune à sa commande, puis marquez-la vérifiée.",
@@ -379,15 +396,12 @@ const fr: Record<keyof typeof en, string> = {
   "works.legal.missing.legalNotice": "Vos mentions légales sont vides. Toute boutique en a besoin. Les commandes passent toujours.",
   "works.legal.missing.terms": "Vos conditions générales de vente sont vides. Une boutique qui vend à des consommateurs de l’UE en a besoin. Les commandes passent toujours.",
   "works.legal.missing.withdrawal": "Vos informations sur la rétractation sont vides. Une boutique qui vend à des consommateurs de l’UE en a besoin. Les commandes passent toujours.",
-  "works.legal.fill": "Dans Adminium : Print Shop › Réglages.",
+  "works.legal.fill": "Dans Adminium : Studio › Textes juridiques.",
 
-  "legal.co.delivers": "Où nous livrons :",
-  "legal.co.pays": "Comment vous payez :",
   "legal.co.countriesCollect": "Nous livrons : {countries}, ou vous retirez à l’atelier.",
   "legal.co.addressCollect": "À l’adresse que vous indiquez ci-dessous, ou vous retirez à l’atelier.",
   "legal.co.ready": "Prêt le",
   "legal.co.toQuote": "Nous vous envoyons un devis pour la livraison",
-  "legal.acceptButton": "Accepter le devis avec obligation de paiement",
   "legal.dq.total": "Total avec livraison",
   "legal.vat.list": "Prix TTC, hors livraison",
   "legal.vat.listNet": "Prix HT, hors livraison",
@@ -427,23 +441,29 @@ const fr: Record<keyof typeof en, string> = {
   "works.vat.toastAdded": "Enregistré : la taxe s’ajoute à vos prix.",
   "legal.dq.accept": "En acceptant le devis, vous acceptez nos {terms}. L’usage de vos données est décrit dans {privacy}.",
   "legal.dq.acceptEu": "En acceptant le devis, vous acceptez nos {terms}. L’usage de vos données est décrit dans {privacy}, et les informations sur la rétractation dans {withdrawal}.",
+  "legal.moved.title": "Nos conditions ont changé pendant votre commande",
+  "legal.moved.body": "Rien n’a été commandé. Lisez nos {terms} et la page {privacy} dans leur version actuelle, puis cliquez de nouveau sur « {button} ».",
+  "legal.moved.bodyEu": "Rien n’a été commandé. Lisez nos {terms}, la page {privacy} et la page {withdrawal} dans leur version actuelle, puis cliquez de nouveau sur « {button} ».",
+  "works.legal.missing.privacy": "Votre politique de confidentialité est vide. Chaque boutique en a besoin. Les commandes continuent d’arriver.",
+  "works.legal.missing.identity": "Vos textes juridiques ne nomment encore aucune entreprise : indiquez le nom de l’imprimerie, ou l’entreprise dans Studio. Les commandes continuent d’arriver.",
+  "works.legal.missing.import": "Les textes juridiques de vos réglages n’ont pas encore pu être copiés dans Adminium. La prochaine mise à jour réessaiera. Les commandes continuent d’arriver.",
 };
 
 const da: Record<keyof typeof en, string> = {
+  ...kitWords("da-DK"),
   "legal.band.legalNotice": "Virksomhedsoplysninger",
   "legal.band.withdrawal": "Oplysninger om fortrydelse",
-  "legal.band.cancel": "Fortryd aftalen",
 
   "legal.page.legalNotice": "Virksomhedsoplysninger",
   "legal.page.withdrawal": "Oplysninger om fortrydelse",
   "legal.notWritten": "Butikken har ikke skrevet denne side endnu.",
+  "legal.toc": "På denne side",
   "legal.print": "Udskriv siden",
   "legal.printForm": "Udskriv formularen",
   "legal.form.translation": "En oversættelse, til orientering",
 
   "legal.wd.step1": "Trin 1 af 2",
   "legal.wd.step2": "Trin 2 af 2",
-  "legal.wd.title": "Fortryd aftalen",
   "legal.wd.lead": "Du behøver ikke en konto. Fortæl os, hvem du er, og hvilken bestilling det gælder; i næste trin tjekker du det og sender det.",
   "legal.wd.name": "Dit navn",
   "legal.wd.order": "Ordrenummer",
@@ -460,7 +480,6 @@ const da: Record<keyof typeof en, string> = {
   "legal.wd.err.email": "Skriv en e-mailadresse til kvitteringen, fx navn@example.com.",
   "legal.wd.check": "Tjek og send",
   "legal.wd.checkLead": "Det er det, vi modtager.",
-  "legal.wd.confirm": "Bekræft fortrydelsen",
   "legal.wd.back": "Gå tilbage og ret",
   "legal.wd.tooMany": "For mange forsøg herfra. Vent et par minutter, og send den så igen.",
   "legal.wd.k.name": "Navn",
@@ -479,16 +498,13 @@ const da: Record<keyof typeof en, string> = {
   "legal.band.terms": "Salgsbetingelser",
   "legal.band.privacy": "Privatliv",
 
-  "legal.co.points": "Det bestiller du",
   "legal.co.line": "{name} × {qty}",
   "legal.co.delivery": "Levering",
-  "legal.co.total": "I alt",
   "legal.co.accept": "Når du bestiller, accepterer du vores {terms}. Hvordan vi bruger dine oplysninger, står under {privacy}.",
   "legal.co.acceptEu": "Når du bestiller, accepterer du vores {terms}. Hvordan vi bruger dine oplysninger, står under {privacy}. Læs også {withdrawal}.",
   "legal.co.terms": "salgsbetingelser",
   "legal.co.privacy": "Privatliv",
   "legal.co.withdrawal": "Oplysninger om fortrydelse",
-  "legal.orderButton": "Ordre med betalingsforpligtelse",
 
   "works.legal.cancelTitle": "Fortrydelser at tjekke",
   "works.legal.cancelSub": "Sendt via “Fortryd aftalen”, sådan som kunden skrev det. Intet blev slået op: knyt hver til sin bestilling, og markér den så som tjekket.",
@@ -514,15 +530,12 @@ const da: Record<keyof typeof en, string> = {
   "works.legal.missing.legalNotice": "Dine virksomhedsoplysninger er tomme. Alle butikker skal have dem. Bestillinger går stadig igennem.",
   "works.legal.missing.terms": "Dine salgsbetingelser er tomme. En butik, der sælger til forbrugere i EU, skal have dem. Bestillinger går stadig igennem.",
   "works.legal.missing.withdrawal": "Dine oplysninger om fortrydelsesret er tomme. En butik, der sælger til forbrugere i EU, skal have dem. Bestillinger går stadig igennem.",
-  "works.legal.fill": "I Adminium: Print Shop › Indstillinger.",
+  "works.legal.fill": "I Adminium: Studio › Juridiske tekster.",
 
-  "legal.co.delivers": "Hvor vi leverer:",
-  "legal.co.pays": "Sådan betaler du:",
   "legal.co.countriesCollect": "Vi leverer til {countries}, eller du henter i trykkeriet.",
   "legal.co.addressCollect": "Til den adresse, du angiver nedenfor, eller du henter i trykkeriet.",
   "legal.co.ready": "Klar den",
   "legal.co.toQuote": "Vi sender dig et tilbud på leveringen",
-  "legal.acceptButton": "Accepter tilbuddet med betalingsforpligtelse",
   "legal.dq.total": "I alt med levering",
   "legal.vat.list": "Priser inkl. moms, ekskl. levering",
   "legal.vat.listNet": "Priser ekskl. moms og levering",
@@ -562,23 +575,29 @@ const da: Record<keyof typeof en, string> = {
   "works.vat.toastAdded": "Gemt: Momsen lægges oven i dine priser.",
   "legal.dq.accept": "Når du accepterer tilbuddet, accepterer du vores {terms}. Hvordan vi bruger dine oplysninger, står under {privacy}.",
   "legal.dq.acceptEu": "Når du accepterer tilbuddet, accepterer du vores {terms}. Hvordan vi bruger dine oplysninger, står under {privacy}. Læs også {withdrawal}.",
+  "legal.moved.title": "Vores juridiske tekster er ændret, mens du bestilte",
+  "legal.moved.body": "Intet er bestilt. Læs vores {terms} og {privacy}, som de er nu, og tryk så på »{button}« igen.",
+  "legal.moved.bodyEu": "Intet er bestilt. Læs vores {terms}, {privacy} og {withdrawal}, som de er nu, og tryk så på »{button}« igen.",
+  "works.legal.missing.privacy": "Din privatlivspolitik er tom. Alle butikker skal have en. Ordrer går stadig igennem.",
+  "works.legal.missing.identity": "Dine juridiske tekster nævner endnu ingen virksomhed: udfyld trykkeriets navn eller virksomheden i Studio. Ordrer går stadig igennem.",
+  "works.legal.missing.import": "De juridiske tekster fra dine indstillinger kunne endnu ikke kopieres til Adminium. Den næste opdatering prøver igen. Ordrer går stadig igennem.",
 };
 
 const cs: Record<keyof typeof en, string> = {
+  ...kitWords("cs-CZ"),
   "legal.band.legalNotice": "Právní informace",
   "legal.band.withdrawal": "Odstoupení od smlouvy",
-  "legal.band.cancel": "Odstoupit od smlouvy",
 
   "legal.page.legalNotice": "Právní informace",
   "legal.page.withdrawal": "Odstoupení od smlouvy",
   "legal.notWritten": "Obchod tuto stránku zatím nenapsal.",
+  "legal.toc": "Na této stránce",
   "legal.print": "Vytisknout stránku",
   "legal.printForm": "Vytisknout formulář",
   "legal.form.translation": "Překlad, jen k informaci",
 
   "legal.wd.step1": "Krok 1 ze 2",
   "legal.wd.step2": "Krok 2 ze 2",
-  "legal.wd.title": "Odstoupit od smlouvy",
   "legal.wd.lead": "Účet nepotřebujete. Řekněte nám, kdo jste a o kterou objednávku jde; v dalším kroku to zkontrolujete a odešlete.",
   "legal.wd.name": "Vaše jméno",
   "legal.wd.order": "Číslo objednávky",
@@ -595,7 +614,6 @@ const cs: Record<keyof typeof en, string> = {
   "legal.wd.err.email": "Zadejte e-mailovou adresu, kam pošleme potvrzení, například jmeno@example.com.",
   "legal.wd.check": "Zkontrolujte a odešlete",
   "legal.wd.checkLead": "Tohle od vás dostaneme.",
-  "legal.wd.confirm": "Potvrdit odstoupení",
   "legal.wd.back": "Zpět a upravit",
   "legal.wd.tooMany": "Odsud bylo příliš mnoho pokusů. Počkejte pár minut a pošlete to znovu.",
   "legal.wd.k.name": "Jméno",
@@ -614,16 +632,13 @@ const cs: Record<keyof typeof en, string> = {
   "legal.band.terms": "Obchodní podmínky",
   "legal.band.privacy": "Ochrana soukromí",
 
-  "legal.co.points": "Co objednáváte",
   "legal.co.line": "{name} × {qty}",
   "legal.co.delivery": "Doručení",
-  "legal.co.total": "Celkem",
   "legal.co.accept": "Objednáním přijímáte naše {terms}. Jak nakládáme s vašimi údaji, najdete v části {privacy}.",
   "legal.co.acceptEu": "Objednáním přijímáte naše {terms}. Jak nakládáme s vašimi údaji, najdete v části {privacy} a poučení o odstoupení v části {withdrawal}.",
   "legal.co.terms": "obchodní podmínky",
   "legal.co.privacy": "Soukromí",
   "legal.co.withdrawal": "Odstoupení od smlouvy",
-  "legal.orderButton": "Objednávka zavazující k platbě",
 
   "works.legal.cancelTitle": "Odstoupení ke kontrole",
   "works.legal.cancelSub": "Odesláno přes „Odstoupit od smlouvy“, tak jak to zákazník napsal. Nic se nedohledávalo: přiřaďte každé k objednávce a pak ho označte jako zkontrolované.",
@@ -649,15 +664,12 @@ const cs: Record<keyof typeof en, string> = {
   "works.legal.missing.legalNotice": "Vaše právní informace jsou prázdné. Každý obchod je potřebuje. Objednávky dál procházejí.",
   "works.legal.missing.terms": "Vaše obchodní podmínky jsou prázdné. Obchod, který prodává spotřebitelům v EU, je potřebuje. Objednávky dál procházejí.",
   "works.legal.missing.withdrawal": "Vaše poučení o odstoupení je prázdné. Obchod, který prodává spotřebitelům v EU, ho potřebuje. Objednávky dál procházejí.",
-  "works.legal.fill": "V Adminiu: Print Shop › Nastavení.",
+  "works.legal.fill": "V Adminiu: Studio › Právní texty.",
 
-  "legal.co.delivers": "Kam doručujeme:",
-  "legal.co.pays": "Jak zaplatíte:",
   "legal.co.countriesCollect": "Doručujeme do těchto zemí: {countries}, nebo si zakázku vyzvednete v tiskárně.",
   "legal.co.addressCollect": "Na adresu, kterou uvedete níže, nebo si zakázku vyzvednete v tiskárně.",
   "legal.co.ready": "Hotovo do",
   "legal.co.toQuote": "Na doručení vám pošleme nabídku e-mailem",
-  "legal.acceptButton": "Přijmout nabídku zavazující k platbě",
   "legal.dq.total": "Celkem s doručením",
   "legal.vat.list": "Ceny včetně DPH, bez doručení",
   "legal.vat.listNet": "Ceny bez DPH, bez doručení",
@@ -697,23 +709,29 @@ const cs: Record<keyof typeof en, string> = {
   "works.vat.toastAdded": "Uloženo: daň se k vašim cenám připočítává.",
   "legal.dq.accept": "Přijetím nabídky přijímáte naše {terms}. Jak nakládáme s vašimi údaji, najdete v části {privacy}.",
   "legal.dq.acceptEu": "Přijetím nabídky přijímáte naše {terms}. Jak nakládáme s vašimi údaji, najdete v části {privacy} a poučení o odstoupení v části {withdrawal}.",
+  "legal.moved.title": "Naše právní texty se během vaší objednávky změnily",
+  "legal.moved.body": "Nic nebylo objednáno. Přečtěte si aktuální {terms} a část {privacy} a pak znovu klikněte na „{button}“.",
+  "legal.moved.bodyEu": "Nic nebylo objednáno. Přečtěte si aktuální {terms}, část {privacy} a část {withdrawal} a pak znovu klikněte na „{button}“.",
+  "works.legal.missing.privacy": "Vaše zásady ochrany soukromí jsou prázdné. Každý obchod je potřebuje. Objednávky dál procházejí.",
+  "works.legal.missing.identity": "Vaše právní texty zatím neuvádějí žádnou firmu: vyplňte název tiskárny nebo firmu ve Studiu. Objednávky dál procházejí.",
+  "works.legal.missing.import": "Právní texty z vašeho nastavení se zatím nepodařilo zkopírovat do Adminia. Příští aktualizace to zkusí znovu. Objednávky dál procházejí.",
 };
 
 const ar: Record<keyof typeof en, string> = {
+  ...kitWords("ar-EG"),
   "legal.band.legalNotice": "البيانات القانونية",
   "legal.band.withdrawal": "الانسحاب",
-  "legal.band.cancel": "إلغاء العقد",
 
   "legal.page.legalNotice": "البيانات القانونية",
   "legal.page.withdrawal": "الانسحاب",
   "legal.notWritten": "لم يكتب المتجر هذه الصفحة بعد.",
+  "legal.toc": "في هذه الصفحة",
   "legal.print": "اطبع هذه الصفحة",
   "legal.printForm": "اطبع النموذج",
   "legal.form.translation": "ترجمة للاطلاع فقط",
 
   "legal.wd.step1": "الخطوة ١ من ٢",
   "legal.wd.step2": "الخطوة ٢ من ٢",
-  "legal.wd.title": "إلغاء العقد",
   "legal.wd.lead": "لا تحتاج إلى حساب. أخبرنا من أنت وأي طلب تقصد؛ وفي الخطوة التالية تراجعه وترسله.",
   "legal.wd.name": "اسمك",
   "legal.wd.order": "رقم الطلب",
@@ -730,7 +748,6 @@ const ar: Record<keyof typeof en, string> = {
   "legal.wd.err.email": "اكتب عنوان بريد إلكتروني للإيصال، مثل name@example.com.",
   "legal.wd.check": "راجعه وأرسله",
   "legal.wd.checkLead": "هذا ما سنستلمه.",
-  "legal.wd.confirm": "تأكيد الإلغاء",
   "legal.wd.back": "ارجع وعدّل",
   "legal.wd.tooMany": "محاولات كثيرة جدًا من هنا. انتظر بضع دقائق ثم أرسله مرة أخرى.",
   "legal.wd.k.name": "الاسم",
@@ -749,16 +766,13 @@ const ar: Record<keyof typeof en, string> = {
   "legal.band.terms": "شروط البيع",
   "legal.band.privacy": "الخصوصية",
 
-  "legal.co.points": "ما تطلبه",
   "legal.co.line": "{name} × {qty}",
   "legal.co.delivery": "التوصيل",
-  "legal.co.total": "الإجمالي",
   "legal.co.accept": "بإتمام الطلب توافق على {terms}. وطريقة استخدامنا لبياناتك في {privacy}.",
   "legal.co.acceptEu": "بإتمام الطلب توافق على {terms}. وطريقة استخدامنا لبياناتك في {privacy}، ومعلومات الانسحاب في {withdrawal}.",
   "legal.co.terms": "شروط البيع",
   "legal.co.privacy": "الخصوصية",
   "legal.co.withdrawal": "الانسحاب",
-  "legal.orderButton": "اطلب مع الالتزام بالدفع",
 
   "works.legal.cancelTitle": "طلبات إلغاء للمراجعة",
   "works.legal.cancelSub": "أُرسلت عبر «إلغاء العقد» كما كتبها العميل. لم يُبحث عن شيء: اربط كل طلب إلغاء بطلبه ثم علّمه كمُراجَع.",
@@ -784,15 +798,12 @@ const ar: Record<keyof typeof en, string> = {
   "works.legal.missing.legalNotice": "بياناتك القانونية فارغة. كل متجر يحتاجها. الطلبات ما زالت تمر.",
   "works.legal.missing.terms": "شروط البيع لديك فارغة. يحتاجها المتجر الذي يبيع للمستهلكين في الاتحاد الأوروبي. الطلبات ما زالت تمر.",
   "works.legal.missing.withdrawal": "معلومات الانسحاب لديك فارغة. يحتاجها المتجر الذي يبيع للمستهلكين في الاتحاد الأوروبي. الطلبات ما زالت تمر.",
-  "works.legal.fill": "في Adminium: Print Shop › الإعدادات.",
+  "works.legal.fill": "في Adminium: Studio › النصوص القانونية.",
 
-  "legal.co.delivers": "أين نوصّل:",
-  "legal.co.pays": "طريقة الدفع:",
   "legal.co.countriesCollect": "نوصّل إلى {countries}، أو تستلم طلبك من المطبعة.",
   "legal.co.addressCollect": "إلى العنوان الذي تكتبه أدناه، أو تستلم طلبك من المطبعة.",
   "legal.co.ready": "جاهز بحلول",
   "legal.co.toQuote": "نرسل إليك عرض سعر للتوصيل",
-  "legal.acceptButton": "اقبل العرض مع الالتزام بالدفع",
   "legal.dq.total": "الإجمالي شاملًا التوصيل",
   "legal.vat.list": "الأسعار شاملة ضريبة القيمة المضافة، دون التوصيل",
   "legal.vat.listNet": "الأسعار دون ضريبة القيمة المضافة ودون التوصيل",
@@ -832,23 +843,29 @@ const ar: Record<keyof typeof en, string> = {
   "works.vat.toastAdded": "تم الحفظ: تُضاف الضريبة إلى أسعارك.",
   "legal.dq.accept": "بقبول العرض توافق على {terms}. وطريقة استخدامنا لبياناتك في {privacy}.",
   "legal.dq.acceptEu": "بقبول العرض توافق على {terms}. وطريقة استخدامنا لبياناتك في {privacy}، ومعلومات الانسحاب في {withdrawal}.",
+  "legal.moved.title": "تغيّرت نصوصنا القانونية أثناء طلبك",
+  "legal.moved.body": "لم يُطلب أي شيء. اقرأ {terms} و{privacy} بصيغتها الحالية، ثم اضغط «{button}» مرة أخرى.",
+  "legal.moved.bodyEu": "لم يُطلب أي شيء. اقرأ {terms} و{privacy} و{withdrawal} بصيغتها الحالية، ثم اضغط «{button}» مرة أخرى.",
+  "works.legal.missing.privacy": "إشعار الخصوصية فارغ. يحتاج كل متجر إلى واحد. تستمر الطلبات في الوصول.",
+  "works.legal.missing.identity": "لا تذكر نصوصك القانونية أي نشاط تجاري بعد: املأ اسم المطبعة، أو النشاط التجاري في Studio. تستمر الطلبات في الوصول.",
+  "works.legal.missing.import": "تعذّر حتى الآن نسخ النصوص القانونية من إعداداتك إلى Adminium. سيحاول التحديث التالي مرة أخرى. تستمر الطلبات في الوصول.",
 };
 
 const zhCN: Record<keyof typeof en, string> = {
+  ...kitWords("zh-CN"),
   "legal.band.legalNotice": "法律声明",
   "legal.band.withdrawal": "撤销须知",
-  "legal.band.cancel": "撤销合同",
 
   "legal.page.legalNotice": "法律声明",
   "legal.page.withdrawal": "撤销须知",
   "legal.notWritten": "本店尚未撰写此页。",
+  "legal.toc": "本页内容",
   "legal.print": "打印此页",
   "legal.printForm": "打印表格",
   "legal.form.translation": "译文，仅供参考",
 
   "legal.wd.step1": "第 1 步，共 2 步",
   "legal.wd.step2": "第 2 步，共 2 步",
-  "legal.wd.title": "撤销合同",
   "legal.wd.lead": "无需账户。告诉我们您是谁以及是哪个订单；下一步您核对后发送。",
   "legal.wd.name": "您的姓名",
   "legal.wd.order": "订单号",
@@ -865,7 +882,6 @@ const zhCN: Record<keyof typeof en, string> = {
   "legal.wd.err.email": "请填写接收回执的邮箱，例如 name@example.com。",
   "legal.wd.check": "核对并发送",
   "legal.wd.checkLead": "这是我们将收到的内容。",
-  "legal.wd.confirm": "确认撤销",
   "legal.wd.back": "返回修改",
   "legal.wd.tooMany": "此处尝试次数过多。请等几分钟，然后再发送一次。",
   "legal.wd.k.name": "姓名",
@@ -884,16 +900,13 @@ const zhCN: Record<keyof typeof en, string> = {
   "legal.band.terms": "销售条款",
   "legal.band.privacy": "隐私",
 
-  "legal.co.points": "您订购的商品",
   "legal.co.line": "{name} × {qty}",
   "legal.co.delivery": "配送",
-  "legal.co.total": "合计",
   "legal.co.accept": "下单即表示您接受我们的{terms}。我们如何使用您的信息，请见{privacy}。",
   "legal.co.acceptEu": "下单即表示您接受我们的{terms}。我们如何使用您的信息，请见{privacy}；另请阅读{withdrawal}。",
   "legal.co.terms": "销售条款",
   "legal.co.privacy": "隐私",
   "legal.co.withdrawal": "撤销须知",
-  "legal.orderButton": "下单并付款",
 
   "works.legal.cancelTitle": "待核对的撤销",
   "works.legal.cancelSub": "通过“撤销合同”发送，按顾客填写的原样保存。未做任何查询：请将每条关联到对应订单，然后标记为已核对。",
@@ -919,15 +932,12 @@ const zhCN: Record<keyof typeof en, string> = {
   "works.legal.missing.legalNotice": "您的法律声明为空。每家店都需要它。订单照常进行。",
   "works.legal.missing.terms": "您的销售条款为空。向欧盟消费者销售的店铺需要它。订单照常进行。",
   "works.legal.missing.withdrawal": "您的撤销须知为空。向欧盟消费者销售的店铺需要它。订单照常进行。",
-  "works.legal.fill": "在 Adminium 中：Print Shop › 设置。",
+  "works.legal.fill": "在 Adminium 中：Studio › 法律文本。",
 
-  "legal.co.delivers": "我们配送到：",
-  "legal.co.pays": "付款方式：",
   "legal.co.countriesCollect": "我们配送至 {countries}，您也可以到印刷厂自取。",
   "legal.co.addressCollect": "送到您在下方填写的地址，您也可以到印刷厂自取。",
   "legal.co.ready": "完成日期",
   "legal.co.toQuote": "我们会通过邮件发送配送报价",
-  "legal.acceptButton": "接受报价并付款",
   "legal.dq.total": "含配送合计",
   "legal.vat.list": "价格含增值税，不含配送费",
   "legal.vat.listNet": "价格不含增值税，不含配送费",
@@ -967,23 +977,29 @@ const zhCN: Record<keyof typeof en, string> = {
   "works.vat.toastAdded": "已保存：您的价格另加税费。",
   "legal.dq.accept": "接受报价即表示您接受我们的{terms}。我们如何使用您的信息，请见{privacy}。",
   "legal.dq.acceptEu": "接受报价即表示您接受我们的{terms}。我们如何使用您的信息，请见{privacy}；另请阅读{withdrawal}。",
+  "legal.moved.title": "您下单期间我们的法律文本已更新",
+  "legal.moved.body": "尚未下单。请阅读当前的{terms}和{privacy}，然后再次点击“{button}”。",
+  "legal.moved.bodyEu": "尚未下单。请阅读当前的{terms}、{privacy}和{withdrawal}，然后再次点击“{button}”。",
+  "works.legal.missing.privacy": "您的隐私声明为空。每个店铺都需要一份。订单照常进行。",
+  "works.legal.missing.identity": "您的法律文本尚未写明经营者：请填写印刷厂名称，或在 Studio 中填写经营者信息。订单照常进行。",
+  "works.legal.missing.import": "您设置中的法律文本尚未能复制到 Adminium。下次更新时会再试。订单照常进行。",
 };
 
 const zhTW: Record<keyof typeof en, string> = {
+  ...kitWords("zh-TW"),
   "legal.band.legalNotice": "法律聲明",
   "legal.band.withdrawal": "撤銷須知",
-  "legal.band.cancel": "撤銷合約",
 
   "legal.page.legalNotice": "法律聲明",
   "legal.page.withdrawal": "撤銷須知",
   "legal.notWritten": "本店尚未撰寫此頁。",
+  "legal.toc": "本頁內容",
   "legal.print": "列印此頁",
   "legal.printForm": "列印表格",
   "legal.form.translation": "譯文，僅供參考",
 
   "legal.wd.step1": "第 1 步，共 2 步",
   "legal.wd.step2": "第 2 步，共 2 步",
-  "legal.wd.title": "撤銷合約",
   "legal.wd.lead": "不需要帳戶。告訴我們您是誰以及是哪筆訂單；下一步您核對後送出。",
   "legal.wd.name": "您的姓名",
   "legal.wd.order": "訂單編號",
@@ -1000,7 +1016,6 @@ const zhTW: Record<keyof typeof en, string> = {
   "legal.wd.err.email": "請填寫接收回執的電子郵件，例如 name@example.com。",
   "legal.wd.check": "核對並送出",
   "legal.wd.checkLead": "這是我們將收到的內容。",
-  "legal.wd.confirm": "確認撤銷",
   "legal.wd.back": "返回修改",
   "legal.wd.tooMany": "此處嘗試次數過多。請等幾分鐘，然後再送出一次。",
   "legal.wd.k.name": "姓名",
@@ -1019,16 +1034,13 @@ const zhTW: Record<keyof typeof en, string> = {
   "legal.band.terms": "銷售條款",
   "legal.band.privacy": "隱私",
 
-  "legal.co.points": "您訂購的商品",
   "legal.co.line": "{name} × {qty}",
   "legal.co.delivery": "配送",
-  "legal.co.total": "合計",
   "legal.co.accept": "下單即表示您接受我們的{terms}。我們如何使用您的資料，請見{privacy}。",
   "legal.co.acceptEu": "下單即表示您接受我們的{terms}。我們如何使用您的資料，請見{privacy}；另請閱讀{withdrawal}。",
   "legal.co.terms": "銷售條款",
   "legal.co.privacy": "隱私",
   "legal.co.withdrawal": "撤銷須知",
-  "legal.orderButton": "下單並付款",
 
   "works.legal.cancelTitle": "待核對的撤銷",
   "works.legal.cancelSub": "透過「撤銷合約」送出，依顧客填寫的原樣保存。未做任何查詢：請將每筆關聯到對應訂單，然後標記為已核對。",
@@ -1054,15 +1066,12 @@ const zhTW: Record<keyof typeof en, string> = {
   "works.legal.missing.legalNotice": "您的法律聲明是空的。每家店都需要它。訂單照常進行。",
   "works.legal.missing.terms": "您的銷售條款是空的。向歐盟消費者銷售的商店需要它。訂單照常進行。",
   "works.legal.missing.withdrawal": "您的撤銷須知是空的。向歐盟消費者銷售的商店需要它。訂單照常進行。",
-  "works.legal.fill": "在 Adminium 中：Print Shop › 設定。",
+  "works.legal.fill": "在 Adminium 中：Studio › 法律文本。",
 
-  "legal.co.delivers": "我們配送到：",
-  "legal.co.pays": "付款方式：",
   "legal.co.countriesCollect": "我們配送至 {countries}，您也可以到印刷廠自取。",
   "legal.co.addressCollect": "送到您在下方填寫的地址，您也可以到印刷廠自取。",
   "legal.co.ready": "完成日期",
   "legal.co.toQuote": "我們會以郵件寄送配送報價",
-  "legal.acceptButton": "接受報價並付款",
   "legal.dq.total": "含配送合計",
   "legal.vat.list": "價格含增值稅，不含配送費",
   "legal.vat.listNet": "價格未含增值稅，不含配送費",
@@ -1102,6 +1111,12 @@ const zhTW: Record<keyof typeof en, string> = {
   "works.vat.toastAdded": "已儲存：您的價格另加稅費。",
   "legal.dq.accept": "接受報價即表示您接受我們的{terms}。我們如何使用您的資料，請見{privacy}。",
   "legal.dq.acceptEu": "接受報價即表示您接受我們的{terms}。我們如何使用您的資料，請見{privacy}；另請閱讀{withdrawal}。",
+  "legal.moved.title": "您下單期間我們的法律文本已更新",
+  "legal.moved.body": "尚未下單。請閱讀目前的{terms}和{privacy}，然後再次點擊「{button}」。",
+  "legal.moved.bodyEu": "尚未下單。請閱讀目前的{terms}、{privacy}和{withdrawal}，然後再次點擊「{button}」。",
+  "works.legal.missing.privacy": "您的隱私聲明為空。每個商店都需要一份。訂單照常進行。",
+  "works.legal.missing.identity": "您的法律文本尚未寫明經營者：請填寫印刷廠名稱，或在 Studio 中填寫經營者資訊。訂單照常進行。",
+  "works.legal.missing.import": "您設定中的法律文本尚未能複製到 Adminium。下次更新時會再試。訂單照常進行。",
 };
 
 export const legal = {

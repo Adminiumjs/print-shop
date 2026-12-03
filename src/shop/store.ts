@@ -21,14 +21,29 @@ import { create } from "zustand";
 import type { MessageKey, TFunction } from "../i18n/index.tsx";
 
 import { heldDesign, type DesignForBasket, type HeldDesign, type SavedDesign } from "../../vendor/customiser/index.js";
+import { browserKey, KEYS } from "../browser-keys.ts";
 import { checkFile, isArtworkName, needsAcceptance, type CheckRow } from "./checks.ts";
 import { firstChoice, jobValues, optionById, optionsOf, settle, sidesOf, sizeProblems, stepsOf, trimOf, type Choice, type FinishKind } from "./config.ts";
 import { freshClientKey } from "./door.ts";
+import { withLegal } from "./legal-texts.ts";
 import { loadOffer } from "./pay.ts";
-import type { Elsewhere } from "./route.ts";
-import { isShopError, type ArtworkValues, type Catalogue, type DeliveryCountry, type Figures, type Id, type JobNode, type OrderBody, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPort, type StoredChecks, type Uploaded, type Works } from "./port.ts";
+import type { Elsewhere, OWN_VIEWS } from "./route.ts";
+import { isShopError, type PageEntry, type ShopSurface, type SurfaceGate, type ArtworkValues, type Catalogue, type DeliveryCountry, type Figures, type Id, type JobNode, type OrderBody, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPort, type StoredChecks, type Uploaded, type Works } from "./port.ts";
 
-export type ShopView = "products" | "product" | "design" | "blank" | "artwork" | "basket" | "confirmed" | "missing" | Elsewhere;
+export type ShopView = (typeof OWN_VIEWS)[number] | Elsewhere;
+
+/** What the page draws: the screen the address names, or the customer surface's gate in its place (`drawnView`). */
+export type DrawnView = ShopView | "gate";
+
+/**
+ * The screens a gated shop still draws: the legal pages and "Cancel a contract" on every surface, a closed one too;
+ * and where the visitor may yet sign in, the sign-in link's own page (`/c#…`, where Adminium's sign-in mail lands).
+ */
+export const OPEN_PAST_GATE: Readonly<Record<SurfaceGate, readonly ShopView[]>> = {
+  closed: ["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw"],
+  "sign-in": ["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw", "signIn"],
+  "not-member": ["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw", "signIn"],
+};
 
 export type Delivery = "deliver" | "collect";
 
@@ -123,6 +138,12 @@ export interface Toast {
 
 export interface ShopState {
   port: ShopPort | null;
+  /** The customer surface the shop is drawn on, as Adminium names it; null where it names none (one shop, open to all). */
+  surface: ShopSurface | null;
+  /** Why Adminium keeps the shop from this visitor, while it does: the gate is drawn in place of the screen. */
+  gate: SurfaceGate | null;
+  /** The works' live Landing pages, in Adminium's order: none where Adminium serves none to this install. */
+  landingPages: PageEntry[];
   config: ShopConfig;
   catalogue: Catalogue | null;
   /** The works' settings alone, read where the catalogue could not be: the legal band and its pages stay open. */
@@ -162,6 +183,12 @@ export interface ShopState {
   /** The total the basket showed, which the save is held to. */
   shownTotal: string | null;
   priceMoves: PriceMove[] | null;
+  /**
+   * The works published new legal texts while the customer ordered (Adminium refused the version the page showed,
+   * `LEGAL_VERSION_MOVED`): nothing was ordered, the texts were read again, and the basket says so until the customer
+   * presses again.
+   */
+  termsMoved: boolean;
   clientKey: string;
   confirmed: Confirmed | null;
   toasts: Toast[];
@@ -169,8 +196,6 @@ export interface ShopState {
   held: HeldDesign[];
 }
 
-const BASKET_SLOT = "printing.shop.basket";
-const HELD_SLOT = "printing.shop.designs";
 
 function tab(): Storage | null {
   try {
@@ -200,13 +225,16 @@ function writeSlot(slot: string, value: unknown): void {
 const NO_DETAILS: Details = { name: "", email: "", line1: "", line2: "", town: "", postcode: "", phone: "", news: false };
 
 function initial(): Omit<ShopState, "port"> {
-  const kept = readSlot<{ lines: BasketLine[]; clientKey: string | null; delivery: Delivery | null; destination?: string | null }>(BASKET_SLOT, { lines: [], clientKey: null, delivery: null });
+  const kept = readSlot<{ lines: BasketLine[]; clientKey: string | null; delivery: Delivery | null; destination?: string | null }>(browserKey(KEYS.basket), { lines: [], clientKey: null, delivery: null });
   return {
+    surface: null,
+    gate: null,
+    landingPages: [],
     config: { timezone: "UTC", currency: null },
     catalogue: null,
     legal: null,
     loading: "loading",
-    view: "products",
+    view: "home",
     productCode: null,
     choice: null,
     fromQuote: null,
@@ -230,10 +258,11 @@ function initial(): Omit<ShopState, "port"> {
     checking: false,
     shownTotal: null,
     priceMoves: null,
+    termsMoved: false,
     clientKey: typeof kept.clientKey === "string" && kept.clientKey !== "" ? kept.clientKey : freshClientKey(),
     confirmed: null,
     toasts: [],
-    held: readSlot<HeldDesign[]>(HELD_SLOT, []),
+    held: readSlot<HeldDesign[]>(browserKey(KEYS.designs), []),
   };
 }
 
@@ -244,7 +273,7 @@ const set = (patch: Partial<ShopState>) => useShop.setState(patch);
 
 function keepBasket(): void {
   const s = get();
-  writeSlot(BASKET_SLOT, { lines: s.basket, clientKey: s.clientKey, delivery: s.delivery, destination: s.destination });
+  writeSlot(browserKey(KEYS.basket), { lines: s.basket, clientKey: s.clientKey, delivery: s.delivery, destination: s.destination });
 }
 
 const uploads = new Map<string, AbortController>();
@@ -277,10 +306,51 @@ function language(): string {
   return typeof document === "undefined" ? "en-US" : (document.documentElement.getAttribute("lang") ?? "en-US");
 }
 
+/** Adminium refused a request for the surface's own reason: the gate, in place of the screen. A closed surface stays closed. */
+export function surfaceRefused(gate: SurfaceGate): void {
+  if (get().gate === "closed") return;
+  set({ gate });
+}
+
+/**
+ * The screen the page draws: the one the address names, or the gate while the visitor may not see it. A gated shop
+ * that could read nothing at all (Adminium closed it with no key to read by) has no legal texts either: the gate alone.
+ */
+export function drawnView(s: Pick<ShopState, "view" | "gate" | "catalogue" | "legal">): DrawnView {
+  if (s.gate === null) return s.view;
+  return (s.catalogue !== null || s.legal !== null) && OPEN_PAST_GATE[s.gate].includes(s.view) ? s.view : "gate";
+}
+
+/** What every surface keeps open, read for a gated shop: the works' settings and its legal texts, so the legal band and its pages draw beside the gate. */
+async function loadEssentials(port: ShopPort): Promise<void> {
+  try {
+    const legal = await port.works?.();
+    if (legal !== undefined) set({ legal });
+  } catch {
+    // nothing to show: the gate alone
+  }
+  set({ loading: "ok" });
+}
+
+/** The shop read again from the start, its gate lifted: after the visitor signed in. */
+export async function reopenShop(): Promise<void> {
+  set({ gate: null });
+  await loadShop();
+}
+
 export async function loadShop(): Promise<void> {
   const port = get().port;
   if (port === null) return;
-  set({ loading: "loading" });
+  // Every refusal for the surface's own reason, wherever it comes from, draws the gate.
+  port.onSurfaceRefused?.(surfaceRefused);
+  const surface = port.surface?.() ?? null;
+  set({ loading: "loading", surface });
+  // Switched off by the owner: nothing but what every surface keeps open is asked for.
+  if (surface !== null && !surface.open) {
+    set({ gate: "closed" });
+    await loadEssentials(port);
+    return;
+  }
   try {
     const [config, catalogue] = await Promise.all([port.config(), port.catalogue()]);
     // A country chosen on an earlier visit and no longer listed is not kept: the checkout says where it now goes.
@@ -295,6 +365,11 @@ export async function loadShop(): Promise<void> {
     requoteFrom();
     requoteBasket();
   } catch {
+    // Refused for the surface's own reason (sign in, not invited, closed): the gate, beside what stays open.
+    if (get().gate !== null) {
+      await loadEssentials(port);
+      return;
+    }
     set({ loading: "failed" });
     // A surface closed to this visitor still serves the legal texts (Adminium 0.3.83): the band and its pages open.
     try {
@@ -304,6 +379,26 @@ export async function loadShop(): Promise<void> {
       // nothing to show: the band links the pages, each says it is not written
     }
   }
+}
+
+/** The works' live Landing pages, read again whenever asked (at the start, and when the tab is shown again). */
+export async function loadPages(): Promise<void> {
+  const pages = get().port?.pages?.() ?? null;
+  set({ landingPages: pages === null ? [] : await pages.list() });
+}
+
+/**
+ * The works' legal texts read again from Adminium (a new version was published while the customer ordered): the
+ * catalogue's works and the settings-only works take them, as the band, its pages and the next order read them.
+ */
+export async function rereadLegal(): Promise<void> {
+  const answer = await get().port?.legalTexts?.(true).catch(() => null);
+  if (answer === undefined || answer === null) return;
+  const s = get();
+  set({
+    ...(s.catalogue === null ? {} : { catalogue: { ...s.catalogue, works: withLegal(s.catalogue.works, answer) } }),
+    ...(s.legal === null ? {} : { legal: withLegal(s.legal, answer) }),
+  });
 }
 
 /** The works as the legal band and its pages read it: the catalogue's, or the settings alone where only they were read. */
@@ -322,9 +417,9 @@ const withProduct = (view: ShopView) => view === "product" || view === "design" 
 export function goView(view: ShopView, code: string | null = null): void {
   set({ view, productCode: code ?? (withProduct(view) ? get().productCode : null) });
   onNavigate?.(view, get().productCode);
-  if (view === "products") requoteFrom();
+  if (view === "products" || view === "home") requoteFrom();
   if (view === "basket") requoteBasket();
-  if (view !== "basket") set({ priceMoves: null });
+  if (view !== "basket") set({ priceMoves: null, termsMoved: false });
 }
 
 /** A product's page (or its design), with the works' first choices, or the basket line it opened from. */
@@ -683,7 +778,7 @@ export function keepHeld(design: SavedDesign, email: string | null): void {
   if (held === null) return;
   const rest = get().held.filter((one) => String(one.id) !== String(held.id));
   set({ held: [held, ...rest] });
-  writeSlot(HELD_SLOT, get().held);
+  writeSlot(browserKey(KEYS.designs), get().held);
 }
 
 /**
@@ -934,10 +1029,10 @@ export function firstBadField(): Field | null {
  * stops it, saves nothing, and shows the customer the new figures; their
  * next press orders at those.
  */
-export async function placeOrder(): Promise<"placed" | "fix" | "moved" | "failed"> {
+export async function placeOrder(): Promise<"placed" | "fix" | "moved" | "terms" | "failed"> {
   const s = get();
   if (s.checking || s.port === null || s.basket.length === 0 || s.catalogue === null || s.shownTotal === null) return "failed";
-  set({ tried: true, refusedLine: null, failure: null, countryGone: null });
+  set({ tried: true, refusedLine: null, failure: null, countryGone: null, termsMoved: false });
   const abroad = abroadCountry(s) !== null;
   if (Object.keys(formErrors(s.details, s.delivery, abroad)).length > 0 || Object.keys(s.refusedFields).length > 0) return "fix";
   set({ checking: true });
@@ -951,10 +1046,20 @@ export async function placeOrder(): Promise<"placed" | "fix" | "moved" | "failed
       set({ checking: false, priceMoves: moves, shownTotal: total, basketQuote: { key: get().basketQuote?.key ?? "", state: "ok", figures: quoted } });
       return "moved";
     }
-    const placed = await s.port.place(orderBody(values, s.basket, true), s.clientKey, shown);
+    // The legal texts version the page shows (null while Adminium has none published): the door sends it only where
+    // this install takes one.
+    const placed = await s.port.place(orderBody(values, s.basket, true), s.clientKey, shown, worksOf(get())?.legal?.version ?? null);
     confirm(placed);
     return "placed";
   } catch (error) {
+    if (isShopError(error) && error.refused.code === "LEGAL_VERSION_MOVED") {
+      // The works published new legal texts while the page was open: nothing was ordered. Read them again, show them,
+      // and the customer presses again (the next press sends the version now shown). The button stays busy until the
+      // texts are read, so the focus moves once: to the line that says so.
+      await rereadLegal();
+      set({ checking: false, termsMoved: true });
+      return "terms";
+    }
     set({ checking: false });
     if (!isShopError(error)) {
       set({ failure: "unreachable" });

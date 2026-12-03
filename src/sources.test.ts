@@ -256,6 +256,23 @@ const DECLARED_SENDERS: Readonly<Record<string, { means: readonly string[]; why:
     means: ['location.assign()/replace(), a navigation'],
     why: 'the customer goes to the pay page their own Adminium handed out for the order, and comes back to it',
   },
+  /*
+   * THE CUSTOMER SURFACES AND THE WORKS' PAGES (Adminium 0.3.83). The door's
+   * fetch (`listen.ts`) hands every request of the shop's clients to the
+   * page's own fetch, listening to the answer for a surface's refusal; the
+   * door reads the works' live Landing pages through it, beside the shop at
+   * the paths the served config names (same site only, `served.ts`). A
+   * sign-in link for another surface of the same works is sent to that
+   * surface's address, as Adminium answered it (`gate.ts`).
+   */
+  'shop/listen.ts': {
+    means: ['fetch reached through a global'],
+    why: 'the shop\u2019s clients\u2019 requests, and the works\u2019 Landing pages read beside the shop on this site only, go through the page\u2019s own fetch, unchanged',
+  },
+  'shop/gate.ts': {
+    means: ['location.assign()/replace(), a navigation'],
+    why: 'a sign-in link for another of the works\u2019 customer surfaces goes to that surface\u2019s address, as its own Adminium answered it, never one typed or read from the page',
+  },
 };
 
 /**
@@ -274,6 +291,14 @@ const ALLOWED_MODULES: readonly AllowedModule[] = [
     why: 'icons, which compile to inline `<svg>` elements. It fetches nothing: an icon that named an address would be reported by net one over the built output',
   },
   { name: 'zustand', why: 'the in-memory store. It holds state and makes no request' },
+  {
+    name: '@adminiumjs/skin-kit',
+    why: 'the engine\u2019s skin kit: the slot points, the shared prop types and the contract button, which draw and fetch nothing. Its loader, which reads this install\u2019s own skin package from the folder Adminium\u2019s config names and nothing else, is not imported until the skin start-up is wired',
+  },
+  {
+    name: '@adminiumjs/legal-kit',
+    why: 'the engine\u2019s legal kit (MIT): the law\u2019s fixed lines in every language, the model withdrawal form, the small Markdown reader and the withdrawal form\u2019s rules. Data and pure functions: it draws and fetches nothing',
+  },
   {
     name: '@adminiumjs/public-client',
     why: 'the connected mode\u2019s client for this shop\u2019s own Adminium instance. It DOES issue requests, which is what it is for, and the address it may reach is not forgiven here \u2014 it is `connectedBackend`\u2019s single declared origin, checked over every file and over the built output',

@@ -12,18 +12,20 @@
  *
  * Product research, not legal advice.
  */
+import { contractButtonProblems } from "@adminiumjs/skin-kit/testing";
 import axe from "axe-core";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { I18nProvider } from "../i18n/index.tsx";
-import { NO_WITHDRAWAL } from "../legal/texts.ts";
+import { NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
 import ShopApp from "./ShopApp.tsx";
 import { catalogueFrom } from "./door.ts";
+import { ShopError } from "./port.ts";
 import { resetAfter } from "./after.ts";
 import { resetPay } from "./pay.ts";
-import { addLinesToBasket, goView, resetShop, useShop } from "./store.ts";
+import { addLinesToBasket, chooseDelivery, goView, resetShop, setDetails, useShop } from "./store.ts";
 import { fakePort, sampleCatalogue, type FakePort } from "./testing.ts";
 import type { Catalogue, Works } from "./port.ts";
 
@@ -104,14 +106,25 @@ function works(more: Partial<Works>): Catalogue {
   return { ...c, works: { ...c.works, ...more } };
 }
 const EU: Partial<Works> = { homeCountry: "DE", euOn: true, legalNotice: "Marlow Press GmbH\n\nHauptstraße 1, Berlin", terms: "§ 1 Scope.\n\n§ 2 Prices.", privacy: null, withdrawalInfo: "There is no right of withdrawal for goods made to your design." };
+/** Outside the EU, every page the band links written. */
+const WRITTEN: Partial<Works> = { euOn: false, legalNotice: "Marlow Press Ltd\n\n3 Market Square, Marlow", terms: "§ 1 Scope.", privacy: "We keep your details to make your order." };
 
 /** A job in the basket with its artwork in, as the basket keeps it. */
 async function basketWithAJob(): Promise<void> {
   const catalogue = useShop.getState().catalogue!;
   const choice = { qty: 250, materialId: 10, sizeId: 12, width: null, height: null, sidesId: 14, laminationId: null, look: "matt", spotUvId: null, cornersId: null, edgesId: null, canvasId: null, packagingId: 1, proof: false, express: false } as const;
-  const artwork = [{ id: "a1", name: "cards.pdf", size: 1000, status: "in", refusal: null, rows: [], accepted: false, uploaded: { ref: "f1", name: "cards.pdf" } }];
+  const artwork = [{ id: "a1", name: "cards.pdf", size: 1000, status: "in", refusal: null, rows: [], accepted: false, upload: { id: "UPLOAD1", name: "cards.pdf", size: 1000, kind: "pdf" } }];
   await act(async () => addLinesToBasket([{ productId: catalogue.products[0]!.id, choice: { ...choice }, design: null, features: [], artwork: artwork as never }]));
   await go("basket");
+}
+
+/** Harbour Bakery's details typed, collected from the works: the basket priced again as the page does. */
+async function fillAndCollect(): Promise<void> {
+  await act(async () => {
+    setDetails({ name: "Harbour Bakery", email: "orders@harbourbakery.example", line1: "12 Quay Street", line2: "", town: "Marlow", postcode: "SL7 1BT", phone: "", news: false });
+    chooseDelivery("collect");
+  });
+  await settle();
 }
 
 beforeEach(() => {
@@ -132,18 +145,35 @@ afterEach(async () => {
 
 describe("the legal band", () => {
   it("outside the EU: the legal notice, the terms and privacy, no withdrawal page and no 'Cancel a contract'", async () => {
-    port = fakePort(works({ euOn: false }));
+    port = fakePort(works(WRITTEN));
     resetShop(port);
     await mount();
     expect(bandLinks()).toEqual(["Legal notice", "Terms of sale", "Privacy"]);
     expect(document.querySelector("[data-band-cancel]")).toBeNull();
   });
 
-  it("in the EU: the withdrawal information and 'Cancel a contract' beside them, in German the law's words", async () => {
+  it("in the EU: the withdrawal information and 'Cancel a contract' beside them, in German the law's words; a page not written is not linked", async () => {
     port = fakePort(works(EU));
     resetShop(port);
     await mount("de-DE");
-    expect(bandLinks()).toEqual(["Impressum", "AGB", "Datenschutz", "Widerrufsbelehrung", "Vertrag widerrufen"]);
+    // Privacy is not written yet: not linked (the works is told on Today). "Cancel a contract" is there whatever is written.
+    expect(bandLinks()).toEqual(["Impressum", "AGB", "Widerrufsbelehrung", "Vertrag widerrufen"]);
+  });
+
+  it("is not drawn at all while nothing is written and the EU parts are off: never an empty landmark", async () => {
+    port = fakePort(works({ euOn: false, legalNotice: null, terms: null, privacy: null, withdrawalInfo: null }));
+    resetShop(port);
+    await mount();
+    expect(document.querySelector("[data-kit-band]")).toBeNull();
+  });
+
+  it("draws Adminium's texts in place of the settings' once a version is published, and names its business on the model form", async () => {
+    port = fakePort(works({ ...EU, legal: { version: 3, identity: { name: "Marlow Druck GmbH", address: "Hauptstraße 1\n10115 Berlin", email: "post@marlow.example", phone: null } } }));
+    resetShop(port);
+    await mount();
+    await go("withdrawalInfo");
+    const form = document.querySelector("[data-model-form]")!;
+    expect(form.textContent).toContain("To Marlow Druck GmbH, Hauptstraße 1, 10115 Berlin, post@marlow.example:");
   });
 
   it("draws the works' texts a paragraph each, says when one is not written, and puts the model form after the withdrawal information", async () => {
@@ -244,29 +274,33 @@ describe("the order button and the lines above it", () => {
     resetShop(port);
     await mount();
     await basketWithAJob();
-    const button = document.querySelector<HTMLButtonElement>('.mp-summary [data-legal="contract-button"]')!;
+    const button = document.querySelector<HTMLButtonElement>('.mp-summary [data-kit-contract]')!;
     expect(button.textContent).toBe("Order and pay");
+    // The skin kit's locked button: its class and mark, no skin class, outside every slot, never the amount.
+    expect(button.classList.contains("kit-contract")).toBe(true);
+    expect(contractButtonProblems(document)).toEqual([]);
     const total = String(useShop.getState().basketQuote?.figures?.order["total"] ?? "");
     expect(button.textContent).not.toContain(total.split(".")[0]!);
     expect(document.querySelector('[data-legal="before-order"] .lg-points-total')!.textContent).toContain("Total");
     expect(document.querySelector('[data-legal="guarantee"]')).toBeNull();
     expect(document.querySelector('[data-legal="made-to-design"]')).toBeNull();
-    expect(document.querySelector('[data-legal="start"]')!.textContent).toContain("How you pay:");
+    expect(document.querySelector('[data-legal="start"]')!.textContent).toContain("How you can pay:");
     expect(document.querySelector(".lg-accept")!.textContent).toBe("By ordering you accept our Terms of sale. How we use your details is in Privacy.");
   });
 
-  it("in the EU: the guarantee and the no-withdrawal line above the button, the withdrawal information linked, in German 'zahlungspflichtig bestellen'", async () => {
+  it("in the EU: the guarantee and the no-withdrawal line above the button, the withdrawal information linked, in German legal-kit's 'Zahlungspflichtig bestellen'", async () => {
     port = fakePort(works(EU));
     resetShop(port);
     await mount("de-DE");
     await basketWithAJob();
     const before = document.querySelector('[data-legal="before-order"]')!;
     expect(before.querySelector('[data-legal="guarantee"]')).not.toBeNull();
-    expect(before.querySelector('[data-legal="made-to-design"]')!.textContent).toBe(NO_WITHDRAWAL["de-DE"]);
+    expect(before.querySelector('[data-legal="made-to-design"]')!.textContent).toBe(NO_WITHDRAWAL["de-DE"].printedToDesign);
     expect(before.querySelector(".lg-accept")!.textContent).toContain("Widerrufsbelehrung");
-    expect(document.querySelector('.mp-summary [data-legal="contract-button"]')!.textContent).toBe("zahlungspflichtig bestellen");
+    expect(document.querySelector('.mp-summary [data-kit-contract]')!.textContent).toBe("Zahlungspflichtig bestellen");
+    expect(contractButtonProblems(document)).toEqual([]);
     // Directly above the button.
-    expect(document.querySelector('.mp-summary [data-legal="contract-button"]')!.previousElementSibling).toBe(before);
+    expect(document.querySelector('.mp-summary [data-kit-contract]')!.previousElementSibling).toBe(before);
   });
 
   it("keeps the button's words after a price moved: the new total stands above it", async () => {
@@ -277,7 +311,104 @@ describe("the order button and the lines above it", () => {
     const lineId = useShop.getState().basket[0]!.id;
     await act(async () => useShop.setState({ priceMoves: [{ lineId, was: "10.00" }] as never }));
     await settle(1);
-    expect(document.querySelector('.mp-summary [data-legal="contract-button"]')!.textContent).toBe("Order and pay");
+    expect(document.querySelector('.mp-summary [data-kit-contract]')!.textContent).toBe("Order and pay");
+  });
+
+  it("keeps a keyboard user's place: the focus stays on it while it works and after a failed press, and a live region says it is working", async () => {
+    port = fakePort(works({ euOn: false }));
+    resetShop(port);
+    await mount();
+    await basketWithAJob();
+    await act(async () => useShop.setState({ details: { name: "Harbour Bakery", email: "orders@harbourbakery.example", line1: "12 Quay Street", line2: "", town: "Marlow", postcode: "SL7 1BT", phone: "", news: false }, delivery: "collect" }));
+    await settle();
+    // The next check of the total can't reach Adminium, and answers only when let go.
+    let fail: (error: Error) => void = () => undefined;
+    const quote = port.quote;
+    port.quote = () => {
+      port.quote = quote;
+      return new Promise((_, reject) => (fail = reject)) as ReturnType<typeof quote>;
+    };
+    const button = document.querySelector<HTMLButtonElement>(".mp-summary [data-kit-contract]")!;
+    expect(button.getAttribute("aria-disabled")).toBeNull();
+    button.focus();
+    await act(async () => button.click());
+    await settle(1);
+    // The kit's button while it works (skin-kit 0.3.87): never natively disabled, so it keeps the focus; it says it is
+    // busy and swallows another press.
+    expect(button.disabled).toBe(false);
+    expect([button.getAttribute("aria-busy"), button.getAttribute("aria-disabled")]).toEqual(["true", "true"]);
+    expect(document.activeElement).toBe(button);
+    expect(document.querySelector('.mp-summary [role="status"]')!.textContent).toBe("Checking…");
+    const quotes = port.calls.filter((c) => c.call === "quote").length;
+    await act(async () => button.click());
+    expect(port.calls.filter((c) => c.call === "quote").length).toBe(quotes);
+    await act(async () => fail(new TypeError("Failed to fetch")));
+    await settle();
+    expect(document.querySelector(".mp-summary [role=alert]")).not.toBeNull();
+    expect(document.querySelector('.mp-summary [role="status"]')!.textContent).toBe("");
+    expect(document.activeElement).toBe(document.querySelector(".mp-summary [data-kit-contract]"));
+  });
+
+  it("when the works published new legal texts meanwhile: nothing is ordered, the texts are read again and said above the button with the focus on it, and the next press sends the version now shown", async () => {
+    port = fakePort(works({ ...WRITTEN, legal: { version: 1, identity: null } }));
+    const published = 2;
+    port.legalTexts = async () => ({ version: published, texts: { legal_notice: "Marlow Press Ltd", terms: "§ 1 Scope, as of version 2.", privacy: "We keep your details to make your order." }, identity: null });
+    const place = port.place;
+    port.place = (body, clientKey, expect, legalVersion = null) => {
+      if (legalVersion === published) return place(body, clientKey, expect, legalVersion);
+      port.calls.push({ call: "place", body, clientKey, expect, legalVersion });
+      return Promise.reject(new ShopError({ code: "LEGAL_VERSION_MOVED", status: 409, column: null, child: null, index: null, reason: null, changed: null, raw: { code: "LEGAL_VERSION_MOVED", params: { latest: published } } }, "moved"));
+    };
+    resetShop(port);
+    await mount();
+    await basketWithAJob();
+    await fillAndCollect();
+    const button = document.querySelector<HTMLButtonElement>(".mp-summary [data-kit-contract]")!;
+    button.focus();
+    await act(async () => button.click());
+    await settle();
+    expect(useShop.getState().confirmed).toBeNull();
+    const said = document.querySelector<HTMLElement>('[data-legal="terms-moved"]')!;
+    expect(said.getAttribute("role")).toBe("alert");
+    expect(said.textContent).toContain("Our terms changed while you were ordering");
+    expect(said.textContent).toContain("press “Order and pay” again");
+    // The focus moved once, to the line that says so (never left on the page itself); the button's words are the law's.
+    expect(document.activeElement).toBe(said);
+    expect(document.querySelector(".mp-summary [data-kit-contract]")!.textContent).toBe("Order and pay");
+    expect(useShop.getState().catalogue!.works.terms).toBe("§ 1 Scope, as of version 2.");
+    expect(useShop.getState().catalogue!.works.legal?.version).toBe(2);
+    await sweep("en · the terms moved");
+    await press(".mp-summary [data-kit-contract]");
+    expect(useShop.getState().confirmed).not.toBeNull();
+    expect(port.calls.filter((c) => c.call === "place").map((c) => c.legalVersion)).toEqual([1, 2]);
+  });
+
+  it("sends no legal texts version while none was shown (an install, or an Adminium, that keeps none)", async () => {
+    port = fakePort(works(WRITTEN));
+    resetShop(port);
+    await mount();
+    await basketWithAJob();
+    await fillAndCollect();
+    await press(".mp-summary [data-kit-contract]");
+    expect(port.calls.filter((c) => c.call === "place").map((c) => c.legalVersion)).toEqual([null]);
+  });
+
+  it("keeps the button in the tab order while a job has no artwork, says why as its own description, and orders nothing", async () => {
+    port = fakePort(works({ euOn: false }));
+    resetShop(port);
+    await mount();
+    const catalogue = useShop.getState().catalogue!;
+    const choice = { qty: 250, materialId: 10, sizeId: 12, width: null, height: null, sidesId: 14, laminationId: null, look: "matt", spotUvId: null, cornersId: null, edgesId: null, canvasId: null, packagingId: 1, proof: false, express: false } as const;
+    await act(async () => addLinesToBasket([{ productId: catalogue.products[0]!.id, choice: { ...choice }, design: null, features: [], artwork: [] }]));
+    await go("basket");
+    const button = document.querySelector<HTMLButtonElement>(".mp-summary [data-kit-contract]")!;
+    // Unavailable, it stays in the tab order (never natively disabled) and says so; a press orders nothing.
+    expect([button.disabled, button.tabIndex, button.getAttribute("aria-disabled")]).toEqual([false, 0, "true"]);
+    await act(async () => button.click());
+    expect(port.calls.filter((c) => c.call === "place")).toEqual([]);
+    const reason = document.getElementById(button.getAttribute("aria-describedby")!)!;
+    expect(reason.getAttribute("role")).toBe("alert");
+    expect(reason.textContent).toContain(catalogue.products[0]!.name);
   });
 
   it("draws the basket in Arabic with every legal part, and axe finds nothing", async () => {

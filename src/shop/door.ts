@@ -14,9 +14,18 @@ import { createPublicClient, newClientKey, pictureUrl, PublicApiError, type Publ
 
 import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type CustomiserApi } from "../../vendor/customiser/index.js";
 import { AdminiumAfter, keyClient, type AfterPort } from "./after-port.ts";
+import { legalAnswerOf, legalColumnOf, withLegal, type LegalAnswer } from "./legal-texts.ts";
 import { ARTWORK_COLUMN, KEYS, shopRefs, type ShopRefs } from "./refs.ts";
+import { listenForSurface } from "./listen.ts";
+import { PAGE_ADDRESS } from "./route.ts";
+import { lookOf } from "./theme.ts";
 import {
   ShopError,
+  type PageEntry,
+  type ServedPage,
+  type ShopPages,
+  type ShopSurface,
+  type SurfaceGate,
   type Band,
   type Break,
   type Catalogue,
@@ -58,6 +67,17 @@ export interface ShopServed {
    * Adminium hands it to that person alone; nobody else's client carries one.
    */
   rehearsalToken?: string;
+  /** This install's own skin package, as the config's `skin` entry hands it; the kit checks it before anything is drawn (`skin/kit.tsx`). */
+  skin?: unknown;
+  /**
+   * Where this install takes the legal texts version an order was placed under, by table (Adminium 0.3.86, the
+   * config's `legal.legalVersion`); absent: the install takes none, so the shop sends none (`legal-texts.ts`).
+   */
+  legalVersion?: Record<string, string>;
+  /** Where this install's live Landing pages are read (`_pages/`), while Adminium serves any to it (the config's `pages`). */
+  pages?: { base: string; list: string };
+  /** The customer surface the page is on, as the config names it (Adminium 0.3.83); absent: the one shop, open to all. */
+  surface?: ShopSurface;
 }
 
 export interface ShopDoorOptions {
@@ -79,6 +99,23 @@ const num = (value: unknown): number | null => (value === null || value === unde
 const yes = (value: unknown): boolean => value === true || value === 1 || value === "1" || value === "true";
 const id = (value: unknown): Id | null => (value === null || value === undefined || value === "" ? null : (value as Id));
 const byPosition = (a: Row, b: Row) => Number(a["position"] ?? 0) - Number(b["position"] ?? 0) || Number(a["id"]) - Number(b["id"]);
+
+/** One entry of the pages list, or nothing for one that isn't. */
+function pageEntry(value: unknown): PageEntry[] {
+  if (value === null || typeof value !== "object") return [];
+  const { address, title, language } = value as Record<string, unknown>;
+  if (typeof address !== "string" || !PAGE_ADDRESS.test(address) || typeof title !== "string" || title.trim() === "") return [];
+  return [{ address, title, language: typeof language === "string" ? language : "" }];
+}
+
+/** A served page as the shop reads it: the kit's document shape, or null for anything else. The kit checks the rest before drawing. */
+export function servedPage(value: unknown): ServedPage | null {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+  const doc = value as Record<string, unknown>;
+  if (doc["v"] !== 1 || typeof doc["title"] !== "string" || typeof doc["description"] !== "string" || !Array.isArray(doc["blocks"])) return null;
+  if (doc["language"] !== undefined && typeof doc["language"] !== "string") return null;
+  return doc as unknown as ServedPage;
+}
 
 /** The client's refusal as the pages read one. */
 export function refusalOf(error: unknown): Refused | null {
@@ -177,7 +214,7 @@ const packaging = (row: Row): Packaging => ({
 const band = (row: Row): Band => ({ id: row["id"] as Id, code: String(row["code"] ?? ""), name: String(row["name"] ?? ""), tube: yes(row["tube"]), maxKg: text(row["max_kg"]), price: String(row["price"] ?? "0") });
 const rule = (row: Row): Rule => ({ id: row["id"] as Id, group: String(row["finish_group"] ?? ""), test: String(row["test"]) as RuleTest, gsm: num(row["gsm"]), reason: String(row["reason"] ?? "") });
 
-function works(row: Row): Works {
+function works(row: Row, logo: (row: Row) => string | null = () => null): Works {
   return {
     name: String(row["works_name"] ?? ""),
     homeCountry: text(row["home_country"]),
@@ -207,6 +244,16 @@ function works(row: Row): Works {
     privacy: text(row["privacy"]),
     withdrawalInfo: text(row["withdrawal_info"]),
     vatIncluded: num(row["vat_in_prices"]) === 1,
+    // The works' own look; an install from before serves none of them: the shop's own, as it was.
+    logo: row["logo"] === null || row["logo"] === undefined || row["logo"] === "" ? null : logo(row),
+    tagline: text(row["tagline"]),
+    accent: text(row["accent"]),
+    accentDark: text(row["accent_dark"]),
+    skin: text(row["skin"]),
+    // An install from before serves no such column: the catalogue at the shop's address, as it was.
+    homePage: yes(row["home_page"]),
+    // The look's columns as they are: the skin, the home page and the owner's theme, read through `theme.ts`.
+    look: lookOf(row),
   };
 }
 
@@ -227,7 +274,7 @@ export interface CatalogueRows {
 }
 
 /** The catalogue the pages read, from its rows: the same reading whoever answers them. */
-export function catalogueFrom(rows: CatalogueRows, photo: (row: Row) => string | null): Catalogue {
+export function catalogueFrom(rows: CatalogueRows, photo: (row: Row) => string | null, logo?: (row: Row) => string | null): Catalogue {
   return {
     products: rows.products.map((row) => product(row, photo(row))),
     options: rows.options.map(option),
@@ -239,7 +286,7 @@ export function catalogueFrom(rows: CatalogueRows, photo: (row: Row) => string |
     bands: rows.bands.map(band),
     rules: rows.rules.map(rule),
     countries: (rows.countries ?? []).map((row) => ({ id: row["id"] as Id, code: String(row["code"] ?? ""), price: String(row["price"] ?? "") })).filter((c) => /^[A-Z]{2}$/.test(c.code) && c.price !== ""),
-    works: works(rows.settings[0] ?? {}),
+    works: works(rows.settings[0] ?? {}, logo),
   };
 }
 
@@ -249,23 +296,26 @@ const figuresOf = (made: { data: Row; children: Record<string, { data: Row }[]> 
 export class AdminiumShop implements ShopPort {
   private readonly served: ShopServed;
   private readonly refs: ShopRefs;
-  private readonly fetchImpl: typeof fetch | undefined;
+  private readonly fetchImpl: typeof fetch;
   readonly client: PublicClient;
   /** The order key's client: the session a placed order's link opens is held here. */
   readonly orderClient: PublicClient | null;
   private config$: Promise<PublicConfig> | null = null;
   private api: CustomiserApi | null = null;
   private afterPort: AfterPort | null = null;
+  /** Who is told of a refusal for the surface's own reason. */
+  private refused: ((gate: SurfaceGate) => void) | null = null;
 
   constructor(served: ShopServed, options: ShopDoorOptions = {}) {
     this.served = served;
     this.refs = shopRefs(served.tables);
-    this.fetchImpl = options.fetch;
+    // Every answer, through every key, is listened to for what it says of the surface before the client reads it.
+    this.fetchImpl = listenForSurface(options.fetch, (gate) => this.refused?.(gate));
     const make = (publishableKey: string, humanCheck: ShopDoorOptions["humanCheck"]) =>
       createPublicClient({
         baseUrl: served.baseUrl,
         publishableKey,
-        ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
+        fetch: this.fetchImpl,
         ...(humanCheck === undefined ? {} : { humanCheck }),
         ...(served.rehearsalToken === undefined ? {} : { csrfToken: served.rehearsalToken }),
       });
@@ -306,6 +356,7 @@ export class AdminiumShop implements ShopPort {
 
   catalogue(): Promise<Catalogue> {
     return answer(async () => {
+      const legal = this.legalTexts();
       const r = this.refs;
       const [products, options, materials, sizes, finishes, breaks, packs, bands, rules, settings] = await Promise.all(
         [r.products, r.options, r.materials, r.sizes, r.finishes, r.breaks, r.packaging, r.deliveryBands, r.optionRules, r.settings].map((ref) => this.list(ref)),
@@ -314,22 +365,42 @@ export class AdminiumShop implements ShopPort {
       const countries = await this.list(r.deliveryCountries).catch((): Row[] => []);
       const config = await this.clientConfig();
       const photo = (row: Row) => pictureUrl(this.served.baseUrl, config, r.products, String(row["id"]), "photo", row["photo"]);
-      return catalogueFrom({ products: products!, options: options!, materials: materials!, sizes: sizes!, finishes: finishes!, breaks: breaks!, packaging: packs!, bands: bands!, rules: rules!, settings: settings!, countries }, photo);
+      const logo = (row: Row) => pictureUrl(this.served.baseUrl, config, r.settings, String(row["id"]), "logo", row["logo"]);
+      const catalogue = catalogueFrom({ products: products!, options: options!, materials: materials!, sizes: sizes!, finishes: finishes!, breaks: breaks!, packaging: packs!, bands: bands!, rules: rules!, settings: settings!, countries }, photo, logo);
+      return { ...catalogue, works: withLegal(catalogue.works, await legal) };
     });
   }
 
+  /**
+   * Adminium's legal texts for this install (the public client's `legal()`, open on every surface, never cached): the
+   * newest published version, its texts and the business. Null where Adminium keeps none for the works (a read refused
+   * or that failed): the shop then shows its own settings texts. Read once a page; `fresh` reads again.
+   */
+  legalTexts(fresh = false): Promise<LegalAnswer | null> {
+    if (fresh || this.legal$ === null) this.legal$ = this.client.legal().then((data) => legalAnswerOf({ data }), () => null);
+    return this.legal$;
+  }
+  private legal$: Promise<LegalAnswer | null> | null = null;
+
   works(): Promise<Works> {
-    return answer(async () => works((await this.list(this.refs.settings))[0] ?? {}));
+    return answer(async () => {
+      const legal = this.legalTexts();
+      const row = (await this.list(this.refs.settings))[0] ?? {};
+      const config = await this.clientConfig();
+      return withLegal(works(row, (r) => pictureUrl(this.served.baseUrl, config, this.refs.settings, String(r["id"]), "logo", r["logo"])), await legal);
+    });
   }
 
   quote(body: OrderBody): Promise<Figures> {
     return answer(async () => figuresOf(await this.client.quote<Row>(this.refs.placeOrder, { values: body.values, children: body.children as never })));
   }
 
-  place(body: OrderBody, clientKey: string, expectTotal: string): Promise<Placed> {
+  place(body: OrderBody, clientKey: string, expectTotal: string, legalVersion: number | null = null): Promise<Placed> {
     return answer(async () => {
+      // The legal texts version the page showed, only where this install takes one (`config().legal.legalVersion`).
+      const column = legalVersion === null ? null : legalColumnOf(await this.clientConfig(), this.refs.placeOrder, this.served.legalVersion ?? null);
       const made = await this.client.createTree<Row>(this.refs.placeOrder, {
-        values: { ...body.values, client_key: clientKey },
+        values: { ...body.values, client_key: clientKey, ...(column === null ? {} : { [column]: String(legalVersion) }) },
         children: body.children as never,
         expect: { total: expectTotal },
       });
@@ -370,6 +441,43 @@ export class AdminiumShop implements ShopPort {
     return this.afterPort;
   }
 
+  /** The works' live Landing pages, read beside the shop (`_pages/`) as plain data with the shop's own cookies only. */
+  pages(): ShopPages | null {
+    const where = this.served.pages;
+    if (where === undefined) return null;
+    const get = (url: string) => this.fetchImpl(url, { credentials: "same-origin", cache: "no-store" });
+    return {
+      list: async () => {
+        try {
+          const res = await get(where.list);
+          if (!res.ok) return [];
+          const doc = (await res.json()) as { pages?: unknown };
+          return Array.isArray(doc.pages) ? doc.pages.flatMap(pageEntry) : [];
+        } catch {
+          return [];
+        }
+      },
+      page: async (address) => {
+        if (!PAGE_ADDRESS.test(address)) return null;
+        try {
+          const res = await get(`${where.base}${encodeURIComponent(address)}`);
+          if (!res.ok) return null;
+          return servedPage(await res.json());
+        } catch {
+          return null;
+        }
+      },
+    };
+  }
+
+  surface(): ShopSurface | null {
+    return this.served.surface ?? null;
+  }
+
+  onSurfaceRefused(listener: ((gate: SurfaceGate) => void) | null): void {
+    this.refused = listener;
+  }
+
   /** The app's own settings, as Adminium served them with the keys. */
   settings(): Readonly<Record<string, unknown>> {
     return this.served.settings ?? {};
@@ -385,7 +493,7 @@ export class AdminiumShop implements ShopPort {
     this.api = customiserApi({
       shop: this.client as unknown as ClientLike,
       link: () => {
-        const made = createPublicClient({ baseUrl: this.served.baseUrl, publishableKey: linkKey ?? this.served.publishableKey, ...(this.fetchImpl === undefined ? {} : { fetch: this.fetchImpl }) });
+        const made = createPublicClient({ baseUrl: this.served.baseUrl, publishableKey: linkKey ?? this.served.publishableKey, fetch: this.fetchImpl });
         if (made === null) throw new Error("The design's own key could not be used.");
         return made as unknown as ClientLike;
       },

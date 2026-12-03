@@ -13,7 +13,7 @@
  */
 
 /* Manrope — variable weight, latin + latin-ext. Arabic and CJK fall through to
- * the system stack in --font-sans, which is why that stack is not optional. */
+ * the system stack in --app-font-text, which is why that stack is not optional. */
 @font-face {
   font-family: "Manrope";
   font-style: normal;
@@ -55,10 +55,8 @@
     U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* --- extra theme vars the comp derives but tokens.css doesn't ship --- */
+/* --- layout and stacking; the colours and shadows the dock uses live in tokens.css --- */
 :root {
-  --scrim-sheet: rgba(10, 10, 15, 0.55);
-  --shadow-lift: 0 2px 4px rgba(16, 16, 24, 0.06), 0 14px 34px rgba(16, 16, 24, 0.1);
   --gutter: clamp(14px, 3vw, 22px);
   --sidebar-w: 246px;
   /*
@@ -82,15 +80,6 @@
   --z-dock: 80;
   --z-toast: 90;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.55), 0 14px 34px rgba(0, 0, 0, 0.5);
-  }
-}
-:root[data-theme="dark"] {
-  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.55), 0 14px 34px rgba(0, 0, 0, 0.5);
-}
-
 /* --- reset --- */
 * {
   box-sizing: border-box;
@@ -101,7 +90,7 @@ body {
   padding: 0;
 }
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-text);
   -webkit-font-smoothing: antialiased;
   background: var(--bg);
   color: var(--fg);
@@ -146,7 +135,7 @@ svg {
  * "190 kg" becomes "kg 190" and "07:00" becomes "00:07".
  */
 .mp-mono {
-  font-family: var(--font-mono);
+  font-family: var(--app-font-mono);
   font-variant-numeric: tabular-nums;
   direction: ltr;
   unicode-bidi: isolate;
@@ -172,7 +161,7 @@ svg {
 }
 .mp-scroll::-webkit-scrollbar-thumb {
   background: var(--border-strong);
-  border-radius: 8px;
+  border-radius: calc(var(--radius-chip) + 1px);
   border: 3px solid transparent;
   background-clip: padding-box;
 }
@@ -294,7 +283,7 @@ svg {
 }
 .mp-skel {
   height: 44px;
-  border-radius: 12px;
+  border-radius: calc(var(--radius-control) + 1px);
   background: linear-gradient(
     90deg,
     var(--surface-2),

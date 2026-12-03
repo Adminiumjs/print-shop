@@ -1,5 +1,5 @@
 /**
- * A WORKS ON PRINT 0.2.7 TAKES 0.2.8, ITS PRICES AS THEY WERE (product
+ * A WORKS ON PRINT 0.2.7 TAKES THIS RELEASE, ITS PRICES AS THEY WERE (product
  * research, not legal advice).
  *
  * On SQLite, Postgres and MySQL, along the path a German works takes:
@@ -139,14 +139,14 @@ describe.skipIf(why !== null)(`Print 0.2.7 updated to this checkout, its prices 
 
       it("updates in place to this checkout, with every order as it was", async () => {
         const app = appBundle({ manifest: MANIFEST_TEXT });
-        expect(app.version).toBe("0.2.8");
+        expect(app.version).toBe("0.2.9");
         const staged = await staff.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(app.integrity)}`, app.buffer);
         expect([200, 201], JSON.stringify(staged.body).slice(0, 600)).toContain(staged.status);
         const plan = ok(await staff.post<{ plan: { checksum: string; installable: boolean; problems: unknown[] } }>("/api/v1/apps/plan", { key: app.key, version: app.version, connectionId })).plan;
         expect([plan.installable, plan.problems]).toEqual([true, []]);
         const reply = await staff.post<{ from: string; to: string }>("/api/v1/apps/printing/update", { planChecksum: plan.checksum, publicAccess: true, publicWider: true, roleTables: true, roleGrants: true });
         expect(reply.status, JSON.stringify(reply.body).slice(0, 1500)).toBe(200);
-        expect([reply.body.from, reply.body.to]).toEqual(["0.2.7", "0.2.8"]);
+        expect([reply.body.from, reply.body.to]).toEqual(["0.2.7", "0.2.9"]);
         served = ok(await new Caller(server.base).get<typeof served>("/apps/printing/customer/surface-config.json"));
 
         const after = (await rows("orders")).find((o) => String(o["id"]) === String(placed["id"]))!;

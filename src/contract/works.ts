@@ -59,11 +59,12 @@ export interface Works {
 export type Row = Record<string, unknown>;
 
 /**
- * Boot, install, add the sample, open the shop. `database` names the run's
+ * Boot, install, add the sample, open the shop (`built`: with its built
+ * customer side, for a real browser). `database` names the run's
  * own databases (the e2e server's and the works'), kept apart per checkout by
  * `CONTRACT_DB_SUFFIX`.
  */
-export async function openWorks(engine: Engine, port: number, database: string): Promise<Works> {
+export async function openWorks(engine: Engine, port: number, database: string, options: { built?: boolean } = {}): Promise<Works> {
   const suffix = process.env["CONTRACT_DB_SUFFIX"] ?? "";
   const server = await boot(engine, port, WEDNESDAY - 60_000, { database: `${database}_e2e${suffix}` });
   try {
@@ -76,7 +77,8 @@ export async function openWorks(engine: Engine, port: number, database: string):
     const addOn = addOnBundle("customiser");
     const stagedAddOn = await staff.post(`/api/v1/add-ons/upload?expectedSha512=${encodeURIComponent(addOn.integrity)}`, addOn.buffer);
     if (![200, 201].includes(stagedAddOn.status)) throw new Error(`add-on upload: ${JSON.stringify(stagedAddOn.body).slice(0, 600)}`);
-    const app = appBundle();
+    // `built`: with the customer side as `npm run build:surface` makes it, for a real browser to open.
+    const app = appBundle(options.built === true ? { built: true } : {});
     const staged = await staff.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(app.integrity)}`, app.buffer);
     if (![200, 201].includes(staged.status)) throw new Error(`upload: ${JSON.stringify(staged.body).slice(0, 1500)}`);
     const body = { key: app.key, version: app.version, connectionId };

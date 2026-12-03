@@ -24,7 +24,7 @@ import { deviceNow } from "./clock.ts";
 import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
 import { SessionPortError, type SessionTransport } from "./transport/sessionSource.ts";
 import { momentOf } from "./time.ts";
-import type { Action, ActivityEntry, AddOnTable, CatalogEntry, InstalledAddOn, PanelDoor, PanelList, PanelOpen, PanelUploaded, PaymentDoor, PaymentPanel, Person, ProofFile, Table, WorksData, WorksDoor, WorksFacts } from "./door.ts";
+import type { Action, ActivityEntry, AddOnTable, CatalogEntry, InstalledAddOn, PanelDoor, PanelList, PanelOpen, PanelUploaded, PaymentDoor, PaymentPanel, Person, ProofFile, Table, WorksData, WorksDoor, WorksFacts, LegalNeed } from "./door.ts";
 import { ApiError, text, type Id, type Row } from "./wire.ts";
 import { loadPanelModule } from "../add-ons/connected.ts";
 import { PANEL_HOST } from "./panels/host.tsx";
@@ -120,6 +120,9 @@ export interface WorksDoorOptions {
   /** How a checked panel's code is imported: the browser's `import()`, or a test's. */
   importBundle?: (url: string) => Promise<unknown>;
 }
+
+/** The works' screens' own mount, `/apps/<key>[/<slug>]/staff/`: the shop is beside it at `…/customer/`. */
+const STAFF_MOUNT = new RegExp("^(/apps/[^/]+/(?:[^/]+/)?)staff/");
 
 export class AdminiumWorks implements WorksDoor {
   private readonly t: SessionTransport;
@@ -451,9 +454,11 @@ export class AdminiumWorks implements WorksDoor {
           ? this.listReal("messages", this.real("messages"), { where: { column: "kind", op: "eq", value: "withdrawal-receipt" } }).catch((error: unknown) => (closed(error) ? [] : Promise.reject(error)))
           : Promise.resolve([] as Row[]),
       ]);
+      const legalNeeds = await this.legalNeeds();
       return {
         withdrawals,
         receipts,
+        ...(legalNeeds === null ? {} : { legalNeeds }),
         settings: settings![0] ?? null,
         products: products!,
         options: options!,
@@ -483,6 +488,29 @@ export class AdminiumWorks implements WorksDoor {
   }
 
   /** The add-on attached to this app and on that provides the carrier contract; none when no list answers. */
+  /**
+   * What this install's legal texts still need, as Adminium tells whoever may write them (0.3.86, Studio › Legal
+   * texts): the texts kept there, the business named on them, and the settings texts copied in. Null where Adminium
+   * says this install's app reads no texts of it (an install from before, served this build), for anyone it tells
+   * nothing, or when it does not answer: the works then reads its own settings, and never warns of texts it cannot see.
+   */
+  private async legalNeeds(): Promise<LegalNeed[] | null> {
+    try {
+      type Needs = { missing?: string[]; identityMissing?: boolean; importFailed?: boolean };
+      const reply = await this.t.get<{ data?: { reads?: boolean; needs?: Needs | null } }>(`/api/v1/legal/apps/${APP_KEY}?connectionId=${encodeURIComponent(await this.conn())}`);
+      const needs = reply.data?.needs;
+      if (reply.data?.reads !== true || needs === undefined || needs === null) return null;
+      const KIND: Record<string, LegalNeed> = { legal_notice: "legalNotice", privacy: "privacy", terms: "terms", withdrawal_info: "withdrawal" };
+      const found = new Set<LegalNeed>();
+      for (const kind of needs.missing ?? []) if (KIND[kind] !== undefined) found.add(KIND[kind]!);
+      if (needs.identityMissing === true) found.add("identity");
+      if (needs.importFailed === true) found.add("import");
+      return (["legalNotice", "privacy", "terms", "withdrawal", "identity", "import"] as const).filter((need) => found.has(need));
+    } catch {
+      return null;
+    }
+  }
+
   private async findCarrier(on: ReadonlySet<string>): Promise<{ key: string; name: string } | null> {
     try {
       const got = await this.t.get<{ addOns: Record<string, unknown>[] }>("/api/v1/add-ons");
@@ -523,6 +551,28 @@ export class AdminiumWorks implements WorksDoor {
 
   updateSettings(settings: Row, values: Record<string, unknown>): Promise<Row> {
     return this.run(() => this.change("settings", settings.id, values));
+  }
+
+  /** The shop beside these screens: Adminium serves an app's two sides as `/apps/<key>[/<slug>]/staff/` and `…/customer/`. */
+  customerAddress(): string | null {
+    if (typeof window === "undefined") return null;
+    const m = STAFF_MOUNT.exec(window.location.pathname);
+    return m === null ? null : `${window.location.origin}${m[1]!}customer/`;
+  }
+
+  /** The skin package the shop's config hands out, by its name: what a shopper's page reads (`surface-config.json`). */
+  async skinPackage(): Promise<string | null> {
+    const at = this.customerAddress();
+    if (at === null) return null;
+    try {
+      const res = await this.fetchImpl(`${at}surface-config.json`, { credentials: "same-origin", cache: "no-store" });
+      if (!res.ok) return null;
+      const skin = ((await res.json()) as { skin?: { key?: unknown; name?: unknown } | null }).skin;
+      const name = typeof skin?.name === "string" && skin.name !== "" ? skin.name : skin?.key;
+      return typeof name === "string" && name !== "" ? name : null;
+    } catch {
+      return null;
+    }
   }
 
   saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row> {

@@ -1,258 +1,116 @@
 /**
- * The e-mails' words for the legal duties and for prices with VAT (as Maker
- * Shop words them), in the eight languages: the receipt "Cancel
- * a contract" sends; what the order e-mails carry below the order while the
- * shop sells to consumers in the EU (the made-to-design line, the works'
- * terms, its withdrawal information and the EU's model withdrawal form,
- * `../legal/texts.ts`); and the money rows of an order whose prices include
- * VAT (the VAT inside the total, never added on top). Their own file, so the
- * e-mails' other words stay as they were; `emails.ts` lays them out.
+ * The order e-mails' legal parts and the cancellation's receipt, from
+ * `@adminiumjs/legal-kit`: the kit words them in the eight languages and
+ * builds the blocks; the works places them. And the money rows of an order
+ * whose prices include VAT (the VAT inside the total, never added on top).
  *
- * Every legal text is the works' own, read from its settings
- * (`{{practice.terms}}`, `{{practice.withdrawal_info}}`): nothing here is
- * legal prose of the app's. An empty withdrawal text prints the placeholder
- * line (`notWritten`) while the EU parts are on, so the owner sees what to
- * fill; empty terms are left out.
+ * WHICH TEXTS AN ORDER'S E-MAIL PRINTS (Adminium 0.3.87). An order keeps the
+ * version of the legal texts it was placed under (`orders.legal_version`),
+ * and its e-mails print THAT version's terms and withdrawal information
+ * (`{{order.legal.*}}`), never a text published since. While the works sells
+ * to consumers in the EU (`practice.eu_on`): legal-kit's line that every job
+ * is printed to the customer's design and so carries no right of withdrawal,
+ * then the withdrawal information (a placeholder line while that version has
+ * none) and the EU's model withdrawal form naming the works' business as
+ * Adminium keeps it for this install (`{{appName}}`, `{{legal.business.*}}`:
+ * the owner's in Studio, else the works' settings).
  *
- * Product research, not legal advice. Drafts until a native speaker has
- * read them.
+ * AN ORDER WITH NO VERSION (placed before the update, or while nothing was
+ * published) prints no terms and no withdrawal information at all: never
+ * today's texts for it. Where the works has texts now, one line says the terms
+ * it was placed under came with its first confirmation and are sent again on
+ * request (`legal-older`). The made-to-design line and the statutory model
+ * form still show while the EU parts are on: they are the same for every
+ * version.
+ *
+ * Every block an owner's edited copy must keep is in `MUST_CARRY`: Adminium
+ * adds the works' own back where an edit dropped one.
+ *
+ * Product research, not legal advice. Drafts until a native speaker has read
+ * them.
  */
-import { MODEL_FORM, NO_WITHDRAWAL, type ModelForm } from "../legal/texts.ts";
+import type { Locale } from "@adminiumjs/legal-kit";
+import { legalEmailIntro, legalEmailParts, receiptTemplate, versionSource, type EmailBlock, type IdentityVars } from "@adminiumjs/legal-kit/manifest";
+
 import type { Tag } from "./labels.ts";
-import type { Words } from "./emails.ts";
 
-/** The outbox kinds whose words are here. */
-export const LEGAL_KINDS = ["withdrawal-receipt"] as const;
-export type LegalKind = (typeof LEGAL_KINDS)[number];
+/** The works behind the shop, as Adminium keeps it for this install: `appName` is the owner's name in Studio, else the settings'. */
+export const IDENTITY: IdentityVars = { name: "{{appName}}", address: "{{legal.business.address|}}", email: "{{legal.business.email|}}" };
 
-export interface LegalEmailWords {
-  "withdrawal-receipt": Words;
-  /** The receipt's rows: what was sent, as typed. */
-  reference: string;
-  name: string;
-  orderNumber: string;
-  cancelling: string;
-  received: string;
-  /** The receipt's footer: why this address got it. */
-  footWithdrawal: string;
-  /** Under an order e-mail's heading while the EU parts are on: keep it. */
-  keepIt: string;
-  termsTitle: string;
-  withdrawTitle: string;
-  /** In place of a text the works has not written yet. */
-  notWritten: string;
-  /** The model form, in this language's official wording (or a translation, which its first line says it is). */
-  form: EmailForm;
-  /** While the EU parts are on: every job is printed to the customer's design, so there is no right of withdrawal. */
-  madeToDesign: string;
-  /** An order whose prices include VAT: its goods, and the VAT inside its total (never added on top). */
+/** The texts of the version the order was placed under; the EU parts as the works' settings say. */
+export const ORDER_LEGAL = versionSource("order.legal", "practice.eu_on");
+
+/** Set only for an order placed under a version: its number. */
+const ORDER_VERSION = ORDER_LEGAL.version ?? "order.legal.version";
+
+/** An order with no version, while the works has texts now: where its terms are. */
+export const OLDER_ORDER: Record<Tag, string> = {
+  "en-US": "The terms this order was placed under came with its first confirmation. Reply to this e-mail and we'll send you a copy.",
+  "de-DE": "Die Bedingungen, zu denen diese Bestellung aufgegeben wurde, waren in der ersten Bestätigung. Antworten Sie auf diese E-Mail, dann senden wir Ihnen eine Kopie.",
+  "fr-FR": "Les conditions sous lesquelles cette commande a été passée figuraient dans sa première confirmation. Répondez à cet e-mail et nous vous en enverrons une copie.",
+  "da-DK": "Betingelserne, som denne ordre blev afgivet på, fulgte med den første bekræftelse. Svar på denne e-mail, så sender vi dig en kopi.",
+  "cs-CZ": "Podmínky, za kterých byla tato objednávka zadána, byly v jejím prvním potvrzení. Odpovězte na tento e-mail a pošleme vám kopii.",
+  "ar-EG": "الشروط التي قُدِّم بموجبها هذا الطلب وصلتك مع تأكيده الأول. ردّ على هذه الرسالة وسنرسل لك نسخة منها.",
+  "zh-CN": "此订单所依据的条款随首封确认邮件发送给您。回复本邮件，我们会再发一份给您。",
+  "zh-TW": "此訂單所依據的條款隨首封確認郵件寄給您。回覆本郵件，我們會再寄一份給您。",
+};
+
+/** The made-to-design line's block: legal-kit's, the same in every confirmation while the EU parts are on. */
+export const MADE_TO_DESIGN = "no-withdrawal-printedToDesign";
+
+/** The ids of the legal blocks every copy of an order's confirmation keeps, whoever edited it. */
+export const MUST_CARRY = ["keep-it", MADE_TO_DESIGN, "terms-title", "terms", "withdraw-title", "withdraw", "form-title", "form", "legal-older"];
+
+/** Under the confirmation's heading while the EU parts are on: keep this e-mail. */
+export function legalIntro(tag: Tag): EmailBlock {
+  return legalEmailIntro(ORDER_LEGAL, tag as Locale);
+}
+
+/**
+ * Below the order: (EU) the made-to-design line; the terms of the order's version (left out while it has none); and
+ * (EU) the withdrawal information of that version and the model withdrawal form. For an order with no version, one
+ * line in place of the texts. (Not legal-kit's `onlyVersioned`, which ties every block to the version: the
+ * made-to-design line and the model form are the same for every version and stay on an older order's mail.)
+ */
+export function legalParts(tag: Tag): EmailBlock[] {
+  const ofTheVersion = new Set(["withdraw-title", "withdraw"]);
+  const parts = legalEmailParts(ORDER_LEGAL, tag as Locale, { identity: IDENTITY, lines: ["printedToDesign"] }).map((block) =>
+    // The withdrawal information of a version the order has; an order with none prints none (never today's).
+    ofTheVersion.has(block.id) ? { ...block, showWhen: { var: ORDER_VERSION } } : block,
+  );
+  const older = { block: "email.text", id: "legal-older", data: { paras: [OLDER_ORDER[tag]], onlyWithout: ORDER_VERSION }, showWhen: { var: "legal.version" } };
+  return [...parts, older];
+}
+
+/** A template as legal-kit's receipt builder gives it. */
+export interface ReceiptTemplate {
+  key: string;
+  name: Record<string, string>;
+  vars: string[];
+  locales: Record<string, { subject: string; preheader: string; blocks: EmailBlock[]; footer?: string }>;
+}
+
+/**
+ * "Cancel a contract"'s receipt: legal-kit's template in every language (what was sent, as typed, and when it was
+ * received; no link at all), naming the works' business as Adminium keeps it, with the works' own footer.
+ */
+export function receipt(footer: Record<Tag, string>): ReceiptTemplate {
+  return receiptTemplate({ key: "printing-withdrawal-receipt", identity: IDENTITY, footer }) as unknown as ReceiptTemplate;
+}
+
+/** The money rows of an order whose prices include VAT: its goods, and the VAT inside its total. */
+export interface VatEmailWords {
   goodsGross: string;
   vatIncluded: string;
 }
 
-/** The works' own name, address and e-mail, as the model form's first line wants them. */
-const TRADER = "{{appName}}, {{practice.address|}}, {{practice.email|}}";
-
-/** The model form as an e-mail prints it: the trader's line filled, a translation saying so in its first line. */
-export type EmailForm = Omit<ModelForm, "translation">;
-
-const withTrader = ({ translation, ...form }: ModelForm): EmailForm => ({
-  ...form,
-  intro: translation === null ? form.intro : `${translation} ${form.intro}`,
-  to: form.to.replace("{to}", TRADER),
-});
-
-export const LEGAL_EMAIL_WORDS: Record<Tag, LegalEmailWords> = {
-  "en-US": {
-    "withdrawal-receipt": {
-      name: "Cancellation received",
-      subject: "We received your cancellation {{withdrawal.number}}",
-      preheader: "Received {{withdrawal.received_at}}. This is your receipt.",
-      eyebrow: "Cancellation",
-      heading: "We received your cancellation",
-      paras: ["This is your receipt. It repeats what you sent us, as you typed it.", "{{appName}} checks it against the order and replies."],
-    },
-    reference: "Reference",
-    name: "Name",
-    orderNumber: "Order number",
-    cancelling: "Cancelling",
-    received: "Received",
-    footWithdrawal: "You're getting this e-mail because this address was given when a contract with {{appName}} was cancelled.",
-    keepIt: "This e-mail confirms your order. Keep it: it holds the order, the withdrawal information and the model form.",
-    termsTitle: "Terms of sale",
-    withdrawTitle: "Withdrawal information",
-    notWritten: "We have not written this text yet.",
-    form: withTrader(MODEL_FORM["en-US"]),
-    madeToDesign: NO_WITHDRAWAL["en-US"],
-    goodsGross: "Goods",
-    vatIncluded: "Incl. VAT",
-  },
-  "de-DE": {
-    "withdrawal-receipt": {
-      name: "Widerruf eingegangen",
-      subject: "Ihr Widerruf {{withdrawal.number}} ist bei uns eingegangen",
-      preheader: "Eingegangen am {{withdrawal.received_at}}. Dies ist Ihre Eingangsbestätigung.",
-      eyebrow: "Widerruf",
-      heading: "Ihr Widerruf ist bei uns eingegangen",
-      paras: ["Dies ist Ihre Eingangsbestätigung. Sie wiederholt, was Sie uns geschickt haben, so wie Sie es eingegeben haben.", "{{appName}} prüft ihn anhand der Bestellung und antwortet Ihnen."],
-    },
-    reference: "Referenz",
-    name: "Ihr Name",
-    orderNumber: "Bestellnummer",
-    cancelling: "Widerrufen wird",
-    received: "Eingegangen",
-    footWithdrawal: "Sie erhalten diese E-Mail, weil diese Adresse bei einem Widerruf eines Vertrags mit {{appName}} angegeben wurde.",
-    keepIt: "Diese E-Mail bestätigt Ihre Bestellung. Bewahren Sie sie auf: Sie enthält die Bestellung, die Widerrufsbelehrung und das Muster-Widerrufsformular.",
-    termsTitle: "Allgemeine Geschäftsbedingungen",
-    withdrawTitle: "Widerrufsbelehrung",
-    notWritten: "Diesen Text haben wir noch nicht geschrieben.",
-    form: withTrader(MODEL_FORM["de-DE"]),
-    madeToDesign: NO_WITHDRAWAL["de-DE"],
-    goodsGross: "Waren",
-    vatIncluded: "Enthaltene MwSt.",
-  },
-  "fr-FR": {
-    "withdrawal-receipt": {
-      name: "Rétractation reçue",
-      subject: "Nous avons reçu votre rétractation {{withdrawal.number}}",
-      preheader: "Reçue le {{withdrawal.received_at}}. Voici votre accusé de réception.",
-      eyebrow: "Rétractation",
-      heading: "Nous avons reçu votre rétractation",
-      paras: ["Voici votre accusé de réception. Il reprend ce que vous nous avez envoyé, tel que vous l'avez saisi.", "{{appName}} la vérifie au regard de la commande et vous répond."],
-    },
-    reference: "Référence",
-    name: "Nom",
-    orderNumber: "Numéro de commande",
-    cancelling: "Rétractation de",
-    received: "Reçue",
-    footWithdrawal: "Vous recevez cet e-mail parce que cette adresse a été indiquée lors d'une rétractation d'un contrat avec {{appName}}.",
-    keepIt: "Cet e-mail confirme votre commande. Conservez-le : il contient la commande, les informations sur la rétractation et le formulaire type.",
-    termsTitle: "Conditions générales de vente",
-    withdrawTitle: "Informations sur la rétractation",
-    notWritten: "Nous n'avons pas encore rédigé ce texte.",
-    form: withTrader(MODEL_FORM["fr-FR"]),
-    madeToDesign: NO_WITHDRAWAL["fr-FR"],
-    goodsGross: "Marchandises",
-    vatIncluded: "Dont TVA",
-  },
-  "da-DK": {
-    "withdrawal-receipt": {
-      name: "Fortrydelse modtaget",
-      subject: "Vi har modtaget din fortrydelse {{withdrawal.number}}",
-      preheader: "Modtaget {{withdrawal.received_at}}. Dette er din kvittering.",
-      eyebrow: "Fortrydelse",
-      heading: "Vi har modtaget din fortrydelse",
-      paras: ["Dette er din kvittering. Den gentager, hvad du sendte os, sådan som du skrev det.", "{{appName}} tjekker den mod bestillingen og svarer dig."],
-    },
-    reference: "Referencenummer",
-    name: "Navn",
-    orderNumber: "Ordrenummer",
-    cancelling: "Fortrydelse af",
-    received: "Modtaget",
-    footWithdrawal: "Du får denne e-mail, fordi denne adresse blev oplyst, da en aftale med {{appName}} blev fortrudt.",
-    keepIt: "Denne e-mail bekræfter din bestilling. Gem den: den indeholder bestillingen, oplysningerne om fortrydelse og standardformularen.",
-    termsTitle: "Salgsbetingelser",
-    withdrawTitle: "Oplysninger om fortrydelsesret",
-    notWritten: "Vi har ikke skrevet denne tekst endnu.",
-    form: withTrader(MODEL_FORM["da-DK"]),
-    madeToDesign: NO_WITHDRAWAL["da-DK"],
-    goodsGross: "Varer",
-    vatIncluded: "Heraf moms",
-  },
-  "cs-CZ": {
-    "withdrawal-receipt": {
-      name: "Odstoupení přijato",
-      subject: "Přijali jsme vaše odstoupení {{withdrawal.number}}",
-      preheader: "Přijato {{withdrawal.received_at}}. Toto je vaše potvrzení o přijetí.",
-      eyebrow: "Odstoupení",
-      heading: "Přijali jsme vaše odstoupení",
-      paras: ["Toto je vaše potvrzení o přijetí. Opakuje, co jste nám poslali, tak jak jste to napsali.", "{{appName}} ho porovná s objednávkou a odpoví vám."],
-    },
-    reference: "Číslo",
-    name: "Jméno",
-    orderNumber: "Číslo objednávky",
-    cancelling: "Odstoupení od",
-    received: "Přijato",
-    footWithdrawal: "Tento e-mail dostáváte, protože tato adresa byla uvedena při odstoupení od smlouvy s {{appName}}.",
-    keepIt: "Tento e-mail potvrzuje vaši objednávku. Uschovejte si ho: obsahuje objednávku, poučení o odstoupení a vzorový formulář.",
-    termsTitle: "Obchodní podmínky",
-    withdrawTitle: "Poučení o odstoupení od smlouvy",
-    notWritten: "Tento text jsme zatím nenapsali.",
-    form: withTrader(MODEL_FORM["cs-CZ"]),
-    madeToDesign: NO_WITHDRAWAL["cs-CZ"],
-    goodsGross: "Zboží",
-    vatIncluded: "Z toho DPH",
-  },
-  "ar-EG": {
-    "withdrawal-receipt": {
-      name: "تم استلام الانسحاب",
-      subject: "استلمنا طلب الانسحاب {{withdrawal.number}}",
-      preheader: "استُلم في {{withdrawal.received_at}}. هذا إيصالك.",
-      eyebrow: "الانسحاب",
-      heading: "استلمنا طلب الانسحاب الخاص بك",
-      paras: ["هذا إيصالك. يكرر ما أرسلته إلينا كما كتبته.", "يراجعه {{appName}} مقابل الطلب ويرد عليك."],
-    },
-    reference: "المرجع",
-    name: "الاسم",
-    orderNumber: "رقم الطلب",
-    cancelling: "الانسحاب من",
-    received: "تاريخ الاستلام",
-    footWithdrawal: "تصلك هذه الرسالة لأن هذا العنوان ذُكر عند الانسحاب من عقد مع {{appName}}.",
-    keepIt: "تؤكد هذه الرسالة طلبك. احتفظ بها: فهي تتضمن الطلب ومعلومات الانسحاب والنموذج الخاص به.",
-    termsTitle: "شروط البيع",
-    withdrawTitle: "معلومات الانسحاب",
-    notWritten: "لم نكتب هذا النص بعد.",
-    form: withTrader(MODEL_FORM["ar-EG"]),
-    madeToDesign: NO_WITHDRAWAL["ar-EG"],
-    goodsGross: "البضاعة",
-    vatIncluded: "شامل ضريبة القيمة المضافة",
-  },
-  "zh-CN": {
-    "withdrawal-receipt": {
-      name: "已收到撤销",
-      subject: "我们已收到您的撤销 {{withdrawal.number}}",
-      preheader: "收到时间 {{withdrawal.received_at}}。这是您的回执。",
-      eyebrow: "撤销",
-      heading: "我们已收到您的撤销",
-      paras: ["这是您的回执。它按您填写的原样重复您发给我们的内容。", "{{appName}} 会对照订单核对后回复您。"],
-    },
-    reference: "编号",
-    name: "姓名",
-    orderNumber: "订单号",
-    cancelling: "撤销内容",
-    received: "收到时间",
-    footWithdrawal: "您收到此邮件，是因为在撤销与 {{appName}} 的合同时填写了此地址。",
-    keepIt: "此邮件确认您的订单。请保存：其中包含订单、撤销须知及示范表格。",
-    termsTitle: "销售条款",
-    withdrawTitle: "撤销须知",
-    notWritten: "我们尚未撰写此文本。",
-    form: withTrader(MODEL_FORM["zh-CN"]),
-    madeToDesign: NO_WITHDRAWAL["zh-CN"],
-    goodsGross: "货款",
-    vatIncluded: "其中增值税",
-  },
-  "zh-TW": {
-    "withdrawal-receipt": {
-      name: "已收到撤銷",
-      subject: "我們已收到您的撤銷 {{withdrawal.number}}",
-      preheader: "收到時間 {{withdrawal.received_at}}。這是您的回執。",
-      eyebrow: "撤銷",
-      heading: "我們已收到您的撤銷",
-      paras: ["這是您的回執。它依您填寫的原樣重述您寄給我們的內容。", "{{appName}} 會對照訂單核對後回覆您。"],
-    },
-    reference: "編號",
-    name: "姓名",
-    orderNumber: "訂單編號",
-    cancelling: "撤銷內容",
-    received: "收到時間",
-    footWithdrawal: "您收到此郵件，是因為在撤銷與 {{appName}} 的合約時填寫了此地址。",
-    keepIt: "此郵件確認您的訂單。請保存：其中包含訂單、撤銷須知及示範表格。",
-    termsTitle: "銷售條款",
-    withdrawTitle: "撤銷須知",
-    notWritten: "我們尚未撰寫此文字。",
-    form: withTrader(MODEL_FORM["zh-TW"]),
-    madeToDesign: NO_WITHDRAWAL["zh-TW"],
-    goodsGross: "貨款",
-    vatIncluded: "其中增值稅",
-  },
+export const VAT_EMAIL_WORDS: Record<Tag, VatEmailWords> = {
+  "en-US": { goodsGross: "Goods", vatIncluded: "Incl. VAT" },
+  "de-DE": { goodsGross: "Waren", vatIncluded: "Enthaltene MwSt." },
+  "fr-FR": { goodsGross: "Marchandises", vatIncluded: "Dont TVA" },
+  "da-DK": { goodsGross: "Varer", vatIncluded: "Heraf moms" },
+  "cs-CZ": { goodsGross: "Zboží", vatIncluded: "Z toho DPH" },
+  "ar-EG": { goodsGross: "البضاعة", vatIncluded: "شامل ضريبة القيمة المضافة" },
+  "zh-CN": { goodsGross: "货款", vatIncluded: "其中增值税" },
+  "zh-TW": { goodsGross: "貨款", vatIncluded: "其中增值稅" },
 };

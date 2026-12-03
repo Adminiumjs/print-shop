@@ -22,22 +22,29 @@
     "manifest:check": "vite-node scripts/check-manifest.ts",
     "sample": "vite-node scripts/write-sample.ts",
     "templates": "vite-node scripts/write-templates.ts",
-    "sync:customiser": "node scripts/sync-customiser.mjs"
+    "sync:customiser": "node scripts/sync-customiser.mjs",
+    "visual": "playwright test -c e2e/visual/playwright.config.ts",
+    "visual:update": "playwright test -c e2e/visual/playwright.config.ts --update-snapshots"
   },
   "dependencies": {
-    "@adminiumjs/public-client": "^0.3.61",
+    "@adminiumjs/legal-kit": "^0.3.87",
+    "@adminiumjs/public-client": "^0.3.87",
+    "@adminiumjs/skin-kit": "^0.3.87",
     "lucide-react": "^0.462.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zustand": "^5.0.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "1.62.1",
     "@types/node": "^26.1.2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
     "axe-core": "^4.13.0",
     "jsdom": "^29.1.1",
+    "playwright-core": "1.62.1",
     "typescript": "^5.7.2",
     "vite": "^7.0.0",
     "vitest": "^2.1.9",

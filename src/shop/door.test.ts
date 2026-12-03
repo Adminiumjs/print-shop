@@ -84,6 +84,48 @@ describe("placing an order through the door", () => {
     expect(door.orderClient?.session()?.token).toBe("S1");
   });
 
+  describe("the legal texts version the page showed", () => {
+    const CONFIG = (legal: unknown) => ({ data: { version: 1, side: "customer", timezone: "Europe/London", currency: "GBP", claim: null, refs: {}, ...(legal === undefined ? {} : { legal }) } });
+    const PLACED = { status: 201, body: { data: { number: "MP-4128", total: "87.55" }, children: { jobs: [] }, link: { key: "order", token: "LINKCODE0000000B", session: "S2", expiresAt: 4102444800000 } } };
+
+    it("is sent where this install's config says the order takes it, in the column it names", async () => {
+      const { fetch, sent } = wire({ "GET /api/v1/public/config": { body: CONFIG({ scope: "ins_1", version: 3, legalVersion: { printing_orders_verified_2: "legal_version" } }) }, "POST /api/v1/public/records/printing_orders_verified_2": PLACED });
+      await new AdminiumShop(SERVED, { fetch, humanCheck: false }).place(BODY, "basket-key-0123456789abcdef", "87.55", 3);
+      const write = sent.find((one) => one.method === "POST")!.body as { values: Record<string, unknown> };
+      expect(write.values["legal_version"]).toBe("3");
+    });
+
+    it("is never sent to an install that takes none (one not updated yet, served this build), nor while none was shown", async () => {
+      for (const legal of [undefined, { scope: "ins_1", version: 3 }, { scope: "ins_1", version: 3, legalVersion: { printing_saved_quotes: "legal_version" } }]) {
+        const { fetch, sent } = wire({ "GET /api/v1/public/config": { body: CONFIG(legal) }, "POST /api/v1/public/records/printing_orders_verified_2": PLACED });
+        await new AdminiumShop(SERVED, { fetch, humanCheck: false }).place(BODY, "basket-key-0123456789abcdef", "87.55", 3);
+        const write = sent.find((one) => one.method === "POST")!.body as { values: Record<string, unknown> };
+        expect(write.values, JSON.stringify(legal)).not.toHaveProperty("legal_version");
+      }
+      const { fetch, sent } = wire({ "POST /api/v1/public/records/printing_orders_verified_2": PLACED });
+      await new AdminiumShop(SERVED, { fetch, humanCheck: false }).place(BODY, "basket-key-0123456789abcdef", "87.55", null);
+      expect(sent.map((one) => `${one.method} ${one.path}`)).toEqual(["POST /api/v1/public/records/printing_orders_verified_2"]);
+    });
+
+    it("reads Adminium's refusal of a version it no longer takes as LEGAL_VERSION_MOVED, with the newest number", async () => {
+      const { fetch } = wire({
+        "GET /api/v1/public/config": { body: CONFIG({ scope: "ins_1", version: 3, legalVersion: { printing_orders_verified_2: "legal_version" } }) },
+        "POST /api/v1/public/records/printing_orders_verified_2": { status: 409, body: { error: { code: "LEGAL_VERSION_MOVED", message: "The legal texts changed while the page was open.", params: { latest: 3 } } } },
+      });
+      const refused = await new AdminiumShop(SERVED, { fetch, humanCheck: false }).place(BODY, "basket-key-0123456789abcdef", "87.55", 2).then(() => null, (error: unknown) => error);
+      expect(isShopError(refused) ? [refused.refused.code, refused.refused.status] : refused).toEqual(["LEGAL_VERSION_MOVED", 409]);
+    });
+
+    it("reads the install's texts from Adminium with the shop's own key, and none from an Adminium that keeps none", async () => {
+      const { fetch, sent } = wire({ "GET /api/v1/public/legal": { body: { data: { version: 2, publishedAt: "2026-12-02T09:30:00.000Z", texts: { terms: { body: "§ 1", source: "own" }, privacy: { body: "  ", source: "own" } }, identity: { name: "Marlow Press Ltd", address: "3 Market Square" } } } } });
+      const answer = await new AdminiumShop(SERVED, { fetch, humanCheck: false }).legalTexts();
+      expect(answer).toEqual({ version: 2, texts: { terms: "§ 1" }, identity: { name: "Marlow Press Ltd", address: "3 Market Square", email: null, phone: null } });
+      expect(sent).toEqual([{ method: "GET", path: "/api/v1/public/legal", query: {}, body: null }]);
+      const older = wire({});
+      expect(await new AdminiumShop(SERVED, { fetch: older.fetch, humanCheck: false }).legalTexts()).toBeNull();
+    });
+  });
+
   it("dry-runs the same body without the retry key or the total", async () => {
     const { fetch, sent } = wire({
       "POST /api/v1/public/records/printing_orders_verified_2/dry-run": { body: { data: { total: "87.55" }, children: { jobs: [{ data: { price: "66.46" } }] } } },
