@@ -565,7 +565,7 @@ function DeliveryQuote() {
         <AcceptLine quote />
       </div>
       <div className="ma-row">
-        <ContractButton words="legal.acceptButton" busy={answer.busy} disabled={answer.busy} onPress={() => void answerDelivery("accepted")} />
+        <ContractButton words="legal.acceptButton" busy={answer.busy} unavailable={false} onPress={() => void answerDelivery("accepted")} />
         <button type="button" className="mp-button" aria-busy={answer.busy || undefined} onClick={() => void answerDelivery("collect")}>
           {t("after.delivery.instead")}
         </button>

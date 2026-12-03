@@ -20,7 +20,7 @@
 import { GUARANTEE, localeOf, NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
 import { ContractButton as KitContractButton } from "@adminiumjs/skin-kit/react";
 import { FileText, Lock, ReceiptText, Truck } from "lucide-react";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import "../legal.css";
 
@@ -144,41 +144,16 @@ export function AcceptLine({ quote = false }: { quote?: boolean }) {
  * which no skin rule or token reaches; the total stands above it, in mono. While it works, it says so (`busyWords`)
  * and can't be pressed again; the spinner is the class's own `::before`, so the words stay the button's only child.
  *
- * The kit's button is natively `disabled` while it works, and a browser drops the focus of a button it disables (to
- * the page itself). So the words it says while it works are also said in a live region beside it, and once the press
- * is answered the focus goes back to the button, unless the answer put it somewhere (a field to fix, the alert that
- * the price moved) or the screen went on. Why it can't be pressed (a job with no artwork) is its description
- * (`describedBy`), read with it.
+ * The kit's button is never natively disabled (skin-kit 0.3.87): while it works or can't be pressed it keeps the focus
+ * and its place in the tab order, says so (`aria-busy`, `aria-disabled`) and swallows the press; why it can't be
+ * pressed (a job with no artwork) is its description while it can't (`reasonId`). The kit says nothing aloud while
+ * it works, so the words it shows then are also said in a live region beside it.
  */
-export function ContractButton({ words, busy, disabled, onPress, busyWords, describedBy }: { words: "legal.orderButton" | "legal.acceptButton"; busy: boolean; disabled: boolean; onPress: () => void; busyWords?: string; describedBy?: string }) {
+export function ContractButton({ words, busy, unavailable, onPress, busyWords, reasonId }: { words: "legal.orderButton" | "legal.acceptButton"; busy: boolean; unavailable: boolean; onPress: () => void; busyWords?: string; reasonId?: string }) {
   const { t } = useI18n();
-  const id = useId();
-  // Pressed and not yet answered: where the focus goes when the answer leaves it nowhere.
-  const pressed = useRef(false);
-  useEffect(() => {
-    if (busy || !pressed.current) return;
-    const timer = setTimeout(() => {
-      pressed.current = false;
-      const button = document.getElementById(id);
-      const lost = document.activeElement === null || document.activeElement === document.body;
-      if (lost && button instanceof HTMLButtonElement && !button.disabled) button.focus();
-    }, 0);
-    return () => clearTimeout(timer);
-  }, [busy, disabled, id]);
   return (
     <>
-      <KitContractButton
-        type="button"
-        id={id}
-        className="mp-button mp-button--accent mp-button--wide lg-contract"
-        busy={busy}
-        disabled={disabled}
-        onClick={() => {
-          pressed.current = true;
-          onPress();
-        }}
-        {...(describedBy === undefined ? {} : { "aria-describedby": describedBy })}
-      >
+      <KitContractButton type="button" className="mp-button mp-button--accent mp-button--wide lg-contract" busy={busy} unavailable={unavailable} onClick={onPress} {...(reasonId === undefined ? {} : { reasonId })}>
         {busy && busyWords !== undefined ? busyWords : t(words)}
       </KitContractButton>
       {busyWords !== undefined && (

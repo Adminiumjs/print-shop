@@ -331,8 +331,12 @@ describe.skipIf(why !== null)(`a works' own skin on a built Adminium${why === nu
           expect(await page.locator("main [data-kit-rules-main] h1").first().evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Manrope");
           expect(await page.locator("main [data-kit-rules-main] .mp-lines").first().evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Manrope");
           expect(await page.locator('[data-kit-slot="header"] .sk-header-name').evaluate((el) => getComputedStyle(el).fontFamily)).toContain("DM Serif Display");
-          // A job without artwork: the button says why it can't be pressed, as its own description.
+          // A job without artwork: the button says why it can't be pressed, as its own description, and stays in the tab
+          // order (the kit's, from 0.3.87: never natively disabled).
           expect(await button.getAttribute("aria-describedby")).toBe("mp-order-blocked");
+          expect([await button.getAttribute("aria-disabled"), await button.evaluate((el) => (el as HTMLButtonElement).disabled)]).toEqual(["true", false]);
+          await button.focus();
+          expect(await button.evaluate((el) => el === document.activeElement)).toBe(true);
 
           // A legal page is a rules screen too: its words are the shop's, the band after them.
           await page.goto(`${server.base}${at("fern")}terms`);

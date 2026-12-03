@@ -314,7 +314,7 @@ describe("the order button and the lines above it", () => {
     expect(document.querySelector('.mp-summary [data-kit-contract]')!.textContent).toBe("Order and pay");
   });
 
-  it("keeps a keyboard user's place: says it is working in a live region, and once a failed press is answered, the focus is back on it", async () => {
+  it("keeps a keyboard user's place: the focus stays on it while it works and after a failed press, and a live region says it is working", async () => {
     port = fakePort(works({ euOn: false }));
     resetShop(port);
     await mount();
@@ -329,15 +329,19 @@ describe("the order button and the lines above it", () => {
       return new Promise((_, reject) => (fail = reject)) as ReturnType<typeof quote>;
     };
     const button = document.querySelector<HTMLButtonElement>(".mp-summary [data-kit-contract]")!;
-    expect(button.disabled).toBe(false);
+    expect(button.getAttribute("aria-disabled")).toBeNull();
     button.focus();
     await act(async () => button.click());
     await settle(1);
-    expect(button.disabled).toBe(true);
-    expect(button.getAttribute("aria-busy")).toBe("true");
+    // The kit's button while it works (skin-kit 0.3.87): never natively disabled, so it keeps the focus; it says it is
+    // busy and swallows another press.
+    expect(button.disabled).toBe(false);
+    expect([button.getAttribute("aria-busy"), button.getAttribute("aria-disabled")]).toEqual(["true", "true"]);
+    expect(document.activeElement).toBe(button);
     expect(document.querySelector('.mp-summary [role="status"]')!.textContent).toBe("Checking…");
-    // A browser drops the focus of a button it disables, to the page itself.
-    button.blur();
+    const quotes = port.calls.filter((c) => c.call === "quote").length;
+    await act(async () => button.click());
+    expect(port.calls.filter((c) => c.call === "quote").length).toBe(quotes);
     await act(async () => fail(new TypeError("Failed to fetch")));
     await settle();
     expect(document.querySelector(".mp-summary [role=alert]")).not.toBeNull();
@@ -389,7 +393,7 @@ describe("the order button and the lines above it", () => {
     expect(port.calls.filter((c) => c.call === "place").map((c) => c.legalVersion)).toEqual([null]);
   });
 
-  it("says why the button can't be pressed, as its own description, while a job has no artwork", async () => {
+  it("keeps the button in the tab order while a job has no artwork, says why as its own description, and orders nothing", async () => {
     port = fakePort(works({ euOn: false }));
     resetShop(port);
     await mount();
@@ -398,7 +402,10 @@ describe("the order button and the lines above it", () => {
     await act(async () => addLinesToBasket([{ productId: catalogue.products[0]!.id, choice: { ...choice }, design: null, features: [], artwork: [] }]));
     await go("basket");
     const button = document.querySelector<HTMLButtonElement>(".mp-summary [data-kit-contract]")!;
-    expect(button.disabled).toBe(true);
+    // Unavailable, it stays in the tab order (never natively disabled) and says so; a press orders nothing.
+    expect([button.disabled, button.tabIndex, button.getAttribute("aria-disabled")]).toEqual([false, 0, "true"]);
+    await act(async () => button.click());
+    expect(port.calls.filter((c) => c.call === "place")).toEqual([]);
     const reason = document.getElementById(button.getAttribute("aria-describedby")!)!;
     expect(reason.getAttribute("role")).toBe("alert");
     expect(reason.textContent).toContain(catalogue.products[0]!.name);

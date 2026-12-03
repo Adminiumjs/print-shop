@@ -455,7 +455,7 @@ function Summary() {
       {/* Directly above the button: the main points with the total in mono, the guarantee and the locked line (EU), the pages it accepts. */}
       <BeforeOrder />
       {/* The law's own words, whatever the way to pay and after a price moved too (§ 312j(3) BGB): never the amount. */}
-      <ContractButton words="legal.orderButton" busy={checking} busyWords={t("shop.checkout.checking")} disabled={missing !== undefined || shown === null} onPress={() => void place()} {...(missing === undefined ? {} : { describedBy: "mp-order-blocked" })} />
+      <ContractButton words="legal.orderButton" busy={checking} busyWords={t("shop.checkout.checking")} unavailable={missing !== undefined || shown === null} onPress={() => void place()} {...(missing === undefined ? {} : { reasonId: "mp-order-blocked" })} />
     </aside>
   );
 }
