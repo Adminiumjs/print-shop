@@ -111,12 +111,25 @@ const built = (): string[] => walk(DIST).filter((f) => !f.endsWith('.map') && !L
 
 /**
  * The fonts' licence texts, which ship beside the faces they cover as the
- * licence asks (`public/fonts/OFL-*.txt`). They are their authors' words,
+ * licence asks (`public/fonts/OFL-*.txt`, and each built-in skin's in
+ * `public/fonts/<skin>/`). They are their authors' words,
  * shipped word for word: their own addresses and their own vocabulary are
  * theirs, never this app's, and no browser runs them. Listed by name, and
  * asserted present below, so a new text file is scanned until it is named.
  */
-const LICENCES: readonly string[] = ['fonts/OFL-JetBrainsMono.txt', 'fonts/OFL-Manrope.txt'];
+const LICENCES: readonly string[] = [
+  'fonts/OFL-JetBrainsMono.txt',
+  'fonts/OFL-Manrope.txt',
+  'fonts/poster/OFL-BricolageGrotesque.txt',
+  'fonts/poster/OFL-Changa.txt',
+  'fonts/poster/OFL-DMSans.txt',
+  'fonts/editorial/OFL-Fraunces.txt',
+  'fonts/editorial/OFL-LibreFranklin.txt',
+  'fonts/editorial/OFL-MarkaziText.txt',
+  'fonts/letterpress/OFL-IBMPlexSans.txt',
+  'fonts/letterpress/OFL-IBMPlexSansArabic.txt',
+  'fonts/letterpress/OFL-ZillaSlab.txt',
+];
 
 /** `assets/react-BTWVIjLd.js` → `react`: rollup writes `[name]-[hash].js`. */
 const chunkName = (file: string) => basename(file).replace(/-[A-Za-z0-9_-]{8}\.js(\.map)?$/, '');
