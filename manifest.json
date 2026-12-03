@@ -7553,58 +7553,6 @@
               "zh-CN": "印刷厂动态",
               "zh-TW": "印刷廠動態"
             }
-          },
-          {
-            "ref": "legal_version",
-            "type": "text",
-            "maxLength": 30,
-            "nullable": true,
-            "label": {
-              "en-US": "Legal texts version",
-              "de-DE": "Version der Rechtstexte",
-              "fr-FR": "Version des textes juridiques",
-              "da-DK": "Version af de juridiske tekster",
-              "cs-CZ": "Verze právních textů",
-              "ar-EG": "إصدار النصوص القانونية",
-              "zh-CN": "法律文本版本",
-              "zh-TW": "法律文本版本"
-            },
-            "rules": {
-              "legalVersion": {
-                "acceptedAt": "terms_accepted_at",
-                "assumed": "legal_assumed"
-              }
-            }
-          },
-          {
-            "ref": "terms_accepted_at",
-            "type": "timestamptz",
-            "label": {
-              "en-US": "Terms accepted",
-              "de-DE": "AGB angenommen",
-              "fr-FR": "Conditions acceptées",
-              "da-DK": "Betingelser accepteret",
-              "cs-CZ": "Podmínky přijaty",
-              "ar-EG": "تم قبول الشروط",
-              "zh-CN": "已接受条款",
-              "zh-TW": "已接受條款"
-            },
-            "nullable": true
-          },
-          {
-            "ref": "legal_assumed",
-            "type": "bool",
-            "nullable": true,
-            "label": {
-              "en-US": "Legal texts version assumed",
-              "de-DE": "Version der Rechtstexte angenommen",
-              "fr-FR": "Version des textes juridiques supposée",
-              "da-DK": "Version af de juridiske tekster antaget",
-              "cs-CZ": "Verze právních textů předpokládána",
-              "ar-EG": "إصدار النصوص القانونية مفترض",
-              "zh-CN": "法律文本版本为推定",
-              "zh-TW": "法律文本版本為推定"
-            }
           }
         ]
       },
@@ -25440,8 +25388,7 @@
         "language",
         "delivery_method",
         "client_key",
-        "may_email",
-        "legal_version"
+        "may_email"
       ],
       "requires": [
         "name",
@@ -26820,14 +26767,12 @@
         "legal.business.address",
         "legal.business.email",
         "legal.business.phone",
-        "legal.version",
+        "legal.terms",
+        "legal.withdrawal_info",
         "manage_url",
         "order.delivery_method.label",
         "order.delivery_priced.money",
         "order.goods_total.money",
-        "order.legal.terms",
-        "order.legal.version",
-        "order.legal.withdrawal_info",
         "order.link_token",
         "order.number",
         "order.ready_by",
@@ -26844,8 +26789,7 @@
         "withdraw-title",
         "withdraw",
         "form-title",
-        "form",
-        "legal-older"
+        "form"
       ],
       "locales": {
         "en-US": {
@@ -27061,7 +27005,7 @@
               "data": {
                 "text": "Terms and conditions",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -27069,9 +27013,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -27081,9 +27025,6 @@
                 "text": "Your right to withdraw",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -27091,12 +27032,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|This text has not been written yet.}}"
+                  "{{legal.withdrawal_info|This text has not been written yet.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -27124,19 +27062,6 @@
                   "(*) Delete as appropriate."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "The terms this order was placed under came with its first confirmation. Reply to this e-mail and we'll send you a copy."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -27355,7 +27280,7 @@
               "data": {
                 "text": "Allgemeine Geschäftsbedingungen",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -27363,9 +27288,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -27375,9 +27300,6 @@
                 "text": "Ihr Widerrufsrecht",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -27385,12 +27307,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|Dieser Text wurde noch nicht geschrieben.}}"
+                  "{{legal.withdrawal_info|Dieser Text wurde noch nicht geschrieben.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -27418,19 +27337,6 @@
                   "(*) Unzutreffendes streichen."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "Die Bedingungen, zu denen diese Bestellung aufgegeben wurde, waren in der ersten Bestätigung. Antworten Sie auf diese E-Mail, dann senden wir Ihnen eine Kopie."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -27649,7 +27555,7 @@
               "data": {
                 "text": "Conditions générales",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -27657,9 +27563,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -27669,9 +27575,6 @@
                 "text": "Votre droit de rétractation",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -27679,12 +27582,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|Ce texte n’a pas encore été rédigé.}}"
+                  "{{legal.withdrawal_info|Ce texte n’a pas encore été rédigé.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -27712,19 +27612,6 @@
                   "(*) Rayez la mention inutile."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "Les conditions sous lesquelles cette commande a été passée figuraient dans sa première confirmation. Répondez à cet e-mail et nous vous en enverrons une copie."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -27943,7 +27830,7 @@
               "data": {
                 "text": "Handelsbetingelser",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -27951,9 +27838,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -27963,9 +27850,6 @@
                 "text": "Din fortrydelsesret",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -27973,12 +27857,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|Denne tekst er ikke skrevet endnu.}}"
+                  "{{legal.withdrawal_info|Denne tekst er ikke skrevet endnu.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -28006,19 +27887,6 @@
                   "(*) Det ikke-relevante udstreges."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "Betingelserne, som denne ordre blev afgivet på, fulgte med den første bekræftelse. Svar på denne e-mail, så sender vi dig en kopi."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -28237,7 +28105,7 @@
               "data": {
                 "text": "Obchodní podmínky",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -28245,9 +28113,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -28257,9 +28125,6 @@
                 "text": "Vaše právo odstoupit od smlouvy",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -28267,12 +28132,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|Tento text zatím nebyl napsán.}}"
+                  "{{legal.withdrawal_info|Tento text zatím nebyl napsán.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -28300,19 +28162,6 @@
                   "(*) Nehodící se škrtněte nebo údaje doplňte."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "Podmínky, za kterých byla tato objednávka zadána, byly v jejím prvním potvrzení. Odpovězte na tento e-mail a pošleme vám kopii."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -28531,7 +28380,7 @@
               "data": {
                 "text": "الشروط والأحكام",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -28539,9 +28388,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -28551,9 +28400,6 @@
                 "text": "حقك في الانسحاب",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -28561,12 +28407,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|لم يُكتب هذا النص بعد.}}"
+                  "{{legal.withdrawal_info|لم يُكتب هذا النص بعد.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -28594,19 +28437,6 @@
                   "(*) احذف ما لا ينطبق."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "الشروط التي قُدِّم بموجبها هذا الطلب وصلتك مع تأكيده الأول. ردّ على هذه الرسالة وسنرسل لك نسخة منها."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -28825,7 +28655,7 @@
               "data": {
                 "text": "条款与条件",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -28833,9 +28663,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -28845,9 +28675,6 @@
                 "text": "您的撤销权",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -28855,12 +28682,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|此文本尚未撰写。}}"
+                  "{{legal.withdrawal_info|此文本尚未撰写。}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -28888,19 +28712,6 @@
                   "（*）请删去不适用者。"
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "此订单所依据的条款随首封确认邮件发送给您。回复本邮件，我们会再发一份给您。"
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -29119,7 +28930,7 @@
               "data": {
                 "text": "條款與條件",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -29127,9 +28938,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -29139,9 +28950,6 @@
                 "text": "您的撤銷權",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -29149,12 +28957,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|此文字尚未撰寫。}}"
+                  "{{legal.withdrawal_info|此文字尚未撰寫。}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -29182,19 +28987,6 @@
                   "（*）請刪去不適用者。"
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "此訂單所依據的條款隨首封確認郵件寄給您。回覆本郵件，我們會再寄一份給您。"
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -37753,14 +37545,12 @@
         "legal.business.address",
         "legal.business.email",
         "legal.business.phone",
-        "legal.version",
+        "legal.terms",
+        "legal.withdrawal_info",
         "manage_url",
         "order.delivery_method.label",
         "order.delivery_priced.money",
         "order.goods_total.money",
-        "order.legal.terms",
-        "order.legal.version",
-        "order.legal.withdrawal_info",
         "order.link_token",
         "order.number",
         "order.ready_by",
@@ -37777,8 +37567,7 @@
         "withdraw-title",
         "withdraw",
         "form-title",
-        "form",
-        "legal-older"
+        "form"
       ],
       "locales": {
         "en-US": {
@@ -38005,7 +37794,7 @@
               "data": {
                 "text": "Terms and conditions",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -38013,9 +37802,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -38025,9 +37814,6 @@
                 "text": "Your right to withdraw",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -38035,12 +37821,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|This text has not been written yet.}}"
+                  "{{legal.withdrawal_info|This text has not been written yet.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -38068,19 +37851,6 @@
                   "(*) Delete as appropriate."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "The terms this order was placed under came with its first confirmation. Reply to this e-mail and we'll send you a copy."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -38310,7 +38080,7 @@
               "data": {
                 "text": "Allgemeine Geschäftsbedingungen",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -38318,9 +38088,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -38330,9 +38100,6 @@
                 "text": "Ihr Widerrufsrecht",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -38340,12 +38107,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|Dieser Text wurde noch nicht geschrieben.}}"
+                  "{{legal.withdrawal_info|Dieser Text wurde noch nicht geschrieben.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -38373,19 +38137,6 @@
                   "(*) Unzutreffendes streichen."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "Die Bedingungen, zu denen diese Bestellung aufgegeben wurde, waren in der ersten Bestätigung. Antworten Sie auf diese E-Mail, dann senden wir Ihnen eine Kopie."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -38615,7 +38366,7 @@
               "data": {
                 "text": "Conditions générales",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -38623,9 +38374,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -38635,9 +38386,6 @@
                 "text": "Votre droit de rétractation",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -38645,12 +38393,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|Ce texte n’a pas encore été rédigé.}}"
+                  "{{legal.withdrawal_info|Ce texte n’a pas encore été rédigé.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -38678,19 +38423,6 @@
                   "(*) Rayez la mention inutile."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "Les conditions sous lesquelles cette commande a été passée figuraient dans sa première confirmation. Répondez à cet e-mail et nous vous en enverrons une copie."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -38920,7 +38652,7 @@
               "data": {
                 "text": "Handelsbetingelser",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -38928,9 +38660,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -38940,9 +38672,6 @@
                 "text": "Din fortrydelsesret",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -38950,12 +38679,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|Denne tekst er ikke skrevet endnu.}}"
+                  "{{legal.withdrawal_info|Denne tekst er ikke skrevet endnu.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -38983,19 +38709,6 @@
                   "(*) Det ikke-relevante udstreges."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "Betingelserne, som denne ordre blev afgivet på, fulgte med den første bekræftelse. Svar på denne e-mail, så sender vi dig en kopi."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -39225,7 +38938,7 @@
               "data": {
                 "text": "Obchodní podmínky",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -39233,9 +38946,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -39245,9 +38958,6 @@
                 "text": "Vaše právo odstoupit od smlouvy",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -39255,12 +38965,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|Tento text zatím nebyl napsán.}}"
+                  "{{legal.withdrawal_info|Tento text zatím nebyl napsán.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -39288,19 +38995,6 @@
                   "(*) Nehodící se škrtněte nebo údaje doplňte."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "Podmínky, za kterých byla tato objednávka zadána, byly v jejím prvním potvrzení. Odpovězte na tento e-mail a pošleme vám kopii."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -39530,7 +39224,7 @@
               "data": {
                 "text": "الشروط والأحكام",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -39538,9 +39232,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -39550,9 +39244,6 @@
                 "text": "حقك في الانسحاب",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -39560,12 +39251,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|لم يُكتب هذا النص بعد.}}"
+                  "{{legal.withdrawal_info|لم يُكتب هذا النص بعد.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -39593,19 +39281,6 @@
                   "(*) احذف ما لا ينطبق."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "الشروط التي قُدِّم بموجبها هذا الطلب وصلتك مع تأكيده الأول. ردّ على هذه الرسالة وسنرسل لك نسخة منها."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -39835,7 +39510,7 @@
               "data": {
                 "text": "条款与条件",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -39843,9 +39518,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -39855,9 +39530,6 @@
                 "text": "您的撤销权",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -39865,12 +39537,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|此文本尚未撰写。}}"
+                  "{{legal.withdrawal_info|此文本尚未撰写。}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -39898,19 +39567,6 @@
                   "（*）请删去不适用者。"
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "此订单所依据的条款随首封确认邮件发送给您。回复本邮件，我们会再发一份给您。"
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -40140,7 +39796,7 @@
               "data": {
                 "text": "條款與條件",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -40148,9 +39804,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -40160,9 +39816,6 @@
                 "text": "您的撤銷權",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -40170,12 +39823,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|此文字尚未撰寫。}}"
+                  "{{legal.withdrawal_info|此文字尚未撰寫。}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -40203,19 +39853,6 @@
                   "（*）請刪去不適用者。"
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "此訂單所依據的條款隨首封確認郵件寄給您。回覆本郵件，我們會再寄一份給您。"
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -41172,15 +40809,13 @@
         "legal.business.address",
         "legal.business.email",
         "legal.business.phone",
-        "legal.version",
+        "legal.terms",
+        "legal.withdrawal_info",
         "manage_url",
         "order.delivery_method.label",
         "order.delivery_quote.money",
         "order.due.money",
         "order.goods_total.money",
-        "order.legal.terms",
-        "order.legal.version",
-        "order.legal.withdrawal_info",
         "order.link_token",
         "order.number",
         "order.tax.money",
@@ -41197,8 +40832,7 @@
         "withdraw-title",
         "withdraw",
         "form-title",
-        "form",
-        "legal-older"
+        "form"
       ],
       "locales": {
         "en-US": {
@@ -41382,7 +41016,7 @@
               "data": {
                 "text": "Terms and conditions",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -41390,9 +41024,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -41402,9 +41036,6 @@
                 "text": "Your right to withdraw",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -41412,12 +41043,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|This text has not been written yet.}}"
+                  "{{legal.withdrawal_info|This text has not been written yet.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -41445,19 +41073,6 @@
                   "(*) Delete as appropriate."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "The terms this order was placed under came with its first confirmation. Reply to this e-mail and we'll send you a copy."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -41644,7 +41259,7 @@
               "data": {
                 "text": "Allgemeine Geschäftsbedingungen",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -41652,9 +41267,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -41664,9 +41279,6 @@
                 "text": "Ihr Widerrufsrecht",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -41674,12 +41286,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|Dieser Text wurde noch nicht geschrieben.}}"
+                  "{{legal.withdrawal_info|Dieser Text wurde noch nicht geschrieben.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -41707,19 +41316,6 @@
                   "(*) Unzutreffendes streichen."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "Die Bedingungen, zu denen diese Bestellung aufgegeben wurde, waren in der ersten Bestätigung. Antworten Sie auf diese E-Mail, dann senden wir Ihnen eine Kopie."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -41906,7 +41502,7 @@
               "data": {
                 "text": "Conditions générales",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -41914,9 +41510,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -41926,9 +41522,6 @@
                 "text": "Votre droit de rétractation",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -41936,12 +41529,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|Ce texte n’a pas encore été rédigé.}}"
+                  "{{legal.withdrawal_info|Ce texte n’a pas encore été rédigé.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -41969,19 +41559,6 @@
                   "(*) Rayez la mention inutile."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "Les conditions sous lesquelles cette commande a été passée figuraient dans sa première confirmation. Répondez à cet e-mail et nous vous en enverrons une copie."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -42168,7 +41745,7 @@
               "data": {
                 "text": "Handelsbetingelser",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -42176,9 +41753,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -42188,9 +41765,6 @@
                 "text": "Din fortrydelsesret",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -42198,12 +41772,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|Denne tekst er ikke skrevet endnu.}}"
+                  "{{legal.withdrawal_info|Denne tekst er ikke skrevet endnu.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -42231,19 +41802,6 @@
                   "(*) Det ikke-relevante udstreges."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "Betingelserne, som denne ordre blev afgivet på, fulgte med den første bekræftelse. Svar på denne e-mail, så sender vi dig en kopi."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -42430,7 +41988,7 @@
               "data": {
                 "text": "Obchodní podmínky",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -42438,9 +41996,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -42450,9 +42008,6 @@
                 "text": "Vaše právo odstoupit od smlouvy",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -42460,12 +42015,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|Tento text zatím nebyl napsán.}}"
+                  "{{legal.withdrawal_info|Tento text zatím nebyl napsán.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -42493,19 +42045,6 @@
                   "(*) Nehodící se škrtněte nebo údaje doplňte."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "Podmínky, za kterých byla tato objednávka zadána, byly v jejím prvním potvrzení. Odpovězte na tento e-mail a pošleme vám kopii."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -42692,7 +42231,7 @@
               "data": {
                 "text": "الشروط والأحكام",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -42700,9 +42239,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -42712,9 +42251,6 @@
                 "text": "حقك في الانسحاب",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -42722,12 +42258,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|لم يُكتب هذا النص بعد.}}"
+                  "{{legal.withdrawal_info|لم يُكتب هذا النص بعد.}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -42755,19 +42288,6 @@
                   "(*) احذف ما لا ينطبق."
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "الشروط التي قُدِّم بموجبها هذا الطلب وصلتك مع تأكيده الأول. ردّ على هذه الرسالة وسنرسل لك نسخة منها."
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -42954,7 +42474,7 @@
               "data": {
                 "text": "条款与条件",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -42962,9 +42482,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -42974,9 +42494,6 @@
                 "text": "您的撤销权",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -42984,12 +42501,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|此文本尚未撰写。}}"
+                  "{{legal.withdrawal_info|此文本尚未撰写。}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -43017,19 +42531,6 @@
                   "（*）请删去不适用者。"
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "此订单所依据的条款随首封确认邮件发送给您。回复本邮件，我们会再发一份给您。"
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],
@@ -43216,7 +42717,7 @@
               "data": {
                 "text": "條款與條件",
                 "level": 2,
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -43224,9 +42725,9 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{order.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "order.legal.terms"
+                "onlyWith": "legal.terms"
               }
             },
             {
@@ -43236,9 +42737,6 @@
                 "text": "您的撤銷權",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -43246,12 +42744,9 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{order.legal.withdrawal_info|此文字尚未撰寫。}}"
+                  "{{legal.withdrawal_info|此文字尚未撰寫。}}"
                 ],
                 "onlyWith": "practice.eu_on"
-              },
-              "showWhen": {
-                "var": "order.legal.version"
               }
             },
             {
@@ -43279,19 +42774,6 @@
                   "（*）請刪去不適用者。"
                 ],
                 "onlyWith": "practice.eu_on"
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "legal-older",
-              "data": {
-                "paras": [
-                  "此訂單所依據的條款隨首封確認郵件寄給您。回覆本郵件，我們會再寄一份給您。"
-                ],
-                "onlyWithout": "order.legal.version"
-              },
-              "showWhen": {
-                "var": "legal.version"
               }
             }
           ],

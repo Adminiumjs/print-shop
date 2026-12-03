@@ -87,10 +87,11 @@ export const SKIN_CONTRACT = "1.0";
  * (`frontends[].skin`, from 0.3.82), serves an install its own skin package
  * and lets a second one be attached (from 0.3.83, one per customer surface).
  * 0.3.86 keeps the legal texts for each install (`legal`) and copies the ones
- * the settings kept into it once, records the version an order was placed
- * under (`rules.legalVersion`), sends at most so many withdrawal receipts a
- * day (`dailyCap`) and keeps the legal lines in an e-mail the owner edited
- * (`mustCarry`); an older one refuses the manifest.
+ * the settings kept into it once, sends at most so many withdrawal receipts
+ * a day (`dailyCap`) and keeps the legal lines in an e-mail the owner edited
+ * (`mustCarry`); an older one refuses the manifest. (Its `rules.legalVersion`
+ * waits for a release that keeps the state a works' screen saw on such a
+ * table: see `tables.ts`, orders.)
  */
 export const MIN_ADMINIUM = "0.3.86";
 

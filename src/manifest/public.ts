@@ -342,9 +342,7 @@ export const PUBLIC_ACCESS = [
     humanCheck: true,
     level: "verified",
     select: PLACED_SELECT,
-    // `legal_version`: the legal texts version the page showed (Adminium's `legalVersion`), sent only where the install's
-    // own config says it takes one, so a build serving an install not yet updated sends none.
-    writable: ["name", "email", "address_line1", "address_line2", "town", "postcode", "delivery_country_id", "phone", "language", "delivery_method", "client_key", "may_email", "legal_version"],
+    writable: ["name", "email", "address_line1", "address_line2", "town", "postcode", "delivery_country_id", "phone", "language", "delivery_method", "client_key", "may_email"],
     requires: ["name", "email", "delivery_method"],
     requireSetting: [{ table: "settings", column: "taking_orders" }],
     claimedBy: { table: "customers", column: "customer_id", optional: true },
