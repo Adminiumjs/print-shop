@@ -9,8 +9,8 @@
  *      own links where it has them;
  *   2. the shop Adminium serves (`/apps/printing/customer/`) asks for
  *      `surface-config.json` beside itself: the newest key bound to the app,
- *      the tables' real names, the other keys by purpose and the app's own
- *      settings;
+ *      the tables' real names, the other keys by purpose, the app's own
+ *      settings and the install's own skin package, when it wears one;
  *   3. neither: null, and the page says the shop is not connected.
  */
 import type { ShopServed } from "./door.ts";
@@ -89,6 +89,7 @@ export async function resolveShop(opts: ResolveOptions = {}): Promise<ShopServed
       ...(publicKeys === null ? {} : { publicKeys }),
       ...(settings === null ? {} : { settings }),
       ...(rehearsalToken === null ? {} : { rehearsalToken }),
+      ...(doc["skin"] === undefined || doc["skin"] === null ? {} : { skin: doc["skin"] }),
     };
   } catch {
     // No answer, or the page's own HTML answered for the document: not configured.

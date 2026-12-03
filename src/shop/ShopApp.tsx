@@ -1,6 +1,7 @@
 /**
  * The customer's side: its header and footer, the screen the address names,
- * and the toasts.
+ * and the toasts, under the install's own skin when it wears one
+ * (`skin/kit.tsx`).
  *
  * The screens of an order after it is placed (Follow an order, Reorder,
  * proofs, saved quotes, sample packs, templates, delivery, find us, Your
@@ -36,6 +37,7 @@ import { LegalNoticeScreen, PrivacyScreen, TermsScreen, WithdrawalInfoScreen, Wi
 import { LegalBand } from "./LegalBand.tsx";
 import { applyBrand } from "./brand.ts";
 import { LookContext } from "./skin/hosts.tsx";
+import { ShopSkin, skin } from "./skin/kit.tsx";
 import { FooterPoint, HeaderPoint } from "./skin/points.tsx";
 
 
@@ -234,20 +236,25 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
 
   return (
     <LookContext.Provider value={{ theme, setTheme }}>
-      <div className="mp-app">
-        <HeaderPoint />
+      <ShopSkin view={view}>
+        <div className="mp-app">
+          <HeaderPoint />
 
-        <main className="mp-main">
-          {/* The legal pages and "Cancel a contract" open even where the catalogue could not be read (a closed surface). */}
-          <div className="mp-page">{loading === "loading" ? <Loading /> : loading === "failed" && !LEGAL_VIEWS.has(view) ? <Failed /> : <Screen view={view} />}</div>
-        </main>
+          <main className="mp-main">
+            {/* The legal pages and "Cancel a contract" open even where the catalogue could not be read (a closed surface). */}
+            {/* On a rules screen the main content keeps the shop's own faces, whatever a skin's (and draws no slot). */}
+            <div className="mp-page" {...(skin.isRulesScreen(view) ? { "data-kit-rules-main": "" } : {})}>
+              {loading === "loading" ? <Loading /> : loading === "failed" && !LEGAL_VIEWS.has(view) ? <Failed /> : <Screen view={view} />}
+            </div>
+          </main>
 
-        <FooterPoint />
-        <LegalBand />
+          <FooterPoint />
+          <LegalBand />
 
-        <SaveQuoteSheet />
-        <Toasts />
-      </div>
+          <SaveQuoteSheet />
+          <Toasts />
+        </div>
+      </ShopSkin>
     </LookContext.Provider>
   );
 }

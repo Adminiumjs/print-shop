@@ -58,6 +58,8 @@ export interface ShopServed {
    * Adminium hands it to that person alone; nobody else's client carries one.
    */
   rehearsalToken?: string;
+  /** This install's own skin package, as the config's `skin` entry hands it; the kit checks it before anything is drawn (`skin/kit.tsx`). */
+  skin?: unknown;
 }
 
 export interface ShopDoorOptions {

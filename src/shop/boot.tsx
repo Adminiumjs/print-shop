@@ -1,7 +1,7 @@
 /**
- * The shop's start: find the Adminium it talks to, open its door, and draw
- * the customer's side. A build with nowhere to reach says so and stops; it
- * never shows invented rows.
+ * The shop's start: find the Adminium it talks to, open its door, put on the
+ * install's own skin when it wears one, and draw the customer's side. A build
+ * with nowhere to reach says so and stops; it never shows invented rows.
  */
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -12,6 +12,7 @@ import { I18nProvider } from "../i18n/index.tsx";
 import { AdminiumShop } from "./door.ts";
 import { resolveShop } from "./served.ts";
 import ShopApp from "./ShopApp.tsx";
+import { skin } from "./skin/kit.tsx";
 import { useShop } from "./store.ts";
 
 function notConnected(mount: HTMLElement): void {
@@ -34,6 +35,9 @@ export async function bootShop(mount: HTMLElement): Promise<void> {
     return;
   }
   useShop.setState({ port: new AdminiumShop(served) });
+  // The install's own look, when it wears one: loaded within the kit's budget or not at all, before the first paint.
+  // The demo never comes here, so it never wears one.
+  await skin.boot(served.skin, async () => (await resolveShop())?.skin ?? null);
   createRoot(mount).render(
     <StrictMode>
       <I18nProvider>

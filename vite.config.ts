@@ -148,6 +148,13 @@ const config: ViteWithVitest = {
            * when a customer turns the piece round.
            */
           if (id.endsWith("/vendor/customiser/index.js")) return "customiser";
+          /*
+           * The skin kit (MIT, Adminium's) in a chunk of its own for the same
+           * reason: its loader and checks name words of their own (the screens
+           * a skin may dress, the page addresses a skin may not take), and a
+           * chunk that mixed them with the shop's code would read as the shop's.
+           */
+          if (id.includes("node_modules/@adminiumjs/skin-kit/")) return "skin-kit";
           return undefined;
         },
       },
