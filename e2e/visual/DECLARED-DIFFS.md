@@ -63,3 +63,31 @@ the order's progress strip takes the focus, so a keyboard scrolls it at 390
 **States moved:** all 70. The header's basket button and theme switch are
 controls on every screen (their edge), and the light states draw the accent
 (64 light shots; the 6 dark ones moved by the control edges alone).
+
+## 3. The legal texts kept by Adminium, and legal-kit's fixed lines (plan 84 LW)
+
+Print Shop now reads its legal texts from Adminium (0.3.86, Studio › Legal
+texts) and takes the law's fixed lines from `@adminiumjs/legal-kit`, so every
+app words them alike. Nothing of the look moved; these words and these pages
+did, on purpose:
+
+| What | Before | After | States moved |
+|---|---|---|---|
+| The demo's legal pages | "The shop hasn't written this page yet." | Marlow Press's sample texts, as the demo's Adminium keeps them (version 1, each saying it is a sample), drawn through legal-kit's reader: a heading is a part's own `h2` | `legal-notice`, `terms` (light, dark, ar-EG 390), `privacy`, `withdrawal` (1280, 390) |
+| The checkout's start line | "How you pay:" | legal-kit's "How you can pay:" (and its words in every language) | `checkout` (390 en-US), `checkout-eu` (390 en-US), `checkout-moved`, `basket-artwork` (the line at the top of the basket) |
+| The made-to-design line | the app's own words, a full stop at the end | legal-kit's `printedToDesign` line, word for word (no full stop; Arabic reworded) | `quote-sheet` (ar-EG 390: reworded; en-US 390: the full stop), `product-eu`, `checkout-eu` (1280: the full stop, 4 pixels) |
+| The order button in German | "zahlungspflichtig bestellen" | legal-kit's "Zahlungspflichtig bestellen"; Czech "Přijetí nabídky zavazující k platbě" on the delivery quote | `checkout-eu` (de-DE 390) |
+
+**New state:** `checkout-terms-moved` (1280): the works published new legal
+texts while the customer was at the checkout (the card's "New terms
+published"); the press is refused (`LEGAL_VERSION_MOVED`), nothing is ordered,
+and the line above the button says so with the pages linked, the focus on it.
+
+**The band links a page only once it is written** (one rule with Adminium's
+needs): the demo's texts are written, so the band shows the same links as
+before in every state.
+
+**Proof:** Linux baselines remade on the PC (`offload-runner:pw1.62.1`, `--update-snapshots=all`, 72 passed); a
+PNG kept only where its bytes changed for one of the reasons above (19 shots and the new one). One remade shot
+whose only change was 4 pixels of anti-aliasing (`checkout--dark-1280-en-US`) was put back as it was. A compare run
+then passes with the remade set.
