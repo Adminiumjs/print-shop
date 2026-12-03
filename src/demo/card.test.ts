@@ -27,7 +27,7 @@ describe("demo.json", () => {
     expect(doc.base).toBe("/demo/print-shop/app/");
   });
 
-  it("offers the comp's fourteen customer screens and six shop screens, with eighteen shortcuts", () => {
+  it("offers the comp's fourteen customer screens and seven shop screens, with eighteen shortcuts", () => {
     expect(doc.screens.filter((s) => s.persona === "customer").map((s) => s.labels["en-US"])).toEqual([
       "Products",
       "Configure",
@@ -44,7 +44,7 @@ describe("demo.json", () => {
       "Find us",
       "404",
     ]);
-    expect(doc.screens.filter((s) => s.persona === "shop").map((s) => s.labels["en-US"])).toEqual(["Today", "Job ticket", "Jobs", "Materials", "Price list", "404"]);
+    expect(doc.screens.filter((s) => s.persona === "shop").map((s) => s.labels["en-US"])).toEqual(["Today", "Job ticket", "Jobs", "Materials", "Price list", "Skin", "404"]);
     expect(doc.screens.flatMap((s) => s.shortcuts ?? [])).toHaveLength(18);
     expect(doc.screens.find((s) => s.id === "config")?.shortcuts?.map((s) => s.labels["en-US"])).toEqual(["500 business cards, both sides, laminated", "999 flyers", "100 vinyl stickers", "Too big for the roll"]);
     expect(doc.clock?.advance.map((a) => a.labels["en-US"])).toEqual(["+1 working day", "Past the 14:00 cut-off"]);

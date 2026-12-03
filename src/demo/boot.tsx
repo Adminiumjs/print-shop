@@ -24,6 +24,8 @@ import { useWorks } from "../studio/store.ts";
 import { WorksApp } from "../studio/WorksApp.tsx";
 import { attachDemoBridge, clearTab } from "../demoBridge.ts";
 import { demoAdminium, useDemo } from "./adminium.ts";
+import { setPersona } from "./shortcuts.ts";
+import { showPreview, stopPreview } from "../shop/preview.tsx";
 
 /** The card's language, once it has said one. */
 function CardLocale() {
@@ -51,10 +53,38 @@ function useOneTheme(): "light" | "dark" {
   return theme;
 }
 
+/**
+ * The Skin pane's Preview in the demo: the demo's own shop, drawn in the page with the pane's unsaved values over
+ * Marlow Press's rows and the band "Preview: not live" across it; "Close preview" goes back to the pane.
+ */
+function usePreviewHere(generation: number): void {
+  useEffect(() => {
+    const works = demoAdminium().works;
+    works.onPreview = (values, makeLive) => {
+      showPreview(values.settings, {
+        makeLive,
+        close: () => {
+          stopPreview();
+          void setPersona("shop");
+        },
+      });
+      void setPersona("customer");
+    };
+    return () => {
+      works.onPreview = null;
+    };
+  }, [generation]);
+}
+
 export function DemoRoot() {
   const persona = useDemo((s) => s.persona);
   const generation = useDemo((s) => s.generation);
   const theme = useOneTheme();
+  usePreviewHere(generation);
+  // A preview lasts while the shop is drawn: back on the works' side, or a fresh Marlow Press, the shop is live again.
+  useEffect(() => {
+    if (persona === "shop") stopPreview();
+  }, [persona, generation]);
   const env = useMemo<WorksEnv>(
     // An add-on's page is the dashboard's, which the demo does not have: the links stay on this page.
     () => ({ door: demoAdminium().works, addOnPageHref: () => "#", addOnsHref: "#", signInHref: "#", addOnSettingsHref: () => "#", privacyHref: "#" }),

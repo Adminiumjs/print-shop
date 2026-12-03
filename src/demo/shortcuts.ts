@@ -64,6 +64,7 @@ const WORKS_SCREENS: Record<string, View> = {
   jobs: "jobs",
   materials: "materials",
   prices: "prices",
+  skin: "skin",
   "shop-missing": "notfound",
 };
 

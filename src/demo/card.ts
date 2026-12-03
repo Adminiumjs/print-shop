@@ -79,6 +79,7 @@ const APP_KEYS = [
   "works.nav.jobs",
   "works.nav.materials",
   "works.nav.prices",
+  "skin.nav",
 ] as const;
 
 export const CARD_MESSAGES: Record<Locale, Record<string, string>> = Object.fromEntries(
@@ -161,6 +162,7 @@ export const DEMO_CARD: Omit<DemoEmitOptions, "messages"> = {
     shop("jobs", "jobs", "list", "works.nav.jobs"),
     shop("materials", "materials", "layers", "works.nav.materials"),
     shop("prices", "prices", "receipt", "works.nav.prices"),
+    shop("skin", "skin", "palette", "skin.nav"),
     shop("shop-missing", "notfound", "file-x", "screen.404"),
   ],
   clock: {
