@@ -32,7 +32,7 @@ const STORY: ServedPage = {
       id: "hero",
       kind: "hero",
       heading: "Our story",
-      text: "A print works on the market square since 1987: the sheet press at the front, the roll printer at the back, and a person who checks every file.",
+      text: "A print works on the market square since 1994: the sheet press at the front, the roll printer at the back, and a person who checks every file.",
     },
     { id: "start", kind: "heading", text: "It started with one press" },
     {
