@@ -21,10 +21,10 @@
  *      settings have none of those columns and the shop keeps its own;
  *   5. AN ORDER IS TAKEN ON BOTH through this build's door, quoted and placed,
  *      with nothing sent the old install would refuse;
- *   5b. THE LEGAL TEXTS VERSION goes only where the install takes it: New's
- *      config names the column and New's order records the version its shop
- *      showed; Old's config says nothing of it, so the door sends none to Old
- *      even when told a version was shown, and Old's order is taken as before;
+ *   5b. THE LEGAL TEXTS: New's shop shows the version its owner published,
+ *      Old's its settings' own; neither config names a column for an order's
+ *      version (orders keep none on 0.3.86), so the door sends none to either
+ *      even when told a version was shown, and both orders are taken;
  *   6. in a real browser both shops draw with no error: Old in Press, New in
  *      its skin with its works' own line under the name.
  *
@@ -217,12 +217,13 @@ describe.skipIf(why !== null)(`two installs on one server, one on this build and
         }
       });
 
-      it("sends the legal texts version only where the install takes it: New records the one its shop showed, Old is sent none and orders as before", async () => {
+      it("shows New's published texts and Old's own, and sends neither install an order's version it does not take", async () => {
         // New's owner publishes its texts in Studio › Legal texts; Old's app keeps none with Adminium.
         const one = `?connectionId=${encodeURIComponent(db["new"]!)}`;
         for (const [kind, body] of Object.entries({ legal_notice: "Marlow Press Ltd, Marlow", privacy: "We keep your details to make your order.", terms: "Every job is printed to your own design." })) ok(await staff.put(`/api/v1/legal/apps/printing/drafts/${kind}${one}`, { body }));
         expect(ok(await staff.post<{ data: { number: number } }>(`/api/v1/legal/apps/printing/publish${one}`, {})).data.number).toBe(1);
-        expect((await config("new")).legal).toMatchObject({ version: 1, legalVersion: { orders: "legal_version" } });
+        expect((await config("new")).legal).toMatchObject({ version: 1 });
+        expect((await config("new")).legal).not.toHaveProperty("legalVersion");
         expect((await config("old")).legal).toBeUndefined();
 
         for (const name of ["new", "old"]) {
@@ -235,20 +236,14 @@ describe.skipIf(why !== null)(`two installs on one server, one on this build and
           const body = orderBody({ ...CUSTOMER, delivery_method: "collect" }, [line], true);
           const quoted = (await shop.quote(body)).order;
           written.length = 0;
-          // Old is told a version was shown too: the door must still send it none.
+          // Each door is told a version was shown: neither install takes one, so neither is sent it.
           const placed = (await shop.place(body, freshClientKey(), String(quoted["total"]), 1)).order;
           const sent = written.find((w) => !w.path.endsWith("/dry-run"))!.body["values"] as Json;
           const table = encodeURIComponent((await config(name)).tables?.["orders"] ?? "printing_orders");
           const row = ok(await staff.get<{ data: Json }>(`/api/v1/data/${db[name]!}/${table}/${String(placed["id"])}`)).data;
-          if (name === "new") {
-            expect(sent["legal_version"]).toBe("1");
-            expect(String(row["legal_version"])).toMatch(/^lgv_/);
-            expect(row["terms_accepted_at"]).toBeTruthy();
-          } else {
-            expect(sent).not.toHaveProperty("legal_version");
-            expect(row).not.toHaveProperty("legal_version");
-            expect(String(placed["number"])).toMatch(/^MP-\d+$/);
-          }
+          expect(sent, name).not.toHaveProperty("legal_version");
+          expect(row, name).not.toHaveProperty("legal_version");
+          expect(String(placed["number"]), name).toMatch(/^MP-\d+$/);
         }
       });
 

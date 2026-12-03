@@ -11,18 +11,15 @@
  *      version (the install takes none);
  *   2. the update to this build, in place: THE SETTINGS TEXTS BECOME VERSION 1
  *      in Adminium, once; the order from before keeps no version;
- *   3. THE SHOP SHOWS VERSION 1 and its order records it: Adminium's id of it,
- *      the moment the customer accepted it, not assumed; Adminium's text wins
- *      over the settings' from then on;
- *   4. A NEW VERSION PUBLISHED: the one before is still taken for two hours (a
- *      tab left open), then refused with the newest number; a number never
- *      published is refused; an order that sends none takes the newest and is
- *      marked assumed;
- *   5. THE CONFIRMATION prints the texts of the version the order was placed
- *      under, never one published since, with legal-kit's made-to-design line
- *      and the model form, and names the business the owner wrote in Studio,
- *      not the settings' name (the pay page and the mails name each install's
- *      own business).
+ *   3. THE SHOP SHOWS VERSION 1, Adminium's text winning over the settings'
+ *      from then on; its config names no column for an order's version (orders
+ *      keep none on 0.3.86: a table with `legalVersion` loses the state the
+ *      works' screen saw), so the door sends none and the order is taken;
+ *   4. A NEW VERSION PUBLISHED is what the shop shows at once;
+ *   5. THE CONFIRMATION prints the texts as published when it is sent, with
+ *      legal-kit's made-to-design line and the model form, and names the
+ *      business the owner wrote in Studio, not the settings' name (the pay
+ *      page and the mails name each install's own business).
  *
  * It runs with `CONTRACT=1` where a built Adminium and a built add-ons
  * checkout are, in a checkout that holds the release's commit.
@@ -39,7 +36,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { firstChoice } from "../shop/config.ts";
 import { AdminiumShop, freshClientKey } from "../shop/door.ts";
 import { servedLegalOf } from "../shop/legal-texts.ts";
-import { isShopError, type Catalogue, type Row } from "../shop/port.ts";
+import type { Catalogue, Row } from "../shop/port.ts";
 import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
 import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
 import { sinkMail, type Mail } from "./mail.ts";
@@ -71,7 +68,6 @@ const KEPT = {
   withdrawal_info: "There is no right of withdrawal for goods made to your design.",
 };
 const TERMS_2 = "§ 1 Every job is printed to your own design. These are the works' terms of version two.";
-const HOURS = 60 * 60 * 1000;
 
 type Json = Record<string, unknown>;
 type Served = { publishableKey: string; tables?: Record<string, string>; publicKeys?: Record<string, string>; settings?: Record<string, unknown>; legal?: unknown };
@@ -135,7 +131,6 @@ describe.skipIf(why !== null)(`the works' legal texts kept by Adminium, from the
         for (const [kind, body] of Object.entries(texts)) ok(await staff.put(`/api/v1/legal/apps/printing/drafts/${kind}${one()}`, { body }));
         return ok(await staff.post<{ data: { number: number } }>(`/api/v1/legal/apps/printing/publish${one()}`, {})).data.number;
       }
-      const refusalOf = (error: unknown) => (isShopError(error) ? { code: error.refused.code, latest: (error.refused.raw as { params?: Json } | null)?.params?.["latest"] ?? null } : { code: String(error), latest: null });
 
       beforeAll(async () => {
         mkdirSync(seeds, { recursive: true });
@@ -201,8 +196,9 @@ describe.skipIf(why !== null)(`the works' legal texts kept by Adminium, from the
         expect([reply.body.from, reply.body.to]).toEqual([released, build.version]);
         served = ok(await new Caller(server.base).get<Served>("/apps/printing/customer/surface-config.json"));
 
-        // Its config now says where an order takes the version, and which version is newest.
-        expect(served.legal).toMatchObject({ version: 1, legalVersion: { orders: "legal_version" } });
+        // Its config now says which version is newest; no table of it takes an order's version yet.
+        expect(served.legal).toMatchObject({ version: 1 });
+        expect(served.legal).not.toHaveProperty("legalVersion");
         const read = ok(await new Caller(server.base, { authorization: `Bearer ${served.publishableKey}`, origin: server.base }).get<{ data: { version: number; texts: Record<string, { body: string }>; identity: Json | null } }>("/api/v1/public/legal")).data;
         expect(read.version).toBe(1);
         expect(Object.fromEntries(Object.entries(read.texts).map(([kind, text]) => [kind, text.body]))).toEqual(KEPT);
@@ -211,56 +207,30 @@ describe.skipIf(why !== null)(`the works' legal texts kept by Adminium, from the
         const versions = ok(await staff.get<{ data: { versions: { number: number; cause: string }[] } }>(`/api/v1/legal/apps/printing/versions${one()}`)).data.versions;
         expect(versions.map((v) => [v.number, v.cause])).toEqual([[1, "import"]]);
 
-        // The order from before was placed under no version Adminium kept: it says so, and its figures stand.
-        const row = await orderRow(before["id"]);
-        expect([row["legal_version"] ?? null, row["terms_accepted_at"] ?? null, row["legal_assumed"] ?? null]).toEqual([null, null, null]);
       });
 
-      it("shows version 1, Adminium's text winning over the settings' from now on, and its order records it", async () => {
+      it("shows version 1, Adminium's text winning over the settings' from now on; told a version was shown, the door still sends none", async () => {
         const settings = (await rows("settings"))[0]!;
         ok(await change("settings", settings["id"], { terms: "An edit in the settings, after the update." }));
         const catalogue = await browser().catalogue();
         expect(catalogue.works.legal?.version).toBe(1);
         expect(catalogue.works.terms).toBe(KEPT.terms);
         const placed = await order(1);
-        const row = await orderRow(placed["id"]);
-        expect(String(row["legal_version"])).toMatch(/^lgv_[0-9a-z]{26}$/i);
-        expect(row["terms_accepted_at"]).toBeTruthy();
-        expect([false, 0, "0", "false"]).toContain(row["legal_assumed"]);
+        expect(String(placed["number"])).toMatch(/^MP-\d+$/);
+        expect(await orderRow(placed["id"])).not.toHaveProperty("legal_version");
       });
 
-      it("takes the version before a publish for two hours, then refuses it with the newest; refuses a number never published", async () => {
+      it("shows a version published since at once", async () => {
         expect(await publish({ terms: TERMS_2 })).toBe(2);
-        // A tab left open through the publish: still taken.
-        const grace = await orderRow((await order(1, "grace@vogel-studio.dev"))["id"]);
-        expect(String(grace["legal_version"])).toMatch(/^lgv_/);
-        const unknown = await order(99, "unknown@vogel-studio.dev").then(() => null, (error: unknown) => error);
-        expect(refusalOf(unknown)).toEqual({ code: "LEGAL_VERSION_MOVED", latest: 2 });
-        await server.setClock(WEDNESDAY + 3 * HOURS);
-        const stale = await order(1, "stale@vogel-studio.dev").then(() => null, (error: unknown) => error);
-        expect(refusalOf(stale)).toEqual({ code: "LEGAL_VERSION_MOVED", latest: 2 });
-        // Read again, as the page does on that refusal: the newest is shown and taken.
         const catalogue = await browser().catalogue();
         expect([catalogue.works.legal?.version, catalogue.works.terms]).toEqual([2, TERMS_2]);
-        const fresh = await orderRow((await order(2, "fresh@vogel-studio.dev"))["id"]);
-        expect(String(fresh["legal_version"])).not.toBe(String(grace["legal_version"]));
       });
 
-      it("gives an order that sends none (a page from before) the newest version, marked assumed", async () => {
-        const assumed = await orderRow((await order(null, "assumed@vogel-studio.dev"))["id"]);
-        const two = await orderRow((await order(2, "two@vogel-studio.dev"))["id"]);
-        expect(String(assumed["legal_version"])).toBe(String(two["legal_version"]));
-        expect([true, 1, "1", "true"]).toContain(assumed["legal_assumed"]);
-      });
-
-      it("confirms an order with the texts of its version, never one published since, and the business the owner named in Studio", async () => {
+      it("confirms an order with the texts as published, and the business the owner named in Studio", async () => {
         ok(await staff.put(`/api/v1/legal/apps/printing/identity${one()}`, { name: "Marlow Druck GmbH", address: "Hauptstraße 1\n10115 Berlin", email: "post@marlow-druck.dev" }));
         const placed = await order(2, "confirm@vogel-studio.dev");
-        // Published after the order: never in its confirmation.
-        expect(await publish({ terms: "§ 1 Version three, published after the order." })).toBe(3);
         const mail = await mailTo("confirm@vogel-studio.dev", new RegExp(String(placed["number"])));
         expect(mail.text).toContain(TERMS_2);
-        expect(mail.text).not.toContain("Version three");
         expect(mail.text).toContain(NO_WITHDRAWAL["de-DE"].printedToDesign);
         expect(mail.text).toContain(KEPT.withdrawal_info);
         expect(mail.text).toContain("Muster-Widerrufsformular");

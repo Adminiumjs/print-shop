@@ -18,8 +18,8 @@
  * - its receipt goes to the address typed, in the language it was sent in;
  * - the works links it to an order and checks it, and Adminium stamps when
  *   and by whom;
- * - an order's confirmation carries the terms of the version of the works'
- *   texts it was placed under (published in Studio › Legal texts), and while
+ * - an order's confirmation carries the works' terms as published in Studio ›
+ *   Legal texts, and while
  *   EU is on legal-kit's made-to-design line, its withdrawal information and
  *   the model form;
  * - what the works' texts still need, as Adminium tells its owner: every kind
@@ -176,7 +176,7 @@ describe.skipIf(why !== null)(`the legal duties and prices with VAT, on a built 
       });
 
       describe("the order's confirmation", () => {
-        it("carries the terms of its version, legal-kit's made-to-design line, its withdrawal information and the model form while EU is on", async () => {
+        it("carries the published terms, legal-kit's made-to-design line, its withdrawal information and the model form while EU is on", async () => {
           // The owner publishes the works' texts in Studio › Legal texts: they are what the shop shows and the order names.
           for (const [kind, body] of Object.entries({ legal_notice: "Marlow Press GmbH, Berlin", privacy: "We keep your details to make your order.", terms: TERMS, withdrawal_info: WITHDRAWAL })) {
             ok(await works.staff.put("/api/v1/legal/apps/printing/drafts/" + kind, { body }));
