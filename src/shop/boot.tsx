@@ -11,8 +11,9 @@ import "./shop.css";
 import { I18nProvider } from "../i18n/index.tsx";
 import { AdminiumShop } from "./door.ts";
 import { startSkinPreview } from "./preview.tsx";
-import { resolveShop } from "./served.ts";
+import { readShop, resolveShop } from "./served.ts";
 import ShopApp from "./ShopApp.tsx";
+import { ClosedAlone } from "./screens/SurfaceGate.tsx";
 import { skin } from "./skin/kit.tsx";
 import { useShop } from "./store.ts";
 
@@ -38,10 +39,32 @@ function originOf(url: string): string {
   }
 }
 
+function draw(mount: HTMLElement): void {
+  createRoot(mount).render(
+    <StrictMode>
+      <I18nProvider>
+        <ShopApp />
+      </I18nProvider>
+    </StrictMode>,
+  );
+}
+
 export async function bootShop(mount: HTMLElement): Promise<void> {
-  const served = await resolveShop();
+  const served = await readShop();
   if (served === null) {
     notConnected(mount);
+    return;
+  }
+  // Adminium closed this surface with nothing to read by (its key was taken back, or its host names a surface that
+  // is gone): the shop says so, in the customer's language, and asks for nothing else.
+  if (served === "closed") {
+    createRoot(mount).render(
+      <StrictMode>
+        <I18nProvider>
+          <ClosedAlone />
+        </I18nProvider>
+      </StrictMode>,
+    );
     return;
   }
   useShop.setState({ port: new AdminiumShop(served) });
@@ -51,11 +74,5 @@ export async function bootShop(mount: HTMLElement): Promise<void> {
   // The install's own look, when it wears one: loaded within the kit's budget or not at all, before the first paint.
   // The demo never comes here, so it never wears one.
   await skin.boot(served.skin, async () => (await resolveShop())?.skin ?? null);
-  createRoot(mount).render(
-    <StrictMode>
-      <I18nProvider>
-        <ShopApp />
-      </I18nProvider>
-    </StrictMode>,
-  );
+  draw(mount);
 }

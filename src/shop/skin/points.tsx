@@ -13,7 +13,7 @@ import { useI18n, type MessageKey, type TFunction } from "../../i18n/index.tsx";
 import { dayShort, money } from "../format.ts";
 import type { Catalogue, Product, Works } from "../port.ts";
 import { familyKey, productIconName } from "../parts.tsx";
-import { fromFigures, useShop } from "../store.ts";
+import { fromFigures, useShop, worksOf } from "../store.ts";
 import { LookContext } from "./hosts.tsx";
 import type { BenefitItem, Image, KindItem, Link } from "./props.ts";
 import { pageLinks, useOwnerPages } from "./pages.ts";
@@ -34,7 +34,8 @@ function logoOf(works: Works | null, name: string): Image {
 
 export function HeaderPoint() {
   const { t } = useI18n();
-  const works = useShop((s) => s.catalogue?.works ?? null);
+  // The catalogue's works, or the settings alone where only they were read (a gated shop).
+  const works = useShop(worksOf);
   const { theme } = useContext(LookContext);
   const name = nameOf(works, t);
   // The works' own line under its name, or the shop's in the shopper's language while it has none.
@@ -68,10 +69,12 @@ function legalLinks(works: Works | null, t: TFunction): Link[] {
 
 export function FooterPoint() {
   const { t } = useI18n();
-  const works = useShop((s) => s.catalogue?.works ?? null);
+  const works = useShop(worksOf);
   const look = useLook();
   const { theme } = useContext(LookContext);
   const name = nameOf(works, t);
+  // Behind the customer surface's gate only the legal links open: "before you order" and "your orders" are empty.
+  const gated = useShop((s) => s.gate !== null);
   // The works' own pages first, then the shop's "before you order" pages.
   const pages = pageLinks(useOwnerPages());
   return (
@@ -80,8 +83,8 @@ export function FooterPoint() {
       props={{
         brand: { name, logo: logoOf(works, name) },
         blurb: t("shop.footer.blurb"),
-        before: [...pages, ...BEFORE.map(([to, key]) => ({ label: t(key), to }))],
-        orders: ORDERS.map(([to, key]) => ({ label: t(key), to })),
+        before: gated ? [] : [...pages, ...BEFORE.map(([to, key]) => ({ label: t(key), to }))],
+        orders: gated ? [] : ORDERS.map(([to, key]) => ({ label: t(key), to })),
         line: works === null ? null : t("shop.footer.line", { works: works.name, address: works.address ?? "" }),
         contact: works === null ? null : { phone: works.phone, email: works.email, hours: works.hours },
         legal: legalLinks(works, t),

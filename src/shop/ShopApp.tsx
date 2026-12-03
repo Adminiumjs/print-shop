@@ -20,7 +20,7 @@ import "./after.css";
 import { useI18n } from "../i18n/index.tsx";
 import { browserKey, KEYS } from "../browser-keys.ts";
 import { attachShopUrl, type Place } from "./route.ts";
-import { goView, loadPages, loadShop, onShopNavigate, openArtwork, openProduct, tellWords, useShop, type ShopView } from "./store.ts";
+import { drawnView, goView, loadPages, loadShop, onShopNavigate, openArtwork, openProduct, tellWords, useShop, type DrawnView } from "./store.ts";
 import { ArtworkScreen } from "./screens/Artwork.tsx";
 import { BasketScreen } from "./screens/Basket.tsx";
 import { ConfigureScreen } from "./screens/Configure.tsx";
@@ -30,6 +30,7 @@ import { ProductsScreen } from "./screens/Products.tsx";
 import { HomeScreen } from "./screens/Home.tsx";
 import { Missing } from "./screens/Missing.tsx";
 import { PageScreen } from "./screens/Page.tsx";
+import { SurfaceGateScreen } from "./screens/SurfaceGate.tsx";
 import { useHomeOn } from "./home.ts";
 import { AgainScreen } from "./screens/Again.tsx";
 import { DesignsScreen, SignInScreen } from "./screens/Designs.tsx";
@@ -50,7 +51,7 @@ import { AnnouncementPoint, FooterPoint, HeaderPoint } from "./skin/points.tsx";
 
 
 /** The screens that open whatever else the shop could read: the legal band's pages and "Cancel a contract". */
-const LEGAL_VIEWS: ReadonlySet<ShopView> = new Set(["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw"]);
+const LEGAL_VIEWS: ReadonlySet<DrawnView> = new Set<DrawnView>(["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw"]);
 
 function initialTheme(): "light" | "dark" {
   try {
@@ -74,8 +75,11 @@ export function openPlace(place: Place): void {
   } else goView(place.view);
 }
 
-function Screen({ view, home }: { view: ShopView; home: boolean }): ReactNode {
+function Screen({ view, home }: { view: DrawnView; home: boolean }): ReactNode {
   switch (view) {
+    // The customer surface keeps the shop from this visitor: closed, sign in, or not invited.
+    case "gate":
+      return <SurfaceGateScreen />;
     // The shop's own address: its home page, or the catalogue while the works has the home page off.
     case "home":
       return home ? <HomeScreen /> : <ProductsScreen />;
@@ -188,7 +192,8 @@ export interface ShopAppProps {
 export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
   const { t } = useI18n();
   tellWords(t);
-  const view = useShop((s) => s.view);
+  // The screen the address names, or the surface's gate in its place.
+  const view = useShop(drawnView);
   const loading = useShop((s) => s.loading);
   const home = useHomeOn();
   const [own, setOwn] = useState(initialTheme);

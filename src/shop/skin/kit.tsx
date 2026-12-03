@@ -34,7 +34,7 @@ import CONTRACT_JSON from "../../../public/skin-contract.json";
 import { useI18n } from "../../i18n/index.tsx";
 import { ShopIcon } from "../parts.tsx";
 import { hrefOf } from "../route.ts";
-import type { ShopView } from "../store.ts";
+import type { DrawnView } from "../store.ts";
 import { HOST_DRAWERS } from "./hosts.tsx";
 import { FREE_VIEWS, type SlotId } from "./props.ts";
 import { follow, placeOfRoute } from "./routes.ts";
@@ -57,7 +57,7 @@ export const skin = createSkinBoot(CONTRACT, {
 });
 
 /** Give every slot below the loaded skin, for this screen, with each slot's words in the shopper's language. */
-export function ShopSkin({ view, children }: { view: ShopView; children: ReactNode }) {
+export function ShopSkin({ view, children }: { view: DrawnView; children: ReactNode }) {
   const { t, locale } = useI18n();
   const words = useCallback((slot: string) => (Object.hasOwn(WORDS, slot) ? WORDS[slot as SlotId](t) : {}), [t]);
   return (

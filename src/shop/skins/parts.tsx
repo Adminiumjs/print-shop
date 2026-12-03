@@ -150,6 +150,8 @@ export function Contact({ contact, lines = [], className }: { contact: SlotProps
 
 /** A footer's column of links, a landmark of its own named by its heading. */
 export function Column({ id, head, links, className, headClass, linkClass }: { id: string; head: string; links: SlotProps["footer"]["before"]; className: string; headClass: string; linkClass: string }) {
+  // No links (behind a customer surface's gate): no column, never an empty landmark.
+  if (links.length === 0) return null;
   return (
     <nav className={className} aria-labelledby={id}>
       <h2 id={id} className={headClass}>

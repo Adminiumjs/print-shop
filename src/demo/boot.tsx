@@ -25,6 +25,7 @@ import { WorksApp } from "../studio/WorksApp.tsx";
 import { attachDemoBridge, clearTab } from "../demoBridge.ts";
 import { demoAdminium, useDemo } from "./adminium.ts";
 import { setPersona } from "./shortcuts.ts";
+import { demoGate } from "./surface.ts";
 import { showPreview, stopPreview } from "../shop/preview.tsx";
 
 /** The card's language, once it has said one. */
@@ -110,7 +111,8 @@ export function DemoRoot() {
  * shows its EU parts (the guarantee box and the made-to-design line above the order button, "Cancel a
  * contract" in the legal band). The works is in Britain, so the demo as the website opens it shows none of
  * them; the visual run (`e2e/visual/`) opens them this way. Beside it only `?home=off` (below), the built-in
- * skin's `?skin=` (`shop/skins/`) and the Landing pages' `?pages=on` (`pages.ts`) read the address's query.
+ * skin's `?skin=` (`shop/skins/`), the Landing pages' `?pages=on` (`pages.ts`) and the surface's `?gate=`
+ * (`surface.ts`) read the address's query.
  */
 function euFromAddress(): void {
   if (new URLSearchParams(window.location.search).get("eu") !== "on") return;
@@ -135,7 +137,8 @@ export async function bootDemo(mount: HTMLElement): Promise<void> {
   clearTab();
   euFromAddress();
   homeFromAddress();
-  useShop.setState({ port: demoAdminium().shop });
+  // `?gate=…` (the visual run): the shop behind a customer surface's gate (`surface.ts`).
+  useShop.setState({ port: demoAdminium().shop, gate: demoGate() });
   createRoot(mount).render(
     <StrictMode>
       <I18nProvider>

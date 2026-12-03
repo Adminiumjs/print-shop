@@ -6,7 +6,8 @@
  * Landing pages add-on is attached and switched on, and the worn skin
  * package's own pages. The nav and the footer name them all: the Landing
  * pages in Adminium's order, then the skin's own at any other address (a
- * Landing page wins an address both have, as it does on the page).
+ * Landing page wins an address both have, as it does on the page). Behind
+ * the customer surface's gate they name none: nothing behind them opens.
  */
 import { useContext, useMemo } from "react";
 
@@ -28,11 +29,12 @@ export function ownerPages(landing: readonly PageEntry[], skin: readonly NamedPa
   return [...landing.map(({ address, title }) => ({ address, title })), ...skin.filter((p) => !made.has(p.address))];
 }
 
-/** The pages the nav and the footer name, on this page. */
+/** The pages the nav and the footer name, on this page: none behind the gate. */
 export function useOwnerPages(): NamedPage[] {
   const landing = useShop((s) => s.landingPages);
+  const gated = useShop((s) => s.gate !== null);
   const skin = useContext(SkinPagesContext);
-  return useMemo(() => ownerPages(landing, skin), [landing, skin]);
+  return useMemo(() => (gated ? [] : ownerPages(landing, skin)), [landing, skin, gated]);
 }
 
 /** The same pages as a slot's links (`page:<address>`). */

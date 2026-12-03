@@ -12,8 +12,13 @@
  * the theme host reads and sets it through `LookContext`.
  *
  * The nav names the works' own pages after the shop's places (`pages.ts`).
+ * While the customer surface keeps the shop from the visitor (`gate.ts`:
+ * closed, sign in, not invited) the nav and the basket draw nothing: there
+ * is nothing behind them to open. The theme switch stays. A skin package's
+ * slot is told they are off (the kit's `HOST_OFF`), so it keeps its header.
  */
 import { FolderHeart, Moon, Printer, ShoppingBasket, Sun } from "lucide-react";
+import { HOST_OFF } from "@adminiumjs/skin-kit/react";
 import { createContext, useContext, type ReactNode } from "react";
 
 import { hasSavedDesigns } from "../../../vendor/customiser/index.js";
@@ -49,6 +54,8 @@ function NavHost() {
   const current = (target: ShopView) => view === target || (target === "products" && (view === "product" || view === "design" || view === "blank" || (view === "home" && !home)));
   const pages = useOwnerPages();
   const address = useShop((s) => (s.view === "page" ? s.productCode : null));
+  const shut = useShop((s) => s.gate !== null);
+  if (shut) return null;
   return (
     <nav className="mp-nav-links" aria-label={t("shop.nav.label")}>
       {NAV.map(([target, key]) => (
@@ -76,6 +83,8 @@ function BasketHost() {
   const { t, locale } = useI18n();
   const view = useShop((s) => s.view);
   const jobs = useShop((s) => s.basket.length);
+  const shut = useShop((s) => s.gate !== null);
+  if (shut) return null;
   return (
     <button type="button" className="mp-basket-button" aria-current={view === "basket" ? "page" : undefined} aria-label={t("shop.nav.basketAria", undefined, jobs)} onClick={() => goView("basket")}>
       <ShoppingBasket size={16} aria-hidden="true" />
@@ -128,5 +137,12 @@ export function Host({ id }: { id: HostId }) {
   return <>{HOSTS[id]()}</>;
 }
 
+/** Whether the surface's gate is up: the nav and the basket are off (a skin's slot keeps its header all the same). */
+const gated = (): boolean => useShop.getState().gate !== null;
+
 /** Each host as the kit's runtime takes them (`createSkinBoot`'s `hosts`, wired with the contract). */
-export const HOST_DRAWERS: Readonly<Record<HostId, () => ReactNode>> = HOSTS;
+export const HOST_DRAWERS: Readonly<Record<HostId, () => ReactNode | typeof HOST_OFF>> = {
+  nav: () => (gated() ? HOST_OFF : <NavHost />),
+  basket: () => (gated() ? HOST_OFF : <BasketHost />),
+  theme: () => <ThemeHost />,
+};

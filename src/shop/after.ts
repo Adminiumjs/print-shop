@@ -16,8 +16,9 @@ import { freshClientKey } from "./door.ts";
 import type { AfterPort, CodeAnswer, DeliveryAnswer, HeldQuote, Me, MyRows, OrderRead, ProofAnswer, QuoteRead, Via } from "./after-port.ts";
 import { choiceOf, jobValues } from "./config.ts";
 import { isShopError, type Id, type JobValues, type QuoteBody, type Row } from "./port.ts";
-import { addLinesToBasket, goView, keepHeld, openProductAs, productById, toast, useShop, type BasketLine } from "./store.ts";
+import { addLinesToBasket, goView, keepHeld, openProductAs, productById, reopenShop, toast, useShop, type BasketLine } from "./store.ts";
 import { checking, forgetPaying, payNow, settle, usePay, wentToPay } from "./pay.ts";
+import { elsewhereOf, leaveForHome } from "./gate.ts";
 
 // ── finding an order: a reference and the e-mail, then the code ────────────
 
@@ -1027,6 +1028,14 @@ export async function continueSignIn(): Promise<boolean> {
       return false;
     }
     set({ signIn: { ...get().signIn, state: "done" } });
+    // A surface that asked them to sign in is read again, as them; one that still keeps them out draws its gate.
+    if (useShop.getState().gate !== null) {
+      await reopenShop();
+      if (useShop.getState().gate !== null || remembered() === null) {
+        goView("home");
+        return true;
+      }
+    }
     await loadMine();
     const wanted = remembered();
     if (wanted !== null && isQuoteRef(wanted)) {
@@ -1038,7 +1047,9 @@ export async function continueSignIn(): Promise<boolean> {
     goView("order");
     if (found !== undefined) await openMine(found);
     return true;
-  } catch {
+  } catch (error) {
+    // A link for another customer surface: refused here having spent nothing; the same link opens there.
+    if (leaveForHome(elsewhereOf(error), `c#${token}`)) return true;
     set({ signIn: { ...get().signIn, state: "used" } });
     return false;
   }

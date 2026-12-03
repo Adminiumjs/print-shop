@@ -14,12 +14,15 @@
  *      where it takes the legal texts version an order was placed under;
  *   3. neither: null, and the page says the shop is not connected.
  *
- * The config names where the install's live Landing pages are read
- * (`pages`, Adminium 0.3.83, while the Landing pages add-on is attached to it
- * and switched on).
+ * The config names the customer surface the page is on (`surface`, Adminium
+ * 0.3.83), and where the install's live Landing pages are read (`pages`,
+ * while the Landing pages add-on is attached to it and switched on). A
+ * surface whose key was taken back, or a host whose surface is gone, answers
+ * `503 SURFACE_CLOSED`: the shop is closed there, and says so.
  */
 import type { ShopServed } from "./door.ts";
 import { servedLegalOf } from "./legal-texts.ts";
+import type { ShopSurface } from "./port.ts";
 
 /**
  * Where to ask for the config document: the app's own mount, a database's
@@ -59,6 +62,34 @@ export function pagesOf(value: unknown): { base: string; list: string } | null {
   return { base, list };
 }
 
+/** A surface id as Adminium writes one (`main`, `trade`). */
+const SURFACE_ID = /^[a-z][a-z0-9-]{0,31}$/;
+const AUDIENCES: readonly ShopSurface["audience"][] = ["open", "signed-in", "group"];
+
+/**
+ * The config's `surface` entry, checked, or null for none or one the shop cannot read (it is then drawn as it
+ * always was: the one shop, open to all). Its name and primary domain are the owner's, so only text is taken.
+ */
+export function surfaceOf(value: unknown): ShopSurface | null {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+  const { id, name, audience, open, primary } = value as Record<string, unknown>;
+  if (typeof id !== "string" || !SURFACE_ID.test(id) || typeof open !== "boolean") return null;
+  if (typeof audience !== "string" || !(AUDIENCES as readonly string[]).includes(audience)) return null;
+  const words = (v: unknown) => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
+  return { id, name: words(name), audience: audience as ShopSurface["audience"], open, primary: words(primary) };
+}
+
+/** Is this the config's answer for a surface Adminium closed with nothing to serve (`503 SURFACE_CLOSED`)? */
+async function closedAnswer(res: Response): Promise<boolean> {
+  if (res.status !== 503) return false;
+  try {
+    const body = (await res.json()) as { error?: { code?: unknown } } | null;
+    return body?.error?.code === "SURFACE_CLOSED";
+  } catch {
+    return false;
+  }
+}
+
 export interface ResolveOptions {
   baked?: { baseUrl?: string; publishableKey?: string; orderKey?: string; designKey?: string; quoteKey?: string };
   hosted?: boolean;
@@ -68,7 +99,17 @@ export interface ResolveOptions {
   fetchImpl?: typeof fetch;
 }
 
+/** The shop as Adminium serves it, or null where it is not connected. A closed surface is not connected either. */
 export async function resolveShop(opts: ResolveOptions = {}): Promise<ShopServed | null> {
+  const read = await readShop(opts);
+  return read === "closed" ? null : read;
+}
+
+/**
+ * The shop as Adminium serves it; `"closed"` where Adminium says this surface is closed with nothing to serve (its
+ * key was taken back, or the host's surface is gone); null where it is not connected at all.
+ */
+export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | "closed" | null> {
   const env = import.meta.env as Record<string, string | undefined>;
   const baked = opts.baked ?? {
     baseUrl: env["VITE_ADMINIUM_API_BASE_URL"],
@@ -88,7 +129,7 @@ export async function resolveShop(opts: ResolveOptions = {}): Promise<ShopServed
   const base = opts.base ?? configBase(import.meta.env.BASE_URL, opts.pathname ?? window.location.pathname);
   try {
     const res = await (opts.fetchImpl ?? fetch)(`${base}surface-config.json`, { cache: "no-store" });
-    if (!res.ok) return null;
+    if (!res.ok) return (await closedAnswer(res)) ? "closed" : null;
     const doc = (await res.json()) as Record<string, unknown> | null;
     if (doc === null || typeof doc !== "object") return null;
     const key = doc["publishableKey"];
@@ -99,8 +140,9 @@ export async function resolveShop(opts: ResolveOptions = {}): Promise<ShopServed
     const settings = doc["settings"] !== null && typeof doc["settings"] === "object" && !Array.isArray(doc["settings"]) ? (doc["settings"] as Record<string, unknown>) : null;
     const rehearsal = doc["rehearsal"] !== null && typeof doc["rehearsal"] === "object" ? (doc["rehearsal"] as Record<string, unknown>) : null;
     const legalVersion = servedLegalOf(doc["legal"]);
-    // Where this install's live Landing pages are read (Adminium 0.3.83).
+    // Where this install's live Landing pages are read, and the customer surface the page is on (Adminium 0.3.83).
     const pages = pagesOf(doc["pages"]);
+    const surface = surfaceOf(doc["surface"]);
     const rehearsalToken = typeof rehearsal?.["csrfToken"] === "string" && rehearsal["csrfToken"] !== "" ? rehearsal["csrfToken"] : null;
     return {
       baseUrl: typeof served === "string" && served !== "" ? served : (opts.origin ?? window.location.origin),
@@ -114,6 +156,7 @@ export async function resolveShop(opts: ResolveOptions = {}): Promise<ShopServed
       // install not updated yet, which then is sent none.
       ...(legalVersion === null ? {} : { legalVersion }),
       ...(pages === null ? {} : { pages }),
+      ...(surface === null ? {} : { surface }),
     };
   } catch {
     // No answer, or the page's own HTML answered for the document: not configured.

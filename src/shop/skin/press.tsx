@@ -55,6 +55,8 @@ function Header({ brand }: SlotProps["header"]) {
 }
 
 function FooterColumn({ id, head, links }: { id: string; head: string; links: SlotProps["footer"]["before"] }) {
+  // No links (behind a customer surface's gate): no column, never an empty landmark.
+  if (links.length === 0) return null;
   return (
     <nav className="mp-footer-col" aria-labelledby={id}>
       <h2 id={id} className="mp-footer-head">

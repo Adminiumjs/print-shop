@@ -16,7 +16,7 @@ import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type Customise
 import { AdminiumAfter, keyClient, type AfterPort } from "./after-port.ts";
 import { legalAnswerOf, legalColumnOf, withLegal, type LegalAnswer } from "./legal-texts.ts";
 import { ARTWORK_COLUMN, KEYS, shopRefs, type ShopRefs } from "./refs.ts";
-import { pageFetch } from "./listen.ts";
+import { listenForSurface } from "./listen.ts";
 import { PAGE_ADDRESS } from "./route.ts";
 import { lookOf } from "./theme.ts";
 import {
@@ -24,6 +24,8 @@ import {
   type PageEntry,
   type ServedPage,
   type ShopPages,
+  type ShopSurface,
+  type SurfaceGate,
   type Band,
   type Break,
   type Catalogue,
@@ -74,6 +76,8 @@ export interface ShopServed {
   legalVersion?: Record<string, string>;
   /** Where this install's live Landing pages are read (`_pages/`), while Adminium serves any to it (the config's `pages`). */
   pages?: { base: string; list: string };
+  /** The customer surface the page is on, as the config names it (Adminium 0.3.83); absent: the one shop, open to all. */
+  surface?: ShopSurface;
 }
 
 export interface ShopDoorOptions {
@@ -292,23 +296,26 @@ const figuresOf = (made: { data: Row; children: Record<string, { data: Row }[]> 
 export class AdminiumShop implements ShopPort {
   private readonly served: ShopServed;
   private readonly refs: ShopRefs;
-  private readonly fetchImpl: typeof fetch | undefined;
+  private readonly fetchImpl: typeof fetch;
   readonly client: PublicClient;
   /** The order key's client: the session a placed order's link opens is held here. */
   readonly orderClient: PublicClient | null;
   private config$: Promise<PublicConfig> | null = null;
   private api: CustomiserApi | null = null;
   private afterPort: AfterPort | null = null;
+  /** Who is told of a refusal for the surface's own reason. */
+  private refused: ((gate: SurfaceGate) => void) | null = null;
 
   constructor(served: ShopServed, options: ShopDoorOptions = {}) {
     this.served = served;
     this.refs = shopRefs(served.tables);
-    this.fetchImpl = options.fetch;
+    // Every answer, through every key, is listened to for what it says of the surface before the client reads it.
+    this.fetchImpl = listenForSurface(options.fetch, (gate) => this.refused?.(gate));
     const make = (publishableKey: string, humanCheck: ShopDoorOptions["humanCheck"]) =>
       createPublicClient({
         baseUrl: served.baseUrl,
         publishableKey,
-        ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
+        fetch: this.fetchImpl,
         ...(humanCheck === undefined ? {} : { humanCheck }),
         ...(served.rehearsalToken === undefined ? {} : { csrfToken: served.rehearsalToken }),
       });
@@ -438,7 +445,7 @@ export class AdminiumShop implements ShopPort {
   pages(): ShopPages | null {
     const where = this.served.pages;
     if (where === undefined) return null;
-    const get = (url: string) => pageFetch(this.fetchImpl)(url, { credentials: "same-origin", cache: "no-store" });
+    const get = (url: string) => this.fetchImpl(url, { credentials: "same-origin", cache: "no-store" });
     return {
       list: async () => {
         try {
@@ -463,6 +470,14 @@ export class AdminiumShop implements ShopPort {
     };
   }
 
+  surface(): ShopSurface | null {
+    return this.served.surface ?? null;
+  }
+
+  onSurfaceRefused(listener: ((gate: SurfaceGate) => void) | null): void {
+    this.refused = listener;
+  }
+
   /** The app's own settings, as Adminium served them with the keys. */
   settings(): Readonly<Record<string, unknown>> {
     return this.served.settings ?? {};
@@ -478,7 +493,7 @@ export class AdminiumShop implements ShopPort {
     this.api = customiserApi({
       shop: this.client as unknown as ClientLike,
       link: () => {
-        const made = createPublicClient({ baseUrl: this.served.baseUrl, publishableKey: linkKey ?? this.served.publishableKey, ...(this.fetchImpl === undefined ? {} : { fetch: this.fetchImpl }) });
+        const made = createPublicClient({ baseUrl: this.served.baseUrl, publishableKey: linkKey ?? this.served.publishableKey, fetch: this.fetchImpl });
         if (made === null) throw new Error("The design's own key could not be used.");
         return made as unknown as ClientLike;
       },
