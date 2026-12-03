@@ -486,25 +486,23 @@ export class AdminiumWorks implements WorksDoor {
 
   /** The add-on attached to this app and on that provides the carrier contract; none when no list answers. */
   /**
-   * What this install's legal texts still need, as Adminium tells whoever may write them (0.3.86): the texts kept in
-   * Studio › Legal texts, the business named on them, and the settings texts copied in. Null for anyone else, an
-   * Adminium from before or a read that failed: the works then reads its own settings, and never warns of texts it
-   * cannot see.
+   * What this install's legal texts still need, as Adminium tells whoever may write them (0.3.86, Studio › Legal
+   * texts): the texts kept there, the business named on them, and the settings texts copied in. Null where Adminium
+   * says this install's app reads no texts of it (an install from before, served this build), for anyone it tells
+   * nothing, or when it does not answer: the works then reads its own settings, and never warns of texts it cannot see.
    */
   private async legalNeeds(): Promise<LegalNeed[] | null> {
     try {
-      const reply = await this.t.get<{ data?: { installs?: { scope?: string; key?: string; missing?: string[]; identityMissing?: boolean; importFailed?: boolean }[] } }>("/api/v1/legal/needs");
-      const installs = reply.data?.installs;
-      if (!Array.isArray(installs)) return null;
-      const mine = installs.filter((one) => one.key === APP_KEY && (this.cfg.installId === null || one.scope === this.cfg.installId));
+      type Needs = { missing?: string[]; identityMissing?: boolean; importFailed?: boolean };
+      const reply = await this.t.get<{ data?: { reads?: boolean; needs?: Needs | null } }>(`/api/v1/legal/apps/${APP_KEY}?connectionId=${encodeURIComponent(await this.conn())}`);
+      const needs = reply.data?.needs;
+      if (reply.data?.reads !== true || needs === undefined || needs === null) return null;
       const KIND: Record<string, LegalNeed> = { legal_notice: "legalNotice", privacy: "privacy", terms: "terms", withdrawal_info: "withdrawal" };
-      const needs = new Set<LegalNeed>();
-      for (const one of mine) {
-        for (const kind of one.missing ?? []) if (KIND[kind] !== undefined) needs.add(KIND[kind]!);
-        if (one.identityMissing === true) needs.add("identity");
-        if (one.importFailed === true) needs.add("import");
-      }
-      return (["legalNotice", "privacy", "terms", "withdrawal", "identity", "import"] as const).filter((need) => needs.has(need));
+      const found = new Set<LegalNeed>();
+      for (const kind of needs.missing ?? []) if (KIND[kind] !== undefined) found.add(KIND[kind]!);
+      if (needs.identityMissing === true) found.add("identity");
+      if (needs.importFailed === true) found.add("import");
+      return (["legalNotice", "privacy", "terms", "withdrawal", "identity", "import"] as const).filter((need) => found.has(need));
     } catch {
       return null;
     }

@@ -270,6 +270,18 @@ describe("the reads", () => {
     expect(sent.some((s) => s.path.startsWith("/api/v1/data/conn-1/shipments?"))).toBe(true);
   });
 
+  it("says what Adminium tells this install's legal texts still need, and nothing of it for an install whose app reads none", async () => {
+    const { t, sent } = transport({ "/api/v1/add-ons": { addOns: [] }, "/api/v1/legal/apps/printing": { data: { reads: true, needs: { missing: ["privacy", "withdrawal_info"], identityMissing: true, importFailed: false } } } });
+    const data = await new AdminiumWorks(t, CONFIG).load();
+    expect(data.legalNeeds).toEqual(["privacy", "withdrawal", "identity"]);
+    expect(sent.some((s) => s.path.startsWith("/api/v1/legal/apps/printing?connectionId="))).toBe(true);
+    // An install from before, served this build, and a person Adminium tells nothing: the works reads its own settings.
+    for (const answer of [{ data: { reads: false, needs: null } }, new SessionPortError("No.", 404, "NOT_FOUND")]) {
+      const other = transport({ "/api/v1/add-ons": { addOns: [] }, "/api/v1/legal/apps/printing": answer });
+      expect(await new AdminiumWorks(other.t, CONFIG).load()).not.toHaveProperty("legalNeeds");
+    }
+  });
+
   it("reads the bank holidays of England and Wales alone of the sets Holiday calendars keeps", async () => {
     const { t, sent } = transport({ "/api/v1/add-ons": { addOns: [] }, "/api/v1/data/conn-1/holiday_calendars_holidays": { data: [{ id: 141, country: "GB", region: "england-and-wales", day: "2026-12-25", name: "Christmas Day" }] } });
     const config = { ...CONFIG, addOns: { ...CONFIG.addOns, "holiday-calendars": { version: "1.0.19", settings: {}, tables: { holidays: "holiday_calendars_holidays" } } } };

@@ -87,7 +87,7 @@ export interface WorksData {
   /** The receipts those sent, as the outbox keeps them: "Receipt not delivered" reads their state. */
   receipts?: Row[];
   /**
-   * What this install's legal texts still need, as Adminium keeps them (0.3.86, `/api/v1/legal/needs`, told only to
+   * What this install's legal texts still need, as Adminium keeps them (0.3.86, `/api/v1/legal/apps/printing`, told only to
    * whoever may write them): absent where the works reads them from its own settings (the demo, an Adminium from
    * before, a read that failed).
    */
