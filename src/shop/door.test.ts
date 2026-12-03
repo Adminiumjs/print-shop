@@ -107,6 +107,15 @@ describe("placing an order through the door", () => {
       expect(sent.map((one) => `${one.method} ${one.path}`)).toEqual(["POST /api/v1/public/records/printing_orders_verified_2"]);
     });
 
+    it("reads Adminium's refusal of a version it no longer takes as LEGAL_VERSION_MOVED, with the newest number", async () => {
+      const { fetch } = wire({
+        "GET /api/v1/public/config": { body: CONFIG({ scope: "ins_1", version: 3, legalVersion: { printing_orders_verified_2: "legal_version" } }) },
+        "POST /api/v1/public/records/printing_orders_verified_2": { status: 409, body: { error: { code: "LEGAL_VERSION_MOVED", message: "The legal texts changed while the page was open.", params: { latest: 3 } } } },
+      });
+      const refused = await new AdminiumShop(SERVED, { fetch, humanCheck: false }).place(BODY, "basket-key-0123456789abcdef", "87.55", 2).then(() => null, (error: unknown) => error);
+      expect(isShopError(refused) ? [refused.refused.code, refused.refused.status] : refused).toEqual(["LEGAL_VERSION_MOVED", 409]);
+    });
+
     it("reads the install's texts from Adminium with the shop's own key, and none from an Adminium that keeps none", async () => {
       const { fetch, sent } = wire({ "GET /api/v1/public/legal": { body: { data: { version: 2, publishedAt: "2026-12-02T09:30:00.000Z", texts: { terms: { body: "§ 1", source: "own" }, privacy: { body: "  ", source: "own" } }, identity: { name: "Marlow Press Ltd", address: "3 Market Square" } } } } });
       const answer = await new AdminiumShop(SERVED, { fetch, humanCheck: false }).legalTexts();

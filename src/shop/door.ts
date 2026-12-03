@@ -89,13 +89,23 @@ const yes = (value: unknown): boolean => value === true || value === 1 || value 
 const id = (value: unknown): Id | null => (value === null || value === undefined || value === "" ? null : (value as Id));
 const byPosition = (a: Row, b: Row) => Number(a["position"] ?? 0) - Number(b["position"] ?? 0) || Number(a["id"]) - Number(b["id"]);
 
+/**
+ * The refusal's code. Adminium refuses a legal texts version the page showed but no longer takes (0.3.86) with
+ * `409 LEGAL_VERSION_MOVED` and the newest number (`params.latest`); the public client does not know that code yet
+ * and reads it as `PUBLIC_UPSTREAM_UNAVAILABLE`, so the shop tells it by its status and its `latest`.
+ */
+function codeOf(error: PublicApiError): string {
+  if (error.code === "PUBLIC_UPSTREAM_UNAVAILABLE" && error.status === 409 && Object.hasOwn(error.params, "latest")) return "LEGAL_VERSION_MOVED";
+  return error.code;
+}
+
 /** The client's refusal as the pages read one. */
 export function refusalOf(error: unknown): Refused | null {
   if (!(error instanceof PublicApiError)) return null;
   const params = error.params;
   const changed = error.priceChanged;
   return {
-    code: error.code,
+    code: codeOf(error),
     status: error.status,
     column: typeof params["column"] === "string" ? params["column"] : null,
     child: typeof params["child"] === "string" ? params["child"] : null,
