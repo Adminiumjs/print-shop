@@ -69,10 +69,11 @@ describe("the shop's skin contract", () => {
   });
 
   it("takes its screens from the router: every view is reached by its own path, and only the listed ones are free", () => {
-    for (const view of ALL_VIEWS) expect(placeOf(pathOf({ view, code: view === "product" || view === "design" || view === "blank" ? "business-cards" : null })).view, view).toBe(view === "missing" ? "home" : view);
+    const codeOf = (view: string) => (view === "product" || view === "design" || view === "blank" ? "business-cards" : view === "page" ? "our-story" : null);
+    for (const view of ALL_VIEWS) expect(placeOf(pathOf({ view, code: codeOf(view) })).view, view).toBe(view === "missing" ? "home" : view);
     expect(placeOf("no/such/page").view).toBe("missing");
     const free = FREE_VIEWS.map(kebabView);
-    expect(free).toEqual(["home", "products", "templates", "delivery", "find-us", "missing"]);
+    expect(free).toEqual(["home", "products", "templates", "delivery", "find-us", "page", "missing"]);
     expect([...contract.screens.rules].sort()).toEqual(ALL_VIEWS.map(kebabView).filter((v) => !free.includes(v)).sort());
     expect(contract.screens.bare).toEqual([]);
   });
@@ -81,6 +82,16 @@ describe("the shop's skin contract", () => {
     for (const route of contract.routes) expect(placeOfRoute(route), route).not.toBeNull();
     expect(placeOfRoute("product:business-cards")).toEqual({ view: "product", code: "business-cards" });
     for (const bad of ["product:../x", "product:", "https://example.com", "javascript:alert(1)", "//evil.example", "checkout"]) expect(placeOfRoute(bad), bad).toBeNull();
+  });
+
+  it("shows the works' pages at /pages/, as kit 1.1 reads it, and resolves a page's route id to its address only", () => {
+    expect(parseContract(contract).pages).toEqual({ prefix: "/pages/" });
+    expect(contract.kit).toBe("1.1");
+    expect(placeOfRoute("page:our-story")).toEqual({ view: "page", code: "our-story" });
+    expect(pathOf({ view: "page", code: "our-story" })).toBe("pages/our-story");
+    expect(placeOf("pages/our-story")).toEqual({ view: "page", code: "our-story" });
+    for (const bad of ["page:", "page:Our-Story", "page:a/b", "page:-a", "page:../x", `page:${"a".repeat(81)}`]) expect(placeOfRoute(bad), bad).toBeNull();
+    for (const bad of ["pages/Our-Story", "pages/a%2Fb", "pages/%E0%A4%A", "pages/-a", "pages/a/b", "pages"]) expect(placeOf(bad).view, bad).toBe("missing");
   });
 
   it("reserves every family the shop's own stacks name, and measures the tint the shop draws", () => {

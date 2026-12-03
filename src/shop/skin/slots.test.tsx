@@ -253,8 +253,8 @@ describe("the slot list", () => {
     expect(SLOT_HOSTS).toEqual({ header: ["nav", "basket", "theme"] });
   });
 
-  it("dresses only the home page and the shop's information pages; everything else is a rules screen", () => {
-    expect([...FREE_VIEWS]).toEqual(["home", "products", "templates", "delivery", "findUs", "missing"]);
+  it("dresses only the home page, the shop's information pages and the works' own pages; everything else is a rules screen", () => {
+    expect([...FREE_VIEWS]).toEqual(["home", "products", "templates", "delivery", "findUs", "page", "missing"]);
   });
 
   it("finds no slot inside a rules screen's main content", async () => {
