@@ -230,6 +230,8 @@ async function shopFront(page: Page): Promise<void> {
   await go(page, "products");
   await expect(page.locator(".mp-app")).toBeVisible();
   await expect(page.locator(".mp-loading")).toHaveCount(0);
+  // The front itself, so the card's move has landed: a later move cannot be overtaken by this one.
+  await expect(page.locator(".mp-grid, .mp-home").first()).toBeVisible();
 }
 
 /** The works' announcement, linked to its delivery page, made live; then the shop's front. */
@@ -307,8 +309,8 @@ const STATES: State[] = [
   // colours, faces, corners, the home page's sections and the footer's own lines; and the pane's Preview, the shop
   // under its band.
   { id: "announcement", path: "./", home: "on", drive: announced, proof: '[data-slot="announcement"] a', also: [DARK, PHONE, ARABIC] },
-  // The basket drawn before the shot: the announcement shows on the front too, so it alone cannot prove the move.
-  { id: "announcement-rules", path: "./", drive: async (p) => { await announced(p); await go(p, "basket"); await expect(p.locator(".mp-empty")).toBeVisible(); }, proof: '[data-slot="announcement"] a' },
+  // To the basket as a customer goes, from the front once it is drawn; the announcement alone cannot prove the move.
+  { id: "announcement-rules", path: "./", drive: async (p) => { await announced(p); await p.locator(".mp-header .mp-basket-button").click(); await p.mouse.move(1, 600); await expect(p.locator(".mp-empty")).toBeVisible(); }, proof: '[data-slot="announcement"] a' },
   { id: "owner-theme", path: "./", home: "on", drive: ownerTheme, proof: '[data-slot="home.benefits"]', also: [DARK, PHONE] },
   {
     id: "preview",
