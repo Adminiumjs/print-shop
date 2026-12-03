@@ -19,6 +19,8 @@
  * shown on it, and the change they asked for, in their words);
  * the artwork and proof rows stay, emptied, as the job's record.
  */
+import { withdrawalPeopleCopies } from "@adminiumjs/legal-kit/manifest";
+
 import { shop } from "../i18n/strings/shop.ts";
 import { LOCALES } from "./labels.ts";
 import { CUSTOMISER } from "./postings.ts";
@@ -93,6 +95,9 @@ export const PEOPLE = [
       // The designs their jobs name: the address its link went to, and what they put on it.
       { addOn: CUSTOMISER, table: "designs", column: "email", holds: "email", via: "jobs.design_id" },
       { addOn: CUSTOMISER, table: "designs", column: "values", holds: "details", via: "jobs.design_id" },
+      // A "Cancel a contract" declaration's name and address (legal-kit): found by the address, kept with the row the law
+      // keeps for the contract's time, and said so on erase.
+      ...withdrawalPeopleCopies(),
     ],
   },
 ];

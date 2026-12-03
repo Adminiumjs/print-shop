@@ -32,7 +32,7 @@
  * languages it ships); the saved design's e-mail is the Customiser's.
  */
 import { EMAIL_TRANSLATIONS } from "./emails-i18n.ts";
-import { LEGAL_EMAIL_WORDS, type LegalEmailWords, type LegalKind } from "./emails-legal.ts";
+import { legalIntro, legalParts, MUST_CARRY, receipt, VAT_EMAIL_WORDS, type ReceiptTemplate, type VatEmailWords } from "./emails-legal.ts";
 import type { Tag } from "./labels.ts";
 import { TO_WORKS, type Kind } from "./outbox.ts";
 import { STAGES } from "./tables.ts";
@@ -51,8 +51,11 @@ export interface Words {
   button?: string;
 }
 
-/** The kinds whose words are in `emails-legal.ts` (the cancellation's receipt) are not in this record. */
-export type EmailWords = Record<Exclude<Kind, LegalKind>, Words> & {
+/** The kinds whose template is not built from these words: the cancellation's receipt is legal-kit's (`receiptTemplate`). */
+type OwnKind = Exclude<Kind, "withdrawal-receipt">;
+
+/** One language's words for the works' own e-mails (the receipt's are legal-kit's). */
+export type EmailWords = Record<OwnKind, Words> & {
   /** "This link is just for you — don't forward it." */
   own: string;
   /** "Or copy this link:", before the link written out. */
@@ -275,7 +278,7 @@ export const EMAIL_EN: EmailWords = {
   },
 };
 
-type Block = { block: string; id: string; data: Record<string, unknown> };
+type Block = { block: string; id: string; data: Record<string, unknown>; showWhen?: { var: string } };
 
 const text = (id: string, paras: string[]): Block => ({ block: "email.text", id, data: { paras } });
 const facts = (id: string, lines: [string, string][], extra: Record<string, unknown> = {}): Block => ({
@@ -398,27 +401,6 @@ function quotedMoney(w: AllWords, amount: string, taxAmount: string, total: stri
   ];
 }
 
-/** A block sent only while a variable is filled. */
-const only = (block: Block, variable: string): Block => ({ ...block, data: { ...block.data, onlyWith: variable } });
-
-/**
- * What an e-mail confirming an order carries below it, as the works' current texts (the confirmation must hold the
- * contract's terms and, for a consumer in the EU, the withdrawal information and the model form):
- * while its EU parts are on (`practice.eu_on`) the made-to-design line (there is no right of withdrawal: every job is
- * printed to the customer's design), its terms (left out while it has none), and while its EU parts are on its
- * withdrawal information (a placeholder line while it is empty) and the EU's model withdrawal form. An owner who edits
- * these templates keeps them only by keeping these blocks (the CHANGELOG says so). Product research, not legal advice.
- */
-const legalParts = (w: AllWords): Block[] => [
-  only(text("made-to-design", [w.madeToDesign]), "practice.eu_on"),
-  only({ block: "email.heading", id: "terms-title", data: { text: w.termsTitle, level: 2 } }, "practice.terms"),
-  only(text("terms", ["{{practice.terms}}"]), "practice.terms"),
-  only({ block: "email.heading", id: "withdraw-title", data: { text: w.withdrawTitle, level: 2 } }, "practice.eu_on"),
-  only(text("withdraw", [`{{practice.withdrawal_info|${w.notWritten}}}`]), "practice.eu_on"),
-  only({ block: "email.heading", id: "form-title", data: { text: w.form.title, level: 2 } }, "practice.eu_on"),
-  only(text("form", [w.form.intro, w.form.to, ...w.form.lines, w.form.note]), "practice.eu_on"),
-];
-
 /** The e-mails that confirm a contract: each says to keep it, and ends with the works' texts. */
 export const CONFIRMS: ReadonlySet<Kind> = new Set(["order-received", "order-received-online", "delivery-quote-accepted"]);
 
@@ -439,13 +421,13 @@ const ways = (w: EmailWords): Block[] => [
 /** The private-link lines under a button: whose link it is, and the link written out. */
 const ownLink = (w: EmailWords, url: string): Block => text("own", [w.own, `${w.copy} ${url}`]);
 
-function body(kind: Kind, w: AllWords): Block[] {
+function body(kind: OwnKind, w: AllWords, tag: Tag): Block[] {
   const own = w[kind];
   const head: Block[] = [
     { block: "email.legal", id: "eyebrow", data: { text: own.eyebrow } },
     { block: "email.heading", id: "heading", data: { text: own.heading } },
-    // While the EU parts are on: this e-mail confirms the contract, so keep it.
-    ...(CONFIRMS.has(kind) ? [only(text("keep-it", [w.keepIt]), "practice.eu_on")] : []),
+    // While the EU parts are on: this e-mail confirms the contract, so keep it (legal-kit's line).
+    ...(CONFIRMS.has(kind) ? [legalIntro(tag)] : []),
   ];
   const paras = own.paras.length === 0 ? [] : [text("body", own.paras)];
   const follow = (label: string) => [button("follow", label, ORDER_URL), ownLink(w, ORDER_URL)];
@@ -560,47 +542,41 @@ function body(kind: Kind, w: AllWords): Block[] {
       ];
     case "warnings-accepted":
       return [...head, ...paras, jobs(false), facts("ready", [[w.readyBy, "{{order.ready_by}}"]]), button("works", w.openWorks, "{{staff_url}}", { onlyWith: "staff_url" })];
-    case "withdrawal-receipt":
-      // What was sent, as it was typed, and when Adminium received it: the same e-mail whatever was typed.
-      return [
-        ...head,
-        text("body", [own.paras[0]!]),
-        facts("declared", [
-          [w.reference, "{{withdrawal.number}}"],
-          [w.name, "{{recipient.name}}"],
-          [w.orderNumber, "{{withdrawal.order_ref}}"],
-          [w.cancelling, "{{withdrawal.scope.label}}"],
-          [w.received, "{{withdrawal.received_at}}"],
-        ]),
-        { block: "email.quote", id: "which", data: { text: "{{withdrawal.which}}", onlyWith: "withdrawal.which" } },
-        text("after", [own.paras[1]!]),
-      ];
   }
 }
 
-/** The body, and below an e-mail that confirms a contract, the works' texts. */
-function blocksOf(kind: Kind, w: AllWords): Block[] {
-  return CONFIRMS.has(kind) ? [...body(kind, w), ...legalParts(w)] : body(kind, w);
+/** The body, and below an e-mail that confirms a contract, the legal texts of the version the order was placed under. */
+function blocksOf(kind: OwnKind, w: AllWords, tag: Tag): Block[] {
+  return CONFIRMS.has(kind) ? [...body(kind, w, tag), ...legalParts(tag)] : body(kind, w, tag);
 }
 
 /** The works' name and where to find it, then why this e-mail came. */
-function footer(kind: Kind, w: AllWords): string {
-  const why = TO_WORKS.has(kind) ? w.footWorks : kind === "quote-saved" ? w.footQuote : kind === "sample-pack-sent" ? w.footSample : kind === "withdrawal-receipt" ? w.footWithdrawal : w.footOrder;
-  return `{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n${why}`;
+function footer(kind: OwnKind, w: AllWords): string {
+  const why = TO_WORKS.has(kind) ? w.footWorks : kind === "quote-saved" ? w.footQuote : kind === "sample-pack-sent" ? w.footSample : w.footOrder;
+  return `${WHERE}\n${why}`;
 }
 
-function layout(kind: Kind, w: AllWords) {
+/**
+ * The works' name and where to find it, at the foot of every e-mail: the business as Adminium keeps it for this install
+ * (the owner's in Studio, else the works' settings), and the works' opening hours.
+ */
+const WHERE = "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}";
+
+function layout(kind: OwnKind, w: AllWords, tag: Tag) {
   const own = w[kind];
-  return { subject: own.subject, preheader: own.preheader, blocks: blocksOf(kind, w), footer: footer(kind, w) };
+  return { subject: own.subject, preheader: own.preheader, blocks: blocksOf(kind, w, tag), footer: footer(kind, w) };
 }
 
-/** Every e-mail's words in one language: the e-mails' own and the legal duties' (`emails-legal.ts`). */
-export type AllWords = EmailWords & LegalEmailWords;
+/** "Cancel a contract"'s receipt: legal-kit's template, with the works' name and where to find it at its foot. */
+const receiptOf = (): ReceiptTemplate => receipt(Object.fromEntries(Object.keys(VAT_EMAIL_WORDS).map((tag) => [tag, WHERE])) as Record<Tag, string>);
 
-/** Every language's words: English here, the others in `emails-i18n.ts`, and the legal duties' in `emails-legal.ts`. */
+/** Every e-mail's words in one language: the e-mails' own and the VAT rows' (`emails-legal.ts`). */
+export type AllWords = EmailWords & VatEmailWords;
+
+/** Every language's words: English here, the others in `emails-i18n.ts`, and the VAT rows' in `emails-legal.ts`. */
 export function emailWords(): Record<Tag, AllWords> {
   const own: Record<Tag, EmailWords> = { "en-US": EMAIL_EN, ...EMAIL_TRANSLATIONS };
-  return Object.fromEntries(Object.entries(own).map(([tag, w]) => [tag, { ...w, ...LEGAL_EMAIL_WORDS[tag as Tag] }])) as Record<Tag, AllWords>;
+  return Object.fromEntries(Object.entries(own).map(([tag, w]) => [tag, { ...w, ...VAT_EMAIL_WORDS[tag as Tag] }])) as Record<Tag, AllWords>;
 }
 
 /** Every variable a template reads, `row.*` inside its lists included, and those with a backup (`{{x|}}`) marked. */
@@ -609,24 +585,34 @@ export function variablesOf(template: unknown): { name: string; backup: boolean 
   return [...text.matchAll(/\{\{([A-Za-z_.]+)(\|[^}]*)?\}\}/g)].map((m) => ({ name: m[1]!, backup: m[2] !== undefined }));
 }
 
-/** The variables each template reads, for the template editor's list. */
-function varsOf(kind: Kind): string[] {
-  const found = new Set(variablesOf(layout(kind, emailWords()["en-US"])).map((v) => v.name));
+/** The variables each template reads, for the template editor's list: a block shown only with a value reads it too (`showWhen`). */
+function varsOf(kind: OwnKind): string[] {
+  const template = layout(kind, emailWords()["en-US"], "en-US");
+  const found = new Set(variablesOf(template).map((v) => v.name));
+  for (const [, name] of JSON.stringify(template).matchAll(/"showWhen":\{"var":"([A-Za-z_.]+)"\}/g)) found.add(name!);
   return [...found].filter((name) => !name.startsWith("row.")).sort();
 }
 
 /** One kind's template in one language, as the manifest carries it. */
 export function templateOf(kind: Kind, tag: Tag) {
-  return layout(kind, emailWords()[tag]);
+  if (kind === "withdrawal-receipt") return receiptOf().locales[tag]!;
+  return layout(kind, emailWords()[tag], tag);
 }
 
-/** The manifest's `emailTemplates`: one per kind, in every language the words are in. */
+/**
+ * The manifest's `emailTemplates`: one per kind, in every language the words are in. The e-mails that confirm a
+ * contract must keep their legal blocks (`mustCarry`): an owner's edited copy that drops one gets the works' own back.
+ */
 export function emailTemplates(kinds: readonly Kind[]): unknown[] {
   const words = emailWords();
-  return kinds.map((kind) => ({
-    key: `printing-${kind}`,
-    name: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, w[kind].name])),
-    vars: varsOf(kind),
-    locales: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, layout(kind, w)])),
-  }));
+  return kinds.map((kind) => {
+    if (kind === "withdrawal-receipt") return receiptOf();
+    return {
+      key: `printing-${kind}`,
+      name: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, w[kind].name])),
+      vars: varsOf(kind),
+      ...(CONFIRMS.has(kind) ? { mustCarry: MUST_CARRY } : {}),
+      locales: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, layout(kind, w, tag as Tag)])),
+    };
+  });
 }

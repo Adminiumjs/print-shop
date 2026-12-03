@@ -1260,177 +1260,181 @@
                               {
                                 "or": [
                                   {
-                                    "eq": [
-                                      "home_country",
-                                      "AT"
+                                    "or": [
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "AT"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "BE"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "BG"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "HR"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "CY"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "CZ"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "DK"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "EE"
+                                        ]
+                                      }
                                     ]
                                   },
                                   {
-                                    "eq": [
-                                      "home_country",
-                                      "BE"
+                                    "or": [
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "FI"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "FR"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "DE"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "GR"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "HU"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "IE"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "IT"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "LV"
+                                        ]
+                                      }
                                     ]
                                   },
                                   {
-                                    "eq": [
-                                      "home_country",
-                                      "BG"
+                                    "or": [
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "LT"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "LU"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "MT"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "NL"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "PL"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "PT"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "RO"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "SK"
+                                        ]
+                                      }
                                     ]
                                   },
                                   {
-                                    "eq": [
-                                      "home_country",
-                                      "HR"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "CY"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "CZ"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "DK"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "EE"
-                                    ]
-                                  }
-                                ]
-                              },
-                              {
-                                "or": [
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "FI"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "FR"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "DE"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "GR"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "HU"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "IE"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "IT"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "LV"
-                                    ]
-                                  }
-                                ]
-                              },
-                              {
-                                "or": [
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "LT"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "LU"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "MT"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "NL"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "PL"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "PT"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "RO"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "SK"
-                                    ]
-                                  }
-                                ]
-                              },
-                              {
-                                "or": [
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "SI"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "ES"
-                                    ]
-                                  },
-                                  {
-                                    "eq": [
-                                      "home_country",
-                                      "SE"
+                                    "or": [
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "SI"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "ES"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "home_country",
+                                          "SE"
+                                        ]
+                                      }
                                     ]
                                   }
                                 ]
@@ -1448,6 +1452,30 @@
                       0
                     ]
                   }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "eu_answer",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Sells to consumers in the EU (1 yes, 0 no)",
+              "de-DE": "Verkauft an Verbraucher in der EU (1 ja, 0 nein)",
+              "fr-FR": "Vend à des consommateurs dans l’UE (1 oui, 0 non)",
+              "da-DK": "Sælger til forbrugere i EU (1 ja, 0 nej)",
+              "cs-CZ": "Prodává spotřebitelům v EU (1 ano, 0 ne)",
+              "ar-EG": "يبيع للمستهلكين في الاتحاد الأوروبي (1 نعم، 0 لا)",
+              "zh-CN": "向欧盟消费者销售（1 是，0 否）",
+              "zh-TW": "向歐盟消費者銷售（1 是，0 否）"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "coalesce": [
+                  "eu_on",
+                  0
                 ]
               }
             }
@@ -7524,6 +7552,58 @@
               "ar-EG": "أخبار المطبعة",
               "zh-CN": "印刷厂动态",
               "zh-TW": "印刷廠動態"
+            }
+          },
+          {
+            "ref": "legal_version",
+            "type": "text",
+            "maxLength": 30,
+            "nullable": true,
+            "label": {
+              "en-US": "Legal texts version",
+              "de-DE": "Version der Rechtstexte",
+              "fr-FR": "Version des textes juridiques",
+              "da-DK": "Version af de juridiske tekster",
+              "cs-CZ": "Verze právních textů",
+              "ar-EG": "إصدار النصوص القانونية",
+              "zh-CN": "法律文本版本",
+              "zh-TW": "法律文本版本"
+            },
+            "rules": {
+              "legalVersion": {
+                "acceptedAt": "terms_accepted_at",
+                "assumed": "legal_assumed"
+              }
+            }
+          },
+          {
+            "ref": "terms_accepted_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Terms accepted",
+              "de-DE": "AGB akzeptiert",
+              "fr-FR": "Conditions acceptées",
+              "da-DK": "Betingelser accepteret",
+              "cs-CZ": "Podmínky přijaty",
+              "ar-EG": "تم قبول الشروط",
+              "zh-CN": "已接受条款",
+              "zh-TW": "已接受條款"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "legal_assumed",
+            "type": "bool",
+            "nullable": true,
+            "label": {
+              "en-US": "Legal texts version assumed",
+              "de-DE": "Version der Rechtstexte angenommen",
+              "fr-FR": "Version des textes juridiques supposée",
+              "da-DK": "Version af de juridiske tekster antaget",
+              "cs-CZ": "Verze právních textů předpokládána",
+              "ar-EG": "إصدار النصوص القانونية مفترض",
+              "zh-CN": "法律文本版本为推定",
+              "zh-TW": "法律文本版本為推定"
             }
           }
         ]
@@ -19487,6 +19567,7 @@
           {
             "ref": "number_seq",
             "type": "int",
+            "nullable": true,
             "label": {
               "en-US": "Number (running)",
               "de-DE": "Nummer (fortlaufend)",
@@ -19497,7 +19578,6 @@
               "zh-CN": "编号（流水）",
               "zh-TW": "編號（流水）"
             },
-            "nullable": true,
             "rules": {
               "sequence": {
                 "gapless": true,
@@ -19509,6 +19589,8 @@
             "ref": "number",
             "type": "text",
             "maxLength": 16,
+            "nullable": true,
+            "unique": true,
             "label": {
               "en-US": "Reference",
               "de-DE": "Referenz",
@@ -19519,8 +19601,6 @@
               "zh-CN": "编号",
               "zh-TW": "編號"
             },
-            "nullable": true,
-            "unique": true,
             "rules": {
               "format": {
                 "from": "number_seq",
@@ -19532,6 +19612,7 @@
             "ref": "name",
             "type": "text",
             "maxLength": 80,
+            "semantic": "name",
             "label": {
               "en-US": "Name",
               "de-DE": "Name",
@@ -19539,10 +19620,9 @@
               "da-DK": "Navn",
               "cs-CZ": "Jméno",
               "ar-EG": "الاسم",
-              "zh-CN": "名称",
-              "zh-TW": "名稱"
-            },
-            "semantic": "name"
+              "zh-CN": "姓名",
+              "zh-TW": "姓名"
+            }
           },
           {
             "ref": "order_ref",
@@ -19573,6 +19653,7 @@
               "all",
               "some"
             ],
+            "default": "all",
             "label": {
               "en-US": "What is cancelled",
               "de-DE": "Was widerrufen wird",
@@ -19583,7 +19664,6 @@
               "zh-CN": "撤销内容",
               "zh-TW": "撤銷內容"
             },
-            "default": "all",
             "rules": {
               "enumLabels": {
                 "labels": {
@@ -19615,6 +19695,7 @@
             "ref": "which",
             "type": "text",
             "maxLength": 200,
+            "nullable": true,
             "label": {
               "en-US": "Which items, as typed",
               "de-DE": "Welche Artikel, wie eingegeben",
@@ -19625,7 +19706,6 @@
               "zh-CN": "哪些商品（按填写原样）",
               "zh-TW": "哪些商品（依填寫原樣）"
             },
-            "nullable": true,
             "rules": {
               "personal": false,
               "plainText": {
@@ -19638,17 +19718,17 @@
             "ref": "email",
             "type": "text",
             "maxLength": 254,
+            "semantic": "email",
             "label": {
               "en-US": "E-mail for the receipt",
               "de-DE": "E-Mail für die Bestätigung",
               "fr-FR": "E-mail pour l’accusé de réception",
               "da-DK": "E-mail til kvitteringen",
-              "cs-CZ": "E-mail k potvrzení",
+              "cs-CZ": "E-mail pro potvrzení",
               "ar-EG": "البريد الإلكتروني للإيصال",
               "zh-CN": "接收回执的邮箱",
               "zh-TW": "接收回執的電子郵件"
             },
-            "semantic": "email",
             "rules": {
               "normalize": "email",
               "validation": {
@@ -19714,6 +19794,7 @@
             "ref": "surface",
             "type": "text",
             "maxLength": 40,
+            "nullable": true,
             "label": {
               "en-US": "Surface",
               "de-DE": "Oberfläche",
@@ -19724,7 +19805,6 @@
               "zh-CN": "页面",
               "zh-TW": "頁面"
             },
-            "nullable": true,
             "rules": {
               "personal": false
             }
@@ -19733,6 +19813,8 @@
             "ref": "client_key",
             "type": "text",
             "maxLength": 64,
+            "nullable": true,
+            "unique": true,
             "label": {
               "en-US": "Retry key",
               "de-DE": "Wiederholungsschlüssel",
@@ -19742,13 +19824,12 @@
               "ar-EG": "مفتاح إعادة المحاولة",
               "zh-CN": "重试密钥",
               "zh-TW": "重試金鑰"
-            },
-            "nullable": true,
-            "unique": true
+            }
           },
           {
             "ref": "received_at",
             "type": "timestamptz",
+            "nullable": true,
             "label": {
               "en-US": "Received at",
               "de-DE": "Eingegangen am",
@@ -19759,7 +19840,6 @@
               "zh-CN": "收到时间",
               "zh-TW": "收到時間"
             },
-            "nullable": true,
             "rules": {
               "stamp": {
                 "set": "now",
@@ -19771,6 +19851,7 @@
             "ref": "order_id",
             "type": "fk",
             "references": "orders",
+            "nullable": true,
             "label": {
               "en-US": "Order",
               "de-DE": "Bestellung",
@@ -19780,8 +19861,7 @@
               "ar-EG": "الطلب",
               "zh-CN": "订单",
               "zh-TW": "訂單"
-            },
-            "nullable": true
+            }
           },
           {
             "ref": "checked",
@@ -19801,6 +19881,7 @@
           {
             "ref": "checked_at",
             "type": "timestamptz",
+            "nullable": true,
             "label": {
               "en-US": "Checked at",
               "de-DE": "Geprüft am",
@@ -19811,7 +19892,6 @@
               "zh-CN": "核对时间",
               "zh-TW": "核對時間"
             },
-            "nullable": true,
             "rules": {
               "stamp": {
                 "set": "now",
@@ -19828,6 +19908,7 @@
             "ref": "checked_by",
             "type": "text",
             "maxLength": 80,
+            "nullable": true,
             "label": {
               "en-US": "Checked by",
               "de-DE": "Geprüft von",
@@ -19838,7 +19919,6 @@
               "zh-CN": "核对人",
               "zh-TW": "核對人"
             },
-            "nullable": true,
             "rules": {
               "stamp": {
                 "set": "user-name",
@@ -19855,17 +19935,17 @@
             "ref": "staff_note",
             "type": "text",
             "maxLength": 500,
+            "nullable": true,
             "label": {
-              "en-US": "Works note",
-              "de-DE": "Notiz der Druckerei",
-              "fr-FR": "Note de l’atelier",
-              "da-DK": "Trykkeriets note",
-              "cs-CZ": "Poznámka tiskárny",
-              "ar-EG": "ملاحظة المطبعة",
-              "zh-CN": "印刷厂备注",
-              "zh-TW": "印刷廠備註"
-            },
-            "nullable": true
+              "en-US": "Internal note",
+              "de-DE": "Interne Notiz",
+              "fr-FR": "Note interne",
+              "da-DK": "Intern note",
+              "cs-CZ": "Interní poznámka",
+              "ar-EG": "ملاحظة داخلية",
+              "zh-CN": "内部备注",
+              "zh-TW": "內部備註"
+            }
           }
         ]
       },
@@ -20092,7 +20172,8 @@
               "queued",
               "sent",
               "failed",
-              "skipped"
+              "skipped",
+              "held"
             ],
             "label": {
               "en-US": "Status",
@@ -20147,13 +20228,24 @@
                     "ar-EG": "تم التخطي",
                     "zh-CN": "已跳过",
                     "zh-TW": "已略過"
+                  },
+                  "held": {
+                    "en-US": "Held: today's limit reached",
+                    "de-DE": "Zurückgehalten: Tageslimit erreicht",
+                    "fr-FR": "Retenu : limite du jour atteinte",
+                    "da-DK": "Holdt tilbage: dagens grænse nået",
+                    "cs-CZ": "Pozdrženo: denní limit dosažen",
+                    "ar-EG": "محتجز: تم بلوغ حد اليوم",
+                    "zh-CN": "已暂缓：已达今日上限",
+                    "zh-TW": "已暫緩：已達今日上限"
                   }
                 },
                 "tones": {
                   "queued": "info",
                   "sent": "pos",
                   "failed": "danger",
-                  "skipped": "neutral"
+                  "skipped": "neutral",
+                  "held": "warn"
                 }
               }
             }
@@ -22772,26 +22864,6 @@
                 {
                   "column": "vat_in_prices",
                   "control": "number"
-                },
-                {
-                  "column": "legal_notice",
-                  "control": "textarea",
-                  "span": 2
-                },
-                {
-                  "column": "terms",
-                  "control": "textarea",
-                  "span": 2
-                },
-                {
-                  "column": "privacy",
-                  "control": "textarea",
-                  "span": 2
-                },
-                {
-                  "column": "withdrawal_info",
-                  "control": "textarea",
-                  "span": 2
                 }
               ]
             }
@@ -22966,6 +23038,7 @@
         "shipping:@:cancel",
         "shipping:@:customs",
         "payments:@:refund",
+        "legal:@:edit",
         "page:@customiser-line:view",
         "page:@customiser-product:view"
       ],
@@ -25367,7 +25440,8 @@
         "language",
         "delivery_method",
         "client_key",
-        "may_email"
+        "may_email",
+        "legal_version"
       ],
       "requires": [
         "name",
@@ -25868,10 +25942,10 @@
           "columns": [
             "email"
           ],
-          "n": 3
+          "n": 2
         },
-        "perIpHour": 6,
-        "perKeyHour": 120,
+        "perIpHour": 3,
+        "perKeyHour": 30,
         "plainText": [
           "name"
         ]
@@ -26523,7 +26597,8 @@
           "column": "email",
           "name": "name",
           "language": "language"
-        }
+        },
+        "dailyCap": 50
       }
     ]
   },
@@ -26670,6 +26745,16 @@
           "via": "jobs.design_id"
         },
         {
+          "table": "withdrawals",
+          "column": "name",
+          "holds": "name"
+        },
+        {
+          "table": "withdrawals",
+          "column": "email",
+          "holds": "email"
+        },
+        {
           "addOn": "customiser",
           "table": "designs",
           "column": "logo_file",
@@ -26732,22 +26817,35 @@
       },
       "vars": [
         "appName",
+        "legal.business.address",
+        "legal.business.email",
+        "legal.business.phone",
+        "legal.version",
         "manage_url",
         "order.delivery_method.label",
         "order.delivery_priced.money",
         "order.goods_total.money",
+        "order.legal.terms",
+        "order.legal.version",
+        "order.legal.withdrawal_info",
         "order.link_token",
         "order.number",
         "order.ready_by",
         "order.tax.money",
         "order.tax_rate.percent",
         "order.total.money",
-        "practice.address",
-        "practice.email",
-        "practice.hours",
-        "practice.phone",
-        "practice.terms",
-        "practice.withdrawal_info"
+        "practice.hours"
+      ],
+      "mustCarry": [
+        "keep-it",
+        "no-withdrawal-printedToDesign",
+        "terms-title",
+        "terms",
+        "withdraw-title",
+        "withdraw",
+        "form-title",
+        "form",
+        "legal-older"
       ],
       "locales": {
         "en-US": {
@@ -26773,7 +26871,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "This e-mail confirms your order. Keep it: it holds the order, the withdrawal information and the model form."
+                  "This e-mail confirms the contract. Keep it: it holds what was agreed, our terms, how to withdraw and the form to do it."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -26949,10 +27047,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "Every order is printed to your own design: there is no right of withdrawal."
+                  "Every order is printed to your own design: there is no right of withdrawal"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -26961,9 +27059,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "Terms of sale",
+                "text": "Terms and conditions",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -26971,18 +27069,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "Withdrawal information",
+                "text": "Your right to withdraw",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -26990,9 +27091,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|We have not written this text yet.}}"
+                  "{{order.legal.withdrawal_info|This text has not been written yet.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -27010,7 +27114,7 @@
               "data": {
                 "paras": [
                   "(Complete and return this form only if you wish to withdraw from the contract.)",
-                  "To {{appName}}, {{practice.address|}}, {{practice.email|}}:",
+                  "To {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract of sale of the following goods (*)/for the provision of the following service (*),",
                   "Ordered on (*)/received on (*),",
                   "Name of consumer(s),",
@@ -27021,9 +27125,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "The terms this order was placed under came with its first confirmation. Reply to this e-mail and we'll send you a copy."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
         },
         "de-DE": {
           "subject": "Danke — Ihre Bestellung {{order.number}} ist bei uns eingegangen",
@@ -27048,7 +27165,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Diese E-Mail bestätigt Ihre Bestellung. Bewahren Sie sie auf: Sie enthält die Bestellung, die Widerrufsbelehrung und das Muster-Widerrufsformular."
+                  "Diese E-Mail bestätigt den Vertrag. Bewahren Sie sie auf: Sie enthält, was vereinbart wurde, unsere Geschäftsbedingungen, die Widerrufsbelehrung und das Formular dafür."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -27224,10 +27341,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "Alle Aufträge werden nach Ihren Vorgaben gedruckt: Es besteht kein Widerrufsrecht."
+                  "Alle Aufträge werden nach Ihren Vorgaben gedruckt: Es besteht kein Widerrufsrecht"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -27238,7 +27355,7 @@
               "data": {
                 "text": "Allgemeine Geschäftsbedingungen",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -27246,18 +27363,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "Widerrufsbelehrung",
+                "text": "Ihr Widerrufsrecht",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -27265,9 +27385,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Diesen Text haben wir noch nicht geschrieben.}}"
+                  "{{order.legal.withdrawal_info|Dieser Text wurde noch nicht geschrieben.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -27285,7 +27408,7 @@
               "data": {
                 "paras": [
                   "(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)",
-                  "An {{appName}}, {{practice.address|}}, {{practice.email|}}:",
+                  "An {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*)/die Erbringung der folgenden Dienstleistung (*)",
                   "Bestellt am (*)/erhalten am (*)",
                   "Name des/der Verbraucher(s)",
@@ -27296,9 +27419,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "Die Bedingungen, zu denen diese Bestellung aufgegeben wurde, waren in der ersten Bestätigung. Antworten Sie auf diese E-Mail, dann senden wir Ihnen eine Kopie."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
         },
         "fr-FR": {
           "subject": "Merci — nous avons bien reçu votre commande {{order.number}}",
@@ -27323,7 +27459,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Cet e-mail confirme votre commande. Conservez-le : il contient la commande, les informations sur la rétractation et le formulaire type."
+                  "Cet e-mail confirme le contrat. Conservez-le : il contient ce qui a été convenu, nos conditions, la façon de vous rétracter et le formulaire pour le faire."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -27499,10 +27635,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "Chaque commande est imprimée selon votre propre création : il n’existe pas de droit de rétractation."
+                  "Chaque commande est imprimée selon vos indications : il n’y a pas de droit de rétractation"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -27511,9 +27647,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "Conditions générales de vente",
+                "text": "Conditions générales",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -27521,18 +27657,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "Informations sur la rétractation",
+                "text": "Votre droit de rétractation",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -27540,9 +27679,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Nous n'avons pas encore rédigé ce texte.}}"
+                  "{{order.legal.withdrawal_info|Ce texte n’a pas encore été rédigé.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -27560,7 +27702,7 @@
               "data": {
                 "paras": [
                   "(Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez vous rétracter du contrat.)",
-                  "À l'attention de {{appName}}, {{practice.address|}}, {{practice.email|}} :",
+                  "À l'attention de {{appName}}, {{legal.business.address|}}, {{legal.business.email|}} :",
                   "Je/Nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la vente du bien (*)/pour la prestation de services (*) ci-dessous :",
                   "Commandé le (*)/reçu le (*) :",
                   "Nom du (des) consommateur(s) :",
@@ -27571,9 +27713,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "Les conditions sous lesquelles cette commande a été passée figuraient dans sa première confirmation. Répondez à cet e-mail et nous vous en enverrons une copie."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
         },
         "da-DK": {
           "subject": "Tak — vi har modtaget din ordre {{order.number}}",
@@ -27598,7 +27753,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Denne e-mail bekræfter din bestilling. Gem den: den indeholder bestillingen, oplysningerne om fortrydelse og standardformularen."
+                  "Denne e-mail bekræfter aftalen. Gem den: den indeholder det aftalte, vores betingelser, hvordan du fortryder og formularen til det."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -27774,10 +27929,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "Hver ordre trykkes efter dit eget design: Der er ingen fortrydelsesret."
+                  "Alle ordrer trykkes efter dine specifikationer: der er ingen fortrydelsesret"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -27786,9 +27941,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "Salgsbetingelser",
+                "text": "Handelsbetingelser",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -27796,18 +27951,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "Oplysninger om fortrydelsesret",
+                "text": "Din fortrydelsesret",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -27815,9 +27973,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Vi har ikke skrevet denne tekst endnu.}}"
+                  "{{order.legal.withdrawal_info|Denne tekst er ikke skrevet endnu.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -27835,7 +27996,7 @@
               "data": {
                 "paras": [
                   "(Denne formular udfyldes og returneres kun, hvis fortrydelsesretten gøres gældende)",
-                  "Til {{appName}}, {{practice.address|}}, {{practice.email|}}:",
+                  "Til {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "Jeg/Vi (*) meddeler herved, at jeg/vi (*) ønsker at gøre fortrydelsesretten gældende i forbindelse med min/vores (*) købsaftale om følgende varer (*)/levering af følgende tjenesteydelser (*)",
                   "Bestilt den (*) / modtaget den (*)",
                   "Forbrugerens/forbrugernes navn",
@@ -27846,9 +28007,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "Betingelserne, som denne ordre blev afgivet på, fulgte med den første bekræftelse. Svar på denne e-mail, så sender vi dig en kopi."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
         },
         "cs-CZ": {
           "subject": "Děkujeme — vaši objednávku {{order.number}} jsme přijali",
@@ -27873,7 +28047,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Tento e-mail potvrzuje vaši objednávku. Uschovejte si ho: obsahuje objednávku, poučení o odstoupení a vzorový formulář."
+                  "Tento e-mail potvrzuje smlouvu. Uschovejte si ho: obsahuje, co bylo dohodnuto, naše obchodní podmínky, poučení o odstoupení a formulář k tomu."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -28049,10 +28223,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "Každá zakázka se tiskne podle vašeho vlastního návrhu: právo odstoupit od smlouvy nevzniká."
+                  "Každá zakázka se tiskne podle vašich požadavků: od smlouvy nelze odstoupit"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -28063,7 +28237,7 @@
               "data": {
                 "text": "Obchodní podmínky",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -28071,18 +28245,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "Poučení o odstoupení od smlouvy",
+                "text": "Vaše právo odstoupit od smlouvy",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -28090,9 +28267,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Tento text jsme zatím nenapsali.}}"
+                  "{{order.legal.withdrawal_info|Tento text zatím nebyl napsán.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -28110,7 +28290,7 @@
               "data": {
                 "paras": [
                   "(vyplňte tento formulář a pošlete jej zpět pouze v případě, že chcete odstoupit od smlouvy)",
-                  "Adresát: {{appName}}, {{practice.address|}}, {{practice.email|}}",
+                  "Adresát: {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}",
                   "Oznamuji/oznamujeme (*), že tímto odstupuji/odstupujeme (*) od smlouvy o nákupu tohoto zboží (*)/o poskytnutí těchto služeb (*)",
                   "Datum objednání (*)/datum obdržení (*)",
                   "Jméno a příjmení spotřebitele/spotřebitelů",
@@ -28121,9 +28301,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "Podmínky, za kterých byla tato objednávka zadána, byly v jejím prvním potvrzení. Odpovězte na tento e-mail a pošleme vám kopii."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
         },
         "ar-EG": {
           "subject": "شكرًا — وصلنا طلبك {{order.number}}",
@@ -28148,7 +28341,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "تؤكد هذه الرسالة طلبك. احتفظ بها: فهي تتضمن الطلب ومعلومات الانسحاب والنموذج الخاص به."
+                  "تؤكد هذه الرسالة العقد. احتفظ بها: فهي تتضمن ما اتُّفق عليه وشروطنا وطريقة الانسحاب والنموذج الخاص به."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -28324,10 +28517,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "يُطبع كل طلب وفق تصميمك الخاص: لا يوجد حق في الانسحاب."
+                  "كل الطلبات تُطبع حسب تصميمك: لا يوجد حق في الانسحاب"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -28336,9 +28529,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "شروط البيع",
+                "text": "الشروط والأحكام",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -28346,18 +28539,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "معلومات الانسحاب",
+                "text": "حقك في الانسحاب",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -28365,9 +28561,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|لم نكتب هذا النص بعد.}}"
+                  "{{order.legal.withdrawal_info|لم يُكتب هذا النص بعد.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -28385,7 +28584,7 @@
               "data": {
                 "paras": [
                   "ترجمة لنموذج الاتحاد الأوروبي، للاطلاع فقط. (املأ هذا النموذج وأرسله فقط إذا كنت ترغب في الانسحاب من العقد)",
-                  "إلى {{appName}}, {{practice.address|}}, {{practice.email|}}:",
+                  "إلى {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "أُخطركم/نُخطركم (*) بموجب هذا بأنني/بأننا (*) أنسحب/ننسحب (*) من عقد شراء البضائع التالية (*)/تقديم الخدمة التالية (*)",
                   "تاريخ الطلب (*)/تاريخ الاستلام (*)",
                   "اسم المستهلك/المستهلكين",
@@ -28396,9 +28595,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "الشروط التي قُدِّم بموجبها هذا الطلب وصلتك مع تأكيده الأول. ردّ على هذه الرسالة وسنرسل لك نسخة منها."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
         },
         "zh-CN": {
           "subject": "谢谢，我们已收到您的订单 {{order.number}}",
@@ -28423,7 +28635,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "此邮件确认您的订单。请保存：其中包含订单、撤销须知及示范表格。"
+                  "此邮件确认合同。请保存：其中包含约定内容、我们的条款、撤销方法及撤销表格。"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -28599,10 +28811,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "每份订单都按您自己的设计印制：不享有撤销权。"
+                  "所有订单均按您的设计印制：不享有撤销权"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -28611,9 +28823,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "销售条款",
+                "text": "条款与条件",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -28621,18 +28833,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "撤销须知",
+                "text": "您的撤销权",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -28640,9 +28855,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|我们尚未撰写此文本。}}"
+                  "{{order.legal.withdrawal_info|此文本尚未撰写。}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -28660,7 +28878,7 @@
               "data": {
                 "paras": [
                   "欧盟示范表格的译文，仅供参考。 （仅在您希望撤销合同时，才填写并寄回此表格）",
-                  "致 {{appName}}, {{practice.address|}}, {{practice.email|}}：",
+                  "致 {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}：",
                   "本人/我们（*）特此通知，本人/我们（*）撤销本人/我们（*）关于购买以下商品（*）/提供以下服务（*）的合同",
                   "订购日期（*）/收货日期（*）",
                   "消费者姓名",
@@ -28671,9 +28889,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "此订单所依据的条款随首封确认邮件发送给您。回复本邮件，我们会再发一份给您。"
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
         },
         "zh-TW": {
           "subject": "謝謝，我們已收到您的訂單 {{order.number}}",
@@ -28698,7 +28929,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "此郵件確認您的訂單。請保存：其中包含訂單、撤銷須知及示範表格。"
+                  "此郵件確認合約。請保存：其中包含約定內容、我們的條款、撤銷方式及撤銷表格。"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -28874,10 +29105,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "每筆訂單都依您自己的設計印製：不享有撤銷權。"
+                  "所有訂單均依您的設計印製：不享有撤銷權"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -28886,9 +29117,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "銷售條款",
+                "text": "條款與條件",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -28896,18 +29127,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "撤銷須知",
+                "text": "您的撤銷權",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -28915,9 +29149,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|我們尚未撰寫此文字。}}"
+                  "{{order.legal.withdrawal_info|此文字尚未撰寫。}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -28935,7 +29172,7 @@
               "data": {
                 "paras": [
                   "歐盟示範表格的譯文，僅供參考。 （僅在您希望撤銷合約時，才填寫並寄回此表格）",
-                  "致 {{appName}}, {{practice.address|}}, {{practice.email|}}：",
+                  "致 {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}：",
                   "本人/我們（*）特此通知，本人/我們（*）撤銷本人/我們（*）關於購買以下商品（*）/提供以下服務（*）的合約",
                   "訂購日期（*）/收貨日期（*）",
                   "消費者姓名",
@@ -28946,9 +29183,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "此訂單所依據的條款隨首封確認郵件寄給您。回覆本郵件，我們會再寄一份給您。"
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
         }
       }
     },
@@ -28966,13 +29216,13 @@
       },
       "vars": [
         "appName",
+        "legal.business.address",
+        "legal.business.email",
+        "legal.business.phone",
         "manage_url",
         "order.link_token",
         "order.number",
-        "practice.address",
-        "practice.email",
         "practice.hours",
-        "practice.phone",
         "proof.title"
       ],
       "locales": {
@@ -29073,7 +29323,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
         },
         "de-DE": {
           "subject": "Ihr Andruck für {{order.number}} ist fertig",
@@ -29172,7 +29422,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
         },
         "fr-FR": {
           "subject": "Votre épreuve pour {{order.number}} est prête",
@@ -29271,7 +29521,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
         },
         "da-DK": {
           "subject": "Din korrektur til {{order.number}} er klar",
@@ -29370,7 +29620,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
         },
         "cs-CZ": {
           "subject": "Náhled k objednávce {{order.number}} je připraven",
@@ -29469,7 +29719,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
         },
         "ar-EG": {
           "subject": "بروفة طلبك {{order.number}} جاهزة",
@@ -29568,7 +29818,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
         },
         "zh-CN": {
           "subject": "您的订单 {{order.number}} 打样已就绪",
@@ -29667,7 +29917,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
         },
         "zh-TW": {
           "subject": "您的訂單 {{order.number}} 打樣已就緒",
@@ -29766,7 +30016,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
         }
       }
     },
@@ -29784,14 +30034,14 @@
       },
       "vars": [
         "appName",
+        "legal.business.address",
+        "legal.business.email",
+        "legal.business.phone",
         "manage_url",
         "order.link_token",
         "order.number",
         "order.ready_by",
-        "practice.address",
-        "practice.email",
-        "practice.hours",
-        "practice.phone"
+        "practice.hours"
       ],
       "locales": {
         "en-US": {
@@ -29866,7 +30116,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
         },
         "de-DE": {
           "subject": "Danke — wir drucken {{order.number}}",
@@ -29940,7 +30190,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
         },
         "fr-FR": {
           "subject": "Merci — nous imprimons {{order.number}}",
@@ -30014,7 +30264,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
         },
         "da-DK": {
           "subject": "Tak — vi trykker {{order.number}}",
@@ -30088,7 +30338,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
         },
         "cs-CZ": {
           "subject": "Děkujeme — objednávku {{order.number}} tiskneme",
@@ -30162,7 +30412,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
         },
         "ar-EG": {
           "subject": "شكرًا — بدأنا طباعة طلبك {{order.number}}",
@@ -30236,7 +30486,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
         },
         "zh-CN": {
           "subject": "谢谢，订单 {{order.number}} 已开始印刷",
@@ -30310,7 +30560,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
         },
         "zh-TW": {
           "subject": "謝謝，訂單 {{order.number}} 已開始印刷",
@@ -30384,7 +30634,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
         }
       }
     },
@@ -30402,6 +30652,9 @@
       },
       "vars": [
         "appName",
+        "legal.business.address",
+        "legal.business.email",
+        "legal.business.phone",
         "manage_url",
         "order.due.money",
         "order.last_paid_at.date",
@@ -30411,9 +30664,7 @@
         "order.paid.money",
         "pay_url",
         "practice.address",
-        "practice.email",
-        "practice.hours",
-        "practice.phone"
+        "practice.hours"
       ],
       "locales": {
         "en-US": {
@@ -30553,7 +30804,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
         },
         "de-DE": {
           "subject": "{{order.number}} ist abholbereit",
@@ -30692,7 +30943,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
         },
         "fr-FR": {
           "subject": "Votre commande {{order.number}} est prête à retirer",
@@ -30831,7 +31082,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
         },
         "da-DK": {
           "subject": "{{order.number}} er klar til afhentning",
@@ -30970,7 +31221,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
         },
         "cs-CZ": {
           "subject": "Objednávka {{order.number}} je připravena k vyzvednutí",
@@ -31109,7 +31360,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
         },
         "ar-EG": {
           "subject": "طلبك {{order.number}} جاهز للاستلام",
@@ -31248,7 +31499,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
         },
         "zh-CN": {
           "subject": "订单 {{order.number}} 可以取件了",
@@ -31387,7 +31638,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
         },
         "zh-TW": {
           "subject": "訂單 {{order.number}} 可以取件了",
@@ -31526,7 +31777,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
         }
       }
     },
@@ -31544,6 +31795,9 @@
       },
       "vars": [
         "appName",
+        "legal.business.address",
+        "legal.business.email",
+        "legal.business.phone",
         "manage_url",
         "order.carrier",
         "order.due.money",
@@ -31552,10 +31806,7 @@
         "order.tracking",
         "order.weight_kg.number",
         "pay_url",
-        "practice.address",
-        "practice.email",
-        "practice.hours",
-        "practice.phone"
+        "practice.hours"
       ],
       "locales": {
         "en-US": {
@@ -31695,7 +31946,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
         },
         "de-DE": {
           "subject": "{{order.number}} ist unterwegs",
@@ -31834,7 +32085,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
         },
         "fr-FR": {
           "subject": "Votre commande {{order.number}} est en route",
@@ -31973,7 +32224,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
         },
         "da-DK": {
           "subject": "{{order.number}} er på vej",
@@ -32112,7 +32363,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
         },
         "cs-CZ": {
           "subject": "Objednávka {{order.number}} je na cestě",
@@ -32251,7 +32502,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
         },
         "ar-EG": {
           "subject": "طلبك {{order.number}} في الطريق إليك",
@@ -32390,7 +32641,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
         },
         "zh-CN": {
           "subject": "订单 {{order.number}} 已发出",
@@ -32529,7 +32780,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
         },
         "zh-TW": {
           "subject": "訂單 {{order.number}} 已出貨",
@@ -32668,7 +32919,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
         }
       }
     },
@@ -32686,15 +32937,15 @@
       },
       "vars": [
         "appName",
+        "legal.business.address",
+        "legal.business.email",
+        "legal.business.phone",
         "manage_url",
         "order.carrier",
         "order.link_token",
         "order.number",
         "order.tracking",
-        "practice.address",
-        "practice.email",
-        "practice.hours",
-        "practice.phone"
+        "practice.hours"
       ],
       "locales": {
         "en-US": {
@@ -32768,7 +33019,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
         },
         "de-DE": {
           "subject": "{{order.number}} hat eine neue Sendungsnummer",
@@ -32841,7 +33092,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
         },
         "fr-FR": {
           "subject": "{{order.number}} a un nouveau numéro de suivi",
@@ -32914,7 +33165,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
         },
         "da-DK": {
           "subject": "{{order.number}} har fået et nyt sporingsnummer",
@@ -32987,7 +33238,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
         },
         "cs-CZ": {
           "subject": "{{order.number}} má nové sledovací číslo",
@@ -33060,7 +33311,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
         },
         "ar-EG": {
           "subject": "للطلب {{order.number}} رقم تتبّع جديد",
@@ -33133,7 +33384,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
         },
         "zh-CN": {
           "subject": "{{order.number}} 有新的物流单号",
@@ -33206,7 +33457,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
         },
         "zh-TW": {
           "subject": "{{order.number}} 有新的物流單號",
@@ -33279,7 +33530,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
         }
       }
     },
@@ -33298,10 +33549,10 @@
       "vars": [
         "appName",
         "booking_url",
-        "practice.address",
-        "practice.email",
+        "legal.business.address",
+        "legal.business.email",
+        "legal.business.phone",
         "practice.hours",
-        "practice.phone",
         "quote.created_at.date",
         "quote.delivery_method.label",
         "quote.delivery_priced.money",
@@ -33490,7 +33741,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nYou're getting this e-mail because you saved the quote {{quote.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nYou're getting this e-mail because you saved the quote {{quote.number}}."
         },
         "de-DE": {
           "subject": "Ihr Angebot {{quote.number}}",
@@ -33669,7 +33920,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nSie erhalten diese E-Mail, weil Sie das Angebot {{quote.number}} gespeichert haben."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nSie erhalten diese E-Mail, weil Sie das Angebot {{quote.number}} gespeichert haben."
         },
         "fr-FR": {
           "subject": "Votre devis {{quote.number}}",
@@ -33848,7 +34099,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nVous recevez cet e-mail parce que vous avez enregistré le devis {{quote.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nVous recevez cet e-mail parce que vous avez enregistré le devis {{quote.number}}."
         },
         "da-DK": {
           "subject": "Dit tilbud {{quote.number}}",
@@ -34027,7 +34278,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nDu får denne e-mail, fordi du har gemt tilbuddet {{quote.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nDu får denne e-mail, fordi du har gemt tilbuddet {{quote.number}}."
         },
         "cs-CZ": {
           "subject": "Vaše nabídka {{quote.number}}",
@@ -34206,7 +34457,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nTento e-mail dostáváte, protože jste si uložili nabídku {{quote.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nTento e-mail dostáváte, protože jste si uložili nabídku {{quote.number}}."
         },
         "ar-EG": {
           "subject": "عرض سعرك {{quote.number}}",
@@ -34385,7 +34636,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nتصلك هذه الرسالة لأنك حفظت عرض السعر {{quote.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nتصلك هذه الرسالة لأنك حفظت عرض السعر {{quote.number}}."
         },
         "zh-CN": {
           "subject": "您的报价 {{quote.number}}",
@@ -34564,7 +34815,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到这封邮件，是因为您保存了报价 {{quote.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到这封邮件，是因为您保存了报价 {{quote.number}}。"
         },
         "zh-TW": {
           "subject": "您的報價 {{quote.number}}",
@@ -34743,7 +34994,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到這封郵件，是因為您儲存了報價 {{quote.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到這封郵件，是因為您儲存了報價 {{quote.number}}。"
         }
       }
     },
@@ -34761,10 +35012,10 @@
       },
       "vars": [
         "appName",
-        "practice.address",
-        "practice.email",
+        "legal.business.address",
+        "legal.business.email",
+        "legal.business.phone",
         "practice.hours",
-        "practice.phone",
         "sample.posted_at.date"
       ],
       "locales": {
@@ -34808,7 +35059,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nYou're getting this e-mail because you asked for a sample pack."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nYou're getting this e-mail because you asked for a sample pack."
         },
         "de-DE": {
           "subject": "Ihr Musterpaket ist unterwegs",
@@ -34850,7 +35101,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nSie erhalten diese E-Mail, weil Sie ein Musterpaket angefordert haben."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nSie erhalten diese E-Mail, weil Sie ein Musterpaket angefordert haben."
         },
         "fr-FR": {
           "subject": "Votre jeu d’échantillons est en route",
@@ -34892,7 +35143,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nVous recevez cet e-mail parce que vous avez demandé un jeu d’échantillons."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nVous recevez cet e-mail parce que vous avez demandé un jeu d’échantillons."
         },
         "da-DK": {
           "subject": "Din prøvepakke er på vej",
@@ -34934,7 +35185,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nDu får denne e-mail, fordi du har bedt om en prøvepakke."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nDu får denne e-mail, fordi du har bedt om en prøvepakke."
         },
         "cs-CZ": {
           "subject": "Váš vzorkovník je na cestě",
@@ -34976,7 +35227,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nTento e-mail dostáváte, protože jste požádali o vzorkovník."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nTento e-mail dostáváte, protože jste požádali o vzorkovník."
         },
         "ar-EG": {
           "subject": "حزمة العينات في طريقها إليك",
@@ -35018,7 +35269,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nتصلك هذه الرسالة لأنك طلبت حزمة عينات."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nتصلك هذه الرسالة لأنك طلبت حزمة عينات."
         },
         "zh-CN": {
           "subject": "您的样张包已在路上",
@@ -35060,7 +35311,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到这封邮件，是因为您索取了样张包。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到这封邮件，是因为您索取了样张包。"
         },
         "zh-TW": {
           "subject": "您的樣張包已在路上",
@@ -35102,7 +35353,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到這封郵件，是因為您索取了樣張包。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到這封郵件，是因為您索取了樣張包。"
         }
       }
     },
@@ -35120,6 +35371,9 @@
       },
       "vars": [
         "appName",
+        "legal.business.address",
+        "legal.business.email",
+        "legal.business.phone",
         "manage_url",
         "order.delivery_method.label",
         "order.delivery_quote.money",
@@ -35130,10 +35384,7 @@
         "order.quote_total.money",
         "order.tax_rate.percent",
         "order.weight_kg.number",
-        "practice.address",
-        "practice.email",
-        "practice.hours",
-        "practice.phone"
+        "practice.hours"
       ],
       "locales": {
         "en-US": {
@@ -35263,7 +35514,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
         },
         "de-DE": {
           "subject": "Ihr Lieferangebot für {{order.number}}",
@@ -35392,7 +35643,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
         },
         "fr-FR": {
           "subject": "Votre devis de livraison pour {{order.number}}",
@@ -35521,7 +35772,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
         },
         "da-DK": {
           "subject": "Dit leveringstilbud til {{order.number}}",
@@ -35650,7 +35901,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
         },
         "cs-CZ": {
           "subject": "Nabídka na doručení k objednávce {{order.number}}",
@@ -35779,7 +36030,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
         },
         "ar-EG": {
           "subject": "عرض سعر التوصيل لطلبك {{order.number}}",
@@ -35908,7 +36159,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
         },
         "zh-CN": {
           "subject": "订单 {{order.number}} 的配送报价",
@@ -36037,7 +36288,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
         },
         "zh-TW": {
           "subject": "訂單 {{order.number}} 的配送報價",
@@ -36166,7 +36417,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
         }
       }
     },
@@ -36184,12 +36435,12 @@
       },
       "vars": [
         "appName",
+        "legal.business.address",
+        "legal.business.email",
+        "legal.business.phone",
         "order.number",
         "order.ready_by",
-        "practice.address",
-        "practice.email",
         "practice.hours",
-        "practice.phone",
         "proof.title",
         "staff_url"
       ],
@@ -36270,7 +36521,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nSent to the works about {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nSent to the works about {{order.number}}."
         },
         "de-DE": {
           "subject": "Änderung gewünscht bei {{order.number}}",
@@ -36348,7 +36599,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nAn die Druckerei gesendet, betrifft {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nAn die Druckerei gesendet, betrifft {{order.number}}."
         },
         "fr-FR": {
           "subject": "Modification demandée sur {{order.number}}",
@@ -36426,7 +36677,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nEnvoyé à l’atelier au sujet de {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nEnvoyé à l’atelier au sujet de {{order.number}}."
         },
         "da-DK": {
           "subject": "Ændring ønsket på {{order.number}}",
@@ -36504,7 +36755,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nSendt til trykkeriet om {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nSendt til trykkeriet om {{order.number}}."
         },
         "cs-CZ": {
           "subject": "Žádost o změnu u {{order.number}}",
@@ -36582,7 +36833,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nOdesláno tiskárně ohledně {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nOdesláno tiskárně ohledně {{order.number}}."
         },
         "ar-EG": {
           "subject": "طُلب تعديل على {{order.number}}",
@@ -36660,7 +36911,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nأُرسلت إلى المطبعة بشأن {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nأُرسلت إلى المطبعة بشأن {{order.number}}."
         },
         "zh-CN": {
           "subject": "{{order.number}} 有修改要求",
@@ -36738,7 +36989,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n已发送给印刷厂，关于 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n已发送给印刷厂，关于 {{order.number}}。"
         },
         "zh-TW": {
           "subject": "{{order.number}} 有修改要求",
@@ -36816,7 +37067,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n已寄給印刷廠，關於 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n已寄給印刷廠，關於 {{order.number}}。"
         }
       }
     },
@@ -36834,12 +37085,12 @@
       },
       "vars": [
         "appName",
+        "legal.business.address",
+        "legal.business.email",
+        "legal.business.phone",
         "order.number",
         "order.ready_by",
-        "practice.address",
-        "practice.email",
         "practice.hours",
-        "practice.phone",
         "staff_url"
       ],
       "locales": {
@@ -36921,7 +37172,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nSent to the works about {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nSent to the works about {{order.number}}."
         },
         "de-DE": {
           "subject": "Neue Bestellung {{order.number}} — Druckdaten-Warnungen angenommen",
@@ -37001,7 +37252,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nAn die Druckerei gesendet, betrifft {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nAn die Druckerei gesendet, betrifft {{order.number}}."
         },
         "fr-FR": {
           "subject": "Nouvelle commande {{order.number}} — alertes sur les fichiers acceptées",
@@ -37081,7 +37332,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nEnvoyé à l’atelier au sujet de {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nEnvoyé à l’atelier au sujet de {{order.number}}."
         },
         "da-DK": {
           "subject": "Ny ordre {{order.number}} — advarsler om trykfiler godtaget",
@@ -37161,7 +37412,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nSendt til trykkeriet om {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nSendt til trykkeriet om {{order.number}}."
         },
         "cs-CZ": {
           "subject": "Nová objednávka {{order.number}} — upozornění k tiskovým datům přijata",
@@ -37241,7 +37492,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nOdesláno tiskárně ohledně {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nOdesláno tiskárně ohledně {{order.number}}."
         },
         "ar-EG": {
           "subject": "طلب جديد {{order.number}} — قُبلت تحذيرات ملفات الطباعة",
@@ -37321,7 +37572,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nأُرسلت إلى المطبعة بشأن {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nأُرسلت إلى المطبعة بشأن {{order.number}}."
         },
         "zh-CN": {
           "subject": "新订单 {{order.number}}——已接受稿件提示",
@@ -37401,7 +37652,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n已发送给印刷厂，关于 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n已发送给印刷厂，关于 {{order.number}}。"
         },
         "zh-TW": {
           "subject": "新訂單 {{order.number}}——已接受稿件提示",
@@ -37481,7 +37732,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n已寄給印刷廠，關於 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n已寄給印刷廠，關於 {{order.number}}。"
         }
       }
     },
@@ -37499,22 +37750,35 @@
       },
       "vars": [
         "appName",
+        "legal.business.address",
+        "legal.business.email",
+        "legal.business.phone",
+        "legal.version",
         "manage_url",
         "order.delivery_method.label",
         "order.delivery_priced.money",
         "order.goods_total.money",
+        "order.legal.terms",
+        "order.legal.version",
+        "order.legal.withdrawal_info",
         "order.link_token",
         "order.number",
         "order.ready_by",
         "order.tax.money",
         "order.tax_rate.percent",
         "order.total.money",
-        "practice.address",
-        "practice.email",
-        "practice.hours",
-        "practice.phone",
-        "practice.terms",
-        "practice.withdrawal_info"
+        "practice.hours"
+      ],
+      "mustCarry": [
+        "keep-it",
+        "no-withdrawal-printedToDesign",
+        "terms-title",
+        "terms",
+        "withdraw-title",
+        "withdraw",
+        "form-title",
+        "form",
+        "legal-older"
       ],
       "locales": {
         "en-US": {
@@ -37540,7 +37804,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "This e-mail confirms your order. Keep it: it holds the order, the withdrawal information and the model form."
+                  "This e-mail confirms the contract. Keep it: it holds what was agreed, our terms, how to withdraw and the form to do it."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -37727,10 +37991,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "Every order is printed to your own design: there is no right of withdrawal."
+                  "Every order is printed to your own design: there is no right of withdrawal"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -37739,9 +38003,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "Terms of sale",
+                "text": "Terms and conditions",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -37749,18 +38013,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "Withdrawal information",
+                "text": "Your right to withdraw",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -37768,9 +38035,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|We have not written this text yet.}}"
+                  "{{order.legal.withdrawal_info|This text has not been written yet.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -37788,7 +38058,7 @@
               "data": {
                 "paras": [
                   "(Complete and return this form only if you wish to withdraw from the contract.)",
-                  "To {{appName}}, {{practice.address|}}, {{practice.email|}}:",
+                  "To {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract of sale of the following goods (*)/for the provision of the following service (*),",
                   "Ordered on (*)/received on (*),",
                   "Name of consumer(s),",
@@ -37799,9 +38069,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "The terms this order was placed under came with its first confirmation. Reply to this e-mail and we'll send you a copy."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
         },
         "de-DE": {
           "subject": "Danke — Ihre Bestellung {{order.number}} ist bei uns eingegangen",
@@ -37826,7 +38109,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Diese E-Mail bestätigt Ihre Bestellung. Bewahren Sie sie auf: Sie enthält die Bestellung, die Widerrufsbelehrung und das Muster-Widerrufsformular."
+                  "Diese E-Mail bestätigt den Vertrag. Bewahren Sie sie auf: Sie enthält, was vereinbart wurde, unsere Geschäftsbedingungen, die Widerrufsbelehrung und das Formular dafür."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -38013,10 +38296,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "Alle Aufträge werden nach Ihren Vorgaben gedruckt: Es besteht kein Widerrufsrecht."
+                  "Alle Aufträge werden nach Ihren Vorgaben gedruckt: Es besteht kein Widerrufsrecht"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -38027,7 +38310,7 @@
               "data": {
                 "text": "Allgemeine Geschäftsbedingungen",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -38035,18 +38318,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "Widerrufsbelehrung",
+                "text": "Ihr Widerrufsrecht",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -38054,9 +38340,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Diesen Text haben wir noch nicht geschrieben.}}"
+                  "{{order.legal.withdrawal_info|Dieser Text wurde noch nicht geschrieben.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -38074,7 +38363,7 @@
               "data": {
                 "paras": [
                   "(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)",
-                  "An {{appName}}, {{practice.address|}}, {{practice.email|}}:",
+                  "An {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*)/die Erbringung der folgenden Dienstleistung (*)",
                   "Bestellt am (*)/erhalten am (*)",
                   "Name des/der Verbraucher(s)",
@@ -38085,9 +38374,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "Die Bedingungen, zu denen diese Bestellung aufgegeben wurde, waren in der ersten Bestätigung. Antworten Sie auf diese E-Mail, dann senden wir Ihnen eine Kopie."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
         },
         "fr-FR": {
           "subject": "Merci — nous avons bien reçu votre commande {{order.number}}",
@@ -38112,7 +38414,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Cet e-mail confirme votre commande. Conservez-le : il contient la commande, les informations sur la rétractation et le formulaire type."
+                  "Cet e-mail confirme le contrat. Conservez-le : il contient ce qui a été convenu, nos conditions, la façon de vous rétracter et le formulaire pour le faire."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -38299,10 +38601,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "Chaque commande est imprimée selon votre propre création : il n’existe pas de droit de rétractation."
+                  "Chaque commande est imprimée selon vos indications : il n’y a pas de droit de rétractation"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -38311,9 +38613,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "Conditions générales de vente",
+                "text": "Conditions générales",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -38321,18 +38623,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "Informations sur la rétractation",
+                "text": "Votre droit de rétractation",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -38340,9 +38645,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Nous n'avons pas encore rédigé ce texte.}}"
+                  "{{order.legal.withdrawal_info|Ce texte n’a pas encore été rédigé.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -38360,7 +38668,7 @@
               "data": {
                 "paras": [
                   "(Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez vous rétracter du contrat.)",
-                  "À l'attention de {{appName}}, {{practice.address|}}, {{practice.email|}} :",
+                  "À l'attention de {{appName}}, {{legal.business.address|}}, {{legal.business.email|}} :",
                   "Je/Nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la vente du bien (*)/pour la prestation de services (*) ci-dessous :",
                   "Commandé le (*)/reçu le (*) :",
                   "Nom du (des) consommateur(s) :",
@@ -38371,9 +38679,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "Les conditions sous lesquelles cette commande a été passée figuraient dans sa première confirmation. Répondez à cet e-mail et nous vous en enverrons une copie."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
         },
         "da-DK": {
           "subject": "Tak — vi har modtaget din ordre {{order.number}}",
@@ -38398,7 +38719,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Denne e-mail bekræfter din bestilling. Gem den: den indeholder bestillingen, oplysningerne om fortrydelse og standardformularen."
+                  "Denne e-mail bekræfter aftalen. Gem den: den indeholder det aftalte, vores betingelser, hvordan du fortryder og formularen til det."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -38585,10 +38906,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "Hver ordre trykkes efter dit eget design: Der er ingen fortrydelsesret."
+                  "Alle ordrer trykkes efter dine specifikationer: der er ingen fortrydelsesret"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -38597,9 +38918,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "Salgsbetingelser",
+                "text": "Handelsbetingelser",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -38607,18 +38928,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "Oplysninger om fortrydelsesret",
+                "text": "Din fortrydelsesret",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -38626,9 +38950,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Vi har ikke skrevet denne tekst endnu.}}"
+                  "{{order.legal.withdrawal_info|Denne tekst er ikke skrevet endnu.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -38646,7 +38973,7 @@
               "data": {
                 "paras": [
                   "(Denne formular udfyldes og returneres kun, hvis fortrydelsesretten gøres gældende)",
-                  "Til {{appName}}, {{practice.address|}}, {{practice.email|}}:",
+                  "Til {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "Jeg/Vi (*) meddeler herved, at jeg/vi (*) ønsker at gøre fortrydelsesretten gældende i forbindelse med min/vores (*) købsaftale om følgende varer (*)/levering af følgende tjenesteydelser (*)",
                   "Bestilt den (*) / modtaget den (*)",
                   "Forbrugerens/forbrugernes navn",
@@ -38657,9 +38984,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "Betingelserne, som denne ordre blev afgivet på, fulgte med den første bekræftelse. Svar på denne e-mail, så sender vi dig en kopi."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
         },
         "cs-CZ": {
           "subject": "Děkujeme — vaši objednávku {{order.number}} jsme přijali",
@@ -38684,7 +39024,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Tento e-mail potvrzuje vaši objednávku. Uschovejte si ho: obsahuje objednávku, poučení o odstoupení a vzorový formulář."
+                  "Tento e-mail potvrzuje smlouvu. Uschovejte si ho: obsahuje, co bylo dohodnuto, naše obchodní podmínky, poučení o odstoupení a formulář k tomu."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -38871,10 +39211,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "Každá zakázka se tiskne podle vašeho vlastního návrhu: právo odstoupit od smlouvy nevzniká."
+                  "Každá zakázka se tiskne podle vašich požadavků: od smlouvy nelze odstoupit"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -38885,7 +39225,7 @@
               "data": {
                 "text": "Obchodní podmínky",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -38893,18 +39233,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "Poučení o odstoupení od smlouvy",
+                "text": "Vaše právo odstoupit od smlouvy",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -38912,9 +39255,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Tento text jsme zatím nenapsali.}}"
+                  "{{order.legal.withdrawal_info|Tento text zatím nebyl napsán.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -38932,7 +39278,7 @@
               "data": {
                 "paras": [
                   "(vyplňte tento formulář a pošlete jej zpět pouze v případě, že chcete odstoupit od smlouvy)",
-                  "Adresát: {{appName}}, {{practice.address|}}, {{practice.email|}}",
+                  "Adresát: {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}",
                   "Oznamuji/oznamujeme (*), že tímto odstupuji/odstupujeme (*) od smlouvy o nákupu tohoto zboží (*)/o poskytnutí těchto služeb (*)",
                   "Datum objednání (*)/datum obdržení (*)",
                   "Jméno a příjmení spotřebitele/spotřebitelů",
@@ -38943,9 +39289,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "Podmínky, za kterých byla tato objednávka zadána, byly v jejím prvním potvrzení. Odpovězte na tento e-mail a pošleme vám kopii."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
         },
         "ar-EG": {
           "subject": "شكرًا — وصلنا طلبك {{order.number}}",
@@ -38970,7 +39329,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "تؤكد هذه الرسالة طلبك. احتفظ بها: فهي تتضمن الطلب ومعلومات الانسحاب والنموذج الخاص به."
+                  "تؤكد هذه الرسالة العقد. احتفظ بها: فهي تتضمن ما اتُّفق عليه وشروطنا وطريقة الانسحاب والنموذج الخاص به."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -39157,10 +39516,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "يُطبع كل طلب وفق تصميمك الخاص: لا يوجد حق في الانسحاب."
+                  "كل الطلبات تُطبع حسب تصميمك: لا يوجد حق في الانسحاب"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -39169,9 +39528,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "شروط البيع",
+                "text": "الشروط والأحكام",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -39179,18 +39538,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "معلومات الانسحاب",
+                "text": "حقك في الانسحاب",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -39198,9 +39560,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|لم نكتب هذا النص بعد.}}"
+                  "{{order.legal.withdrawal_info|لم يُكتب هذا النص بعد.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -39218,7 +39583,7 @@
               "data": {
                 "paras": [
                   "ترجمة لنموذج الاتحاد الأوروبي، للاطلاع فقط. (املأ هذا النموذج وأرسله فقط إذا كنت ترغب في الانسحاب من العقد)",
-                  "إلى {{appName}}, {{practice.address|}}, {{practice.email|}}:",
+                  "إلى {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "أُخطركم/نُخطركم (*) بموجب هذا بأنني/بأننا (*) أنسحب/ننسحب (*) من عقد شراء البضائع التالية (*)/تقديم الخدمة التالية (*)",
                   "تاريخ الطلب (*)/تاريخ الاستلام (*)",
                   "اسم المستهلك/المستهلكين",
@@ -39229,9 +39594,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "الشروط التي قُدِّم بموجبها هذا الطلب وصلتك مع تأكيده الأول. ردّ على هذه الرسالة وسنرسل لك نسخة منها."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
         },
         "zh-CN": {
           "subject": "谢谢，我们已收到您的订单 {{order.number}}",
@@ -39256,7 +39634,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "此邮件确认您的订单。请保存：其中包含订单、撤销须知及示范表格。"
+                  "此邮件确认合同。请保存：其中包含约定内容、我们的条款、撤销方法及撤销表格。"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -39443,10 +39821,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "每份订单都按您自己的设计印制：不享有撤销权。"
+                  "所有订单均按您的设计印制：不享有撤销权"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -39455,9 +39833,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "销售条款",
+                "text": "条款与条件",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -39465,18 +39843,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "撤销须知",
+                "text": "您的撤销权",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -39484,9 +39865,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|我们尚未撰写此文本。}}"
+                  "{{order.legal.withdrawal_info|此文本尚未撰写。}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -39504,7 +39888,7 @@
               "data": {
                 "paras": [
                   "欧盟示范表格的译文，仅供参考。 （仅在您希望撤销合同时，才填写并寄回此表格）",
-                  "致 {{appName}}, {{practice.address|}}, {{practice.email|}}：",
+                  "致 {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}：",
                   "本人/我们（*）特此通知，本人/我们（*）撤销本人/我们（*）关于购买以下商品（*）/提供以下服务（*）的合同",
                   "订购日期（*）/收货日期（*）",
                   "消费者姓名",
@@ -39515,9 +39899,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "此订单所依据的条款随首封确认邮件发送给您。回复本邮件，我们会再发一份给您。"
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
         },
         "zh-TW": {
           "subject": "謝謝，我們已收到您的訂單 {{order.number}}",
@@ -39542,7 +39939,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "此郵件確認您的訂單。請保存：其中包含訂單、撤銷須知及示範表格。"
+                  "此郵件確認合約。請保存：其中包含約定內容、我們的條款、撤銷方式及撤銷表格。"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -39729,10 +40126,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "每筆訂單都依您自己的設計印製：不享有撤銷權。"
+                  "所有訂單均依您的設計印製：不享有撤銷權"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -39741,9 +40138,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "銷售條款",
+                "text": "條款與條件",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -39751,18 +40148,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "撤銷須知",
+                "text": "您的撤銷權",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -39770,9 +40170,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|我們尚未撰寫此文字。}}"
+                  "{{order.legal.withdrawal_info|此文字尚未撰寫。}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -39790,7 +40193,7 @@
               "data": {
                 "paras": [
                   "歐盟示範表格的譯文，僅供參考。 （僅在您希望撤銷合約時，才填寫並寄回此表格）",
-                  "致 {{appName}}, {{practice.address|}}, {{practice.email|}}：",
+                  "致 {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}：",
                   "本人/我們（*）特此通知，本人/我們（*）撤銷本人/我們（*）關於購買以下商品（*）/提供以下服務（*）的合約",
                   "訂購日期（*）/收貨日期（*）",
                   "消費者姓名",
@@ -39801,9 +40204,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "此訂單所依據的條款隨首封確認郵件寄給您。回覆本郵件，我們會再寄一份給您。"
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
         }
       }
     },
@@ -39821,16 +40237,16 @@
       },
       "vars": [
         "appName",
+        "legal.business.address",
+        "legal.business.email",
+        "legal.business.phone",
         "manage_url",
         "order.due.money",
         "order.link_token",
         "order.number",
         "order.ready_by",
         "pay_url",
-        "practice.address",
-        "practice.email",
-        "practice.hours",
-        "practice.phone"
+        "practice.hours"
       ],
       "locales": {
         "en-US": {
@@ -39944,7 +40360,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
         },
         "de-DE": {
           "subject": "Danke — wir drucken {{order.number}}",
@@ -40057,7 +40473,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
         },
         "fr-FR": {
           "subject": "Merci — nous imprimons {{order.number}}",
@@ -40170,7 +40586,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
         },
         "da-DK": {
           "subject": "Tak — vi trykker {{order.number}}",
@@ -40283,7 +40699,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
         },
         "cs-CZ": {
           "subject": "Děkujeme — objednávku {{order.number}} tiskneme",
@@ -40396,7 +40812,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
         },
         "ar-EG": {
           "subject": "شكرًا — بدأنا طباعة طلبك {{order.number}}",
@@ -40509,7 +40925,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
         },
         "zh-CN": {
           "subject": "谢谢，订单 {{order.number}} 已开始印刷",
@@ -40622,7 +41038,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
         },
         "zh-TW": {
           "subject": "謝謝，訂單 {{order.number}} 已開始印刷",
@@ -40735,7 +41151,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
         }
       }
     },
@@ -40753,23 +41169,36 @@
       },
       "vars": [
         "appName",
+        "legal.business.address",
+        "legal.business.email",
+        "legal.business.phone",
+        "legal.version",
         "manage_url",
         "order.delivery_method.label",
         "order.delivery_quote.money",
         "order.due.money",
         "order.goods_total.money",
+        "order.legal.terms",
+        "order.legal.version",
+        "order.legal.withdrawal_info",
         "order.link_token",
         "order.number",
         "order.tax.money",
         "order.tax_rate.percent",
         "order.total.money",
         "pay_url",
-        "practice.address",
-        "practice.email",
-        "practice.hours",
-        "practice.phone",
-        "practice.terms",
-        "practice.withdrawal_info"
+        "practice.hours"
+      ],
+      "mustCarry": [
+        "keep-it",
+        "no-withdrawal-printedToDesign",
+        "terms-title",
+        "terms",
+        "withdraw-title",
+        "withdraw",
+        "form-title",
+        "form",
+        "legal-older"
       ],
       "locales": {
         "en-US": {
@@ -40795,7 +41224,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "This e-mail confirms your order. Keep it: it holds the order, the withdrawal information and the model form."
+                  "This e-mail confirms the contract. Keep it: it holds what was agreed, our terms, how to withdraw and the form to do it."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -40939,10 +41368,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "Every order is printed to your own design: there is no right of withdrawal."
+                  "Every order is printed to your own design: there is no right of withdrawal"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -40951,9 +41380,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "Terms of sale",
+                "text": "Terms and conditions",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -40961,18 +41390,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "Withdrawal information",
+                "text": "Your right to withdraw",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -40980,9 +41412,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|We have not written this text yet.}}"
+                  "{{order.legal.withdrawal_info|This text has not been written yet.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -41000,7 +41435,7 @@
               "data": {
                 "paras": [
                   "(Complete and return this form only if you wish to withdraw from the contract.)",
-                  "To {{appName}}, {{practice.address|}}, {{practice.email|}}:",
+                  "To {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract of sale of the following goods (*)/for the provision of the following service (*),",
                   "Ordered on (*)/received on (*),",
                   "Name of consumer(s),",
@@ -41011,9 +41446,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "The terms this order was placed under came with its first confirmation. Reply to this e-mail and we'll send you a copy."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nYou're getting this e-mail because of your order {{order.number}}."
         },
         "de-DE": {
           "subject": "Lieferangebot für {{order.number}} angenommen",
@@ -41038,7 +41486,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Diese E-Mail bestätigt Ihre Bestellung. Bewahren Sie sie auf: Sie enthält die Bestellung, die Widerrufsbelehrung und das Muster-Widerrufsformular."
+                  "Diese E-Mail bestätigt den Vertrag. Bewahren Sie sie auf: Sie enthält, was vereinbart wurde, unsere Geschäftsbedingungen, die Widerrufsbelehrung und das Formular dafür."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -41182,10 +41630,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "Alle Aufträge werden nach Ihren Vorgaben gedruckt: Es besteht kein Widerrufsrecht."
+                  "Alle Aufträge werden nach Ihren Vorgaben gedruckt: Es besteht kein Widerrufsrecht"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -41196,7 +41644,7 @@
               "data": {
                 "text": "Allgemeine Geschäftsbedingungen",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -41204,18 +41652,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "Widerrufsbelehrung",
+                "text": "Ihr Widerrufsrecht",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -41223,9 +41674,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Diesen Text haben wir noch nicht geschrieben.}}"
+                  "{{order.legal.withdrawal_info|Dieser Text wurde noch nicht geschrieben.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -41243,7 +41697,7 @@
               "data": {
                 "paras": [
                   "(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)",
-                  "An {{appName}}, {{practice.address|}}, {{practice.email|}}:",
+                  "An {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*)/die Erbringung der folgenden Dienstleistung (*)",
                   "Bestellt am (*)/erhalten am (*)",
                   "Name des/der Verbraucher(s)",
@@ -41254,9 +41708,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "Die Bedingungen, zu denen diese Bestellung aufgegeben wurde, waren in der ersten Bestätigung. Antworten Sie auf diese E-Mail, dann senden wir Ihnen eine Kopie."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nSie erhalten diese E-Mail wegen Ihrer Bestellung {{order.number}}."
         },
         "fr-FR": {
           "subject": "Devis de livraison accepté pour {{order.number}}",
@@ -41281,7 +41748,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Cet e-mail confirme votre commande. Conservez-le : il contient la commande, les informations sur la rétractation et le formulaire type."
+                  "Cet e-mail confirme le contrat. Conservez-le : il contient ce qui a été convenu, nos conditions, la façon de vous rétracter et le formulaire pour le faire."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -41425,10 +41892,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "Chaque commande est imprimée selon votre propre création : il n’existe pas de droit de rétractation."
+                  "Chaque commande est imprimée selon vos indications : il n’y a pas de droit de rétractation"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -41437,9 +41904,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "Conditions générales de vente",
+                "text": "Conditions générales",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -41447,18 +41914,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "Informations sur la rétractation",
+                "text": "Votre droit de rétractation",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -41466,9 +41936,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Nous n'avons pas encore rédigé ce texte.}}"
+                  "{{order.legal.withdrawal_info|Ce texte n’a pas encore été rédigé.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -41486,7 +41959,7 @@
               "data": {
                 "paras": [
                   "(Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez vous rétracter du contrat.)",
-                  "À l'attention de {{appName}}, {{practice.address|}}, {{practice.email|}} :",
+                  "À l'attention de {{appName}}, {{legal.business.address|}}, {{legal.business.email|}} :",
                   "Je/Nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la vente du bien (*)/pour la prestation de services (*) ci-dessous :",
                   "Commandé le (*)/reçu le (*) :",
                   "Nom du (des) consommateur(s) :",
@@ -41497,9 +41970,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "Les conditions sous lesquelles cette commande a été passée figuraient dans sa première confirmation. Répondez à cet e-mail et nous vous en enverrons une copie."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nVous recevez cet e-mail au sujet de votre commande {{order.number}}."
         },
         "da-DK": {
           "subject": "Leveringstilbud godtaget for {{order.number}}",
@@ -41524,7 +42010,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Denne e-mail bekræfter din bestilling. Gem den: den indeholder bestillingen, oplysningerne om fortrydelse og standardformularen."
+                  "Denne e-mail bekræfter aftalen. Gem den: den indeholder det aftalte, vores betingelser, hvordan du fortryder og formularen til det."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -41668,10 +42154,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "Hver ordre trykkes efter dit eget design: Der er ingen fortrydelsesret."
+                  "Alle ordrer trykkes efter dine specifikationer: der er ingen fortrydelsesret"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -41680,9 +42166,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "Salgsbetingelser",
+                "text": "Handelsbetingelser",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -41690,18 +42176,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "Oplysninger om fortrydelsesret",
+                "text": "Din fortrydelsesret",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -41709,9 +42198,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Vi har ikke skrevet denne tekst endnu.}}"
+                  "{{order.legal.withdrawal_info|Denne tekst er ikke skrevet endnu.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -41729,7 +42221,7 @@
               "data": {
                 "paras": [
                   "(Denne formular udfyldes og returneres kun, hvis fortrydelsesretten gøres gældende)",
-                  "Til {{appName}}, {{practice.address|}}, {{practice.email|}}:",
+                  "Til {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "Jeg/Vi (*) meddeler herved, at jeg/vi (*) ønsker at gøre fortrydelsesretten gældende i forbindelse med min/vores (*) købsaftale om følgende varer (*)/levering af følgende tjenesteydelser (*)",
                   "Bestilt den (*) / modtaget den (*)",
                   "Forbrugerens/forbrugernes navn",
@@ -41740,9 +42232,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "Betingelserne, som denne ordre blev afgivet på, fulgte med den første bekræftelse. Svar på denne e-mail, så sender vi dig en kopi."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nDu får denne e-mail på grund af din ordre {{order.number}}."
         },
         "cs-CZ": {
           "subject": "Nabídka na doručení k objednávce {{order.number}} přijata",
@@ -41767,7 +42272,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "Tento e-mail potvrzuje vaši objednávku. Uschovejte si ho: obsahuje objednávku, poučení o odstoupení a vzorový formulář."
+                  "Tento e-mail potvrzuje smlouvu. Uschovejte si ho: obsahuje, co bylo dohodnuto, naše obchodní podmínky, poučení o odstoupení a formulář k tomu."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -41911,10 +42416,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "Každá zakázka se tiskne podle vašeho vlastního návrhu: právo odstoupit od smlouvy nevzniká."
+                  "Každá zakázka se tiskne podle vašich požadavků: od smlouvy nelze odstoupit"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -41925,7 +42430,7 @@
               "data": {
                 "text": "Obchodní podmínky",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -41933,18 +42438,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "Poučení o odstoupení od smlouvy",
+                "text": "Vaše právo odstoupit od smlouvy",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -41952,9 +42460,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|Tento text jsme zatím nenapsali.}}"
+                  "{{order.legal.withdrawal_info|Tento text zatím nebyl napsán.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -41972,7 +42483,7 @@
               "data": {
                 "paras": [
                   "(vyplňte tento formulář a pošlete jej zpět pouze v případě, že chcete odstoupit od smlouvy)",
-                  "Adresát: {{appName}}, {{practice.address|}}, {{practice.email|}}",
+                  "Adresát: {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}",
                   "Oznamuji/oznamujeme (*), že tímto odstupuji/odstupujeme (*) od smlouvy o nákupu tohoto zboží (*)/o poskytnutí těchto služeb (*)",
                   "Datum objednání (*)/datum obdržení (*)",
                   "Jméno a příjmení spotřebitele/spotřebitelů",
@@ -41983,9 +42494,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "Podmínky, za kterých byla tato objednávka zadána, byly v jejím prvním potvrzení. Odpovězte na tento e-mail a pošleme vám kopii."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nTento e-mail dostáváte kvůli své objednávce {{order.number}}."
         },
         "ar-EG": {
           "subject": "تم قبول عرض التوصيل لـ {{order.number}}",
@@ -42010,7 +42534,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "تؤكد هذه الرسالة طلبك. احتفظ بها: فهي تتضمن الطلب ومعلومات الانسحاب والنموذج الخاص به."
+                  "تؤكد هذه الرسالة العقد. احتفظ بها: فهي تتضمن ما اتُّفق عليه وشروطنا وطريقة الانسحاب والنموذج الخاص به."
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -42154,10 +42678,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "يُطبع كل طلب وفق تصميمك الخاص: لا يوجد حق في الانسحاب."
+                  "كل الطلبات تُطبع حسب تصميمك: لا يوجد حق في الانسحاب"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -42166,9 +42690,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "شروط البيع",
+                "text": "الشروط والأحكام",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -42176,18 +42700,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "معلومات الانسحاب",
+                "text": "حقك في الانسحاب",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -42195,9 +42722,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|لم نكتب هذا النص بعد.}}"
+                  "{{order.legal.withdrawal_info|لم يُكتب هذا النص بعد.}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -42215,7 +42745,7 @@
               "data": {
                 "paras": [
                   "ترجمة لنموذج الاتحاد الأوروبي، للاطلاع فقط. (املأ هذا النموذج وأرسله فقط إذا كنت ترغب في الانسحاب من العقد)",
-                  "إلى {{appName}}, {{practice.address|}}, {{practice.email|}}:",
+                  "إلى {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}:",
                   "أُخطركم/نُخطركم (*) بموجب هذا بأنني/بأننا (*) أنسحب/ننسحب (*) من عقد شراء البضائع التالية (*)/تقديم الخدمة التالية (*)",
                   "تاريخ الطلب (*)/تاريخ الاستلام (*)",
                   "اسم المستهلك/المستهلكين",
@@ -42226,9 +42756,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "الشروط التي قُدِّم بموجبها هذا الطلب وصلتك مع تأكيده الأول. ردّ على هذه الرسالة وسنرسل لك نسخة منها."
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nتصلك هذه الرسالة بسبب طلبك {{order.number}}."
         },
         "zh-CN": {
           "subject": "订单 {{order.number}} 的配送报价已接受",
@@ -42253,7 +42796,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "此邮件确认您的订单。请保存：其中包含订单、撤销须知及示范表格。"
+                  "此邮件确认合同。请保存：其中包含约定内容、我们的条款、撤销方法及撤销表格。"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -42397,10 +42940,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "每份订单都按您自己的设计印制：不享有撤销权。"
+                  "所有订单均按您的设计印制：不享有撤销权"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -42409,9 +42952,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "销售条款",
+                "text": "条款与条件",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -42419,18 +42962,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "撤销须知",
+                "text": "您的撤销权",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -42438,9 +42984,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|我们尚未撰写此文本。}}"
+                  "{{order.legal.withdrawal_info|此文本尚未撰写。}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -42458,7 +43007,7 @@
               "data": {
                 "paras": [
                   "欧盟示范表格的译文，仅供参考。 （仅在您希望撤销合同时，才填写并寄回此表格）",
-                  "致 {{appName}}, {{practice.address|}}, {{practice.email|}}：",
+                  "致 {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}：",
                   "本人/我们（*）特此通知，本人/我们（*）撤销本人/我们（*）关于购买以下商品（*）/提供以下服务（*）的合同",
                   "订购日期（*）/收货日期（*）",
                   "消费者姓名",
@@ -42469,9 +43018,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "此订单所依据的条款随首封确认邮件发送给您。回复本邮件，我们会再发一份给您。"
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到这封邮件，是因为您下了订单 {{order.number}}。"
         },
         "zh-TW": {
           "subject": "訂單 {{order.number}} 的配送報價已接受",
@@ -42496,7 +43058,7 @@
               "id": "keep-it",
               "data": {
                 "paras": [
-                  "此郵件確認您的訂單。請保存：其中包含訂單、撤銷須知及示範表格。"
+                  "此郵件確認合約。請保存：其中包含約定內容、我們的條款、撤銷方式及撤銷表格。"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -42640,10 +43202,10 @@
             },
             {
               "block": "email.text",
-              "id": "made-to-design",
+              "id": "no-withdrawal-printedToDesign",
               "data": {
                 "paras": [
-                  "每筆訂單都依您自己的設計印製：不享有撤銷權。"
+                  "所有訂單均依您的設計印製：不享有撤銷權"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -42652,9 +43214,9 @@
               "block": "email.heading",
               "id": "terms-title",
               "data": {
-                "text": "銷售條款",
+                "text": "條款與條件",
                 "level": 2,
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
@@ -42662,18 +43224,21 @@
               "id": "terms",
               "data": {
                 "paras": [
-                  "{{practice.terms}}"
+                  "{{order.legal.terms}}"
                 ],
-                "onlyWith": "practice.terms"
+                "onlyWith": "order.legal.terms"
               }
             },
             {
               "block": "email.heading",
               "id": "withdraw-title",
               "data": {
-                "text": "撤銷須知",
+                "text": "您的撤銷權",
                 "level": 2,
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -42681,9 +43246,12 @@
               "id": "withdraw",
               "data": {
                 "paras": [
-                  "{{practice.withdrawal_info|我們尚未撰寫此文字。}}"
+                  "{{order.legal.withdrawal_info|此文字尚未撰寫。}}"
                 ],
                 "onlyWith": "practice.eu_on"
+              },
+              "showWhen": {
+                "var": "order.legal.version"
               }
             },
             {
@@ -42701,7 +43269,7 @@
               "data": {
                 "paras": [
                   "歐盟示範表格的譯文，僅供參考。 （僅在您希望撤銷合約時，才填寫並寄回此表格）",
-                  "致 {{appName}}, {{practice.address|}}, {{practice.email|}}：",
+                  "致 {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}：",
                   "本人/我們（*）特此通知，本人/我們（*）撤銷本人/我們（*）關於購買以下商品（*）/提供以下服務（*）的合約",
                   "訂購日期（*）/收貨日期（*）",
                   "消費者姓名",
@@ -42712,9 +43280,22 @@
                 ],
                 "onlyWith": "practice.eu_on"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "legal-older",
+              "data": {
+                "paras": [
+                  "此訂單所依據的條款隨首封確認郵件寄給您。回覆本郵件，我們會再寄一份給您。"
+                ],
+                "onlyWithout": "order.legal.version"
+              },
+              "showWhen": {
+                "var": "legal.version"
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\n您收到這封郵件，是因為您下了訂單 {{order.number}}。"
         }
       }
     },
@@ -42732,10 +43313,10 @@
       },
       "vars": [
         "appName",
-        "practice.address",
-        "practice.email",
+        "legal.business.address",
+        "legal.business.email",
+        "legal.business.phone",
         "practice.hours",
-        "practice.phone",
         "recipient.name",
         "withdrawal.number",
         "withdrawal.order_ref",
@@ -42748,13 +43329,6 @@
           "subject": "We received your cancellation {{withdrawal.number}}",
           "preheader": "Received {{withdrawal.received_at}}. This is your receipt.",
           "blocks": [
-            {
-              "block": "email.legal",
-              "id": "eyebrow",
-              "data": {
-                "text": "Cancellation"
-              }
-            },
             {
               "block": "email.heading",
               "id": "heading",
@@ -42815,21 +43389,23 @@
                   "{{appName}} checks it against the order and replies."
                 ]
               }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "You’re getting this e-mail because this address was given when a contract with {{appName}} was cancelled."
+                ]
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nYou're getting this e-mail because this address was given when a contract with {{appName}} was cancelled."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}"
         },
         "de-DE": {
           "subject": "Ihr Widerruf {{withdrawal.number}} ist bei uns eingegangen",
           "preheader": "Eingegangen am {{withdrawal.received_at}}. Dies ist Ihre Eingangsbestätigung.",
           "blocks": [
-            {
-              "block": "email.legal",
-              "id": "eyebrow",
-              "data": {
-                "text": "Widerruf"
-              }
-            },
             {
               "block": "email.heading",
               "id": "heading",
@@ -42890,21 +43466,23 @@
                   "{{appName}} prüft ihn anhand der Bestellung und antwortet Ihnen."
                 ]
               }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "Sie erhalten diese E-Mail, weil diese Adresse bei einem Widerruf eines Vertrags mit {{appName}} angegeben wurde."
+                ]
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nSie erhalten diese E-Mail, weil diese Adresse bei einem Widerruf eines Vertrags mit {{appName}} angegeben wurde."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}"
         },
         "fr-FR": {
           "subject": "Nous avons reçu votre rétractation {{withdrawal.number}}",
           "preheader": "Reçue le {{withdrawal.received_at}}. Voici votre accusé de réception.",
           "blocks": [
-            {
-              "block": "email.legal",
-              "id": "eyebrow",
-              "data": {
-                "text": "Rétractation"
-              }
-            },
             {
               "block": "email.heading",
               "id": "heading",
@@ -42917,7 +43495,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Voici votre accusé de réception. Il reprend ce que vous nous avez envoyé, tel que vous l'avez saisi."
+                  "Voici votre accusé de réception. Il reprend ce que vous nous avez envoyé, tel que vous l’avez saisi."
                 ]
               }
             },
@@ -42965,21 +43543,23 @@
                   "{{appName}} la vérifie au regard de la commande et vous répond."
                 ]
               }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "Vous recevez cet e-mail parce que cette adresse a été indiquée lors d’une rétractation d’un contrat avec {{appName}}."
+                ]
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nVous recevez cet e-mail parce que cette adresse a été indiquée lors d'une rétractation d'un contrat avec {{appName}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}"
         },
         "da-DK": {
           "subject": "Vi har modtaget din fortrydelse {{withdrawal.number}}",
           "preheader": "Modtaget {{withdrawal.received_at}}. Dette er din kvittering.",
           "blocks": [
-            {
-              "block": "email.legal",
-              "id": "eyebrow",
-              "data": {
-                "text": "Fortrydelse"
-              }
-            },
             {
               "block": "email.heading",
               "id": "heading",
@@ -43040,21 +43620,23 @@
                   "{{appName}} tjekker den mod bestillingen og svarer dig."
                 ]
               }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "Du får denne e-mail, fordi denne adresse blev oplyst, da en aftale med {{appName}} blev fortrudt."
+                ]
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nDu får denne e-mail, fordi denne adresse blev oplyst, da en aftale med {{appName}} blev fortrudt."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}"
         },
         "cs-CZ": {
           "subject": "Přijali jsme vaše odstoupení {{withdrawal.number}}",
           "preheader": "Přijato {{withdrawal.received_at}}. Toto je vaše potvrzení o přijetí.",
           "blocks": [
-            {
-              "block": "email.legal",
-              "id": "eyebrow",
-              "data": {
-                "text": "Odstoupení"
-              }
-            },
             {
               "block": "email.heading",
               "id": "heading",
@@ -43115,21 +43697,23 @@
                   "{{appName}} ho porovná s objednávkou a odpoví vám."
                 ]
               }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "Tento e-mail dostáváte, protože tato adresa byla uvedena při odstoupení od smlouvy s {{appName}}."
+                ]
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nTento e-mail dostáváte, protože tato adresa byla uvedena při odstoupení od smlouvy s {{appName}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}"
         },
         "ar-EG": {
           "subject": "استلمنا طلب الانسحاب {{withdrawal.number}}",
           "preheader": "استُلم في {{withdrawal.received_at}}. هذا إيصالك.",
           "blocks": [
-            {
-              "block": "email.legal",
-              "id": "eyebrow",
-              "data": {
-                "text": "الانسحاب"
-              }
-            },
             {
               "block": "email.heading",
               "id": "heading",
@@ -43190,21 +43774,23 @@
                   "يراجعه {{appName}} مقابل الطلب ويرد عليك."
                 ]
               }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "تصلك هذه الرسالة لأن هذا العنوان ذُكر عند الانسحاب من عقد مع {{appName}}."
+                ]
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\nتصلك هذه الرسالة لأن هذا العنوان ذُكر عند الانسحاب من عقد مع {{appName}}."
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}"
         },
         "zh-CN": {
           "subject": "我们已收到您的撤销 {{withdrawal.number}}",
           "preheader": "收到时间 {{withdrawal.received_at}}。这是您的回执。",
           "blocks": [
-            {
-              "block": "email.legal",
-              "id": "eyebrow",
-              "data": {
-                "text": "撤销"
-              }
-            },
             {
               "block": "email.heading",
               "id": "heading",
@@ -43265,21 +43851,23 @@
                   "{{appName}} 会对照订单核对后回复您。"
                 ]
               }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "您收到此邮件，是因为在撤销与 {{appName}} 的合同时填写了此地址。"
+                ]
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到此邮件，是因为在撤销与 {{appName}} 的合同时填写了此地址。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}"
         },
         "zh-TW": {
           "subject": "我們已收到您的撤銷 {{withdrawal.number}}",
           "preheader": "收到時間 {{withdrawal.received_at}}。這是您的回執。",
           "blocks": [
-            {
-              "block": "email.legal",
-              "id": "eyebrow",
-              "data": {
-                "text": "撤銷"
-              }
-            },
             {
               "block": "email.heading",
               "id": "heading",
@@ -43340,9 +43928,18 @@
                   "{{appName}} 會對照訂單核對後回覆您。"
                 ]
               }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "您收到此郵件，是因為在撤銷與 {{appName}} 的合約時填寫了此地址。"
+                ]
+              }
             }
           ],
-          "footer": "{{appName}} · {{practice.address}}\n{{practice.phone}} · {{practice.email}}\n{{practice.hours}}\n您收到此郵件，是因為在撤銷與 {{appName}} 的合約時填寫了此地址。"
+          "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}"
         }
       }
     }
@@ -43400,6 +43997,42 @@
         "receipt": "engine"
       }
     ]
+  },
+  "legal": {
+    "kinds": [
+      "legal_notice",
+      "privacy",
+      "terms",
+      "withdrawal_info"
+    ],
+    "whenEu": [
+      "terms",
+      "withdrawal_info"
+    ],
+    "eu": {
+      "table": "settings",
+      "column": "eu_answer"
+    },
+    "identity": {
+      "table": "settings",
+      "name": "works_name",
+      "address": [
+        "address"
+      ],
+      "email": "email",
+      "phone": "phone"
+    },
+    "import": {
+      "settings": {
+        "table": "settings",
+        "columns": {
+          "legal_notice": "legal_notice",
+          "privacy": "privacy",
+          "terms": "terms",
+          "withdrawal_info": "withdrawal_info"
+        }
+      }
+    }
   },
   "sampleData": {
     "file": "seeds/printing.sample.json",

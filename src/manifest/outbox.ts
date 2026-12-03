@@ -38,6 +38,8 @@
  * second. Every template is in `emails.ts`, in the app's eight languages.
  */
 
+import { receiptProducer } from "@adminiumjs/legal-kit/manifest";
+
 export const KINDS = [
   "order-received",
   "proof-ready",
@@ -139,6 +141,8 @@ export const OUTBOX = {
     { kind: "warnings-accepted", link: "order_id", onCreate: { table: "orders", where: { column: "has_warnings", eq: 1 } }, recipient: works },
     // "Cancel a contract" was sent. The receipt goes at once to the address typed, whatever was typed: the same e-mail
     // whether an order of that number exists or not.
-    { kind: "withdrawal-receipt", link: "withdrawal_id", onCreate: { table: "withdrawals" }, recipient: { column: "email", name: "name", language: "language" } },
+    // Legal-kit's producer: at most 50 a day for the works; one past it is kept, held, until staff let it go (the
+    // customer is answered the same).
+    receiptProducer(),
   ],
 };

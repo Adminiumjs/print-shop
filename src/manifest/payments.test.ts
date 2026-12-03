@@ -119,12 +119,18 @@ describe("an order paid online", () => {
     expect(column("payments", "card_last4")).toMatchObject({ type: "text", maxLength: 4 });
   });
 
-  it("reads at 0.3.62 once shipping and its phone are left out, whose e-mails follow payments, and an older Adminium refuses it", () => {
-    const { shipping: _shipping, ...before } = manifest as Json;
-    const unrighted = (before["roles"] as { permissions: string[] }[]).map((r) => ({ ...r, permissions: r.permissions.filter((p) => !p.startsWith("shipping:@:")) }));
+  it("reads at 0.3.62 once shipping, its phone and Adminium's legal texts are left out, whose e-mails follow payments, and an older Adminium refuses it", () => {
+    const { shipping: _shipping, legal: _legal, ...before } = manifest as Json;
+    const unrighted = (before["roles"] as { permissions: string[] }[]).map((r) => ({ ...r, permissions: r.permissions.filter((p) => !p.startsWith("shipping:@:") && !p.startsWith("legal:")) }));
     // The phone erased from a kept order is read from 0.3.74, as the shipping block is.
     const people = (before["people"] as { copies: Json[] }[]).map((p) => ({ ...p, copies: p.copies.map(({ evenIfKept: _kept, ...copy }) => copy) }));
-    const at = (floor: string) => validateManifest({ ...before, people, roles: unrighted, compatibility: { ...(before["compatibility"] as Json), minAdminiumVersion: floor } });
+    // Adminium 0.3.86's words: the order's legal texts version, the blocks an edited e-mail keeps, the receipts' day cap.
+    const tables = manifest.requiredSchema.tables.map((t) => ({ ...t, columns: t.columns.map((c) => (c.rules?.["legalVersion"] === undefined ? c : { ...c, rules: {} })) }));
+    const templates = (before["emailTemplates"] as Json[]).map(({ mustCarry: _carry, ...t }) => t);
+    const outbox = before["outbox"] as { producers: Json[] };
+    const producers = outbox.producers.map(({ dailyCap: _cap, ...p }) => p);
+    const older = { ...before, requiredSchema: { ...manifest.requiredSchema, tables }, emailTemplates: templates, outbox: { ...outbox, producers } };
+    const at = (floor: string) => validateManifest({ ...older, people, roles: unrighted, compatibility: { ...(before["compatibility"] as Json), minAdminiumVersion: floor } });
     expect(at("0.3.62").ok).toBe(true);
     expect(at("0.3.61").ok).toBe(false);
     expect(at("0.3.59").ok).toBe(false);

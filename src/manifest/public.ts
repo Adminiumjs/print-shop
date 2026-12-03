@@ -24,6 +24,8 @@
  * What never leaves through these keys: anybody else's order, who in the works
  * did what, the works' notes, an order's link code and retry key, the stock.
  */
+import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
+
 import { NEWS_TICK } from "./people.ts";
 import { BREAKDOWN, BREAKDOWN_DETAIL, JOB_BREAKDOWN } from "./tables.ts";
 
@@ -285,22 +287,13 @@ export const PUBLIC_KEYS = { [ORDER_KEY]: {}, [QUOTE_KEY]: {} };
 const PLAIN_ADDRESS = ["name", "town", { column: "address_line1", digits: 4, max: 120 }, { column: "address_line2", digits: 4, max: 120 }];
 
 /**
- * "Cancel a contract", for anyone, signed in or not (§ 356a BGB; product research, not legal advice): what was
- * typed, stored as typed, `received_at` stamped by Adminium. NO LOOKUP: nothing is read back but the reference and
- * the time, so the answer is the same whether an order of that number exists or not. Behind the human check, with
- * caps per address and per IP like the works' other forms, and open on every customer surface (Adminium 0.3.83).
+ * "Cancel a contract", for anyone, signed in or not (§ 356a BGB; product research, not legal advice), as legal-kit
+ * builds it (`withdrawEntry`): what was typed, stored as typed, `received_at` stamped by Adminium. NO LOOKUP: nothing
+ * is read back but the reference and the time, so the answer is the same whether an order of that number exists or
+ * not. Open on every customer surface, behind the human check, capped at 2 a day per address, 3 an hour per visitor
+ * and 30 an hour for the works.
  */
-const WITHDRAW = {
-  table: "withdrawals",
-  methods: ["POST"],
-  humanCheck: true,
-  everySurface: true,
-  select: ["id", "number", "scope", "received_at"],
-  writable: ["name", "order_ref", "scope", "which", "email", "language", "client_key"],
-  requires: ["name", "order_ref", "scope", "email"],
-  anonymous: { perValue: { columns: ["email"], n: 3 }, perIpHour: 6, perKeyHour: 120, plainText: ["name"] },
-  clientKey: "client_key",
-};
+const WITHDRAW = withdrawEntry();
 
 export const PUBLIC_ACCESS = [
   // ── the customer who signs in with a link or code e-mailed to them ─────────
@@ -349,7 +342,9 @@ export const PUBLIC_ACCESS = [
     humanCheck: true,
     level: "verified",
     select: PLACED_SELECT,
-    writable: ["name", "email", "address_line1", "address_line2", "town", "postcode", "delivery_country_id", "phone", "language", "delivery_method", "client_key", "may_email"],
+    // `legal_version`: the legal texts version the page showed (Adminium's `legalVersion`), sent only where the install's
+    // own config says it takes one, so a build serving an install not yet updated sends none.
+    writable: ["name", "email", "address_line1", "address_line2", "town", "postcode", "delivery_country_id", "phone", "language", "delivery_method", "client_key", "may_email", "legal_version"],
     requires: ["name", "email", "delivery_method"],
     requireSetting: [{ table: "settings", column: "taking_orders" }],
     claimedBy: { table: "customers", column: "customer_id", optional: true },

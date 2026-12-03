@@ -23,6 +23,22 @@ import { TABLES } from "./tables.ts";
 
 export const VERSION = "0.2.8";
 
+/**
+ * The works' legal texts, kept by Adminium for each install (Studio › Legal texts), numbered as versions: the shop reads
+ * the newest from the public API and falls back to its own settings texts while Adminium has none published. The
+ * terms and the withdrawal information are needed while the works sells to consumers in the EU (`eu_answer`: 1 or 0,
+ * so a works outside it is not told to write them); the business named on them is the owner's in Studio, else the
+ * works' own settings, read live. The four texts the settings kept before become the install's version 1 at the
+ * update, once.
+ */
+export const LEGAL = {
+  kinds: ["legal_notice", "privacy", "terms", "withdrawal_info"],
+  whenEu: ["terms", "withdrawal_info"],
+  eu: { table: "settings", column: "eu_answer" },
+  identity: { table: "settings", name: "works_name", address: ["address"], email: "email", phone: "phone" },
+  import: { settings: { table: "settings", columns: { legal_notice: "legal_notice", privacy: "privacy", terms: "terms", withdrawal_info: "withdrawal_info" } } },
+};
+
 /** The skin contract the customer side speaks (`public/skin-contract.json`): a shop's own skin package is written for it. */
 export const SKIN_CONTRACT = "1.0";
 
@@ -208,6 +224,7 @@ export function buildManifest(options: { floor?: string } = {}): Record<string, 
     people: peopleFor(newer),
     emailTemplates: emailTemplates(KINDS),
     payments: PAYMENTS,
+    legal: LEGAL,
     sampleData: { file: "seeds/printing.sample.json", addOns: { customiser: { file: "seeds/printing.customiser.sample.json" } } },
   };
 }

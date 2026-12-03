@@ -48,6 +48,9 @@
  * on a run are a row each (`spoils`), added up on the job, and Inventory is
  * told of them when it keeps the stock.
  */
+import { EU_COUNTRIES, euOnFormula } from "@adminiumjs/legal-kit";
+import { withdrawalsTable } from "@adminiumjs/legal-kit/manifest";
+
 import { l, type Labels } from "./labels.ts";
 import { KIND_NAMES } from "./outbox.ts";
 import { DESIGN_POSTING, CUSTOMISER, HOLIDAYS } from "./postings.ts";
@@ -748,19 +751,8 @@ const SPOIL_POSTINGS = [
 // shop still shows "Cancel a contract" while its EU parts are on, as the law lets it: a stock item
 // added later would carry the right, and the button misleads no one meanwhile.
 
-/** The EU's member states (ISO 3166-1 alpha-2): a works whose country is one of them sells to EU consumers unless it says not. */
-export const EU_COUNTRIES = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"] as const;
-
-/**
- * Whether the EU parts show: the owner said yes, or said nothing and the works' country is in the EU or not set yet
- * (a works that has not said where it is gets the EU parts, and Today asks for the country).
- */
-function euYes(): Record<string, unknown> {
-  const chunks: string[][] = [];
-  for (let i = 0; i < EU_COUNTRIES.length; i += 8) chunks.push(EU_COUNTRIES.slice(i, i + 8));
-  const inTheEu = { or: [{ isNull: "home_country" }, ...chunks.map((chunk) => ({ or: chunk.map((code) => ({ eq: ["home_country", code] })) }))] };
-  return { or: [{ eq: ["sells_eu", true] }, { and: [{ isNull: "sells_eu" }, inTheEu] }] };
-}
+/** The EU's member states (ISO 3166-1 alpha-2), legal-kit's: a works whose country is one of them sells to EU consumers unless it says not. */
+export { EU_COUNTRIES };
 
 /**
  * The settings' legal columns. "Sells to consumers in the EU" is the owner's yes or no; left empty it follows the
@@ -771,7 +763,12 @@ function euYes(): Record<string, unknown> {
  */
 const LEGAL_SETTINGS: Column[] = [
   { ref: "sells_eu", type: "bool", nullable: true, label: l("Sells to consumers in the EU") },
-  { ref: "eu_on", type: "int", nullable: true, label: l("EU consumer parts shown"), rules: { personal: false, formula: { if: [euYes(), 1, { div: [0, 0] }] } } },
+  // Legal-kit's rule: the owner said yes, or said nothing and the works' country is in the EU or not set yet (a works
+  // that has not said where it is gets the EU parts, and Today asks for the country).
+  { ref: "eu_on", type: "int", nullable: true, label: l("EU consumer parts shown"), rules: { personal: false, formula: euOnFormula({ switch: "sells_eu", country: "home_country" }) } },
+  // The same answer as a yes or a no, for Adminium's legal texts (`legal.eu`): `eu_on` is empty for no, which Adminium
+  // reads as "not said" and so would count the EU-only texts as needed in every works outside the EU.
+  { ref: "eu_answer", type: "int", nullable: true, label: l("Sells to consumers in the EU (1 yes, 0 no)"), rules: { personal: false, formula: { coalesce: ["eu_on", 0] } } },
   { ref: "legal_notice", type: "text", nullable: true, label: l("Legal notice") },
   { ref: "terms", type: "text", nullable: true, label: l("Terms of sale") },
   { ref: "privacy", type: "text", nullable: true, label: l("Privacy") },
@@ -805,41 +802,13 @@ const VAT_SETTINGS: Column[] = [
 ];
 
 /**
- * "Cancel a contract" (§ 356a BGB, in force since 19 June 2026): what the customer typed, as typed, and when Adminium
- * received it. NO LOOKUP of the order: every declaration gets the same answer and the same receipt, and the works
- * links it to an order and marks it checked. The order row is never written from here.
+ * "Cancel a contract" (§ 356a BGB, in force since 19 June 2026), as legal-kit builds it (`withdrawalsTable`): what the
+ * customer typed, as typed, and when Adminium received it. NO LOOKUP of the order: every declaration gets the same
+ * answer and the same receipt, and the works links it to an order and marks it checked. The order row is never
+ * written from here. At most 8 digits in the order number and 6 in "which items", so a receipt sent to any address
+ * never quotes a phone number.
  */
-const WITHDRAWALS: Table = {
-  ref: "withdrawals",
-  keep: { law: "contract" },
-  label: l("Cancellation"),
-  labelPlural: l("Cancellations"),
-  keyField: "number",
-  columns: [
-    id,
-    int("number_seq", "Number (running)", { ...opt, rules: { sequence: { gapless: true, start: 1001 } } }),
-    text("number", 16, "Reference", { ...opt, unique: true, rules: { format: { from: "number_seq", prefix: "WD-" } } }),
-    // What was typed, kept as typed.
-    text("name", 80, "Name", { semantic: "name" }),
-    // Few digits: what is typed is quoted in a receipt to any address, so it never carries a phone number.
-    text("order_ref", 40, "Order number, as typed", { rules: { personal: false, plainText: { digits: 8, max: 40 } } }),
-    choice("scope", "What is cancelled", { all: "The whole order", some: "Some items" }, { default: "all" }),
-    text("which", 200, "Which items, as typed", { ...opt, rules: { personal: false, plainText: { digits: 6, max: 200 } } }),
-    text("email", 254, "E-mail for the receipt", { semantic: "email", rules: { normalize: "email", validation: { format: "email" } } }),
-    language("language"),
-    // The customer surface it came from: empty until an install has several.
-    text("surface", 40, "Surface", { ...opt, rules: { personal: false } }),
-    text("client_key", 64, "Retry key", { ...opt, unique: true }),
-    // Stamped by Adminium, never the browser's clock.
-    at("received_at", "Received at", { ...opt, rules: stamp("now", onCreate) }),
-    // The works' side: the order it is about, and the check that takes it off Today's list.
-    fk("order_id", "orders", "Order", opt),
-    bool("checked", "Checked", false),
-    at("checked_at", "Checked at", { ...opt, rules: stamp("now", { column: "checked", values: [true] }) }),
-    text("checked_by", 80, "Checked by", { ...opt, rules: stamp("user-name", { column: "checked", values: [true] }) }),
-    text("staff_note", 500, "Works note", opt),
-  ],
-};
+const WITHDRAWALS = withdrawalsTable() as unknown as Table;
 
 // ── the tables ──────────────────────────────────────────────────────────────
 
@@ -1272,6 +1241,12 @@ export const TABLES: Table[] = [
       text("client_key", 64, "Retry key", { ...opt, unique: true }),
       // The tick the customer gave at checkout: theirs, written by nobody else.
       bool("may_email", "News from the print works", false),
+      // The legal texts the order was placed under (Adminium's `legalVersion`): the version the shop's page showed, kept
+      // as Adminium's id of it and written once; when the customer accepted it, stamped by Adminium; and whether no
+      // version was sent (a page from before), so the newest was taken. Its e-mails print that version's texts.
+      { ref: "legal_version", type: "text", maxLength: 30, nullable: true, label: l("Legal texts version"), rules: { legalVersion: { acceptedAt: "terms_accepted_at", assumed: "legal_assumed" } } },
+      at("terms_accepted_at", "Terms accepted", opt),
+      { ref: "legal_assumed", type: "bool", nullable: true, label: l("Legal texts version assumed") },
     ],
   },
   {
@@ -1604,9 +1579,10 @@ export const TABLES: Table[] = [
     columns: [
       id,
       choice("kind", "Kind", KIND_NAMES),
-      choice("status", "Status", { queued: "Going out", sent: "Sent", failed: "Not sent", skipped: "Skipped" }, {
+      // `held`: a cancellation's receipt past the day's cap (legal-kit's `dailyCap`), kept until staff let it go.
+      choice("status", "Status", { queued: "Going out", sent: "Sent", failed: "Not sent", skipped: "Skipped", held: "Held: today's limit reached" }, {
         default: "queued",
-        tones: { queued: "info", sent: "pos", failed: "danger", skipped: "neutral" },
+        tones: { queued: "info", sent: "pos", failed: "danger", skipped: "neutral", held: "warn" },
       }),
       text("to_address", 254, "Sent to", { ...opt, semantic: "email" }),
       text("language", 16, "Language", opt),

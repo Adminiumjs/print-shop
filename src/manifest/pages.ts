@@ -385,9 +385,9 @@ const SPECS: PageSpec[] = [
       [money("setup"), money("print_single"), money("print_double"), number("standard_days"), number("express_days"), number("express_percent"), money("proof_post_price"), number("proof_post_days"), number("change_days")],
       [number("sheet_width_mm"), number("sheet_height_mm"), number("sheet_mm2"), money("large_format_minimum"), number("tube_max_mm"), number("sheet_packing_kg"), number("roll_packing_kg"), number("frame_grams")],
       [number("artwork_max_mb"), number("min_dpi")],
-      // The legal texts the shop's pages and order e-mails carry, the EU switch (empty: the works' country) and whether
-      // the rate card's prices include VAT (empty: as the works was set up; Today asks).
-      [f("home_country"), toggle("sells_eu"), f("tax_mode", { control: "select" }), number("vat_in_prices"), wide("legal_notice"), wide("terms"), wide("privacy"), wide("withdrawal_info")],
+      // The EU switch (empty: the works' country) and whether the rate card's prices include VAT (empty: as the works was
+      // set up; Today asks). The legal texts are written in Studio › Legal texts (Adminium keeps them per install).
+      [f("home_country"), toggle("sells_eu"), f("tax_mode", { control: "select" }), number("vat_in_prices")],
     ),
   },
 ];

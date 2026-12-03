@@ -190,8 +190,11 @@ const typed = (ref: string, ...leaveOut: string[]): string[] =>
     .columns.map((c) => c.ref)
     .filter((c) => !decided(ref).has(c) && !leaveOut.includes(c));
 
+/** The legal texts an order was placed under, when the customer accepted them, and whether Adminium assumed them: never staff's to write. */
+const LEGAL_ACCEPTANCE = ["legal_version", "terms_accepted_at", "legal_assumed"];
+
 /** What only the customer gives, on their own order or quote: the tick for the works' news, the link, the retry key, the country they chose at its price. */
-export const CUSTOMERS_OWN = ["may_email", "link_token", "client_key", "delivery_country_id"];
+export const CUSTOMERS_OWN = ["may_email", "link_token", "client_key", "delivery_country_id", ...LEGAL_ACCEPTANCE];
 
 /**
  * What Adminium alone fills of a payment: an online one's reference, service,
@@ -248,6 +251,8 @@ export const ROLES = [
       "shipping:@:customs",
       // A payment taken online given back, in full or in part: this app's payments only.
       "payments:@:refund",
+      // This works' own legal texts and business, in Studio › Legal texts (Adminium 0.3.86): never another install's.
+      "legal:@:edit",
     ],
     limits: {
       // A payment by hand, never one marked online: only the payment service's confirmation writes that.
