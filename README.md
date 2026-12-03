@@ -21,7 +21,7 @@ the two o'clock cut-off — and the works prints Monday to Friday.
 
 ## What it needs
 
-- Adminium **0.3.62** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.3.87** or later, on SQLite, Postgres or MySQL.
 - The **Customiser** add-on (1.0.26 or later): it is where a customer fills in a
   ready-made design or starts from blank, and the job names the design they
   made. Adminium installs it with the app.
@@ -37,6 +37,8 @@ the two o'clock cut-off — and the works prints Monday to Friday.
     counter.
   - **Holiday calendars** — the coming bank holidays of England and Wales on the
     works' price list, each added as a closure in a tap, so no job is due on one.
+  - **Landing pages** (attach it yourself; not offered at install) — pages of
+    your own inside the shop, at `/pages/<address>`.
 
 ## What it does
 
@@ -90,6 +92,30 @@ artwork warning are copied to the works' own address. All of them are service
 mail: the do-not-email list never stops them and none has an unsubscribe line.
 The sign-in code is Adminium's own e-mail; the saved design's is the
 Customiser's.
+
+**Skins and the home page.** The shop wears one of four built-in skins
+(**Press**, the shop's own, **Poster**, **Editorial** or **Letterpress**) or a
+skin package of your own attached in Studio › Apps. The owner sets it on the
+works' **Skin** pane: the skin, colours, faces and corners (held so text stays
+readable), a home page and its sections, an announcement line and the footer's
+contact lines and links, with **Preview** before **Make it live**. The logo,
+tagline and accent are in Print Shop › Settings. A package is worn only when it
+fits the shop's skin contract (`public/skin-contract.json`, 1.2; the copies in
+`skin-contracts/`); `skins/fernlight/` is an example. The order button, the
+legal band and the checkout's legal lines are always the shop's own. With the
+Landing pages add-on, your live pages show at `/pages/<address>` inside the
+shop.
+
+**Legal texts.** The legal notice, terms of sale, privacy and withdrawal
+information are kept by Adminium (Studio › Legal texts), one set per copy of
+the app. The shop's legal pages and the order e-mails read them, each order
+records the version its customer saw, and Today warns while one the shop needs
+is missing. "Cancel a contract" sits in the band under the footer while the EU
+parts are on. Product research, not legal advice: the texts are your own.
+
+**Customer surfaces.** A shop on a domain of its own can be open to everyone,
+to customers who sign in, to invited customers only, or switched off; the
+legal pages and "Cancel a contract" open on every one of them.
 
 **Paying online** (optional, off until you switch it on). A customer may pay
 for an order online once every proof is approved and no delivery price is
@@ -154,6 +180,14 @@ the wider reads and the owner's new right before the update and updates only
 once you allow it (**Update** in the dashboard). Payments stay off until you
 switch them on.
 
+**Updating to 0.2.9?** It needs Adminium 0.3.87. Update every copy of Print
+Shop on the server one after the other: Adminium serves every copy the newest
+shop page it holds. The update copies the four legal texts in the settings into
+Studio › Legal texts as version 1 (read them once there), keeps the shop in
+Press with the home page off, and adds every new setting empty. Adminium lists
+what the update widens and updates once you allow it (**Update** in the
+dashboard).
+
 **Coming from 0.1.x?** The 0.1 Print Shop was an example with its own database,
 and the Design studio and Import from Canva add-ons in place of the Customiser.
 0.2 is a different app on new tables:
@@ -193,7 +227,9 @@ npm run dev        # the demo: the shop and the works on Marlow Press's sample, 
 ```
 manifest.json  what Adminium installs (written from src/manifest/)
 seeds/         the sample bundle, the app's rows and the Customiser's (written from src/sample/)
-public/        the fonts, and the templates customers download
+public/        the fonts, the skin contract, and the templates customers download
+skin-contracts/ every skin contract the shop has spoken (each one additive)
+skins/         fernlight, an example skin package
 src/
   manifest/    the tables and their rules (the rate card and the price as
                calculated columns), the pages, the roles, the shop's doors,
