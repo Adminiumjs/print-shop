@@ -12,11 +12,11 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { MODEL_FORM, NO_WITHDRAWAL, WITHDRAW_FIELDS } from "@adminiumjs/legal-kit";
+import { EU_SWITCH_FLOOR, MODEL_FORM, NO_WITHDRAWAL, WITHDRAW_FIELDS } from "@adminiumjs/legal-kit";
 import { RECEIPT_DAILY_CAP } from "@adminiumjs/legal-kit/manifest";
 
 import { evaluateFormula, type FormulaExpr } from "../testing/manifest/formula.ts";
-import { buildManifest, LEGAL } from "./build.ts";
+import { buildManifest, LEGAL, MIN_ADMINIUM } from "./build.ts";
 import { emailTemplates, templateOf } from "./emails.ts";
 import { MUST_CARRY } from "./emails-legal.ts";
 import { KINDS, OUTBOX } from "./outbox.ts";
@@ -26,6 +26,8 @@ import { EU_COUNTRIES, TABLES } from "./tables.ts";
 
 const table = (ref: string) => TABLES.find((t) => t.ref === ref)!;
 const column = (t: string, ref: string) => table(t).columns.find((c) => c.ref === ref)!;
+/** A release as numbers, to compare. */
+const release = (v: string) => v.split(".").map(Number).reduce((n, part) => n * 1000 + part, 0);
 const formulaOf = (t: string, ref: string) => (column(t, ref).rules as { formula: FormulaExpr }).formula;
 type Block = { block: string; id: string; data: Record<string, unknown>; showWhen?: { var: string } };
 const blocks = (kind: Parameters<typeof templateOf>[0], tag: Parameters<typeof templateOf>[1] = "en-US") => templateOf(kind, tag).blocks as Block[];
@@ -109,13 +111,13 @@ describe("the EU switch", () => {
     expect(on({ sells_eu: true, home_country: "GB" })).toBe("1");
   });
 
-  it("says yes or no to Adminium's legal texts, never 'not said' for a works outside the EU", () => {
-    const answer = (row: Record<string, unknown>) => evaluateFormula(formulaOf("settings", "eu_answer"), { ...row, eu_on: on(row) }, 0);
-    expect(answer({ sells_eu: null, home_country: "DE" })).toBe("1");
-    expect(answer({ sells_eu: null, home_country: null })).toBe("1");
-    expect(answer({ sells_eu: null, home_country: "GB" })).toBe("0");
-    expect(answer({ sells_eu: false, home_country: "DE" })).toBe("0");
-    expect(LEGAL.eu).toEqual({ table: "settings", column: "eu_answer" });
+  it("tells Adminium's legal texts the EU parts' own switch, whose empty value it reads as off from the floor", () => {
+    // `euLegalSwitch()` needs 0.3.87 (`EU_SWITCH_FLOOR`): an older Adminium read an empty `eu_on` as "not said".
+    expect(LEGAL.eu).toEqual({ table: "settings", column: "eu_on" });
+    expect(column("settings", "eu_on").rules).toHaveProperty("formula");
+    expect(release(MIN_ADMINIUM)).toBeGreaterThanOrEqual(release(EU_SWITCH_FLOOR));
+    // No column of its own for it: the one the drafts of this release added is gone (no release ever had it).
+    expect(table("settings").columns.map((c) => c.ref)).not.toContain("eu_answer");
   });
 
   it("the legal texts are long texts of the settings; the switch has no default, so empty follows the country", () => {
@@ -287,7 +289,7 @@ describe("the legal texts, kept by Adminium per install", () => {
     expect(buildManifest()["legal"]).toEqual({
       kinds: ["legal_notice", "privacy", "terms", "withdrawal_info"],
       whenEu: ["terms", "withdrawal_info"],
-      eu: { table: "settings", column: "eu_answer" },
+      eu: { table: "settings", column: "eu_on" },
       identity: { table: "settings", name: "works_name", address: ["address"], email: "email", phone: "phone" },
       import: { settings: { table: "settings", columns: { legal_notice: "legal_notice", privacy: "privacy", terms: "terms", withdrawal_info: "withdrawal_info" } } },
     });

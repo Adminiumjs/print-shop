@@ -766,9 +766,6 @@ const LEGAL_SETTINGS: Column[] = [
   // Legal-kit's rule: the owner said yes, or said nothing and the works' country is in the EU or not set yet (a works
   // that has not said where it is gets the EU parts, and Today asks for the country).
   { ref: "eu_on", type: "int", nullable: true, label: l("EU consumer parts shown"), rules: { personal: false, formula: euOnFormula({ switch: "sells_eu", country: "home_country" }) } },
-  // The same answer as a yes or a no, for Adminium's legal texts (`legal.eu`): `eu_on` is empty for no, which Adminium
-  // reads as "not said" and so would count the EU-only texts as needed in every works outside the EU.
-  { ref: "eu_answer", type: "int", nullable: true, label: l("Sells to consumers in the EU (1 yes, 0 no)"), rules: { personal: false, formula: { coalesce: ["eu_on", 0] } } },
   { ref: "legal_notice", type: "text", nullable: true, label: l("Legal notice") },
   { ref: "terms", type: "text", nullable: true, label: l("Terms of sale") },
   { ref: "privacy", type: "text", nullable: true, label: l("Privacy") },

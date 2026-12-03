@@ -9,6 +9,8 @@
  * `manifest-drift.test.ts` fails when it and the modules disagree
  * (`npm run manifest` writes it again).
  */
+import { euLegalSwitch } from "@adminiumjs/legal-kit";
+
 import { ADD_ONS } from "./add-ons.ts";
 import { DOCUMENTS } from "./documents.ts";
 import { emailTemplates } from "./emails.ts";
@@ -26,15 +28,16 @@ export const VERSION = "0.2.8";
 /**
  * The works' legal texts, kept by Adminium for each install (Studio › Legal texts), numbered as versions: the shop reads
  * the newest from the public API and falls back to its own settings texts while Adminium has none published. The
- * terms and the withdrawal information are needed while the works sells to consumers in the EU (`eu_answer`: 1 or 0,
- * so a works outside it is not told to write them); the business named on them is the owner's in Studio, else the
+ * terms and the withdrawal information are needed while the EU parts show (legal-kit's `euLegalSwitch()`, the
+ * settings' `eu_on`: from 0.3.87 Adminium reads its empty value as off, so a works outside the EU that never said yes
+ * is not told to write them); the business named on them is the owner's in Studio, else the
  * works' own settings, read live. The four texts the settings kept before become the install's version 1 at the
  * update, once.
  */
 export const LEGAL = {
   kinds: ["legal_notice", "privacy", "terms", "withdrawal_info"],
   whenEu: ["terms", "withdrawal_info"],
-  eu: { table: "settings", column: "eu_answer" },
+  eu: euLegalSwitch("settings", "eu_on"),
   identity: { table: "settings", name: "works_name", address: ["address"], email: "email", phone: "phone" },
   import: { settings: { table: "settings", columns: { legal_notice: "legal_notice", privacy: "privacy", terms: "terms", withdrawal_info: "withdrawal_info" } } },
 };

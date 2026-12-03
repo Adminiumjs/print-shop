@@ -24,7 +24,8 @@
  *   the model form;
  * - what the works' texts still need, as Adminium tells its owner: every kind
  *   while the works sells in the EU, the legal notice and privacy alone once
- *   it says it does not (`eu_answer`), nothing once all are published;
+ *   it says it does not, or never said and is outside the EU (`eu_on` empty,
+ *   which Adminium reads as off from 0.3.87), nothing once all are published;
  * - prices with VAT: a works whose settings row is made from 0.2.8 in the EU
  *   includes VAT (the total is the typed prices, the tax the VAT inside it),
  *   and the owner's "tax added on top" puts it back as it always was.
@@ -166,12 +167,15 @@ describe.skipIf(why !== null)(`the legal duties and prices with VAT, on a built 
         const needs = async () =>
           ok(await works.staff.get<{ data: { installs: { key: string; missing: string[]; eu: boolean | null; identityMissing: boolean }[] } }>("/api/v1/legal/needs")).data.installs.find((one) => one.key === "printing") ?? null;
 
-        it("is every text while the works sells in the EU, the legal notice and privacy alone once it says it does not", async () => {
+        it("is every text while the works sells in the EU, the legal notice and privacy alone once it says it does not or is outside it", async () => {
           ok(await change("settings", settingsId, { sells_eu: null, home_country: "DE" }));
           expect(await needs()).toMatchObject({ eu: true, missing: ["legal_notice", "privacy", "terms", "withdrawal_info"], identityMissing: false });
           ok(await change("settings", settingsId, { sells_eu: false }));
           expect(await needs()).toMatchObject({ eu: false, missing: ["legal_notice", "privacy"] });
-          ok(await change("settings", settingsId, { sells_eu: null }));
+          // Never said, and outside the EU: the switch is empty, which is "off", never "not said".
+          ok(await change("settings", settingsId, { sells_eu: null, home_country: "GB" }));
+          expect(await needs()).toMatchObject({ eu: false, missing: ["legal_notice", "privacy"] });
+          ok(await change("settings", settingsId, { sells_eu: null, home_country: "DE" }));
         });
       });
 
