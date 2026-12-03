@@ -2,6 +2,16 @@
 
 ## Next release (not yet released)
 
+Needs Adminium **0.3.87** (it was 0.3.83): update Adminium first.
+
+**Your legal texts live in Adminium** (Studio › Legal texts). Each order records the version of the texts the
+customer saw when they pressed "Order and pay", and its confirmation prints that version's terms and withdrawal
+information, never a text published since. A page left open when you publish new texts still orders under the
+texts it showed for two hours; after that nothing is ordered, and the basket shows the new texts and asks for the
+press again. An order placed before the update
+keeps no version; its e-mails say its terms came with its first confirmation. A works outside the EU that never
+said it sells there is no longer asked for terms and withdrawal information.
+
 **The Skin pane** (the works' own screens, **Skin** in the sidebar; the owner's): what customers see of the shop,
 set without a build of your own. Nothing changes for customers until you press **Make it live**; **Preview** opens
 the shop in a new tab with your unsaved changes, marked "Preview: not live", which only you see.
