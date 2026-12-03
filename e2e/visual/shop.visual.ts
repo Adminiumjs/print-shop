@@ -77,6 +77,11 @@ const DARK: Look = { theme: "dark", width: 1280, lang: "en-US" };
 const PHONE: Look = { theme: "light", width: 390, lang: "en-US" };
 const ARABIC: Look = { theme: "light", width: 390, lang: "ar-EG" };
 const GERMAN: Look = { theme: "light", width: 390, lang: "de-DE" };
+const PHONE_DARK: Look = { theme: "dark", width: 390, lang: "en-US" };
+
+/** The built-in skins beside Press (`src/shop/skins/`), asked for by the demo's address (`?skin=`). */
+const SKINS = ["poster", "editorial", "letterpress"] as const;
+type Skin = (typeof SKINS)[number];
 
 // ── the demo ────────────────────────────────────────────────────────────────
 
@@ -95,8 +100,13 @@ async function card(page: Page, message: DemoMessage): Promise<void> {
 const go = (page: Page, screen: string) => card(page, { type: "adminium:demo:go", dv: 1, screen });
 const shortcut = (page: Page, id: string) => card(page, { type: "adminium:demo:do", dv: 1, shortcut: id });
 
-/** A fresh Marlow Press at an address, in a look: the language as the customer's own saved choice, the theme as the card says it. */
-async function open(page: Page, look: Look, path: string, eu: boolean): Promise<void> {
+/**
+ * A fresh Marlow Press at an address, in a look: the language as the customer's own saved choice, the theme as the
+ * card says it. `home` says whether the works has its home page on (the demo as the website opens it) or off (the
+ * shop as an update leaves it: every state from before the home page opens so, and still matches its baseline);
+ * `skin` names a built-in skin, Press when none.
+ */
+async function open(page: Page, look: Look, path: string, eu: boolean, home: "on" | "off" = "off", skin?: Skin): Promise<void> {
   await page.setViewportSize({ width: look.width, height: HEIGHT[look.width] });
   await page.emulateMedia({ colorScheme: look.theme, reducedMotion: "reduce" });
   await page.clock.setFixedTime(DEMO_START);
@@ -111,9 +121,15 @@ async function open(page: Page, look: Look, path: string, eu: boolean): Promise<
     },
     [look.theme, look.lang] as const,
   );
-  await page.goto(eu ? `${path}${path.includes("?") ? "&" : "?"}eu=on` : path);
+  const query = new URLSearchParams();
+  if (eu) query.set("eu", "on");
+  if (home === "off") query.set("home", "off");
+  if (skin !== undefined) query.set("skin", skin);
+  await page.goto(`${path}${query.size === 0 ? "" : `?${query.toString()}`}`);
   await expect(page.locator(".mp-app")).toBeVisible();
   await expect(page.locator(".mp-loading")).toHaveCount(0);
+  // The skin is on once its sheet is in (`wearSkin`): Press's own sheets are always in.
+  await expect(page.locator("html")).toHaveAttribute("data-skin", skin ?? "press");
   // The card says the same theme and language, so the demo's own state agrees with the page's.
   await card(page, { type: "adminium:demo:set", dv: 1, theme: look.theme, locale: look.lang });
   await expect(page.locator("html")).toHaveAttribute("data-theme", look.theme);
@@ -200,6 +216,8 @@ interface State {
   path: string;
   /** With `?eu=on`: the works sells to consumers in the EU. */
   eu?: boolean;
+  /** The works' home page on, as the website's demo opens it; off when absent, as an update leaves an install. */
+  home?: "on";
   /** What a customer (or the card) does after it opens. */
   drive?: (page: Page) => Promise<void>;
   /** The selector that proves the state was reached. */
@@ -219,6 +237,10 @@ const CONTRACT = "[data-kit-contract]";
 const STATES: State[] = [
   // The products: the home page, taken whole at 1280.
   { id: "home", path: "./", proof: ".mp-grid", also: [DARK, PHONE, ARABIC] },
+  // The works' home page on (plan 84 A3w): the hero, the kinds, the reasons at the shop's address, taken whole at
+  // 1280; the catalogue's cards at `/products`.
+  { id: "home-page", path: "./", home: "on", proof: ".mp-home", also: [DARK, PHONE, ARABIC] },
+  { id: "products-page", path: "products", home: "on", proof: "ul.mp-grid", also: [PHONE] },
 
   // A product's page (the configurator), its sheets and dialogs.
   { id: "product", path: "./", drive: cards, proof: ".mp-quote--panel, .mp-quote-bar", also: [DARK, PHONE, ARABIC] },
@@ -400,10 +422,41 @@ function allowed(rule: string, target: string, state: string, theme: Theme): boo
 
 // ── the run ─────────────────────────────────────────────────────────────────
 
-for (const state of STATES) {
-  test.describe(state.id, () => {
-    for (const look of state.only ?? [LIGHT, ...(state.also ?? [])]) {
-      const name = `${state.id}--${look.theme}-${look.width}-${look.lang}`;
+/**
+ * EACH BUILT-IN SKIN'S REDUCED TABLE (plan 84 §7.3, Q13; V24), the same for Poster, Editorial and Letterpress,
+ * 32 shots a skin, every one swept by axe as Press's are:
+ *
+ *   - the skin's own screens (the home page, the catalogue, Templates & sizes, Find us, Delivery, the 404): light
+ *     and dark at 1280 and 390 where they matter, in English; the home page once in Arabic at 390. Print Shop has no
+ *     phone menu (its nav wraps under the name), so the Arabic 390 shots of the home page and the product page show
+ *     its header there;
+ *   - the rules screens (the product page, the checkout, an order, the Customiser's design, artwork, the terms,
+ *     "Cancel a contract", the withdrawal page with its model form): light at 1280 and dark at 390, viewport only;
+ *   - the order button in German at 390 ("Zahlungspflichtig bestellen", V24).
+ *
+ * The home page at 1280 is shot whole; everything else as the viewport shows it.
+ */
+const SKIN_TABLE: { id: string; looks: Look[] }[] = [
+  { id: "home-page", looks: [LIGHT, DARK, PHONE, PHONE_DARK, ARABIC] },
+  { id: "products-page", looks: [LIGHT, DARK, PHONE, PHONE_DARK] },
+  { id: "templates", looks: [LIGHT, DARK, PHONE_DARK] },
+  { id: "find-us", looks: [LIGHT, PHONE_DARK] },
+  { id: "delivery", looks: [LIGHT] },
+  { id: "missing", looks: [LIGHT, PHONE_DARK] },
+  { id: "product", looks: [LIGHT, PHONE_DARK, ARABIC] },
+  { id: "checkout", looks: [LIGHT, PHONE_DARK] },
+  { id: "checkout-eu", looks: [GERMAN] },
+  { id: "order", looks: [LIGHT, PHONE_DARK] },
+  { id: "design", looks: [LIGHT] },
+  { id: "artwork", looks: [LIGHT] },
+  { id: "terms", looks: [LIGHT, PHONE_DARK] },
+  { id: "withdraw", looks: [LIGHT, PHONE_DARK] },
+  { id: "withdrawal", looks: [LIGHT] },
+];
+
+/** One state in one look (and a built-in skin, or Press): shot, swept by axe. */
+function shoot(state: State, look: Look, skin?: Skin): void {
+      const name = `${skin === undefined ? "" : `${skin}-`}${state.id}--${look.theme}-${look.width}-${look.lang}`;
       test(name, async ({ page }, info) => {
         const outside: string[] = [];
         page.on("request", (r) => {
@@ -411,13 +464,13 @@ for (const state of STATES) {
           if (url.protocol !== "data:" && url.protocol !== "blob:" && url.host !== new URL(info.project.use.baseURL!).host) outside.push(r.url());
         });
 
-        await open(page, look, state.path, state.eu === true);
+        await open(page, look, state.path, state.eu === true, state.home ?? "off", skin);
         await state.drive?.(page);
         await expect(page.locator(state.proof).filter({ visible: true }).first(), `never reached ${state.proof}`).toBeVisible({ timeout: 15_000 });
         await still(page, state.overlay === true ? null : (state.at ?? null), state.overlay !== true);
 
         // Long pages as the viewport shows them; the home page at 1280 whole.
-        const whole = state.id === "home" && look.width === 1280;
+        const whole = (state.id === "home" || state.id === "home-page") && look.width === 1280;
         await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: whole });
 
         const result = await new AxeBuilder({ page })
@@ -438,6 +491,20 @@ for (const state of STATES) {
 
         expect(outside, "the page reached outside the static server").toEqual([]);
       });
+}
+
+for (const state of STATES) {
+  test.describe(state.id, () => {
+    for (const look of state.only ?? [LIGHT, ...(state.also ?? [])]) shoot(state, look);
+  });
+}
+
+for (const skin of SKINS) {
+  test.describe(`skin ${skin}`, () => {
+    for (const row of SKIN_TABLE) {
+      const state = STATES.find((s) => s.id === row.id);
+      if (state === undefined) throw new Error(`no state ${row.id}`);
+      for (const look of row.looks) shoot(state, look, skin);
     }
   });
 }

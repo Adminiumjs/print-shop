@@ -91,3 +91,38 @@ before in every state.
 PNG kept only where its bytes changed for one of the reasons above (19 shots and the new one). One remade shot
 whose only change was 4 pixels of anti-aliasing (`checkout--dark-1280-en-US`) was put back as it was. A compare run
 then passes with the remade set.
+
+## 4. The home page and the built-in skins (plan 84 A3w, A3; skin contract 1.1)
+
+**No state from before moved.** Every state of §1–§3 now opens with
+`?home=off`: the shop as an update leaves an install (the works' new "Home
+page" setting off), whose address is the catalogue as it always was. Its
+product list is now one `product.card` slot a product inside the shop's own
+list (contract 1.1), drawn by Press exactly as the `home.kinds` slot drew it:
+the same elements, classes and words. The PC's run against §3's Linux
+baselines (`--update-snapshots=missing`, which writes only a baseline that is
+not there and compares every other) matched all 73 of them.
+
+**States added: 6 in Press, 96 in the three built-in skins.**
+
+| State | Shots | What it shows |
+|---|---|---|
+| `home-page` | light 1280 (whole), dark 1280, light 390, ar-EG 390 | the works' home page on (`/`, the website's demo): the hero, "What we print" as a list of kinds with their "from" prices, "See everything we print", the reasons |
+| `products-page` | light 1280, light 390 | the catalogue at `/products` while the home page is on, headed "Everything we print": the doors, a card a product, the VAT line in the EU |
+| `<skin>-…` (Poster, Editorial, Letterpress) | 32 a skin | the reduced table (`SKIN_TABLE` in `shop.visual.ts`): the skin's own screens (the home page, the catalogue, Templates & sizes, Find us, Delivery, the 404) light and dark at 1280 and 390, the home page in Arabic at 390; the rules screens (the product page, the checkout, an order, the Customiser's design, artwork, the terms, "Cancel a contract", the withdrawal page) light at 1280 and dark at 390; the order button in German at 390 |
+
+Print Shop has no phone menu (its nav wraps under the name at 390), so each
+skin's Arabic 390 shots of the home page and the product page show its header
+there, as A0 did for Press.
+
+**Every one passes axe** with `color-contrast` and `target-size` on, and the
+`ALLOWED` list still empty. Each skin's colours are also measured in
+`src/shop/skins/<id>/tokens.test.ts` (every pair a skin is held to, in both
+themes; none under AA).
+
+**What a skin never moves (CD32–34, CD40):** the order button and "Accept and
+pay" keep the kit's locked component, in the shop's own face and shape (a
+skin's accent colours them, as it colours the page; the owner's own accent
+outweighs it); every figure stays in the shop's mono face; the legal band, the
+made-to-design line, the guarantee box and the model form are the shop's. No
+skin rule names one of them (`src/shop/skins/skins.test.ts`).
