@@ -57,7 +57,7 @@ function Frame({ icon, title, children }: { icon: ReactNode; title: MessageKey; 
         </div>
       </div>
       {children}
-      <p className="ma-muted">{t(euOn ? "gate.legalCancel" : "gate.legal")}</p>
+      <p className="ma-muted mp-gate-legal">{t(euOn ? "gate.legalCancel" : "gate.legal")}</p>
     </section>
   );
 }

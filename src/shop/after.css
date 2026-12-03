@@ -1180,3 +1180,8 @@
   color: var(--fg-muted);
   font-size: var(--text-md);
 }
+
+/* A customer surface's gate (`screens/SurfaceGate.tsx`): the line that the legal pages stay open, set apart from the form above it. */
+.mp-gate-legal {
+  margin-block-start: 18px;
+}
