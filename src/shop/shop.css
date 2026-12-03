@@ -21,6 +21,14 @@
   font-family: var(--font-text);
   -webkit-font-smoothing: antialiased;
 }
+/*
+ * A rules screen's main content (the skin start-up marks it) declares its face again: the kit points the face tokens
+ * back at the shop's own there, but a family inherited from `.mp-app` was already resolved to a skin's, so without
+ * this the words of a basket or a legal page would be drawn in the skin's face.
+ */
+.mp-page[data-kit-rules-main] {
+  font-family: var(--font-text);
+}
 /* Zero specificity, so every class below sets its own colour over it. */
 :where(.mp-app) :where(button, input, select, textarea) {
   font: inherit;
