@@ -23,6 +23,9 @@ import { TABLES } from "./tables.ts";
 
 export const VERSION = "0.2.8";
 
+/** The skin contract the customer side speaks (`public/skin-contract.json`): a shop's own skin package is written for it. */
+export const SKIN_CONTRACT = "1.0";
+
 /**
  * The Adminium release that first reads everything below: delivery bands
  * picked by the basket's weight, ready-by dates in working days, a guest's
@@ -64,7 +67,9 @@ export const VERSION = "0.2.8";
  * install several customer surfaces and reads `publicAccess[].everySurface`:
  * the legal texts and "Cancel a contract" stay open on every one, a surface
  * for invited customers only or one switched off too; an older one refuses
- * the manifest.
+ * the manifest. It also reads the skin contract the customer side speaks
+ * (`frontends[].skin`, from 0.3.82), serves an install its own skin package
+ * and lets a second one be attached (from 0.3.83, one per customer surface).
  */
 export const MIN_ADMINIUM = "0.3.83";
 
@@ -182,7 +187,7 @@ export function buildManifest(options: { floor?: string } = {}): Record<string, 
     capabilities: ["email-delivery", "file-storage"],
     frontends: [
       { side: "staff", kind: "spa", entry: "index.html", env: ENV, placement: "external", routes: STAFF_ROUTES, instances: true },
-      { side: "customer", kind: "spa", entry: "index.html", env: ENV, routes: CUSTOMER_ROUTES, instances: true },
+      { side: "customer", kind: "spa", entry: "index.html", env: ENV, routes: CUSTOMER_ROUTES, instances: true, skin: { contract: SKIN_CONTRACT } },
     ],
     settings: SETTINGS,
     addOns: ADD_ONS,

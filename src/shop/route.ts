@@ -33,6 +33,12 @@ export const ELSEWHERE = {
 } as const;
 export type Elsewhere = keyof typeof ELSEWHERE;
 
+/** The screens the shop's own router draws, besides `ELSEWHERE`'s: the products, a product and its two Customiser ways in, artwork, the basket, the confirmation and the 404. */
+export const OWN_VIEWS = ["products", "product", "design", "blank", "artwork", "basket", "confirmed", "missing"] as const;
+
+/** Every screen the address bar can name (`placeOf`): what the skin contract's screen lists are held to (N3). */
+export const ALL_VIEWS: readonly ShopView[] = [...OWN_VIEWS, ...(Object.keys(ELSEWHERE) as Elsewhere[])];
+
 export interface Place {
   view: ShopView | Elsewhere;
   code: string | null;

@@ -26,10 +26,10 @@ import { checkFile, isArtworkName, needsAcceptance, type CheckRow } from "./chec
 import { firstChoice, jobValues, optionById, optionsOf, settle, sidesOf, sizeProblems, stepsOf, trimOf, type Choice, type FinishKind } from "./config.ts";
 import { freshClientKey } from "./door.ts";
 import { loadOffer } from "./pay.ts";
-import type { Elsewhere } from "./route.ts";
+import type { Elsewhere, OWN_VIEWS } from "./route.ts";
 import { isShopError, type ArtworkValues, type Catalogue, type DeliveryCountry, type Figures, type Id, type JobNode, type OrderBody, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPort, type StoredChecks, type Uploaded, type Works } from "./port.ts";
 
-export type ShopView = "products" | "product" | "design" | "blank" | "artwork" | "basket" | "confirmed" | "missing" | Elsewhere;
+export type ShopView = (typeof OWN_VIEWS)[number] | Elsewhere;
 
 export type Delivery = "deliver" | "collect";
 
