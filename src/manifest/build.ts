@@ -70,8 +70,13 @@ export const SKIN_CONTRACT = "1.0";
  * the manifest. It also reads the skin contract the customer side speaks
  * (`frontends[].skin`, from 0.3.82), serves an install its own skin package
  * and lets a second one be attached (from 0.3.83, one per customer surface).
+ * 0.3.86 keeps the legal texts for each install (`legal`) and copies the ones
+ * the settings kept into it once, records the version an order was placed
+ * under (`rules.legalVersion`), sends at most so many withdrawal receipts a
+ * day (`dailyCap`) and keeps the legal lines in an e-mail the owner edited
+ * (`mustCarry`); an older one refuses the manifest.
  */
-export const MIN_ADMINIUM = "0.3.83";
+export const MIN_ADMINIUM = "0.3.86";
 
 /**
  * Where a carrier reads an order. The number and carrier of a bought label go
