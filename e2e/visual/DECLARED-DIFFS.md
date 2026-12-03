@@ -160,3 +160,33 @@ first a skin's `h3` reasons followed the page's `h1` (`heading-order`: the shop
 now draws a hidden `h2` over the reasons wherever they are).
 
 **Baselines:** `__screenshots__/linux/` **200 PNGs, 16 MB** (was 173, 13 MB).
+
+## 6. The works' pages and the customer surfaces' gate (plan 84 A5, F4)
+
+**No existing state moved.** The 202 states before A5 matched their Linux
+baselines on the PC and their own on the Mac, pixel for pixel: the demo serves
+no Landing page and stands behind no gate unless it is opened with `?pages=on`
+or `?gate=`, so the nav, the footer and every screen draw as they did. The
+footer's columns draw nothing only when they have no link (behind a gate), and
+the 404 moved to a module of its own with the same markup.
+
+**States added: 16** (13 in Press's table, 1 in each built-in skin's).
+
+| State | Shots | What it shows |
+|---|---|---|
+| `owner-page` | light 1280, dark 1280, light 390 | Marlow Press's Landing page "Our story" at `/pages/our-story` (the demo's `?pages=on`), drawn by the kit's page renderer inside the shop's header and footer; the nav names it, current |
+| `owner-page-nav` | light 1280 | the catalogue with the page named in the nav after the shop's places |
+| `owner-page-draft` | light 1280 | `/pages/visiting`, a draft: the shop's own 404 at that address |
+| `gate-closed` | light 1280, dark 1280, light 390 | a customer surface switched off (`?gate=closed`, EU parts on): "This shop is closed", the header with only the theme switch, the footer without its shop columns, the legal band with "Cancel a contract" |
+| `gate-terms` | light 1280 | the terms behind the closed gate: the legal pages open as on any surface |
+| `gate-sign-in` | light 1280, ar-EG 390 | a surface for customers who sign in: the e-mail and "Send me a sign-in link" |
+| `gate-sign-in-code` | light 1280 | the link sent: "Check your e-mail" and the code field, focused |
+| `gate-not-member` | light 1280 | signed in with an address the works has not invited: "Write to the works" and "Sign in with another address" |
+| `<skin>-owner-page` | light 1280 | each skin dressing the page round the kit's renderer (a free screen) |
+
+**Every one passes axe** with `color-contrast` and `target-size` on; `ALLOWED`
+is still empty.
+
+**Baselines:** `__screenshots__/linux/` **216 PNGs, 17 MB** (was 200, 16 MB). On the PC the
+first run (writing the 16 new) had `announcement-rules` fail once on timing; the
+compare run right after was green, 218/218.

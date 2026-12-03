@@ -106,7 +106,7 @@ const shortcut = (page: Page, id: string) => card(page, { type: "adminium:demo:d
  * shop as an update leaves it: every state from before the home page opens so, and still matches its baseline);
  * `skin` names a built-in skin, Press when none.
  */
-async function open(page: Page, look: Look, path: string, eu: boolean, home: "on" | "off" = "off", skin?: Skin): Promise<void> {
+async function open(page: Page, look: Look, path: string, eu: boolean, home: "on" | "off" = "off", skin?: Skin, extra: Readonly<Record<string, string>> = {}): Promise<void> {
   await page.setViewportSize({ width: look.width, height: HEIGHT[look.width] });
   await page.emulateMedia({ colorScheme: look.theme, reducedMotion: "reduce" });
   await page.clock.setFixedTime(DEMO_START);
@@ -125,6 +125,8 @@ async function open(page: Page, look: Look, path: string, eu: boolean, home: "on
   if (eu) query.set("eu", "on");
   if (home === "off") query.set("home", "off");
   if (skin !== undefined) query.set("skin", skin);
+  // The works' Landing pages (`?pages=on`) and a customer surface's gate (`?gate=`), each read once by the demo.
+  for (const [key, value] of Object.entries(extra)) query.set(key, value);
   await page.goto(`${path}${query.size === 0 ? "" : `?${query.toString()}`}`);
   await expect(page.locator(".mp-app")).toBeVisible();
   await expect(page.locator(".mp-loading")).toHaveCount(0);
@@ -285,6 +287,10 @@ interface State {
   at?: string;
   /** Only in these looks (a state that exists only at one width); `[LIGHT, ...also]` when absent. */
   only?: Look[];
+  /** With `?pages=on`: the demo serves Marlow Press's Landing page, "Our story" (`src/demo/pages.ts`). */
+  pages?: boolean;
+  /** With `?gate=`: the shop behind a customer surface's gate (`src/demo/surface.ts`). */
+  gate?: "closed" | "sign-in" | "not-member";
 }
 
 const CONTRACT = "[data-kit-contract]";
@@ -472,6 +478,28 @@ const STATES: State[] = [
   { id: "find-us", path: "find-us", proof: ".ma-page" },
   { id: "designs", path: "design", proof: ".ma-page" },
   { id: "sign-in", path: "c", proof: ".ma-signin" },
+  // The works' own pages (plan 84 A5): a live Landing page at `/pages/<address>` inside the shop's header and footer,
+  // the nav naming it; a draft is the shop's own 404 at its address.
+  { id: "owner-page", path: "pages/our-story", pages: true, proof: ".kit-page h1", also: [DARK, PHONE] },
+  { id: "owner-page-nav", path: "products", pages: true, proof: '.mp-nav-links button[aria-current]' },
+  { id: "owner-page-draft", path: "pages/visiting", pages: true, proof: "#mp-404-title" },
+
+  // A customer surface's gate (plan 84 F4): closed, sign in (the e-mail, then the code), not invited; the legal
+  // pages open behind it, the nav and the basket gone.
+  { id: "gate-closed", path: "products", eu: true, gate: "closed", proof: "[data-surface-gate] h1", also: [DARK, PHONE] },
+  { id: "gate-terms", path: "terms", eu: true, gate: "closed", proof: ".lg-page" },
+  { id: "gate-sign-in", path: "basket", gate: "sign-in", proof: "#mp-gate-email", also: [ARABIC] },
+  {
+    id: "gate-sign-in-code",
+    path: "basket",
+    gate: "sign-in",
+    drive: async (p) => {
+      await p.locator("#mp-gate-email").fill("hello@harbourbakery.example");
+      await p.locator("[data-surface-gate] .ma-gate-send").click();
+    },
+    proof: "#mp-gate-code",
+  },
+  { id: "gate-not-member", path: "products", gate: "not-member", proof: '[data-surface-gate] a[href^="mailto:"]' },
   { id: "missing", path: "no/such/page", proof: ".mp-empty-icon" },
 
   // The legal band's pages (empty in the demo: the works has written none) and "Cancel a contract".
@@ -530,7 +558,7 @@ function allowed(rule: string, target: string, state: string, theme: Theme): boo
 
 /**
  * EACH BUILT-IN SKIN'S REDUCED TABLE (plan 84 §7.3, Q13; V24), the same for Poster, Editorial and Letterpress,
- * 32 shots a skin, every one swept by axe as Press's are:
+ * 36 shots a skin, every one swept by axe as Press's are:
  *
  *   - the skin's own screens (the home page, the catalogue, Templates & sizes, Find us, Delivery, the 404): light
  *     and dark at 1280 and 390 where they matter, in English; the home page once in Arabic at 390. Print Shop has no
@@ -561,6 +589,8 @@ const SKIN_TABLE: { id: string; looks: Look[] }[] = [
   // A4: the skin's own drawing of the announcement, and the owner's theme held over the skin.
   { id: "announcement", looks: [LIGHT, PHONE_DARK] },
   { id: "owner-theme", looks: [LIGHT] },
+  // A5: one of the works' pages, a free screen the skin dresses round the kit's page renderer.
+  { id: "owner-page", looks: [LIGHT] },
 ];
 
 /** One state in one look (and a built-in skin, or Press): shot, swept by axe. */
@@ -573,7 +603,7 @@ function shoot(state: State, look: Look, skin?: Skin): void {
           if (url.protocol !== "data:" && url.protocol !== "blob:" && url.host !== new URL(info.project.use.baseURL!).host) outside.push(r.url());
         });
 
-        await open(page, look, state.path, state.eu === true, state.home ?? "off", skin);
+        await open(page, look, state.path, state.eu === true, state.home ?? "off", skin, { ...(state.pages === true ? { pages: "on" } : {}), ...(state.gate === undefined ? {} : { gate: state.gate }) });
         await state.drive?.(page);
         await expect(page.locator(state.proof).filter({ visible: true }).first(), `never reached ${state.proof}`).toBeVisible({ timeout: 15_000 });
         await still(page, state.overlay === true ? null : (state.at ?? null), state.overlay !== true);
