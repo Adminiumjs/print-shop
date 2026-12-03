@@ -19,7 +19,7 @@
  *
  * Product research, not legal advice.
  */
-import { ArrowLeft, Check, CircleAlert, Printer } from "lucide-react";
+import { ArrowLeft, Check, CircleAlert } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import "../legal.css";
@@ -32,45 +32,21 @@ import { freshClientKey } from "../door.ts";
 import { isShopError, type Row, type Works } from "../port.ts";
 import { goView, useShop, worksOf, type ShopView } from "../store.ts";
 import { rich } from "../parts.tsx";
+import { PrintButton } from "../skin/hosts.tsx";
+import { TextPoint } from "../skin/points.tsx";
 
 const Mono = ({ children }: { children: ReactNode }) => <span className="mp-mono">{children}</span>;
 
-/** Print the page, or only its model form (`legal.css` keeps the rest off the paper). */
-export function printPart(part: "page" | "form"): void {
-  if (typeof window === "undefined" || typeof window.print !== "function") return;
-  document.body.dataset["print"] = part;
-  try {
-    window.print();
-  } catch {
-    // a browser that prints nothing (a test's) says nothing
-  } finally {
-    delete document.body.dataset["print"];
-  }
-}
-
-function PrintButton({ part = "page", label }: { part?: "page" | "form"; label: string }) {
-  return (
-    <button type="button" className="mp-button lg-print" data-noprint="" onClick={() => printPart(part)}>
-      <Printer size={15} aria-hidden="true" />
-      {label}
-    </button>
-  );
-}
-
-/** One of the works' legal texts, a blank line between paragraphs; "not written yet" while it is empty. */
-function TextPage({ id, title, text, tools, children }: { id: string; title: MessageKey; text: string | null | undefined; tools?: ReactNode; children?: ReactNode }) {
+/**
+ * One of the works' legal texts, a blank line between paragraphs; "not written yet" while it is empty. Its title, the
+ * Print button and the words are the `page.text` slot (a rules screen: Press draws it, never a skin); what follows (the
+ * model form) is the shop's own block after it.
+ */
+function TextPage({ title, text, print = false, children }: { title: MessageKey; text: string | null | undefined; print?: boolean; children?: ReactNode }) {
   const { t } = useI18n();
-  const paragraphs = (text ?? "")
-    .split(/\n\s*\n/)
-    .map((p) => p.trim())
-    .filter((p) => p !== "");
   return (
-    <section className="mp-screen ma-page lg-page" aria-labelledby={id}>
-      <h1 id={id} className="mp-h1">
-        {t(title)}
-      </h1>
-      {tools}
-      <div className="lg-text">{paragraphs.length === 0 ? <p className="lg-empty">{t("legal.notWritten")}</p> : paragraphs.map((p, i) => <p key={i}>{p}</p>)}</div>
+    <section className="mp-screen ma-page lg-page" aria-label={t(title)}>
+      <TextPoint title={t(title)} text={text} print={print} />
       {children}
       <div data-noprint="">
         <button type="button" className="mp-link" onClick={() => goView("products")}>
@@ -84,23 +60,20 @@ function TextPage({ id, title, text, tools, children }: { id: string; title: Mes
 const useStudio = (): Works | null => useShop((s) => worksOf(s));
 
 export function LegalNoticeScreen() {
-  const { t } = useI18n();
-  return <TextPage id="lg-notice-title" title="legal.page.legalNotice" text={useStudio()?.legalNotice} tools={<PrintButton label={t("legal.print")} />} />;
+  return <TextPage title="legal.page.legalNotice" text={useStudio()?.legalNotice} print />;
 }
 
 export function TermsScreen() {
-  const { t } = useI18n();
-  return <TextPage id="lg-terms-title" title="legal.band.terms" text={useStudio()?.terms} tools={<PrintButton label={t("legal.print")} />} />;
+  return <TextPage title="legal.band.terms" text={useStudio()?.terms} print />;
 }
 
 export function PrivacyScreen() {
-  return <TextPage id="lg-privacy-title" title="legal.band.privacy" text={useStudio()?.privacy} />;
+  return <TextPage title="legal.band.privacy" text={useStudio()?.privacy} />;
 }
 
 export function WithdrawalInfoScreen() {
-  const { t } = useI18n();
   return (
-    <TextPage id="lg-withdrawal-title" title="legal.page.withdrawal" text={useStudio()?.withdrawalInfo} tools={<PrintButton label={t("legal.print")} />}>
+    <TextPage title="legal.page.withdrawal" text={useStudio()?.withdrawalInfo} print>
       <ModelFormBlock />
     </TextPage>
   );

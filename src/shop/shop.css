@@ -6,6 +6,12 @@
  * lift shadow and family tints are set here. Logical properties throughout,
  * so the page mirrors in Arabic.
  */
+/* A skin slot's wrapper and the nav host's landmark draw no box: the page lays out as it always did. */
+.mp-slot,
+.mp-nav-links {
+  display: contents;
+}
+
 .mp-app {
   min-block-size: 100vh;
   display: flex;

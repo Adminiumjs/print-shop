@@ -464,10 +464,12 @@ for (const look of [LIGHT, DARK]) {
           const ctx = canvas.getContext("2d")!;
           ctx.drawImage(img, 0, 0);
           const px = ctx.getImageData(0, 0, img.width, img.height).data;
-          // The words' colour as the browser computed it: rgb()/rgba() or color(srgb …).
-          const m = /rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)/.exec(colour) ?? /color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/.exec(colour)!;
-          const scale = colour.startsWith("color(") ? 255 : 1;
-          const [r, g, b, a] = [Number(m[1]) * scale, Number(m[2]) * scale, Number(m[3]) * scale, m[4] === undefined ? 1 : Number(m[4])];
+          // The words' colour as the browser computed it, in whatever syntax: painted once on a clear pixel and read back.
+          const probe = document.createElement("canvas").getContext("2d")!;
+          probe.fillStyle = colour;
+          probe.fillRect(0, 0, 1, 1);
+          const [r, g, b, alpha] = probe.getImageData(0, 0, 1, 1).data;
+          const a = alpha! / 255;
           const lum = (c: number[]) => {
             const f = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
             return 0.2126 * f(c[0]!) + 0.7152 * f(c[1]!) + 0.0722 * f(c[2]!);
@@ -478,7 +480,7 @@ for (const look of [LIGHT, DARK]) {
             for (let x = 2; x < img.width - 2; x++) {
               const i = (y * img.width + x) * 4;
               const under = [px[i]!, px[i + 1]!, px[i + 2]!];
-              const over = [r * a + under[0]! * (1 - a), g * a + under[1]! * (1 - a), b * a + under[2]! * (1 - a)];
+              const over = [r! * a + under[0]! * (1 - a), g! * a + under[1]! * (1 - a), b! * a + under[2]! * (1 - a)];
               const [hi, lo] = [lum(over), lum(under)].sort((p, q) => q - p);
               low = Math.min(low, (hi! + 0.05) / (lo! + 0.05));
             }
