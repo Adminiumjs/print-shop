@@ -83,10 +83,11 @@ describe("'Cancel a contract', the public write", () => {
     expect(QUOTE_SELECT).toContain("vat_in_prices");
   });
 
-  it("the order the customer places sends nothing new: whether its prices include VAT is Adminium's, from the settings", () => {
+  it("the order the customer places sends the legal texts version it showed, and nothing else new: whether its prices include VAT is Adminium's, from the settings", () => {
     const place = PUBLIC_ACCESS.find((e) => e.table === "orders" && (e.methods as string[]).includes("POST")) as { writable: string[] };
     expect(place.writable).not.toContain("vat_in_prices");
-    expect(place.writable).not.toContain("legal_version");
+    expect(place.writable).toContain("legal_version");
+    for (const own of ["terms_accepted_at", "legal_assumed"]) expect(place.writable).not.toContain(own);
     expect(column("orders", "vat_in_prices").rules).toMatchObject({ default: { from: { table: "settings", column: "vat_in_prices" } } });
   });
 });
@@ -205,15 +206,19 @@ describe("the e-mails", () => {
     expect(templateOf("withdrawal-receipt", "de-DE").subject).toBe("Ihr Widerruf {{withdrawal.number}} ist bei uns eingegangen");
   });
 
-  it.each(["order-received", "order-received-online", "delivery-quote-accepted"] as const)("%s carries the works' terms as Adminium keeps them, and while EU is on the made-to-design line, the withdrawal information and the model form", (kind) => {
+  it.each(["order-received", "order-received-online", "delivery-quote-accepted"] as const)("%s carries the terms of the order's version, and while EU is on the made-to-design line, that version's withdrawal information and the model form", (kind) => {
     const b = blocks(kind);
-    expect(b.map((x) => x.id).slice(-7)).toEqual(["no-withdrawal-printedToDesign", "terms-title", "terms", "withdraw-title", "withdraw", "form-title", "form"]);
+    expect(b.map((x) => x.id).slice(-8)).toEqual(["no-withdrawal-printedToDesign", "terms-title", "terms", "withdraw-title", "withdraw", "form-title", "form", "legal-older"]);
     const only = (id: string) => b.find((x) => x.id === id)!.data["onlyWith"];
-    expect(only("terms")).toBe("legal.terms");
-    expect(b.find((x) => x.id === "terms")!.data["paras"]).toEqual(["{{legal.terms}}"]);
+    expect(only("terms")).toBe("order.legal.terms");
+    expect(b.find((x) => x.id === "terms")!.data["paras"]).toEqual(["{{order.legal.terms}}"]);
     for (const id of ["keep-it", "no-withdrawal-printedToDesign", "withdraw-title", "withdraw", "form-title", "form"]) expect(only(id), id).toBe("practice.eu_on");
     expect(b.find((x) => x.id === "no-withdrawal-printedToDesign")!.data["paras"]).toEqual([NO_WITHDRAWAL["en-US"].printedToDesign]);
-    expect(b.find((x) => x.id === "withdraw")!.data["paras"]).toEqual(["{{legal.withdrawal_info|This text has not been written yet.}}"]);
+    expect(b.find((x) => x.id === "withdraw")!.data["paras"]).toEqual(["{{order.legal.withdrawal_info|This text has not been written yet.}}"]);
+    // Never today's texts for an order with no version: its withdrawal information is left out, one line says where the terms are.
+    for (const id of ["withdraw-title", "withdraw"]) expect(b.find((x) => x.id === id)!.showWhen, id).toEqual({ var: "order.legal.version" });
+    const older = b.find((x) => x.id === "legal-older")!;
+    expect([older.data["onlyWithout"], older.showWhen]).toEqual(["order.legal.version", { var: "legal.version" }]);
     const form = b.find((x) => x.id === "form")!.data["paras"] as string[];
     expect(form[1]).toBe("To {{appName}}, {{legal.business.address|}}, {{legal.business.email|}}:");
     expect(form).toContain(MODEL_FORM["en-US"].lines[0]);
@@ -289,8 +294,13 @@ describe("the legal texts, kept by Adminium per install", () => {
     for (const ref of ["works_name", "address", "email", "phone", "legal_notice", "privacy", "terms", "withdrawal_info"]) expect(column("settings", ref).type, ref).toBe("text");
   });
 
-  it("no table keeps a legal texts version yet: on Adminium 0.3.86 one would lose the state the works' screen saw", () => {
-    for (const t of TABLES) expect(t.columns.filter((c) => (c.rules as Record<string, unknown> | undefined)?.["legalVersion"] !== undefined).map((c) => `${t.ref}.${c.ref}`), t.ref).toEqual([]);
+  it("an order keeps the version it was placed under, when the customer accepted it and whether it was assumed", () => {
+    expect(column("orders", "legal_version")).toEqual(expect.objectContaining({ type: "text", maxLength: 30, nullable: true, rules: { legalVersion: { acceptedAt: "terms_accepted_at", assumed: "legal_assumed" } } }));
+    expect(column("orders", "terms_accepted_at")).toMatchObject({ type: "timestamptz", nullable: true });
+    expect(column("orders", "legal_assumed")).toMatchObject({ type: "bool", nullable: true });
+    expect(column("orders", "legal_assumed").default).toBeUndefined();
+    // A saved quote is no contract: it keeps no version.
+    expect(table("saved_quotes").columns.map((c) => c.ref)).not.toContain("legal_version");
   });
 
   it("the settings page no longer asks for the texts: they are written in Studio", () => {

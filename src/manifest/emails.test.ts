@@ -81,7 +81,7 @@ const PERSONAL = new Set(["name", "email", "address_line1", "address_line2", "to
 const SETTINGS = columnsOf("settings");
 const FORMS = new Set(["money", "number", "percent", "label", "date", "time", "day_month", "relative_day", "days_since"]);
 const GLOBALS = new Set(["appName", "manage_url", "booking_url", "staff_url", "pay_url", "recipient.name", "recipient.first_name"]);
-const LEGAL_VARS = new Set(["legal.version", "legal.terms", "legal.privacy", "legal.withdrawal_info", "legal.legal_notice", "legal.business.name", "legal.business.address", "legal.business.email", "legal.business.phone"]);
+const LEGAL_VARS = new Set(["legal.version", "legal.business.name", "legal.business.address", "legal.business.email", "legal.business.phone"]);
 
 describe("what the e-mails read", () => {
   it.each(KINDS)("%s reads only what Adminium fills for it", (kind) => {

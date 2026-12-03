@@ -1292,9 +1292,12 @@ export const TABLES: Table[] = [
       text("client_key", 64, "Retry key", { ...opt, unique: true }),
       // The tick the customer gave at checkout: theirs, written by nobody else.
       bool("may_email", "News from the print works", false),
-      // No `legalVersion` here yet: on Adminium 0.3.86 a table with one loses the state the works' screen saw on every
-      // update (its before hook drops it), so a move made on an order that moved on since would be taken. The version
-      // comes back (`legal_version`, `terms_accepted_at`, `legal_assumed`) with the engine release that keeps it.
+      // The legal texts the order was placed under (Adminium's `legalVersion`): the version the shop's page showed, kept
+      // as Adminium's id of it and written once; when the customer accepted it, stamped by Adminium; and whether no
+      // version was sent (a page from before), so the newest was taken. Its e-mails print that version's texts.
+      { ref: "legal_version", type: "text", maxLength: 30, nullable: true, label: l("Legal texts version"), rules: { legalVersion: { acceptedAt: "terms_accepted_at", assumed: "legal_assumed" } } },
+      at("terms_accepted_at", "Terms accepted", opt),
+      { ref: "legal_assumed", type: "bool", nullable: true, label: l("Legal texts version assumed") },
     ],
   },
   {
