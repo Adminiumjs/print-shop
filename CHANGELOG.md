@@ -1,5 +1,44 @@
 # Print Shop releases
 
+## Next release (not yet released)
+
+**The Skin pane** (the works' own screens, **Skin** in the sidebar; the owner's): what customers see of the shop,
+set without a build of your own. Nothing changes for customers until you press **Make it live**; **Preview** opens
+the shop in a new tab with your unsaved changes, marked "Preview: not live", which only you see.
+
+- **The skin**: Press (the shop's own), Poster, Editorial or Letterpress, each thumbnail drawn in your colours,
+  faces and corners.
+- **Colours**: the accent, a second accent, the page background and the surface, each a light value and an
+  optional dark one. Hex values only. A colour that would make text hard to read (or the order button's words) is
+  shown as a nearby colour that keeps it readable, and the pane says which ("Shown as #… so text stays readable").
+- **Faces and corners**: headings and text from the chosen skin's own faces, Manrope or the device's own, and
+  square, slightly rounded or round corners. The order button keeps its own face, shape and words.
+- **Home page**: the "Home page" switch, and its three sections (the welcome, what you print, the reasons to
+  order) in your order, each shown or hidden.
+- **Announcement**: one line above the header on every page, with an optional link to one of the shop's pages
+  or an https: or mailto: address.
+- **Footer**: your own contact lines (shown in place of the phone, e-mail and hours) and links to your pages on
+  Instagram, Facebook, Pinterest, LinkedIn or Mastodon (https: only).
+
+Any field that can't be saved (a colour that is no hex value, a link with no words, an address the shop would not
+show) keeps **Make it live** off, and the bar names it.
+
+**Over your own skin package** (attached in Studio › Apps): your colours and corners still apply, held to the
+package's own colours so its text stays readable; your faces do not, because a package keeps its own faces. This
+replaces "the accent stands aside while a package is worn".
+
+**Preview** opens the shop at its own address with a one-time number after `#` (never in the address a server
+sees, never a query string on the live shop); the values stay in that tab. Adminium 0.3.86 has no separate
+preview address for apps.
+
+**For skin authors:** the shop's skin contract is now **1.2** (1.0 and 1.1 packages keep working): a new
+`announcement` slot (`text`, and `link` with `label` and a checked `to`), drawn above the header on every screen
+but a rules screen, where the shop draws its own; and the footer's optional `lines` (plain words) and `social`
+(each `label` and an https: `to`).
+
+**Updating:** the update adds the new settings columns empty, so the shop looks exactly as it did until you set
+something. The settings page keeps the logo, tagline, accent, skin and "Home page" fields.
+
 ## 0.2.8 (December 2026)
 
 Needs Adminium **0.3.83** (it was 0.3.74): update Adminium first. The add-ons
