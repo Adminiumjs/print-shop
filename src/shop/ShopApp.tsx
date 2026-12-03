@@ -38,6 +38,7 @@ import { SamplesScreen } from "./screens/Samples.tsx";
 import { LegalNoticeScreen, PrivacyScreen, TermsScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
 import { LegalBand } from "./LegalBand.tsx";
 import { applyBrand } from "./brand.ts";
+import { skinFor, skinOf, useWornSkin, WornSkin } from "./skins/index.ts";
 import { LookContext } from "./skin/hosts.tsx";
 import { ShopSkin, skin } from "./skin/kit.tsx";
 import { FooterPoint, HeaderPoint } from "./skin/points.tsx";
@@ -230,10 +231,14 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
     };
   }, []);
 
-  // The works' own accent, held to AA in both themes (Print Shop › Settings); none keeps Press's.
+  // The built-in skin the works chose (Print Shop › Settings › Skin), worn once its sheet is in; Press otherwise.
+  const chosen = useShop((s) => skinOf(s.catalogue?.works.skin));
+  const worn = useWornSkin(chosen);
+
+  // The works' own accent, held to AA in both themes over the skin it wears (Print Shop › Settings); none keeps the skin's.
   const accent = useShop((s) => s.catalogue?.works.accent ?? null);
   const accentDark = useShop((s) => s.catalogue?.works.accentDark ?? null);
-  useEffect(() => applyBrand({ accent, accentDark }), [accent, accentDark]);
+  useEffect(() => applyBrand({ accent, accentDark }, skinFor(worn).look), [accent, accentDark, worn]);
 
   // A new screen starts at its top.
   useEffect(() => {
@@ -242,6 +247,7 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
 
   return (
     <LookContext.Provider value={{ theme, setTheme }}>
+      <WornSkin.Provider value={worn}>
       <ShopSkin view={view}>
         <div className="mp-app">
           <HeaderPoint />
@@ -261,6 +267,7 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
           <Toasts />
         </div>
       </ShopSkin>
+      </WornSkin.Provider>
     </LookContext.Provider>
   );
 }

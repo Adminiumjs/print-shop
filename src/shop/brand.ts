@@ -59,9 +59,12 @@ export const PRESS_LOOK: HoldLook = {
   accent: { light: "#ba2165", dark: "#f9a8d4" },
 };
 
-/** The owner's accent pair held over Press, with each colour as typed and as shown; null where the shop keeps its own. */
-export function heldAccent(works: Pick<Works, "accent" | "accentDark"> | null): HeldTheme["accentPair"] {
-  return holdOwnerTheme(PRESS_LOOK, { accent: works?.accent ?? null, accentDark: works?.accentDark ?? null }).accentPair;
+/**
+ * The owner's accent pair held over the skin the shop wears (Press's colours, or a built-in skin's: `skins/`), with
+ * each colour as typed and as shown; null where the shop keeps the skin's own.
+ */
+export function heldAccent(works: Pick<Works, "accent" | "accentDark"> | null, look: HoldLook = PRESS_LOOK): HeldTheme["accentPair"] {
+  return holdOwnerTheme(look, { accent: works?.accent ?? null, accentDark: works?.accentDark ?? null }).accentPair;
 }
 
 /**
@@ -70,15 +73,15 @@ export function heldAccent(works: Pick<Works, "accent" | "accentDark"> | null): 
  * nothing but these two properties can reach the page. Doubled (`:root:root`)
  * so it outweighs `tokens.css`'s own `:root` wherever the sheets land.
  */
-export function brandCss(works: Pick<Works, "accent" | "accentDark"> | null): string | null {
-  const pair = heldAccent(works);
+export function brandCss(works: Pick<Works, "accent" | "accentDark"> | null, look: HoldLook = PRESS_LOOK): string | null {
+  const pair = heldAccent(works, look);
   return pair === null ? null : `:root:root { --accent-light: ${pair.light}; --accent-dark: ${pair.dark}; }`;
 }
 
 /** Set the works' look on the page; gives back what puts the page as it was. */
-export function applyBrand(works: Pick<Works, "accent" | "accentDark"> | null): () => void {
+export function applyBrand(works: Pick<Works, "accent" | "accentDark"> | null, look: HoldLook = PRESS_LOOK): () => void {
   if (typeof document === "undefined") return () => {};
-  const css = brandCss(works);
+  const css = brandCss(works, look);
   if (css === null) return () => {};
   const style = document.createElement("style");
   style.dataset["brand"] = "works";

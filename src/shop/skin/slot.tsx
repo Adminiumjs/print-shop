@@ -4,8 +4,9 @@
  * The skin kit's `makeSlot` gives the shop its `Slot`: each slot is given its
  * props (`props.ts`) and its own words in the shopper's language (`t`, filled
  * here from the shop's messages), and is drawn by the worn skin package when
- * there is one (with Press as the fallback wherever the kit refuses it), and
- * by Press otherwise. The skin start-up (`kit.tsx`) gives every slot below
+ * there is one (with the built-in skin as the fallback wherever the kit
+ * refuses it), and by the built-in skin the works chose otherwise (`../skins/`:
+ * Press, Poster, Editorial or Letterpress). The skin start-up (`kit.tsx`) gives every slot below
  * its `Provider` the loaded skin; with none (the demo, `?skin=off`, a skin the
  * kit refused), every slot draws Press.
  *
@@ -14,8 +15,10 @@
  * (`data-slot`).
  */
 import { makeSlot } from "@adminiumjs/skin-kit/react";
+import type { ComponentType } from "react";
 
 import { useI18n, type TFunction } from "../../i18n/index.tsx";
+import { useSkinDrawing } from "../skins/index.ts";
 import { PRESS } from "./press.tsx";
 import type { SlotId, SlotProps } from "./props.ts";
 
@@ -33,6 +36,6 @@ export const Slot = makeSlot<SlotProps, TFunction>({
   className: "mp-slot",
   words: WORDS,
   useT: () => useI18n().t,
-  // One look today: Press. The built-in looks (A3) choose here by the look in force.
-  useDrawing: (id) => PRESS[id],
+  // The built-in skin the works wears (`../skins/`), or Press where it draws none.
+  useDrawing: <K extends SlotId>(id: K) => (useSkinDrawing(id) ?? PRESS[id]) as ComponentType<SlotProps[K]>,
 });

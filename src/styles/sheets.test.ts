@@ -21,7 +21,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = process.cwd();
-const SHEETS = [...readdirSync(join(ROOT, "src/shop")).filter((f) => f.endsWith(".css")).map((f) => `src/shop/${f}`), "src/styles/base.css"];
+/** The built-in skins' own sheets (`src/shop/skins/<id>/<id>.css`); their `tokens.css`, where their values live, is not scanned. */
+const SKIN_SHEETS = readdirSync(join(ROOT, "src/shop/skins"), { withFileTypes: true })
+  .filter((d) => d.isDirectory())
+  .map((d) => `src/shop/skins/${d.name}/${d.name}.css`);
+const SHEETS = [...readdirSync(join(ROOT, "src/shop")).filter((f) => f.endsWith(".css")).map((f) => `src/shop/${f}`), "src/styles/base.css", ...SKIN_SHEETS];
 
 interface Allowed {
   file: string;
@@ -38,6 +42,12 @@ const ALLOWED: Allowed[] = [
     value: "calc(var(--text-2xl) + 4px)",
     why: "the screens' page heading (`.mp-h1`) at 28 px, halfway between two steps of the scale; written on the lower one so a skin's scale still moves it",
   },
+  // The built-in skins' display sizes, beyond the scale's last step (44 px), as their comps draw them: each from the
+  // scale's top step on a phone to the comp's size at 1280, never under it.
+  { file: "src/shop/skins/poster/poster.css", prop: "font-size", value: "clamp(var(--text-4xl), 6.25vw, 80px)", why: "Poster's hero headline, 44 px on a phone to 80 px wide (comp: 80/44)" },
+  { file: "src/shop/skins/poster/poster.css", prop: "font-size", value: "clamp(56px, 13vw, 168px)", why: "Poster's footer: the works' name set huge across the foot, decoration (`aria-hidden`)" },
+  { file: "src/shop/skins/editorial/editorial.css", prop: "font-size", value: "clamp(calc(var(--text-4xl) - 4px), 5vw, 64px)", why: "Editorial's hero headline, 40 px on a phone to 64 px wide (comp: 64/40)" },
+  { file: "src/shop/skins/letterpress/letterpress.css", prop: "font-size", value: "clamp(calc(var(--text-4xl) - 2px), 5.625vw, 72px)", why: "Letterpress's hero headline, 42 px on a phone to 72 px wide (comp: 72/42)" },
 ];
 
 const TOKEN = {
@@ -94,7 +104,9 @@ function problem(d: Declaration): string | null {
 
 describe("the customer sheets", () => {
   it("are all scanned", () => {
-    expect(SHEETS).toEqual(expect.arrayContaining(["src/shop/shop.css", "src/shop/after.css", "src/shop/legal.css", "src/shop/customiser-look.css", "src/styles/base.css"]));
+    expect(SHEETS).toEqual(
+      expect.arrayContaining(["src/shop/shop.css", "src/shop/after.css", "src/shop/legal.css", "src/shop/customiser-look.css", "src/styles/base.css", "src/shop/skins/poster/poster.css", "src/shop/skins/editorial/editorial.css", "src/shop/skins/letterpress/letterpress.css"]),
+    );
   });
 
   for (const file of SHEETS) {
