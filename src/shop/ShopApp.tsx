@@ -34,6 +34,7 @@ import { QuotesScreen, SaveQuoteSheet } from "./screens/Quotes.tsx";
 import { SamplesScreen } from "./screens/Samples.tsx";
 import { LegalNoticeScreen, PrivacyScreen, TermsScreen, WithdrawalInfoScreen, WithdrawScreen } from "./screens/Legal.tsx";
 import { LegalBand } from "./LegalBand.tsx";
+import { applyBrand } from "./brand.ts";
 import { LookContext } from "./skin/hosts.tsx";
 import { FooterPoint, HeaderPoint } from "./skin/points.tsx";
 
@@ -220,6 +221,11 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
       url.detach();
     };
   }, []);
+
+  // The works' own accent, held to AA in both themes (Print Shop › Settings); none keeps Press's.
+  const accent = useShop((s) => s.catalogue?.works.accent ?? null);
+  const accentDark = useShop((s) => s.catalogue?.works.accentDark ?? null);
+  useEffect(() => applyBrand({ accent, accentDark }), [accent, accentDark]);
 
   // A new screen starts at its top.
   useEffect(() => {

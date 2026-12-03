@@ -8,6 +8,10 @@
 import type { Translation } from "./labels.ts";
 
 export const WORDS: Record<string, Translation> = {
+  "Accent colour": { "de-DE": "Akzentfarbe", "fr-FR": "Couleur d’accent", "da-DK": "Accentfarve", "cs-CZ": "Barva zvýraznění", "ar-EG": "لون التمييز", "zh-CN": "强调色", "zh-TW": "強調色" },
+  "Accent colour, dark theme": { "de-DE": "Akzentfarbe, dunkles Design", "fr-FR": "Couleur d’accent, thème sombre", "da-DK": "Accentfarve, mørkt tema", "cs-CZ": "Barva zvýraznění, tmavý motiv", "ar-EG": "لون التمييز، المظهر الداكن", "zh-CN": "强调色（深色主题）", "zh-TW": "強調色（深色主題）" },
+  "Logo": { "de-DE": "Logo", "fr-FR": "Logo", "da-DK": "Logo", "cs-CZ": "Logo", "ar-EG": "الشعار", "zh-CN": "标志", "zh-TW": "標誌" },
+  "Tagline": { "de-DE": "Slogan", "fr-FR": "Accroche", "da-DK": "Slogan", "cs-CZ": "Slogan", "ar-EG": "العبارة التعريفية", "zh-CN": "标语", "zh-TW": "標語" },
   "Country code": { "de-DE": "Ländercode", "fr-FR": "Code pays", "da-DK": "Landekode", "cs-CZ": "Kód země", "ar-EG": "رمز البلد", "zh-CN": "国家代码", "zh-TW": "國家代碼" },
   "Delivering to": { "de-DE": "Lieferung nach", "fr-FR": "Livraison vers", "da-DK": "Levering til", "cs-CZ": "Doručení do", "ar-EG": "التوصيل إلى", "zh-CN": "配送至", "zh-TW": "配送至" },
   "Delivery countries": { "de-DE": "Lieferländer", "fr-FR": "Pays de livraison", "da-DK": "Leveringslande", "cs-CZ": "Země doručení", "ar-EG": "بلدان التوصيل", "zh-CN": "配送国家", "zh-TW": "配送國家" },

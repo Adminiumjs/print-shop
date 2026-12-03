@@ -151,6 +151,17 @@
   background: var(--accent);
   color: var(--accent-fg);
 }
+/* The works' own logo in the mark's place: its own colours, on no fill. */
+.mp-brand-mark--logo,
+.mp-footer-mark .mp-footer-mark--logo {
+  background: transparent;
+  overflow: hidden;
+}
+.mp-brand-logo {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
 .mp-brand-text {
   display: flex;
   flex-direction: column;

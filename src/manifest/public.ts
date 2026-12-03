@@ -246,6 +246,11 @@ export const SETTINGS_SELECT = [
   "email",
   "hours",
   "about",
+  // The works' own look: its logo (a picture served with the row), tagline and accent pair.
+  "logo",
+  "tagline",
+  "accent",
+  "accent_dark",
   "tax_rate",
   // The works' own country: the checkout names it beside the countries listed.
   "home_country",
@@ -335,7 +340,7 @@ export const PUBLIC_ACCESS = [
   },
   // On every customer surface (Adminium 0.3.83), a closed one too: they carry the legal texts and whether the EU parts
   // show, and the name the works' legal pages are drawn under.
-  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, everySurface: true },
+  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, everySurface: true, pictures: ["logo"] },
 
   // ── placing an order ─────────────────────────────────────────────────────────
   {

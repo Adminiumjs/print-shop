@@ -379,6 +379,8 @@ const SPECS: PageSpec[] = [
     table: "settings",
     config: form(
       [title("works_name"), f("phone", { control: "phone" }), f("email", { control: "email" }), wide("address", "text"), f("hours"), wide("about")],
+      // The works' own look on the shop: empty keeps the shop's own.
+      [f("logo", { control: "image" }), f("tagline"), f("accent", { control: "mono" }), f("accent_dark", { control: "mono" })],
       [f("ref_prefix"), number("first_order_number"), f("quote_prefix"), number("first_quote_number"), number("tax_rate"), toggle("taking_orders"), toggle("sample_packs")],
       [money("setup"), money("print_single"), money("print_double"), number("standard_days"), number("express_days"), number("express_percent"), money("proof_post_price"), number("proof_post_days"), number("change_days")],
       [number("sheet_width_mm"), number("sheet_height_mm"), number("sheet_mm2"), money("large_format_minimum"), number("tube_max_mm"), number("sheet_packing_kg"), number("roll_packing_kg"), number("frame_grams")],

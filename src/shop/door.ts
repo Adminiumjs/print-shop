@@ -177,7 +177,7 @@ const packaging = (row: Row): Packaging => ({
 const band = (row: Row): Band => ({ id: row["id"] as Id, code: String(row["code"] ?? ""), name: String(row["name"] ?? ""), tube: yes(row["tube"]), maxKg: text(row["max_kg"]), price: String(row["price"] ?? "0") });
 const rule = (row: Row): Rule => ({ id: row["id"] as Id, group: String(row["finish_group"] ?? ""), test: String(row["test"]) as RuleTest, gsm: num(row["gsm"]), reason: String(row["reason"] ?? "") });
 
-function works(row: Row): Works {
+function works(row: Row, logo: (row: Row) => string | null = () => null): Works {
   return {
     name: String(row["works_name"] ?? ""),
     homeCountry: text(row["home_country"]),
@@ -207,6 +207,11 @@ function works(row: Row): Works {
     privacy: text(row["privacy"]),
     withdrawalInfo: text(row["withdrawal_info"]),
     vatIncluded: num(row["vat_in_prices"]) === 1,
+    // The works' own look; an install from before serves none of them: the shop's own, as it was.
+    logo: row["logo"] === null || row["logo"] === undefined || row["logo"] === "" ? null : logo(row),
+    tagline: text(row["tagline"]),
+    accent: text(row["accent"]),
+    accentDark: text(row["accent_dark"]),
   };
 }
 
@@ -227,7 +232,7 @@ export interface CatalogueRows {
 }
 
 /** The catalogue the pages read, from its rows: the same reading whoever answers them. */
-export function catalogueFrom(rows: CatalogueRows, photo: (row: Row) => string | null): Catalogue {
+export function catalogueFrom(rows: CatalogueRows, photo: (row: Row) => string | null, logo?: (row: Row) => string | null): Catalogue {
   return {
     products: rows.products.map((row) => product(row, photo(row))),
     options: rows.options.map(option),
@@ -239,7 +244,7 @@ export function catalogueFrom(rows: CatalogueRows, photo: (row: Row) => string |
     bands: rows.bands.map(band),
     rules: rows.rules.map(rule),
     countries: (rows.countries ?? []).map((row) => ({ id: row["id"] as Id, code: String(row["code"] ?? ""), price: String(row["price"] ?? "") })).filter((c) => /^[A-Z]{2}$/.test(c.code) && c.price !== ""),
-    works: works(rows.settings[0] ?? {}),
+    works: works(rows.settings[0] ?? {}, logo),
   };
 }
 
@@ -314,12 +319,17 @@ export class AdminiumShop implements ShopPort {
       const countries = await this.list(r.deliveryCountries).catch((): Row[] => []);
       const config = await this.clientConfig();
       const photo = (row: Row) => pictureUrl(this.served.baseUrl, config, r.products, String(row["id"]), "photo", row["photo"]);
-      return catalogueFrom({ products: products!, options: options!, materials: materials!, sizes: sizes!, finishes: finishes!, breaks: breaks!, packaging: packs!, bands: bands!, rules: rules!, settings: settings!, countries }, photo);
+      const logo = (row: Row) => pictureUrl(this.served.baseUrl, config, r.settings, String(row["id"]), "logo", row["logo"]);
+      return catalogueFrom({ products: products!, options: options!, materials: materials!, sizes: sizes!, finishes: finishes!, breaks: breaks!, packaging: packs!, bands: bands!, rules: rules!, settings: settings!, countries }, photo, logo);
     });
   }
 
   works(): Promise<Works> {
-    return answer(async () => works((await this.list(this.refs.settings))[0] ?? {}));
+    return answer(async () => {
+      const row = (await this.list(this.refs.settings))[0] ?? {};
+      const config = await this.clientConfig();
+      return works(row, (r) => pictureUrl(this.served.baseUrl, config, this.refs.settings, String(r["id"]), "logo", r["logo"]));
+    });
   }
 
   quote(body: OrderBody): Promise<Figures> {

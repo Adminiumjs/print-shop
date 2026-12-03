@@ -861,6 +861,12 @@ export const TABLES: Table[] = [
       // The country the works delivers inside, as a two-letter code: what a new order's country starts as. Never guessed.
       text("home_country", 2, "Works' country", { ...opt, rules: { personal: false, normalize: "code" } }),
       text("about", 400, "About the works", opt),
+      // The works' own look on the shop (`src/shop/brand.ts`): its logo, the line under its name, its accent in each
+      // theme. Each empty keeps the shop's own; an accent is held to AA whatever is typed, a non-colour is ignored.
+      picture("logo", "Logo"),
+      text("tagline", 60, "Tagline", opt),
+      text("accent", 7, "Accent colour", opt),
+      text("accent_dark", 7, "Accent colour, dark theme", opt),
       // The order and quote numbers: their prefixes and the first number of each series.
       text("ref_prefix", 8, "Order number prefix", { default: "MP-" }),
       int("first_order_number", "First order number", { default: 1001, rules: { validation: { min: 1 } } }),

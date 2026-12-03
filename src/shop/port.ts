@@ -170,6 +170,14 @@ export interface Works {
   withdrawalInfo?: string | null;
   /** Whether the rate card's prices include VAT (`vat_in_prices`): the pages say "incl. VAT", never work a figure out. */
   vatIncluded?: boolean;
+  /**
+   * The works' own look (`brand.ts`), each null where the shop keeps its own: its logo's address, the line under its
+   * name, its accent (#rrggbb, or anything typed: the hold ignores what is no colour) in light and dark.
+   */
+  logo?: string | null;
+  tagline?: string | null;
+  accent?: string | null;
+  accentDark?: string | null;
 }
 
 export interface Catalogue {

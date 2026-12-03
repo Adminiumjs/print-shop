@@ -601,6 +601,81 @@
             "nullable": true
           },
           {
+            "ref": "logo",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "semantic": "image",
+            "label": {
+              "en-US": "Logo",
+              "de-DE": "Logo",
+              "fr-FR": "Logo",
+              "da-DK": "Logo",
+              "cs-CZ": "Logo",
+              "ar-EG": "الشعار",
+              "zh-CN": "标志",
+              "zh-TW": "標誌"
+            },
+            "rules": {
+              "file": {
+                "accept": [
+                  "png",
+                  "jpeg",
+                  "webp"
+                ],
+                "maxBytes": 5242880
+              }
+            }
+          },
+          {
+            "ref": "tagline",
+            "type": "text",
+            "maxLength": 60,
+            "label": {
+              "en-US": "Tagline",
+              "de-DE": "Slogan",
+              "fr-FR": "Accroche",
+              "da-DK": "Slogan",
+              "cs-CZ": "Slogan",
+              "ar-EG": "العبارة التعريفية",
+              "zh-CN": "标语",
+              "zh-TW": "標語"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "accent",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Accent colour",
+              "de-DE": "Akzentfarbe",
+              "fr-FR": "Couleur d’accent",
+              "da-DK": "Accentfarve",
+              "cs-CZ": "Barva zvýraznění",
+              "ar-EG": "لون التمييز",
+              "zh-CN": "强调色",
+              "zh-TW": "強調色"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "accent_dark",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Accent colour, dark theme",
+              "de-DE": "Akzentfarbe, dunkles Design",
+              "fr-FR": "Couleur d’accent, thème sombre",
+              "da-DK": "Accentfarve, mørkt tema",
+              "cs-CZ": "Barva zvýraznění, tmavý motiv",
+              "ar-EG": "لون التمييز، المظهر الداكن",
+              "zh-CN": "强调色（深色主题）",
+              "zh-TW": "強調色（深色主題）"
+            },
+            "nullable": true
+          },
+          {
             "ref": "ref_prefix",
             "type": "text",
             "maxLength": 8,
@@ -22539,6 +22614,26 @@
               "id": "s2",
               "fields": [
                 {
+                  "column": "logo",
+                  "control": "image"
+                },
+                {
+                  "column": "tagline"
+                },
+                {
+                  "column": "accent",
+                  "control": "mono"
+                },
+                {
+                  "column": "accent_dark",
+                  "control": "mono"
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "fields": [
+                {
                   "column": "ref_prefix"
                 },
                 {
@@ -22567,7 +22662,7 @@
               ]
             },
             {
-              "id": "s3",
+              "id": "s4",
               "fields": [
                 {
                   "column": "setup",
@@ -22608,7 +22703,7 @@
               ]
             },
             {
-              "id": "s4",
+              "id": "s5",
               "fields": [
                 {
                   "column": "sheet_width_mm",
@@ -22645,7 +22740,7 @@
               ]
             },
             {
-              "id": "s5",
+              "id": "s6",
               "fields": [
                 {
                   "column": "artwork_max_mb",
@@ -22658,7 +22753,7 @@
               ]
             },
             {
-              "id": "s6",
+              "id": "s7",
               "fields": [
                 {
                   "column": "home_country"
@@ -25180,6 +25275,10 @@
         "email",
         "hours",
         "about",
+        "logo",
+        "tagline",
+        "accent",
+        "accent_dark",
         "tax_rate",
         "home_country",
         "setup",
@@ -25204,7 +25303,10 @@
         "privacy",
         "withdrawal_info"
       ],
-      "everySurface": true
+      "everySurface": true,
+      "pictures": [
+        "logo"
+      ]
     },
     {
       "table": "orders",

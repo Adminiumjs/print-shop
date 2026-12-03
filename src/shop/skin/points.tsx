@@ -25,8 +25,8 @@ function nameOf(works: Works | null, t: TFunction): string {
 }
 
 /** The works' logo as a picture, named by the works; null while it has none (the shop's own mark is drawn). */
-function logoOf(_works: Works | null, _name: string): Image {
-  return null;
+function logoOf(works: Works | null, name: string): Image {
+  return works?.logo != null && works.logo !== "" ? { url: works.logo, alt: name } : null;
 }
 
 export function HeaderPoint() {
@@ -34,7 +34,8 @@ export function HeaderPoint() {
   const works = useShop((s) => s.catalogue?.works ?? null);
   const { theme } = useContext(LookContext);
   const name = nameOf(works, t);
-  const tagline = t("chrome.brandTag");
+  // The works' own line under its name, or the shop's in the shopper's language while it has none.
+  const tagline = works?.tagline != null && works.tagline.trim() !== "" ? works.tagline : t("chrome.brandTag");
   return <Slot id="header" props={{ brand: { name, logo: logoOf(works, name), tagline }, theme }} />;
 }
 
