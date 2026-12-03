@@ -12,6 +12,8 @@
 import type { CustomiserApi, DesignData, DesignValues, HeldSession, SavedDesign } from "../../vendor/customiser/index.js";
 import type { AfterPort, PayOffer, CodeAnswer, DeliveryAnswer, HeldQuote, Me, MyRows, OrderRead, ProofAnswer, QuoteRead, Via } from "../shop/after-port.ts";
 import { catalogueFrom } from "../shop/door.ts";
+import { withLegal, type LegalAnswer } from "../shop/legal-texts.ts";
+import { demoLegal } from "./legal.ts";
 import { ShopError, type Catalogue, type Figures, type Id, type JobNode, type OrderBody, type Placed, type QuoteBody, type QuoteFigures, type Refused, type SavedQuote, type ShopConfig, type ShopPort, type Uploaded } from "../shop/port.ts";
 import { APP_SETTINGS, deriveAll, mayMove, newRow, stamp, TABLE_OF, type Row, type Tables } from "./rules.ts";
 import type { DemoWorld } from "./world.ts";
@@ -91,9 +93,21 @@ export class DemoShop implements ShopPort {
     return { timezone: this.world.zone, currency: this.world.currency };
   }
 
+  /** The version of Marlow Press's legal texts Adminium would answer now: the card's "New terms published" moves it on. */
+  private legalVersion = 1;
+
+  async legalTexts(): Promise<LegalAnswer> {
+    return demoLegal(this.legalVersion, this.world.settings());
+  }
+
+  /** The works publishes its next legal texts version while a customer is ordering (the card's shortcut). */
+  publishLegal(): void {
+    this.legalVersion += 1;
+  }
+
   async catalogue(): Promise<Catalogue> {
     const w = this.world;
-    return catalogueFrom(
+    const catalogue = catalogueFrom(
       {
         products: w.all("products").filter((p) => p["published"] !== false).sort(byPosition).map(copy),
         options: w.all("options").filter(live).sort(byPosition).map(copy),
@@ -108,6 +122,7 @@ export class DemoShop implements ShopPort {
       },
       () => null,
     );
+    return { ...catalogue, works: withLegal(catalogue.works, await this.legalTexts()) };
   }
 
   async quote(body: OrderBody): Promise<Figures> {
@@ -115,8 +130,11 @@ export class DemoShop implements ShopPort {
     return copy({ order: made.parent, jobs: made.children });
   }
 
-  async place(body: OrderBody, clientKey: string, expectTotal: string): Promise<Placed> {
+  async place(body: OrderBody, clientKey: string, expectTotal: string, legalVersion: number | null = null): Promise<Placed> {
     const w = this.world;
+    // Adminium takes only the version it answers now (or the one before, for two hours after a publish; the demo's
+    // publish is the card's own, so none is kept): a page that showed another is refused, and reads the texts again.
+    if (legalVersion !== null && legalVersion !== this.legalVersion) throw refusal("LEGAL_VERSION_MOVED", 409, { raw: { code: "LEGAL_VERSION_MOVED", params: { latest: this.legalVersion } } });
     const again = w.all("orders").find((o) => o["client_key"] === clientKey);
     if (again !== undefined) {
       this.afterDoor.adopt(again.id);

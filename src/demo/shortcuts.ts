@@ -212,6 +212,12 @@ const SHORTCUTS: Record<string, () => Promise<void>> = {
     await loadShop();
     requoteBasket();
   },
+  async "terms-new"() {
+    await ready();
+    // The works publishes new legal texts while the customer is at the checkout: the page still shows the ones before,
+    // so pressing the order button is refused and the basket shows the new ones (as Adminium answers it).
+    demo().shop.publishLegal();
+  },
   async heavy() {
     await ready();
     const s = useShop.getState();
