@@ -8,9 +8,12 @@
 #                  Postgres 16 and MySQL 8.4 — every price worked out by
 #                  Adminium against the old browser code, a customer's order
 #                  and what follows it, the works' floor from proof to
-#                  collected, every e-mail sent to the SMTP sink, and the
+#                  collected, every e-mail sent to the SMTP sink, the
 #                  rework installed into a database still holding the old
-#                  example's tables. It skips without the checkouts; here
+#                  example's tables, a works' own skin package on two
+#                  installs (and the hostile ones refused) in a real
+#                  Chromium, and two installs on one server, one on the
+#                  last release and one on this build. It skips without the checkouts; here
 #                  `ADMINIUM_REQUIRE_CONTRACT=1` makes a skip a failure, so it
 #                  cannot go quietly green.
 #   the builds     both hosted sides and the website's demo (`demo.json`).
@@ -112,6 +115,14 @@ jobs:
       - name: Types
         run: npx tsc -b
 
+      # The skins and two-install contracts serve the built customer side and
+      # its skin contract, and draw it in a real Chromium.
+      - name: Both hosted sides
+        run: npm run build:surface
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
       - name: The contract, on three engines
         env:
           ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
@@ -122,8 +133,7 @@ jobs:
         # One file at a time: each boots a server on every engine.
         run: npx vitest run src/contract --no-file-parallelism
 
-      - name: Both hosted sides, and the website's demo
+      - name: The website's demo
         run: |
-          npm run build:surface
           npm run build:demo
           test -f dist/demo.json
