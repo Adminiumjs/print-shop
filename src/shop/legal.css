@@ -395,8 +395,8 @@
 
 @media print {
   [data-noprint],
-  .mp-app > header,
-  .mp-app > footer {
+  .mp-app > [data-slot="header"],
+  .mp-app > [data-slot="footer"] {
     display: none !important;
   }
   body[data-print="form"] .lg-page > *:not([data-model-form]) {
