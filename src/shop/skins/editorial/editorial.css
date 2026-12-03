@@ -1,0 +1,475 @@
+/*
+ * EDITORIAL: the skin's faces, its tokens and its own rules, loaded only
+ * while the shop wears it and scoped to it, so Press never reads a line.
+ *
+ * Square corners, rules not boxes; Fraunces for display and headings, Libre
+ * Franklin for text, Markazi Text for Arabic letters only, and every price,
+ * size and date in the shop's mono face. Logical properties only, so an
+ * Arabic page lays out from the right; every radius, size, weight, face and
+ * colour reads a token (`src/styles/sheets.test.ts` scans this file). The
+ * shop's own blocks take Editorial's shape too (a built-in skin may, CD43);
+ * never a rule on the contract buttons, the legal band, the made-to-design
+ * line, the guarantee box, the model form or a figure's face
+ * (`../skins.test.ts`).
+ */
+@import "./tokens.css";
+
+/*
+ * Fraunces, variable, roman; Latin and Latin Extended. OFL 1.1. Weight and optical size. Print Shop's Editorial
+ * sets no italic, so Maker's two italic files are not shipped.
+ */
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/editorial/fraunces-latin-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/editorial/fraunces-latin-ext-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Libre Franklin, variable weight; Latin and Latin Extended. OFL 1.1. */
+@font-face {
+  font-family: "Libre Franklin";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/editorial/libre-franklin-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Libre Franklin";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/editorial/libre-franklin-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/*
+ * Markazi Text, variable weight, for Arabic letters only: a Latin letter never reaches it. OFL 1.1. Its letters are
+ * drawn small on their body, so the face is set a fifth larger to sit level with the Latin beside it.
+ */
+@font-face {
+  font-family: "Markazi Text";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  size-adjust: 120%;
+  src: url("/fonts/editorial/markazi-text-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+/* ── the page and the shop's own blocks (CD43) ─────────────────────────── */
+:root[data-skin="editorial"] .mp-h1,
+:root[data-skin="editorial"] .mp-card-title,
+:root[data-skin="editorial"] .mp-config-head h1,
+:root[data-skin="editorial"] .mp-summary h2,
+:root[data-skin="editorial"] .lg-text h2,
+:root[data-skin="editorial"] .lg-text h3 {
+  font-family: var(--font-heading);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.01em;
+}
+:root[data-skin="editorial"] .mp-h1 {
+  font-size: calc(var(--text-3xl) + 2px);
+}
+/* Rules, not boxes: a card is a rule over its words. */
+:root[data-skin="editorial"] .mp-card,
+:root[data-skin="editorial"] .mp-strip,
+:root[data-skin="editorial"] .lg-toc {
+  border: 0;
+  border-block-start: 1px solid var(--fg);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-inline: 0;
+}
+:root[data-skin="editorial"] .mp-quote,
+:root[data-skin="editorial"] .mp-summary {
+  box-shadow: none;
+  border-color: var(--fg);
+}
+:root[data-skin="editorial"] .mp-button:not(.lg-contract),
+:root[data-skin="editorial"] .mp-door {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+:root[data-skin="editorial"] .mp-door {
+  background: transparent;
+}
+:root[data-skin="editorial"] .mp-input {
+  border-width: 0;
+  border-block-end-width: 1px;
+  background: transparent;
+  padding-inline: 2px;
+}
+:root[data-skin="editorial"] .mp-choice[aria-pressed="true"],
+:root[data-skin="editorial"] .mp-choice[aria-checked="true"] {
+  box-shadow: none;
+}
+/* The legal pages' parts (LW): a part's heading in Fraunces under a rule, its lists numbered in the accent. */
+:root[data-skin="editorial"] .lg-text h2 {
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--border-strong);
+  font-size: calc(var(--text-xl) + 2px);
+}
+:root[data-skin="editorial"] .lg-text li::marker {
+  color: var(--accent);
+}
+:root[data-skin="editorial"] .lg-text a,
+:root[data-skin="editorial"] .mp-link {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+:root[data-skin="editorial"] .lg-toc h2 {
+  font-family: var(--font-text);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  font-size: var(--text-md);
+}
+
+/* ── the header: a rule above and below, the name in Fraunces ──────────── */
+:root[data-skin="editorial"] .ed-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  background: var(--bg);
+  border-block-start: 1px solid var(--fg);
+  border-block-end: 1px solid var(--border-strong);
+}
+:root[data-skin="editorial"] .ed-header-in {
+  max-inline-size: 1180px;
+  margin-inline: auto;
+  padding: 12px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+:root[data-skin="editorial"] .ed-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 44px;
+  color: var(--fg);
+  text-decoration: none;
+}
+:root[data-skin="editorial"] .ed-logo {
+  inline-size: 36px;
+  block-size: 36px;
+  object-fit: contain;
+}
+:root[data-skin="editorial"] .ed-brand-words {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+:root[data-skin="editorial"] .ed-name {
+  font-family: var(--font-display);
+  font-size: calc(var(--text-2xl) + 2px);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.01em;
+}
+:root[data-skin="editorial"] .ed-tagline {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--fg-muted);
+}
+:root[data-skin="editorial"] .ed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+:root[data-skin="editorial"] .ed-header .mp-nav-item {
+  padding: 8px;
+  border-radius: 0;
+  color: var(--fg);
+  font-weight: var(--weight-medium);
+}
+:root[data-skin="editorial"] .ed-header .mp-nav-item:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+:root[data-skin="editorial"] .ed-header .mp-nav-item[aria-current="page"] {
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+:root[data-skin="editorial"] .ed-header .mp-basket-button,
+:root[data-skin="editorial"] .ed-header .mp-icon-button {
+  background: transparent;
+}
+:root[data-skin="editorial"] .ed-header .mp-basket-button {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+/* ── the home page ─────────────────────────────────────────────────────── */
+:root[data-skin="editorial"] .mp-home {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+:root[data-skin="editorial"] .ed-hero {
+  padding-block: 18px 6px;
+  border-block-start: 1px solid var(--fg);
+  margin-block-end: 26px;
+}
+:root[data-skin="editorial"] .ed-hero-title {
+  margin: 0 0 18px;
+  max-inline-size: 18ch;
+  font-family: var(--font-display);
+  font-size: clamp(calc(var(--text-4xl) - 4px), 5vw, 64px);
+  font-weight: var(--weight-normal);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+:root[data-skin="editorial"] .ed-hero-text {
+  margin: 0;
+  max-inline-size: 56ch;
+  font-size: calc(var(--text-lg) + 2px);
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+:root[data-skin="editorial"] .ed-h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-heading);
+  font-size: calc(var(--text-3xl) - 2px);
+  font-weight: var(--weight-normal);
+}
+:root[data-skin="editorial"] .ed-kinds-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--fg);
+}
+:root[data-skin="editorial"] .ed-kind {
+  min-block-size: 48px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 14px 0;
+  border-block-end: 1px solid var(--border-strong);
+  color: var(--fg);
+  text-decoration: none;
+}
+:root[data-skin="editorial"] .ed-kind:hover .ed-kind-name {
+  color: var(--accent);
+}
+:root[data-skin="editorial"] .ed-kind-n {
+  font-size: var(--text-xs);
+  color: var(--accent);
+}
+:root[data-skin="editorial"] .ed-kind-name {
+  font-family: var(--font-heading);
+  font-size: calc(var(--text-xl) + 1px);
+  font-weight: var(--weight-normal);
+}
+:root[data-skin="editorial"] .ed-kind-leader {
+  flex: 1 1 24px;
+}
+:root[data-skin="editorial"] .ed-kind-price {
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+:root[data-skin="editorial"] .ed-kind-price .sk-from-figure {
+  font-size: var(--text-md);
+  color: var(--fg);
+}
+:root[data-skin="editorial"] .ed-kind-price .sk-from-note {
+  display: none;
+}
+:root[data-skin="editorial"] .ed-benefits {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block-start: 30px;
+  border-block: 1px solid var(--fg);
+}
+:root[data-skin="editorial"] .ed-benefit {
+  padding: 16px 18px;
+  border-inline-start: 1px solid var(--border-strong);
+}
+:root[data-skin="editorial"] .ed-benefit:first-child {
+  border-inline-start: 0;
+  padding-inline-start: 0;
+}
+:root[data-skin="editorial"] .ed-benefit-title {
+  margin: 0 0 6px;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+:root[data-skin="editorial"] .ed-benefit-text {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+
+/* ── the catalogue's card: no box, a paper tile and the words under it ─── */
+:root[data-skin="editorial"] .ed-card {
+  inline-size: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--fg);
+  text-decoration: none;
+  transition: opacity 160ms;
+}
+:root[data-skin="editorial"] .ed-card:hover {
+  opacity: 0.88;
+}
+:root[data-skin="editorial"] .ed-card-picture {
+  position: relative;
+  block-size: 180px;
+  margin-block-end: 8px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--surface-3);
+  color: var(--fg-subtle);
+}
+:root[data-skin="editorial"] .ed-card-picture img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+:root[data-skin="editorial"] .ed-card-name {
+  font-family: var(--font-heading);
+  font-size: calc(var(--text-xl) + 1px);
+  font-weight: var(--weight-normal);
+}
+:root[data-skin="editorial"] .ed-card-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+:root[data-skin="editorial"] .ed-card-price {
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+:root[data-skin="editorial"] .ed-card-price .sk-from-figure {
+  font-size: var(--text-md);
+  color: var(--fg);
+}
+:root[data-skin="editorial"] .mp-grid {
+  gap: 28px 22px;
+}
+
+/* ── the footer: a heavy rule, the works set large ─────────────────────── */
+:root[data-skin="editorial"] .ed-footer {
+  background: var(--bg);
+  border-block-start: 1px solid var(--fg);
+}
+:root[data-skin="editorial"] .ed-footer-in {
+  max-inline-size: 1180px;
+  margin-inline: auto;
+  padding: 30px 22px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 52px;
+}
+:root[data-skin="editorial"] .ed-footer-brand {
+  flex: 1 1 260px;
+  max-inline-size: 420px;
+}
+:root[data-skin="editorial"] .ed-footer-name {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-normal);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+:root[data-skin="editorial"] .ed-footer-brand p {
+  margin: 12px 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+:root[data-skin="editorial"] .ed-footer-head {
+  margin: 0 0 8px;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-muted);
+}
+:root[data-skin="editorial"] .ed-footer-col ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-skin="editorial"] .ed-footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 28px;
+  color: var(--fg);
+  font-size: var(--text-sm);
+}
+:root[data-skin="editorial"] .ed-footer-bottom {
+  max-inline-size: 1180px;
+  margin-inline: auto;
+  padding: 12px 22px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  border-block-start: 1px solid var(--border-strong);
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+:root[data-skin="editorial"] .ed-footer-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+:root[data-skin="editorial"] .ed-footer-contact a {
+  color: var(--fg);
+}
+
+/* ── a phone ──────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  :root[data-skin="editorial"] .ed-header-in {
+    padding: 10px 16px;
+  }
+  :root[data-skin="editorial"] .ed-kinds-list,
+  :root[data-skin="editorial"] .ed-benefits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-skin="editorial"] .ed-benefit {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--border-strong);
+    padding-inline: 0;
+  }
+  :root[data-skin="editorial"] .ed-benefit:first-child {
+    border-block-start: 0;
+  }
+  :root[data-skin="editorial"] .ed-footer-name {
+    font-size: calc(var(--text-3xl) + 2px);
+  }
+}

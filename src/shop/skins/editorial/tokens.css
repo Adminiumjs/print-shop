@@ -1,0 +1,153 @@
+/*
+ * EDITORIAL'S TOKENS: a magazine about the work. Paper grounds, ink text, an
+ * oxblood accent and a navy second one, square corners, rules for shadows,
+ * Fraunces for display and headings, Libre Franklin for text, Markazi Text for
+ * Arabic. Figures stay in the shop's own mono face (`--app-font-mono`). The
+ * values are Maker Shop's Editorial as it shipped (0.2.12), the family's,
+ * unchanged; below them Print Shop's own few (its tiles and card shadows).
+ *
+ * Scoped to the skin, loaded only while it is worn (`editorial.css` imports
+ * this). The same shape as `src/styles/tokens.css`: light on the skin's root,
+ * dark twice (the device's preference, and the shopper's own choice), each
+ * dark block one step more specific than the light one so a dark page never
+ * reads the light values. `tokens.test.ts` beside this file measures every
+ * pair a skin is held to, in both themes.
+ *
+ * The accent pair is set on `--accent-light` / `--accent-dark` at the
+ * weight of a plain `:root`, so an owner's own accent (`brand.ts`, on
+ * `:root:root`) still wins over the skin's.
+ */
+
+:root:where([data-skin="editorial"]) {
+  --accent-light: #8a1d14;
+  --accent-dark: #f2a091;
+}
+
+:root[data-skin="editorial"] {
+  color-scheme: light;
+
+  --bg: #f4f0e8;
+  --surface: #fbf9f4;
+  --surface-2: #f7f3ec;
+  --surface-3: #ebe5d9;
+  --border: #ddd5c5;
+  --border-strong: #c9bfac;
+  --border-control: #8c8270;
+  --fg: #17150f;
+  --fg-muted: #47423a;
+  --fg-subtle: #57513f;
+  --accent-fg: #ffffff;
+  --accent-2: #1f3a5f;
+  --accent-2-fg: #ffffff;
+
+  /* Darker than Workshop's tones, so each reads on the paper and on its own chip. */
+  --pos: #0a6b4c;
+  --warn: #8c4a00;
+  --danger: #b01e32;
+  --info: #1a52cc;
+  --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+
+  /* Rules, not boxes: a hairline under a card, one soft drop under an overlay. */
+  --shadow-color: rgba(23, 21, 15, 0.35);
+  --shadow: 0 1px 0 color-mix(in srgb, var(--shadow-color) 30%, transparent);
+  --shadow-md: 0 1px 0 color-mix(in srgb, var(--shadow-color) 60%, transparent);
+  --shadow-lg: 0 18px 40px -24px var(--shadow-color);
+
+  --scrim-photo: rgba(23, 21, 15, 0.62);
+  --scrim-fg: #ffffff;
+
+  /* Square corners: the comp's 2 px, everywhere a radius is drawn. */
+  --radius-card: 2px;
+  --radius-control: 2px;
+  --radius-chip: 2px;
+  --radius-pill: 2px;
+
+  /* Latin in the look's own faces; an Arabic letter falls through to Markazi Text, served for Arabic only. */
+  --font-display: "Fraunces", "Markazi Text", Georgia, serif;
+  --font-heading: "Fraunces", "Markazi Text", Georgia, serif;
+  --font-text: "Libre Franklin", "Markazi Text", system-ui, sans-serif;
+
+  /*
+   * Print Shop's own (not the kit's): the families' tiles are flat in the
+   * skin's own colour, the words on them in its ink (only Press wears the
+   * families' gradients, CD41), and the shop's card shadows are the skin's.
+   */
+  --mp-tile-card: var(--surface-3);
+  --mp-tile-paper: var(--surface-3);
+  --mp-tile-mail: var(--surface-3);
+  --mp-tile-sticker: var(--surface-3);
+  --mp-tile-image: var(--surface-3);
+  --mp-tile-banner: var(--surface-3);
+  --mp-tile-other: var(--surface-3);
+  --mp-on-tile: var(--fg);
+  --mp-tile-shade: var(--surface);
+  --mp-shadow: var(--shadow);
+  --mp-shadow-lift: var(--shadow-md);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="editorial"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #12110e;
+    --surface: #1a1915;
+    --surface-2: #211f1a;
+    --surface-3: #2b2822;
+    --border: #35322b;
+    --border-strong: #48443a;
+    --border-control: #8d8676;
+    --fg: #f2eee4;
+    --fg-muted: #c8c1b2;
+    --fg-subtle: #ada596;
+    --accent-fg: #17150f;
+    --accent-2: #a9c2e3;
+    --accent-2-fg: #12110e;
+    --pos: #3ecf8e;
+    --warn: #e0a458;
+    --danger: #ff6b6b;
+    --info: #6ea8ff;
+    --pos-soft: color-mix(in srgb, var(--pos) 14%, var(--surface));
+    --warn-soft: color-mix(in srgb, var(--warn) 14%, var(--surface));
+    --danger-soft: color-mix(in srgb, var(--danger) 14%, var(--surface));
+    --info-soft: color-mix(in srgb, var(--info) 14%, var(--surface));
+    --shadow-color: rgba(0, 0, 0, 0.6);
+    --shadow: 0 1px 0 color-mix(in srgb, var(--shadow-color) 50%, transparent);
+    --shadow-md: 0 1px 0 var(--shadow-color);
+    --shadow-lg: 0 18px 40px -24px var(--shadow-color);
+    --mp-shadow: var(--shadow);
+    --mp-shadow-lift: var(--shadow-md);
+  }
+}
+
+:root[data-skin="editorial"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12110e;
+  --surface: #1a1915;
+  --surface-2: #211f1a;
+  --surface-3: #2b2822;
+  --border: #35322b;
+  --border-strong: #48443a;
+  --border-control: #8d8676;
+  --fg: #f2eee4;
+  --fg-muted: #c8c1b2;
+  --fg-subtle: #ada596;
+  --accent-fg: #17150f;
+  --accent-2: #a9c2e3;
+  --accent-2-fg: #12110e;
+  --pos: #3ecf8e;
+  --warn: #e0a458;
+  --danger: #ff6b6b;
+  --info: #6ea8ff;
+  --pos-soft: color-mix(in srgb, var(--pos) 14%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 14%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 14%, var(--surface));
+  --shadow-color: rgba(0, 0, 0, 0.6);
+  --shadow: 0 1px 0 color-mix(in srgb, var(--shadow-color) 50%, transparent);
+  --shadow-md: 0 1px 0 var(--shadow-color);
+  --shadow-lg: 0 18px 40px -24px var(--shadow-color);
+  --mp-shadow: var(--shadow);
+  --mp-shadow-lift: var(--shadow-md);
+}
