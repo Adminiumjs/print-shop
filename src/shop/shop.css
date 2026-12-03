@@ -29,6 +29,11 @@
 .mp-page[data-kit-rules-main] {
   font-family: var(--font-text);
 }
+/* Press's slots' headings in the heading face: Press's own is its text face, the owner's (the Skin pane) may
+   differ. A built-in skin names its own heading faces on its own classes; the shop's own pages keep the shop's face. */
+:where(:root[data-skin="press"]) :where(.mp-slot) :where(h1, h2, h3, h4) {
+  font-family: var(--font-heading);
+}
 /* Zero specificity, so every class below sets its own colour over it. */
 :where(.mp-app) :where(button, input, select, textarea) {
   font: inherit;
