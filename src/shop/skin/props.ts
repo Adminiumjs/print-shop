@@ -30,8 +30,10 @@
  *
  * No text page slot: the shop's only text pages are its legal pages, which
  * are rules screens, and a rules screen's main content carries no slot
- * (CD42). A free page of words (or the owner's pages at `/pages/`) adds one
- * in a later minor of the contract.
+ * (CD42). The works' own pages at `/pages/<address>` (a live Landing page,
+ * or the worn skin package's own) are drawn by the kit's page renderer on a
+ * free screen; the nav host names them after the shop's places, and the
+ * footer's "before you order" links start with them (`page:<address>`).
  *
  * Prop kinds, as the kit names them:
  *   text    plain words, the shop's or the works'
@@ -67,7 +69,8 @@ export const FIXED_ROUTES = [
   "withdraw",
 ] as const;
 export type FixedRoute = (typeof FIXED_ROUTES)[number];
-export type RouteId = FixedRoute | `product:${string}`;
+/** A fixed route, one product (`product:<code>`), or one of the works' pages (`page:<address>`, kit 1.1). */
+export type RouteId = FixedRoute | `product:${string}` | `page:${string}`;
 
 export type { Figure, Image };
 export type Link = KitLink<RouteId>;
@@ -177,4 +180,4 @@ export const RULES_SLOTS = ["header", "footer"] as const satisfies readonly Slot
  * and "Cancel a contract". The contract lists each of them as `rules` too, so
  * Studio and a skin's author read the same list (`contract.test.ts`).
  */
-export const FREE_VIEWS = ["home", "products", "templates", "delivery", "findUs", "missing"] as const satisfies readonly ShopView[];
+export const FREE_VIEWS = ["home", "products", "templates", "delivery", "findUs", "page", "missing"] as const satisfies readonly ShopView[];

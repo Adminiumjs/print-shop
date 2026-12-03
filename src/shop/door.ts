@@ -16,9 +16,14 @@ import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type Customise
 import { AdminiumAfter, keyClient, type AfterPort } from "./after-port.ts";
 import { legalAnswerOf, legalColumnOf, withLegal, type LegalAnswer } from "./legal-texts.ts";
 import { ARTWORK_COLUMN, KEYS, shopRefs, type ShopRefs } from "./refs.ts";
+import { pageFetch } from "./listen.ts";
+import { PAGE_ADDRESS } from "./route.ts";
 import { lookOf } from "./theme.ts";
 import {
   ShopError,
+  type PageEntry,
+  type ServedPage,
+  type ShopPages,
   type Band,
   type Break,
   type Catalogue,
@@ -67,6 +72,8 @@ export interface ShopServed {
    * config's `legal.legalVersion`); absent: the install takes none, so the shop sends none (`legal-texts.ts`).
    */
   legalVersion?: Record<string, string>;
+  /** Where this install's live Landing pages are read (`_pages/`), while Adminium serves any to it (the config's `pages`). */
+  pages?: { base: string; list: string };
 }
 
 export interface ShopDoorOptions {
@@ -88,6 +95,23 @@ const num = (value: unknown): number | null => (value === null || value === unde
 const yes = (value: unknown): boolean => value === true || value === 1 || value === "1" || value === "true";
 const id = (value: unknown): Id | null => (value === null || value === undefined || value === "" ? null : (value as Id));
 const byPosition = (a: Row, b: Row) => Number(a["position"] ?? 0) - Number(b["position"] ?? 0) || Number(a["id"]) - Number(b["id"]);
+
+/** One entry of the pages list, or nothing for one that isn't. */
+function pageEntry(value: unknown): PageEntry[] {
+  if (value === null || typeof value !== "object") return [];
+  const { address, title, language } = value as Record<string, unknown>;
+  if (typeof address !== "string" || !PAGE_ADDRESS.test(address) || typeof title !== "string" || title.trim() === "") return [];
+  return [{ address, title, language: typeof language === "string" ? language : "" }];
+}
+
+/** A served page as the shop reads it: the kit's document shape, or null for anything else. The kit checks the rest before drawing. */
+export function servedPage(value: unknown): ServedPage | null {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+  const doc = value as Record<string, unknown>;
+  if (doc["v"] !== 1 || typeof doc["title"] !== "string" || typeof doc["description"] !== "string" || !Array.isArray(doc["blocks"])) return null;
+  if (doc["language"] !== undefined && typeof doc["language"] !== "string") return null;
+  return doc as unknown as ServedPage;
+}
 
 /** The client's refusal as the pages read one. */
 export function refusalOf(error: unknown): Refused | null {
@@ -408,6 +432,35 @@ export class AdminiumShop implements ShopPort {
       this.served.tables,
     );
     return this.afterPort;
+  }
+
+  /** The works' live Landing pages, read beside the shop (`_pages/`) as plain data with the shop's own cookies only. */
+  pages(): ShopPages | null {
+    const where = this.served.pages;
+    if (where === undefined) return null;
+    const get = (url: string) => pageFetch(this.fetchImpl)(url, { credentials: "same-origin", cache: "no-store" });
+    return {
+      list: async () => {
+        try {
+          const res = await get(where.list);
+          if (!res.ok) return [];
+          const doc = (await res.json()) as { pages?: unknown };
+          return Array.isArray(doc.pages) ? doc.pages.flatMap(pageEntry) : [];
+        } catch {
+          return [];
+        }
+      },
+      page: async (address) => {
+        if (!PAGE_ADDRESS.test(address)) return null;
+        try {
+          const res = await get(`${where.base}${encodeURIComponent(address)}`);
+          if (!res.ok) return null;
+          return servedPage(await res.json());
+        } catch {
+          return null;
+        }
+      },
+    };
   }
 
   /** The app's own settings, as Adminium served them with the keys. */

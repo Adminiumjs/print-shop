@@ -13,6 +13,10 @@
  *      settings, the install's own skin package when it wears one, and
  *      where it takes the legal texts version an order was placed under;
  *   3. neither: null, and the page says the shop is not connected.
+ *
+ * The config names where the install's live Landing pages are read
+ * (`pages`, Adminium 0.3.83, while the Landing pages add-on is attached to it
+ * and switched on).
  */
 import type { ShopServed } from "./door.ts";
 import { servedLegalOf } from "./legal-texts.ts";
@@ -42,6 +46,17 @@ function strings(value: unknown): Record<string, string> | null {
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(value as Record<string, unknown>)) if (typeof v === "string" && v !== "") out[k] = v;
   return Object.keys(out).length === 0 ? null : out;
+}
+
+/** A path on this site (`/…`, never `//…`): the only place the shop reads its pages from. */
+const SITE_PATH = /^\/(?!\/)[^\s?#]*$/;
+
+/** The config's `pages` entry (Adminium 0.3.83): where this install's live Landing pages are read, when it serves any. */
+export function pagesOf(value: unknown): { base: string; list: string } | null {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+  const { base, list } = value as Record<string, unknown>;
+  if (typeof base !== "string" || typeof list !== "string" || !SITE_PATH.test(base) || !base.endsWith("/") || !SITE_PATH.test(list)) return null;
+  return { base, list };
 }
 
 export interface ResolveOptions {
@@ -84,6 +99,8 @@ export async function resolveShop(opts: ResolveOptions = {}): Promise<ShopServed
     const settings = doc["settings"] !== null && typeof doc["settings"] === "object" && !Array.isArray(doc["settings"]) ? (doc["settings"] as Record<string, unknown>) : null;
     const rehearsal = doc["rehearsal"] !== null && typeof doc["rehearsal"] === "object" ? (doc["rehearsal"] as Record<string, unknown>) : null;
     const legalVersion = servedLegalOf(doc["legal"]);
+    // Where this install's live Landing pages are read (Adminium 0.3.83).
+    const pages = pagesOf(doc["pages"]);
     const rehearsalToken = typeof rehearsal?.["csrfToken"] === "string" && rehearsal["csrfToken"] !== "" ? rehearsal["csrfToken"] : null;
     return {
       baseUrl: typeof served === "string" && served !== "" ? served : (opts.origin ?? window.location.origin),
@@ -96,6 +113,7 @@ export async function resolveShop(opts: ResolveOptions = {}): Promise<ShopServed
       // Where this install takes the legal texts version an order was placed under (Adminium 0.3.86): absent for an
       // install not updated yet, which then is sent none.
       ...(legalVersion === null ? {} : { legalVersion }),
+      ...(pages === null ? {} : { pages }),
     };
   } catch {
     // No answer, or the page's own HTML answered for the document: not configured.

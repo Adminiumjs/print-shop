@@ -28,7 +28,7 @@
  */
 import type { SkinContract } from "@adminiumjs/skin-kit";
 import { createSkinBoot, kebabView } from "@adminiumjs/skin-kit/boot";
-import { useCallback, type ReactNode } from "react";
+import { createContext, useCallback, type ReactNode } from "react";
 
 import CONTRACT_JSON from "../../../public/skin-contract.json";
 import { useI18n } from "../../i18n/index.tsx";
@@ -62,7 +62,16 @@ export function ShopSkin({ view, children }: { view: ShopView; children: ReactNo
   const words = useCallback((slot: string) => (Object.hasOwn(WORDS, slot) ? WORDS[slot as SlotId](t) : {}), [t]);
   return (
     <skin.Provider view={view} language={locale} words={words}>
-      {children}
+      <SkinPages>{children}</SkinPages>
     </skin.Provider>
   );
+}
+
+/** The worn skin package's own pages, by address with each one's title: none with no package, or one with none. */
+export const SkinPagesContext = createContext<readonly { address: string; title: string }[]>([]);
+
+/** The worn skin's own pages, for the nav and the footer (`pages.ts`): read below the kit's provider. */
+function SkinPages({ children }: { children: ReactNode }): ReactNode {
+  const pages = skin.usePages();
+  return <SkinPagesContext.Provider value={pages}>{children}</SkinPagesContext.Provider>;
 }

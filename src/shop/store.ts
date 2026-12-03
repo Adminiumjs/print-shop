@@ -28,7 +28,7 @@ import { freshClientKey } from "./door.ts";
 import { withLegal } from "./legal-texts.ts";
 import { loadOffer } from "./pay.ts";
 import type { Elsewhere, OWN_VIEWS } from "./route.ts";
-import { isShopError, type ArtworkValues, type Catalogue, type DeliveryCountry, type Figures, type Id, type JobNode, type OrderBody, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPort, type StoredChecks, type Uploaded, type Works } from "./port.ts";
+import { isShopError, type PageEntry, type ArtworkValues, type Catalogue, type DeliveryCountry, type Figures, type Id, type JobNode, type OrderBody, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPort, type StoredChecks, type Uploaded, type Works } from "./port.ts";
 
 export type ShopView = (typeof OWN_VIEWS)[number] | Elsewhere;
 
@@ -125,6 +125,8 @@ export interface Toast {
 
 export interface ShopState {
   port: ShopPort | null;
+  /** The works' live Landing pages, in Adminium's order: none where Adminium serves none to this install. */
+  landingPages: PageEntry[];
   config: ShopConfig;
   catalogue: Catalogue | null;
   /** The works' settings alone, read where the catalogue could not be: the legal band and its pages stay open. */
@@ -208,6 +210,7 @@ const NO_DETAILS: Details = { name: "", email: "", line1: "", line2: "", town: "
 function initial(): Omit<ShopState, "port"> {
   const kept = readSlot<{ lines: BasketLine[]; clientKey: string | null; delivery: Delivery | null; destination?: string | null }>(browserKey(KEYS.basket), { lines: [], clientKey: null, delivery: null });
   return {
+    landingPages: [],
     config: { timezone: "UTC", currency: null },
     catalogue: null,
     legal: null,
@@ -311,6 +314,12 @@ export async function loadShop(): Promise<void> {
       // nothing to show: the band links the pages, each says it is not written
     }
   }
+}
+
+/** The works' live Landing pages, read again whenever asked (at the start, and when the tab is shown again). */
+export async function loadPages(): Promise<void> {
+  const pages = get().port?.pages?.() ?? null;
+  set({ landingPages: pages === null ? [] : await pages.list() });
 }
 
 /**

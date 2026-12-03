@@ -109,8 +109,8 @@ export function DemoRoot() {
  * `?eu=on`, read once as the page opens: Marlow Press says it sells to consumers in the EU, so the shop
  * shows its EU parts (the guarantee box and the made-to-design line above the order button, "Cancel a
  * contract" in the legal band). The works is in Britain, so the demo as the website opens it shows none of
- * them; the visual run (`e2e/visual/`) opens them this way. Beside it only `?home=off` (below) and the built-in
- * skin's `?skin=` (`shop/skins/`) read the address's query.
+ * them; the visual run (`e2e/visual/`) opens them this way. Beside it only `?home=off` (below), the built-in
+ * skin's `?skin=` (`shop/skins/`) and the Landing pages' `?pages=on` (`pages.ts`) read the address's query.
  */
 function euFromAddress(): void {
   if (new URLSearchParams(window.location.search).get("eu") !== "on") return;

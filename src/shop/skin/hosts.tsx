@@ -10,6 +10,8 @@
  *
  * The theme is held by the app (`ShopApp`, which the demo card can drive), so
  * the theme host reads and sets it through `LookContext`.
+ *
+ * The nav names the works' own pages after the shop's places (`pages.ts`).
  */
 import { FolderHeart, Moon, Printer, ShoppingBasket, Sun } from "lucide-react";
 import { createContext, useContext, type ReactNode } from "react";
@@ -19,6 +21,7 @@ import { useI18n, type MessageKey } from "../../i18n/index.tsx";
 import { useAfter } from "../after.ts";
 import { useHomeOn } from "../home.ts";
 import { goView, useShop, type ShopView } from "../store.ts";
+import { useOwnerPages } from "./pages.ts";
 import type { HostId } from "./props.ts";
 
 /** The look the page is drawn in, and how to change it. */
@@ -44,6 +47,8 @@ function NavHost() {
   // The catalogue is current on its own page and a product's, and on the shop's address while that is the catalogue.
   const home = useHomeOn();
   const current = (target: ShopView) => view === target || (target === "products" && (view === "product" || view === "design" || view === "blank" || (view === "home" && !home)));
+  const pages = useOwnerPages();
+  const address = useShop((s) => (s.view === "page" ? s.productCode : null));
   return (
     <nav className="mp-nav-links" aria-label={t("shop.nav.label")}>
       {NAV.map(([target, key]) => (
@@ -57,6 +62,12 @@ function NavHost() {
           {t("after.designs.nav")}
         </button>
       )}
+      {/* The works' own pages after the shop's places. */}
+      {pages.map((page) => (
+        <button key={`page:${page.address}`} type="button" className="mp-nav-item" aria-current={address === page.address ? "page" : undefined} onClick={() => goView("page", page.address)}>
+          {page.title}
+        </button>
+      ))}
     </nav>
   );
 }

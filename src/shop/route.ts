@@ -9,9 +9,14 @@
  * hosted, `/` on its own domain or standalone), so the same bundle reads the
  * same paths wherever it is placed. A product's page carries its code
  * (`product/business-cards`), and the Customiser's two ways in one more step
- * (`product/business-cards/design`, `product/business-cards/blank`).
+ * (`product/business-cards/design`, `product/business-cards/blank`). One of
+ * the works' own pages is at `pages/<address>` (the skin contract's prefix):
+ * a Landing page, or the worn skin package's own.
  */
 import type { ShopView } from "./store.ts";
+
+/** A page's address after `pages/`: the Landing pages' slug rule, lower-case letters, digits and dashes. */
+export const PAGE_ADDRESS = /^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/;
 
 /** The screens other parts of the shop draw, by their path, with the manifest's route keys. */
 export const ELSEWHERE = {
@@ -39,9 +44,10 @@ export type Elsewhere = keyof typeof ELSEWHERE;
 
 /**
  * The screens the shop's own router draws, besides `ELSEWHERE`'s: the home page (the shop's own address), the
- * catalogue (`/products`), a product and its two Customiser ways in, artwork, the basket, the confirmation and the 404.
+ * catalogue (`/products`), a product and its two Customiser ways in, artwork, the basket, the confirmation, one of
+ * the works' pages (`/pages/<address>`) and the 404.
  */
-export const OWN_VIEWS = ["home", "products", "product", "design", "blank", "artwork", "basket", "confirmed", "missing"] as const;
+export const OWN_VIEWS = ["home", "products", "product", "design", "blank", "artwork", "basket", "confirmed", "page", "missing"] as const;
 
 /** Every screen the address bar can name (`placeOf`): what the skin contract's screen lists are held to (N3). */
 export const ALL_VIEWS: readonly ShopView[] = [...OWN_VIEWS, ...(Object.keys(ELSEWHERE) as Elsewhere[])];
@@ -62,9 +68,17 @@ export function relativePath(pathname: string, base: string): string {
 }
 
 export function placeOf(relative: string): Place {
-  const parts = relative.split("/").filter((p) => p !== "").map((p) => decodeURIComponent(p));
+  let parts: string[];
+  try {
+    parts = relative.split("/").filter((p) => p !== "").map((p) => decodeURIComponent(p));
+  } catch {
+    // Not an address the shop wrote (a stray `%`): no page.
+    return { view: "missing", code: null };
+  }
   if (parts.length === 0) return { view: "home", code: null };
   const [first, code, more] = parts;
+  // `/pages/<address>`: one of the works' pages (a Landing page, or the worn skin's own); a bad address is no page.
+  if (first === "pages" && parts.length === 2) return PAGE_ADDRESS.test(code!) ? { view: "page", code: code! } : { view: "missing", code: null };
   // `/product` alone (the manifest's product route, with no product named): the products.
   if (first === "product" && code === undefined) return { view: "products", code: null };
   if (first === "product" && code !== undefined) {
@@ -98,6 +112,8 @@ export function pathOf(place: Place): string {
     case "basket":
     case "confirmed":
       return place.view;
+    case "page":
+      return `pages/${encodeURIComponent(place.code ?? "")}`;
     default:
       return ELSEWHERE[place.view];
   }

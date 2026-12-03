@@ -256,6 +256,15 @@ const DECLARED_SENDERS: Readonly<Record<string, { means: readonly string[]; why:
     means: ['location.assign()/replace(), a navigation'],
     why: 'the customer goes to the pay page their own Adminium handed out for the order, and comes back to it',
   },
+  /*
+   * THE WORKS' PAGES (Adminium 0.3.83). The door reads the works' live
+   * Landing pages beside the shop, at the paths the served config names (on
+   * this site only, `served.ts`), through the page's own fetch (`listen.ts`).
+   */
+  'shop/listen.ts': {
+    means: ['fetch reached through a global'],
+    why: 'the works\u2019 Landing pages are read beside the shop, on this site only, through the page\u2019s own fetch, unchanged',
+  },
 };
 
 /**

@@ -8,7 +8,8 @@
  * designs, the sign-in link's page) are routed here and drawn by their own
  * modules (`ELSEWHERE` in `route.ts`).
  */
-import { CircleCheck, FileQuestion, Info, TriangleAlert } from "lucide-react";
+import { CircleCheck, Info, TriangleAlert } from "lucide-react";
+import { onVisibleAgain } from "@adminiumjs/skin-kit/loader";
 import { useEffect, useState, type ReactNode } from "react";
 
 // The contract button's look with no skin on, first: the shop's own rules lay it out and draw its states.
@@ -19,7 +20,7 @@ import "./after.css";
 import { useI18n } from "../i18n/index.tsx";
 import { browserKey, KEYS } from "../browser-keys.ts";
 import { attachShopUrl, type Place } from "./route.ts";
-import { goView, loadShop, onShopNavigate, openArtwork, openProduct, tellWords, useShop, type ShopView } from "./store.ts";
+import { goView, loadPages, loadShop, onShopNavigate, openArtwork, openProduct, tellWords, useShop, type ShopView } from "./store.ts";
 import { ArtworkScreen } from "./screens/Artwork.tsx";
 import { BasketScreen } from "./screens/Basket.tsx";
 import { ConfigureScreen } from "./screens/Configure.tsx";
@@ -27,6 +28,8 @@ import { ConfirmedScreen } from "./screens/Confirmed.tsx";
 import { DesignScreen } from "./screens/Design.tsx";
 import { ProductsScreen } from "./screens/Products.tsx";
 import { HomeScreen } from "./screens/Home.tsx";
+import { Missing } from "./screens/Missing.tsx";
+import { PageScreen } from "./screens/Page.tsx";
 import { useHomeOn } from "./home.ts";
 import { AgainScreen } from "./screens/Again.tsx";
 import { DesignsScreen, SignInScreen } from "./screens/Designs.tsx";
@@ -63,6 +66,7 @@ function initialTheme(): "light" | "dark" {
 export function openPlace(place: Place): void {
   const s = useShop.getState();
   if (place.view === "product" || place.view === "design" || place.view === "blank") openProduct(place.code, place.view, s.productCode === place.code ? s.editing : null);
+  else if (place.view === "page") goView("page", place.code);
   else if (place.view === "confirmed") goView(s.confirmed === null ? "basket" : "confirmed");
   else if (place.view === "artwork") {
     if (s.artLine !== null) openArtwork(s.artLine);
@@ -113,6 +117,9 @@ function Screen({ view, home }: { view: ShopView; home: boolean }): ReactNode {
       return <SignInScreen />;
     case "missing":
       return <Missing />;
+    // One of the works' pages (`/pages/<address>`): a Landing page, the worn skin's own, or the 404.
+    case "page":
+      return <PageScreen />;
     // The legal band's pages and "Cancel a contract".
     case "legalNotice":
       return <LegalNoticeScreen />;
@@ -125,31 +132,6 @@ function Screen({ view, home }: { view: ShopView; home: boolean }): ReactNode {
     case "withdraw":
       return <WithdrawScreen />;
   }
-}
-
-/** "This one never went to press.": an address the shop has no screen for. */
-function Missing() {
-  const { t } = useI18n();
-  return (
-    <section className="mp-screen mp-empty" aria-labelledby="mp-404-title">
-      <span className="mp-empty-icon">
-        <FileQuestion size={32} aria-hidden="true" />
-      </span>
-      <div className="mp-mono mp-small">{t("shop.missing.code")}</div>
-      <h1 id="mp-404-title" className="mp-h1">
-        {t("shop.missing.title")}
-      </h1>
-      <p>{t("shop.missing.body")}</p>
-      <div className="mp-confirmed-actions">
-        <button type="button" className="mp-button mp-button--accent" onClick={() => goView("products")}>
-          {t("shop.basket.see")}
-        </button>
-        <button type="button" className="mp-button" onClick={() => goView("order")}>
-          {t("shop.nav.follow")}
-        </button>
-      </div>
-    </section>
-  );
 }
 
 function Loading() {
@@ -226,8 +208,11 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
     const url = attachShopUrl(openPlace);
     openPlace(url.current());
     onShopNavigate((next, code) => url.push({ view: next, code }));
-    void loadShop();
+    void loadShop().then(() => loadPages());
+    // The works' pages are asked again when the tab is shown again: one switched off drops out of the nav.
+    const stopPages = onVisibleAgain(() => void loadPages());
     return () => {
+      stopPages();
       onShopNavigate(null);
       url.detach();
     };

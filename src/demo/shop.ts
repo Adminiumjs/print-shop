@@ -14,7 +14,8 @@ import type { AfterPort, PayOffer, CodeAnswer, DeliveryAnswer, HeldQuote, Me, My
 import { catalogueFrom } from "../shop/door.ts";
 import { withLegal, type LegalAnswer } from "../shop/legal-texts.ts";
 import { demoLegal } from "./legal.ts";
-import { ShopError, type Catalogue, type Figures, type Id, type JobNode, type OrderBody, type Placed, type QuoteBody, type QuoteFigures, type Refused, type SavedQuote, type ShopConfig, type ShopPort, type Uploaded } from "../shop/port.ts";
+import { demoPages } from "./pages.ts";
+import { ShopError, type Catalogue, type Figures, type Id, type JobNode, type OrderBody, type Placed, type QuoteBody, type QuoteFigures, type Refused, type SavedQuote, type ShopConfig, type ShopPages, type ShopPort, type Uploaded } from "../shop/port.ts";
 import { APP_SETTINGS, deriveAll, mayMove, newRow, stamp, TABLE_OF, type Row, type Tables } from "./rules.ts";
 import type { DemoWorld } from "./world.ts";
 
@@ -204,6 +205,11 @@ export class DemoShop implements ShopPort {
 
   after(): AfterPort {
     return this.afterDoor;
+  }
+
+  /** Marlow Press's live Landing page, "Our story", while the demo is opened with `?pages=on` (`pages.ts`). */
+  pages(): ShopPages | null {
+    return demoPages();
   }
 
   settings(): Readonly<Record<string, unknown>> {

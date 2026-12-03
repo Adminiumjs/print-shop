@@ -16,6 +16,7 @@ import { familyKey, productIconName } from "../parts.tsx";
 import { fromFigures, useShop } from "../store.ts";
 import { LookContext } from "./hosts.tsx";
 import type { BenefitItem, Image, KindItem, Link } from "./props.ts";
+import { pageLinks, useOwnerPages } from "./pages.ts";
 import { productRoute } from "./routes.ts";
 import { Slot } from "./slot.tsx";
 import { useLook } from "../look.ts";
@@ -71,13 +72,15 @@ export function FooterPoint() {
   const look = useLook();
   const { theme } = useContext(LookContext);
   const name = nameOf(works, t);
+  // The works' own pages first, then the shop's "before you order" pages.
+  const pages = pageLinks(useOwnerPages());
   return (
     <Slot
       id="footer"
       props={{
         brand: { name, logo: logoOf(works, name) },
         blurb: t("shop.footer.blurb"),
-        before: BEFORE.map(([to, key]) => ({ label: t(key), to })),
+        before: [...pages, ...BEFORE.map(([to, key]) => ({ label: t(key), to }))],
         orders: ORDERS.map(([to, key]) => ({ label: t(key), to })),
         line: works === null ? null : t("shop.footer.line", { works: works.name, address: works.address ?? "" }),
         contact: works === null ? null : { phone: works.phone, email: works.email, hours: works.hours },

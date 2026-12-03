@@ -330,6 +330,36 @@ export interface Refused {
   raw: unknown;
 }
 
+/** One of the works' live Landing pages, as the list of them names it (Adminium 0.3.83, the Landing pages add-on). */
+export interface PageEntry {
+  address: string;
+  title: string;
+  language: string;
+}
+
+/**
+ * A live Landing page as the shop's own read serves it: exactly the skin kit's served page document (`{ v: 1, title,
+ * description, language?, picture?, blocks }`), each picture's `file` its address beside the shop and each link to
+ * another page that page's address. The kit checks it again before drawing.
+ */
+export interface ServedPage {
+  v: 1;
+  title: string;
+  description: string;
+  /** The language the page is written in (a BCP 47 tag), and so its direction. */
+  language?: string;
+  picture?: unknown;
+  blocks: unknown[];
+}
+
+/** The works' Landing pages the shop may show; absent where Adminium serves none to this install. */
+export interface ShopPages {
+  /** The live pages, in Adminium's order. Never throws: no answer is none. */
+  list(): Promise<PageEntry[]>;
+  /** One live page, or null for any page that isn't (a draft, switched off, never made: one same answer). */
+  page(address: string): Promise<ServedPage | null>;
+}
+
 export interface ShopPort {
   config(): Promise<ShopConfig>;
   catalogue(): Promise<Catalogue>;
@@ -362,6 +392,8 @@ export interface ShopPort {
    * what `withLegal` puts in the works' place. Absent: a door with no legal texts kept by Adminium.
    */
   legalTexts?(fresh?: boolean): Promise<LegalAnswer | null>;
+  /** The works' Landing pages; null (or absent) where Adminium serves none to this install. */
+  pages?(): ShopPages | null;
 }
 
 /** A refusal is a thrown `ShopError`; anything else is a failure to reach Adminium. */
