@@ -290,6 +290,20 @@ const STATES: State[] = [
     },
     proof: ".mp-alert",
   },
+  {
+    id: "checkout-terms-moved",
+    path: "./",
+    drive: async (p) => {
+      await checkout(p);
+      // The works publishes new legal texts while the customer is at the checkout: the press is refused, nothing is
+      // ordered, the texts are read again and the line above the button says so, with the focus on it.
+      await shortcut(p, "terms-new");
+      await p.locator(CONTRACT).click();
+      await expect(p.locator("[data-legal='terms-moved']")).toBeFocused();
+    },
+    proof: "[data-legal='terms-moved']",
+    at: "[data-legal='terms-moved']",
+  },
   { id: "basket-artwork", path: "./", drive: (p) => shortcut(p, "heavy"), proof: ".mp-lines" },
   {
     id: "confirmed",

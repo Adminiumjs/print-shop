@@ -510,3 +510,10 @@
   background: var(--accent-soft);
   color: var(--accent);
 }
+
+/* The line that says the terms changed: its links read as links in the sentence (underlined, the line's own colour). */
+.lg-moved a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
