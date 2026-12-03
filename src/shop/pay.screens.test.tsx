@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { I18nProvider } from "../i18n/index.tsx";
 import { resetAfter } from "./after.ts";
-import { PAYING_KEY, resetPay, setLeave } from "./pay.ts";
+import { payingKey, resetPay, setLeave } from "./pay.ts";
 import ShopApp from "./ShopApp.tsx";
 import { resetShop } from "./store.ts";
 import { fakePort, type FakePort } from "./testing.ts";
@@ -180,7 +180,7 @@ describe("with payments on", () => {
     await press('[data-testid="pay-now"]');
     expect(calls("startPay").map((c) => c.args)).toEqual([["link", 13]]);
     expect(left).toEqual(["/pay/tok_13"]);
-    const kept = JSON.parse(sessionStorage.getItem(PAYING_KEY)!) as Record<string, unknown>;
+    const kept = JSON.parse(sessionStorage.getItem(payingKey())!) as Record<string, unknown>;
     expect(kept).toMatchObject({ via: "link", orderId: "13", session: { token: "LINKSESSION" } });
     // Nothing of the link's own code is kept, and nothing rides the pay page's address.
     expect(JSON.stringify(kept)).not.toContain("LINKCODE");
@@ -215,14 +215,14 @@ describe("the website's demo", () => {
     await settle(4);
     expect(left).toEqual([]);
     expect(document.querySelector('[data-testid="pay-paid"]')?.textContent).toContain("Paid £104.69 online on Wednesday 5 August 2026.");
-    expect(sessionStorage.getItem(PAYING_KEY)).toBeNull();
+    expect(sessionStorage.getItem(payingKey())).toBeNull();
   });
 });
 
 describe("back from the pay page", () => {
   beforeEach(() => {
     port.afterPort.paying = { online: true, test: false };
-    sessionStorage.setItem(PAYING_KEY, JSON.stringify({ via: "link", orderId: "13", session: { token: "LINKSESSION", expiresAt: Date.parse("2027-01-01") }, at: Date.now() }));
+    sessionStorage.setItem(payingKey(), JSON.stringify({ via: "link", orderId: "13", session: { token: "LINKSESSION", expiresAt: Date.parse("2027-01-01") }, at: Date.now() }));
   });
 
   it("opens the order by the session it kept, and says it is paid", async () => {
@@ -234,7 +234,7 @@ describe("back from the pay page", () => {
     expect(document.querySelector('[data-testid="order-total"]')?.textContent).toContain("Paid");
     expect(document.querySelector('[data-testid="pay-now"]')).toBeNull();
     // The way back is taken once: a reload opens nothing by it.
-    expect(sessionStorage.getItem(PAYING_KEY)).toBeNull();
+    expect(sessionStorage.getItem(payingKey())).toBeNull();
     await sweep("back, paid");
   });
 
@@ -268,7 +268,7 @@ describe("back from the pay page", () => {
       ["failed", "The payment didn't finish. Nothing was taken."],
       ["expired", "The payment page ran out of time. Nothing was taken."],
     ] as const) {
-      sessionStorage.setItem(PAYING_KEY, JSON.stringify({ via: "link", orderId: "13", session: { token: "LINKSESSION", expiresAt: Date.parse("2027-01-01") }, at: Date.now() }));
+      sessionStorage.setItem(payingKey(), JSON.stringify({ via: "link", orderId: "13", session: { token: "LINKSESSION", expiresAt: Date.parse("2027-01-01") }, at: Date.now() }));
       payable();
       port.afterPort.standings = [standing];
       await mount("/order");

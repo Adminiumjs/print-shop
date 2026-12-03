@@ -10,6 +10,7 @@
  * the one framing this page, is ignored, and nothing is ever posted to `*`.
  */
 import { DEMO_MESSAGE_PREFIX, isDemoMessage, type DemoMessage } from "./demo-types.ts";
+import { KEYS } from "./browser-keys.ts";
 import { demoAdminium, useDemo } from "./demo/adminium.ts";
 import { currentScreen, goScreen, moveClock, resetWorld, runShortcut, setPersona, SCREEN_IDS, SHORTCUT_IDS } from "./demo/shortcuts.ts";
 import { CARD_ADD_ONS } from "./demo/world.ts";
@@ -23,7 +24,8 @@ export { SCREEN_IDS, SHORTCUT_IDS };
 const APP_KEY = "printing";
 
 /** What the shop keeps for the tab: a new demo page starts without the last one's basket, designs or sign-in. */
-const TAB_SLOTS = ["printing.shop.basket", "printing.shop.designs", "printing.shop.lookedFor", "printing.shop.quotes"];
+/** The demo is never one install of many: it keeps the names as they are (`browser-keys.ts`). */
+const TAB_SLOTS = [KEYS.basket, KEYS.designs, KEYS.lookedFor, KEYS.quotes];
 
 const locale = (): string => document.documentElement.lang || "en-US";
 

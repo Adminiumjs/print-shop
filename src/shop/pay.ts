@@ -36,6 +36,7 @@
 import { create } from "zustand";
 
 import { deviceNow } from "../studio/clock.ts";
+import { browserKey, KEYS } from "../browser-keys.ts";
 import type { PayOffer, PayStanding, Via } from "./after-port.ts";
 import type { Id, Row } from "./port.ts";
 
@@ -57,7 +58,8 @@ export interface PayState {
 export const usePay = create<PayState>(() => ({ offer: null, phase: "idle", paidOnReturn: null, returned: null }));
 
 /** Where this tab keeps the order it went to pay for, and how long that holds. */
-export const PAYING_KEY = "printing.shop.paying";
+/** The name the payment under way is kept under in this tab (per install, `browser-keys.ts`). */
+export const payingKey = (): string => browserKey(KEYS.paying);
 const PAYING_HOLDS_MS = 3 * 3_600_000;
 
 interface Kept {
@@ -78,7 +80,7 @@ function tab(): Storage | null {
 /** The order this tab went to pay for lately, with the session that read it; null otherwise. Never throws. */
 export function wentToPay(now = deviceNow()): Kept | null {
   try {
-    const raw = tab()?.getItem(PAYING_KEY) ?? null;
+    const raw = tab()?.getItem(payingKey()) ?? null;
     if (raw === null) return null;
     const kept = JSON.parse(raw) as Partial<Kept>;
     if ((kept.via !== "mine" && kept.via !== "link") || typeof kept.orderId !== "string" || typeof kept.at !== "number" || now - kept.at > PAYING_HOLDS_MS) return null;
@@ -93,7 +95,7 @@ export function wentToPay(now = deviceNow()): Kept | null {
 /** Forget the order this tab went to pay for (it came back, the customer signed out, or let the link go). */
 export function forgetPaying(): void {
   try {
-    tab()?.removeItem(PAYING_KEY);
+    tab()?.removeItem(payingKey());
   } catch {
     // It ends with the tab.
   }
@@ -101,7 +103,7 @@ export function forgetPaying(): void {
 
 function keep(kept: Kept): void {
   try {
-    tab()?.setItem(PAYING_KEY, JSON.stringify(kept));
+    tab()?.setItem(payingKey(), JSON.stringify(kept));
   } catch {
     // Without it the customer comes back to the order's own link from their e-mail, which still opens it.
   }

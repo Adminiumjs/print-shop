@@ -37,8 +37,7 @@ import {
   type LocaleTag,
 } from "./locales.ts";
 import { MESSAGES, type MessageKey } from "./messages/index.ts";
-
-const STORAGE_KEY = "print-shop-locale";
+import { browserKey, KEYS } from "../browser-keys.ts";
 
 /** CLDR cardinal categories, in the order translators write `|` variants. */
 const PLURAL_ORDER: Record<LocaleTag, Intl.LDMLPluralRule[]> = {
@@ -73,7 +72,7 @@ const I18nContext = createContext<I18nValue | null>(null);
 
 function initialLocale(): LocaleTag {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = localStorage.getItem(browserKey(KEYS.locale));
     if (isLocaleTag(stored)) return stored;
   } catch {
     // Private mode / storage disabled — fall through to the browser's list.
@@ -96,7 +95,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const setLocale = useCallback((next: LocaleTag) => {
     setLocaleState(next);
     try {
-      localStorage.setItem(STORAGE_KEY, next);
+      localStorage.setItem(browserKey(KEYS.locale), next);
     } catch {
       // Not being able to remember the choice is not a reason to refuse it.
     }

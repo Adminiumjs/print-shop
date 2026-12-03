@@ -11,6 +11,7 @@
 import { create } from "zustand";
 
 import { openSavedLink, readDesigns, type SavedDesign } from "../../vendor/customiser/index.js";
+import { browserKey, KEYS } from "../browser-keys.ts";
 import { freshClientKey } from "./door.ts";
 import type { AfterPort, CodeAnswer, DeliveryAnswer, HeldQuote, Me, MyRows, OrderRead, ProofAnswer, QuoteRead, Via } from "./after-port.ts";
 import { choiceOf, jobValues } from "./config.ts";
@@ -111,8 +112,6 @@ export interface AfterState {
   signIn: { token: string | null; name: string | null; state: "idle" | "peeking" | "ready" | "opening" | "used" | "done" };
 }
 
-const HELD_QUOTES = "printing.shop.quotes";
-const LOOKED_FOR = "printing.shop.lookedFor";
 
 function tab(): Storage | null {
   try {
@@ -124,7 +123,7 @@ function tab(): Storage | null {
 
 function readHeld(): HeldQuote[] {
   try {
-    const raw = tab()?.getItem(HELD_QUOTES) ?? null;
+    const raw = tab()?.getItem(browserKey(KEYS.quotes)) ?? null;
     const parsed: unknown = raw === null ? [] : JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as HeldQuote[]).filter((q) => typeof q?.number === "string" && typeof q?.session?.token === "string") : [];
   } catch {
@@ -134,8 +133,8 @@ function readHeld(): HeldQuote[] {
 
 function keepHeldQuotes(held: readonly HeldQuote[]): void {
   try {
-    if (held.length === 0) tab()?.removeItem(HELD_QUOTES);
-    else tab()?.setItem(HELD_QUOTES, JSON.stringify(held));
+    if (held.length === 0) tab()?.removeItem(browserKey(KEYS.quotes));
+    else tab()?.setItem(browserKey(KEYS.quotes), JSON.stringify(held));
   } catch {
     // not kept: listed until the page goes
   }
@@ -236,15 +235,15 @@ export function typeLookup(patch: Partial<Pick<Lookup, "ref" | "email" | "digits
 /** The reference the page last looked for, kept for the tab: a sign-in link opened later opens that order. */
 function remember(ref: string | null): void {
   try {
-    if (ref === null) tab()?.removeItem(LOOKED_FOR);
-    else tab()?.setItem(LOOKED_FOR, ref);
+    if (ref === null) tab()?.removeItem(browserKey(KEYS.lookedFor));
+    else tab()?.setItem(browserKey(KEYS.lookedFor), ref);
   } catch {
     // not kept
   }
 }
 function remembered(): string | null {
   try {
-    return tab()?.getItem(LOOKED_FOR) ?? null;
+    return tab()?.getItem(browserKey(KEYS.lookedFor)) ?? null;
   } catch {
     return null;
   }

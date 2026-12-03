@@ -16,6 +16,7 @@ import "./shop.css";
 import "./after.css";
 
 import { useI18n } from "../i18n/index.tsx";
+import { browserKey, KEYS } from "../browser-keys.ts";
 import { attachShopUrl, type Place } from "./route.ts";
 import { goView, loadShop, onShopNavigate, openArtwork, openProduct, tellWords, useShop, type ShopView } from "./store.ts";
 import { ArtworkScreen } from "./screens/Artwork.tsx";
@@ -36,14 +37,13 @@ import { LegalBand } from "./LegalBand.tsx";
 import { LookContext } from "./skin/hosts.tsx";
 import { FooterPoint, HeaderPoint } from "./skin/points.tsx";
 
-const THEME_SLOT = "print-shop-theme";
 
 /** The screens that open whatever else the shop could read: the legal band's pages and "Cancel a contract". */
 const LEGAL_VIEWS: ReadonlySet<ShopView> = new Set(["legalNotice", "terms", "privacy", "withdrawalInfo", "withdraw"]);
 
 function initialTheme(): "light" | "dark" {
   try {
-    const kept = localStorage.getItem(THEME_SLOT);
+    const kept = localStorage.getItem(browserKey(KEYS.theme));
     if (kept === "light" || kept === "dark") return kept;
   } catch {
     // no storage: follow the device
@@ -204,7 +204,7 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     try {
-      localStorage.setItem(THEME_SLOT, theme);
+      localStorage.setItem(browserKey(KEYS.theme), theme);
     } catch {
       // not remembered, still shown
     }
