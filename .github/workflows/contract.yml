@@ -12,8 +12,14 @@
 #                  rework installed into a database still holding the old
 #                  example's tables, a works' own skin package on two
 #                  installs (and the hostile ones refused) in a real
-#                  Chromium, and two installs on one server, one on the
-#                  last release and one on this build. It skips without the checkouts; here
+#                  Chromium, the works' Landing pages drawn inside the shop
+#                  at /pages/ (the Landing pages add-on attached; a draft is
+#                  the shop's own 404), the customer surfaces' gate (closed,
+#                  sign in, not invited; the legal pages open behind it; a
+#                  sign-in link for another surface sent there) on a
+#                  domain of each surface's own, and two installs on one
+#                  server, one on the last release and one on this build.
+#                  It skips without the checkouts; here
 #                  `ADMINIUM_REQUIRE_CONTRACT=1` makes a skip a failure, so it
 #                  cannot go quietly green.
 #   the builds     both hosted sides and the website's demo (`demo.json`).
@@ -98,14 +104,16 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm turbo run build --filter="@adminium/e2e..."
 
-      # The add-ons the contract installs: the Customiser, which the app requires, and DHL, whose
-      # booking the counter's dispatch screen draws.
-      - name: Build the Customiser and DHL
+      # The add-ons the contract installs: the Customiser, which the app requires, DHL, whose
+      # booking the counter's dispatch screen draws, and Landing pages, whose live pages the
+      # shop shows at /pages/ (the pages contract attaches it).
+      - name: Build the Customiser, DHL and Landing pages
         run: |
           cd .add-ons
           npm ci
           npm run build -w packages/customiser
           npm run build -w packages/shipping-dhl
+          npm run build -w packages/pages
 
       - name: Move the checkouts out of the workspace
         run: |
