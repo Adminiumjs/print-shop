@@ -145,7 +145,7 @@ async function open(page: Page, look: Look, path: string, eu: boolean, home: "on
  * it is.
  */
 async function still(page: Page, at: string | null, top: boolean): Promise<void> {
-  await expect(page.locator(".mp-toast")).toHaveCount(0, { timeout: 10_000 });
+  await expect(page.locator(".mp-toast, .wk-toast")).toHaveCount(0, { timeout: 10_000 });
   await page.waitForFunction(() => Array.from(document.images).every((img) => img.complete));
   if (at !== null) await page.locator(at).first().evaluate((el) => el.scrollIntoView({ block: "center", inline: "nearest" }));
   await page.evaluate(async (top) => {
@@ -208,6 +208,61 @@ async function withdrawTyped(page: Page, name: string): Promise<void> {
   await page.locator(".lg-wd .lg-go").click();
 }
 
+// ── what the owner does on the works' Skin pane (`src/studio/screens/Skin.tsx`) ──
+
+/** The works' Skin pane, as the owner opens it from the card ("Skin" on the works' side). */
+async function skinPane(page: Page): Promise<void> {
+  await go(page, "skin");
+  await expect(page.locator(".wk-skin-bar")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+/** "Make it live", and the pane says everything is live. */
+async function makeLive(page: Page): Promise<void> {
+  await page.locator(".wk-skin-bar .wk-btn--primary").click();
+  await expect(page.locator('.wk-skin-bar[data-tone="pos"]')).toBeVisible();
+}
+
+/** Back to the shop's front, as a customer opens it, once its rows are read again. */
+async function shopFront(page: Page): Promise<void> {
+  await go(page, "products");
+  await expect(page.locator(".mp-app")).toBeVisible();
+  await expect(page.locator(".mp-loading")).toHaveCount(0);
+}
+
+/** The works' announcement, linked to its delivery page, made live; then the shop's front. */
+async function announced(page: Page): Promise<void> {
+  await skinPane(page);
+  await page.locator("#wk-skin-ann-text").fill("Proofs by e-mail within the hour, every working day.");
+  await page.locator("#wk-skin-ann-link").selectOption("delivery");
+  await page.locator("#wk-skin-ann-label").fill("Delivery times");
+  await makeLive(page);
+  await shopFront(page);
+}
+
+/** The owner's own theme over the skin, typed as the owner types it, made live; then the shop's front. */
+async function ownerTheme(page: Page): Promise<void> {
+  await skinPane(page);
+  // A deep teal accent, a warm paper page (a dark slate at night), a pale yellow second accent, and serif headings.
+  await page.locator("#wk-skin-c-accent-light").fill("#0b4f6c");
+  await page.locator("#wk-skin-c-bg-light").fill("#f3efe6");
+  await page.locator("#wk-skin-c-surface-light").fill("#fffdf8");
+  await page.locator("#wk-skin-c-bg-dark").fill("#141a1f");
+  await page.locator("#wk-skin-c-accent2-light").fill("#ffe14d");
+  await page.locator("#wk-skin-face-heading").selectOption("serif");
+  await page.locator(".wk-skin-corner").nth(3).click();
+  // The reasons first, then the kinds; the welcome hidden.
+  for (let i = 0; i < 2; i += 1) await page.locator("#wk-skin-sec-benefits-up").click();
+  await page.locator('[aria-labelledby="wk-skin-sec-hero-name"]').click();
+  // The footer's own line and a link elsewhere.
+  await page.locator(".wk-skin-add").first().click();
+  await page.locator('.wk-skin-rowfield input[dir="auto"]').first().fill("Ring the bell at the green door, 8:00 to 17:00");
+  await page.locator(".wk-skin-add").nth(1).click();
+  await page.locator('.wk-skin-rowfield input[placeholder="https://"]').first().fill("https://instagram.com/marlowpress");
+  await makeLive(page);
+  await shopFront(page);
+}
+
 // ── the states ──────────────────────────────────────────────────────────────
 
 interface State {
@@ -241,6 +296,57 @@ const STATES: State[] = [
   // 1280; the catalogue's cards at `/products`.
   { id: "home-page", path: "./", home: "on", proof: ".mp-home", also: [DARK, PHONE, ARABIC] },
   { id: "products-page", path: "products", home: "on", proof: "ul.mp-grid", also: [PHONE] },
+
+  // The owner's theme over the skin (the works' Skin pane, made live): the announcement above the header, and the
+  // colours, faces, corners, the home page's sections and the footer's own lines; and the pane's Preview, the shop
+  // under its band.
+  { id: "announcement", path: "./", home: "on", drive: announced, proof: '[data-slot="announcement"] a', also: [DARK, PHONE, ARABIC] },
+  { id: "announcement-rules", path: "./", drive: async (p) => { await announced(p); await go(p, "basket"); }, proof: '[data-slot="announcement"] a' },
+  { id: "owner-theme", path: "./", home: "on", drive: ownerTheme, proof: '[data-slot="home.benefits"]', also: [DARK, PHONE] },
+  {
+    id: "preview",
+    path: "./",
+    home: "on",
+    drive: async (p) => {
+      await skinPane(p);
+      await p.locator('input[name="wk-skin-pick"]').nth(3).check();
+      await p.locator("#wk-skin-ann-text").fill("Open late every Thursday until nine.");
+      await p.locator(".wk-skin-bar .wk-btn").first().click();
+      await expect(p.locator("html")).toHaveAttribute("data-skin", "letterpress");
+    },
+    proof: ".mp-preview",
+    also: [ARABIC],
+  },
+
+  // The works' Skin pane itself (comp P7 C): untouched; with changes ("Shown as" a nearby colour that reads); with
+  // fields that can't be saved (the bar names them, "Make it live" off).
+  { id: "skin-pane", path: "./", drive: skinPane, proof: ".wk-skin-thumbs", also: [DARK, PHONE, ARABIC] },
+  {
+    id: "skin-pane-changed",
+    path: "./",
+    drive: async (p) => {
+      await skinPane(p);
+      await p.locator('input[name="wk-skin-pick"]').nth(2).check();
+      // A dark grey page under Editorial's dark words, and a yellow accent: each shown as a nearby colour that reads.
+      await p.locator("#wk-skin-c-bg-light").fill("#444444");
+      await p.locator("#wk-skin-c-accent-light").fill("#ffd60a");
+    },
+    proof: "#wk-skin-c-bg-light-msg",
+    at: ".wk-skin-crow",
+    also: [DARK],
+  },
+  {
+    id: "skin-pane-problems",
+    path: "./",
+    drive: async (p) => {
+      await skinPane(p);
+      await p.locator("#wk-skin-c-accent-dark").fill("teal");
+      await p.locator(".wk-skin-add").nth(1).click();
+      await p.locator('.wk-skin-rowfield input[placeholder="https://"]').first().fill("instagram.com/marlowpress");
+    },
+    proof: '.wk-skin-bar[data-tone="danger"]',
+    also: [PHONE],
+  },
 
   // A product's page (the configurator), its sheets and dialogs.
   { id: "product", path: "./", drive: cards, proof: ".mp-quote--panel, .mp-quote-bar", also: [DARK, PHONE, ARABIC] },
@@ -452,6 +558,9 @@ const SKIN_TABLE: { id: string; looks: Look[] }[] = [
   { id: "terms", looks: [LIGHT, PHONE_DARK] },
   { id: "withdraw", looks: [LIGHT, PHONE_DARK] },
   { id: "withdrawal", looks: [LIGHT] },
+  // A4: the skin's own drawing of the announcement, and the owner's theme held over the skin.
+  { id: "announcement", looks: [LIGHT, PHONE_DARK] },
+  { id: "owner-theme", looks: [LIGHT] },
 ];
 
 /** One state in one look (and a built-in skin, or Press): shot, swept by axe. */

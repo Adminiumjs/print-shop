@@ -126,3 +126,37 @@ skin's accent colours them, as it colours the page; the owner's own accent
 outweighs it); every figure stays in the shop's mono face; the legal band, the
 made-to-design line, the guarantee box and the model form are the shop's. No
 skin rule names one of them (`src/shop/skins/skins.test.ts`).
+
+## 5. The owner's theme layer and the Skin pane (plan 84 A4; skin contract 1.2)
+
+**No existing state moved.** The 175 states before A4 (Press's 79 and the
+three skins' 96) matched their Linux baselines on the PC and their own on the
+Mac, pixel for pixel: the demo opens each of them with no theme set, the theme
+columns empty, so the theme layer writes nothing (`brand.ts` gives no rule
+while the skin's own stands whole). Two parts landed where the eye can't see
+them: the home page's hidden heading over the reasons (a screen reader's
+outline, `.mp-sr`), and Press's slot headings reading `--font-heading`, which
+is Press's text face until the owner chooses another.
+
+**States added: 27** (18 in Press's table, 3 in each built-in skin's).
+
+| State | Shots | What it shows |
+|---|---|---|
+| `announcement` | light 1280, dark 1280, light 390, ar-EG 390 | the works' one line above the header, made live on the Skin pane ("Proofs by e-mail within the hour, every working day." and its link "Delivery times" to `/delivery`), Press's home page under it: on the accent, its focus ring the accent's own words (CD36) |
+| `announcement-rules` | light 1280 | the same line on a rules screen (the basket): the shop's own drawing |
+| `owner-theme` | light 1280, dark 1280, light 390 | the owner's theme made live on the pane: a deep teal accent, a warm paper page (a dark slate at night), a pale yellow second accent, serif headings, round corners, the reasons first and the welcome hidden, a footer line in place of the phone and hours and an Instagram link |
+| `preview` | light 1280, ar-EG 390 | the pane's Preview: Letterpress chosen and a new line typed, not saved, the shop under the band "Preview: not live" with "Make it live" and "Close preview" |
+| `skin-pane` | light 1280, dark 1280, light 390, ar-EG 390 | the works' Skin pane as the owner opens it: the bar ("Everything here is live."), the four thumbnails in the skins' own faces, the colours, faces and corners, the home page, the announcement, the footer |
+| `skin-pane-changed` | light 1280, dark 1280 | Editorial chosen, a dark grey page and a yellow accent typed: each "Shown as" a nearby colour that reads, the bar naming the changes |
+| `skin-pane-problems` | light 1280, light 390 | a dark accent typed as `teal` and a footer link with no `https:`: "Make it live" off, the bar naming both fields (CD55) |
+| `<skin>-announcement` | light 1280, dark 390 | each skin's own drawing of the line: Poster bold under its outline, Editorial on the page's ground under a rule with the link in the accent, Letterpress in spaced small capitals |
+| `<skin>-owner-theme` | light 1280 | the owner's theme held over each skin |
+
+**Every one passes axe** with `color-contrast` and `target-size` on; `ALLOWED`
+is still empty. Two findings on the way, fixed in the app, not allowed: the
+pane's cards were named regions beside the screen's own "Skin" region
+(`landmark-unique`: they are named groups now), and with the reasons moved
+first a skin's `h3` reasons followed the page's `h1` (`heading-order`: the shop
+now draws a hidden `h2` over the reasons wherever they are).
+
+**Baselines:** `__screenshots__/linux/` **200 PNGs, 16 MB** (was 173, 13 MB).
