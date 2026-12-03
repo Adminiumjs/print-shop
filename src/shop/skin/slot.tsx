@@ -26,6 +26,7 @@ export const WORDS: { [K in SlotId]: (t: TFunction) => SlotProps[K]["t"] } = {
   "home.hero": () => ({}),
   "home.kinds": (t) => ({ title: t("shop.products.list"), from: t("shop.products.from") }),
   "home.benefits": () => ({}),
+  "product.card": (t) => ({ from: t("shop.products.from") }),
 };
 
 export const Slot = makeSlot<SlotProps, TFunction>({

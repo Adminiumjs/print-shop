@@ -1,6 +1,10 @@
 /**
  * The shop's address bar: which path shows which screen, both ways.
  *
+ * The shop's own address is its home page (`home.ts`: the catalogue itself
+ * while the works has the home page off, as an update leaves it), and the
+ * catalogue is at `products` either way.
+ *
  * Paths are relative to where the shop is served (`/apps/printing/customer/`
  * hosted, `/` on its own domain or standalone), so the same bundle reads the
  * same paths wherever it is placed. A product's page carries its code
@@ -33,8 +37,11 @@ export const ELSEWHERE = {
 } as const;
 export type Elsewhere = keyof typeof ELSEWHERE;
 
-/** The screens the shop's own router draws, besides `ELSEWHERE`'s: the products, a product and its two Customiser ways in, artwork, the basket, the confirmation and the 404. */
-export const OWN_VIEWS = ["products", "product", "design", "blank", "artwork", "basket", "confirmed", "missing"] as const;
+/**
+ * The screens the shop's own router draws, besides `ELSEWHERE`'s: the home page (the shop's own address), the
+ * catalogue (`/products`), a product and its two Customiser ways in, artwork, the basket, the confirmation and the 404.
+ */
+export const OWN_VIEWS = ["home", "products", "product", "design", "blank", "artwork", "basket", "confirmed", "missing"] as const;
 
 /** Every screen the address bar can name (`placeOf`): what the skin contract's screen lists are held to (N3). */
 export const ALL_VIEWS: readonly ShopView[] = [...OWN_VIEWS, ...(Object.keys(ELSEWHERE) as Elsewhere[])];
@@ -56,7 +63,7 @@ export function relativePath(pathname: string, base: string): string {
 
 export function placeOf(relative: string): Place {
   const parts = relative.split("/").filter((p) => p !== "").map((p) => decodeURIComponent(p));
-  if (parts.length === 0) return { view: "products", code: null };
+  if (parts.length === 0) return { view: "home", code: null };
   const [first, code, more] = parts;
   // `/product` alone (the manifest's product route, with no product named): the products.
   if (first === "product" && code === undefined) return { view: "products", code: null };
@@ -65,6 +72,7 @@ export function placeOf(relative: string): Place {
     if ((more === "design" || more === "blank") && parts.length === 3) return { view: more, code };
   }
   if (parts.length === 1) {
+    if (first === "products") return { view: "products", code: null };
     if (first === "artwork") return { view: "artwork", code: null };
     if (first === "basket") return { view: "basket", code: null };
     if (first === "confirmed") return { view: "confirmed", code: null };
@@ -76,9 +84,11 @@ export function placeOf(relative: string): Place {
 
 export function pathOf(place: Place): string {
   switch (place.view) {
-    case "products":
+    case "home":
     case "missing":
       return "";
+    case "products":
+      return "products";
     case "product":
       return `product/${encodeURIComponent(place.code ?? "")}`;
     case "design":

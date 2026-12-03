@@ -10,7 +10,7 @@ import type { SurfaceNavEntry } from "../surface-types.ts";
 export type ShopNavEntry = SurfaceNavEntry<string> & { labelKey: MessageKey };
 
 export const SHOP_NAV = [
-  { id: "home", path: "", view: "products", side: "customer", labelKey: "chrome.nav.products" },
+  { id: "home", path: "", view: "home", side: "customer", labelKey: "chrome.nav.products" },
   { id: "basket", path: "basket", view: "basket", side: "customer", labelKey: "chrome.nav.order" },
   { id: "order", path: "order", view: "order", side: "customer", labelKey: "shop.nav.follow" },
   { id: "reorder", path: "reorder", view: "reorder", side: "customer", labelKey: "shop.nav.reorder" },

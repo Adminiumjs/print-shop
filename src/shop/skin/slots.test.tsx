@@ -110,18 +110,51 @@ afterEach(() => {
 });
 
 describe("the slots", () => {
-  it("draws the header, the footer and the home page's sections in their slots, with Press's own markup", async () => {
+  it("draws the catalogue at the shop's address while the home page is off: the hero, a card a product, the reasons", async () => {
     await mount();
     expect(slotOf(document.querySelector(".mp-header"))).toBe("header");
     expect(slotOf(document.querySelector(".mp-footer"))).toBe("footer");
     expect(slotOf(document.querySelector(".mp-intro h1"))).toBe("home.hero");
     expect(slotOf(document.querySelector(".mp-strip"))).toBe("home.benefits");
+    const products = useShop.getState().catalogue!.products.length;
     const tiles = [...document.querySelectorAll(".mp-grid .mp-tile")];
-    expect(tiles.length).toBe(useShop.getState().catalogue!.products.length);
-    expect(tiles.every((c) => slotOf(c) === "home.kinds")).toBe(true);
+    expect(tiles.length).toBe(products);
+    expect(tiles.every((c) => slotOf(c) === "product.card")).toBe(true);
+    // The list is the shop's own, each card a slot inside its item.
+    outside("ul.mp-grid");
+    expect(tiles.every((c) => c.closest("[data-slot]")!.parentElement!.matches("li.mp-tile-wrap"))).toBe(true);
     // Each slot's wrapper draws no box.
     for (const el of document.querySelectorAll("[data-slot]")) expect(el.className).toBe("mp-slot");
+    expect(slots()).toEqual(["header", "home.hero", ...Array<string>(products).fill("product.card"), "home.benefits", "footer"]);
+    expect(document.querySelector('.mp-nav-item[aria-current="page"]')?.textContent).toBe("Products");
+  });
+
+  it("opens on the home page while it is on: the hero, the kinds, the reasons; the catalogue's cards at /products", async () => {
+    const c = sampleCatalogue();
+    port = fakePort({ ...c, works: { ...c.works, homePage: true } });
+    resetShop(port);
+    await mount();
+    expect(useShop.getState().view).toBe("home");
     expect(slots()).toEqual(["header", "home.hero", "home.kinds", "home.benefits", "footer"]);
+    const kinds = [...document.querySelectorAll<HTMLButtonElement>('[data-slot="home.kinds"] .mp-kind')];
+    expect(kinds.length).toBe(c.products.length);
+    // Nothing in the nav is current: the home page is none of its pages.
+    expect(document.querySelector('.mp-nav-item[aria-current="page"]')).toBeNull();
+    // The way to the catalogue is the shop's own.
+    const all = document.querySelector<HTMLButtonElement>(".mp-see-all button")!;
+    expect(slotOf(all)).toBeNull();
+    await act(async () => all.click());
+    await settle(2);
+    expect(useShop.getState().view).toBe("products");
+    expect(window.location.pathname).toBe("/products");
+    expect(document.querySelector("h1#mp-products-title")?.textContent).toBe("Everything we print");
+    expect(slots()).toEqual(["header", ...Array<string>(c.products.length).fill("product.card"), "footer"]);
+    expect(document.querySelector('.mp-nav-item[aria-current="page"]')?.textContent).toBe("Products");
+    // A kind opens its product.
+    await go("home");
+    await act(async () => document.querySelector<HTMLButtonElement>('[data-slot="home.kinds"] .mp-kind')!.click());
+    await settle(2);
+    expect(useShop.getState().view).toBe("product");
   });
 
   it("keeps the legal band, the doors, the VAT line, the main content and the live region outside every slot", async () => {
@@ -221,7 +254,7 @@ describe("the slot list", () => {
   });
 
   it("dresses only the home page and the shop's information pages; everything else is a rules screen", () => {
-    expect([...FREE_VIEWS]).toEqual(["products", "templates", "delivery", "findUs", "missing"]);
+    expect([...FREE_VIEWS]).toEqual(["home", "products", "templates", "delivery", "findUs", "missing"]);
   });
 
   it("finds no slot inside a rules screen's main content", async () => {

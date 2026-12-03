@@ -2,8 +2,10 @@
  * THE SHOP'S SKIN SLOTS AND THEIR PROPS, AS TYPES.
  *
  * The shop's chrome is cut into slots a look may draw: the header and the
- * footer on every screen, and the home page's three sections (the hero, the
- * catalogue's kinds and the reasons to order with the works). Each slot is given exactly the props below and nothing else,
+ * footer on every screen, the home page's three sections (the hero, the
+ * catalogue's kinds and the reasons to order with the works), and the
+ * catalogue's product card (contract 1.1), one slot per product on
+ * `/products`. Each slot is given exactly the props below and nothing else,
  * so a skin sees what the shop chooses to show and never the store behind
  * it. Press (`press.tsx`) is the built-in drawing of each, from the same
  * props. The contract as data (`public/skin-contract.json`, released ones in
@@ -40,6 +42,7 @@ import type { ShopView } from "../store.ts";
 
 /** The fixed routes a slot may link to; `product:<code>` names one product. */
 export const FIXED_ROUTES = [
+  "home",
   "products",
   "basket",
   "order",
@@ -63,7 +66,7 @@ export type RouteId = FixedRoute | `product:${string}`;
 export type { Figure, Image };
 export type Link = KitLink<RouteId>;
 
-/** One kind of printed thing the works sells, as the catalogue lists it on the home page. */
+/** One kind of printed thing the works sells, as the home page's kinds and the catalogue's cards give it. */
 export interface KindItem {
   name: string;
   to: RouteId;
@@ -122,11 +125,16 @@ export interface SlotProps {
   "home.hero": { title: string; text: string; t: Words<never> };
   "home.kinds": { items: KindItem[]; t: Words<"title" | "from"> };
   "home.benefits": { items: BenefitItem[]; t: Words<never> };
+  /**
+   * One product on the catalogue (`/products`): the kind's own props, one card a slot. The VAT line under the
+   * list is the shop's, once, outside every card (CD39).
+   */
+  "product.card": KindItem & { t: Words<"from"> };
 }
 
 export type SlotId = keyof SlotProps;
 
-export const SLOT_IDS = ["header", "footer", "home.hero", "home.kinds", "home.benefits"] as const satisfies readonly SlotId[];
+export const SLOT_IDS = ["header", "footer", "home.hero", "home.kinds", "home.benefits", "product.card"] as const satisfies readonly SlotId[];
 
 /**
  * The shop's own controls a skin may place in a slot but never change: each
@@ -152,4 +160,4 @@ export const RULES_SLOTS = ["header", "footer"] as const satisfies readonly Slot
  * and "Cancel a contract". The contract lists each of them as `rules` too, so
  * Studio and a skin's author read the same list (`contract.test.ts`).
  */
-export const FREE_VIEWS = ["products", "templates", "delivery", "findUs", "missing"] as const satisfies readonly ShopView[];
+export const FREE_VIEWS = ["home", "products", "templates", "delivery", "findUs", "missing"] as const satisfies readonly ShopView[];

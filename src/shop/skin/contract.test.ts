@@ -69,10 +69,10 @@ describe("the shop's skin contract", () => {
   });
 
   it("takes its screens from the router: every view is reached by its own path, and only the listed ones are free", () => {
-    for (const view of ALL_VIEWS) expect(placeOf(pathOf({ view, code: view === "product" || view === "design" || view === "blank" ? "business-cards" : null })).view, view).toBe(view === "missing" ? "products" : view);
+    for (const view of ALL_VIEWS) expect(placeOf(pathOf({ view, code: view === "product" || view === "design" || view === "blank" ? "business-cards" : null })).view, view).toBe(view === "missing" ? "home" : view);
     expect(placeOf("no/such/page").view).toBe("missing");
     const free = FREE_VIEWS.map(kebabView);
-    expect(free).toEqual(["products", "templates", "delivery", "find-us", "missing"]);
+    expect(free).toEqual(["home", "products", "templates", "delivery", "find-us", "missing"]);
     expect([...contract.screens.rules].sort()).toEqual(ALL_VIEWS.map(kebabView).filter((v) => !free.includes(v)).sort());
     expect(contract.screens.bare).toEqual([]);
   });

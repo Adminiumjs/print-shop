@@ -17,6 +17,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import { hasSavedDesigns } from "../../../vendor/customiser/index.js";
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
 import { useAfter } from "../after.ts";
+import { useHomeOn } from "../home.ts";
 import { goView, useShop, type ShopView } from "../store.ts";
 import type { HostId } from "./props.ts";
 
@@ -40,7 +41,9 @@ function NavHost() {
   const view = useShop((s) => s.view);
   const held = useShop((s) => hasSavedDesigns(s.held));
   const ordered = useAfter((s) => (s.opened?.read?.jobs ?? s.mine.rows?.jobs ?? []).some((j) => typeof j["design_code"] === "string" && j["design_code"] !== ""));
-  const current = (target: ShopView) => view === target || (target === "products" && (view === "product" || view === "design" || view === "blank"));
+  // The catalogue is current on its own page and a product's, and on the shop's address while that is the catalogue.
+  const home = useHomeOn();
+  const current = (target: ShopView) => view === target || (target === "products" && (view === "product" || view === "design" || view === "blank" || (view === "home" && !home)));
   return (
     <nav className="mp-nav-links" aria-label={t("shop.nav.label")}>
       {NAV.map(([target, key]) => (

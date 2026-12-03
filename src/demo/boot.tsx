@@ -79,7 +79,8 @@ export function DemoRoot() {
  * `?eu=on`, read once as the page opens: Marlow Press says it sells to consumers in the EU, so the shop
  * shows its EU parts (the guarantee box and the made-to-design line above the order button, "Cancel a
  * contract" in the legal band). The works is in Britain, so the demo as the website opens it shows none of
- * them; the visual run (`e2e/visual/`) opens them this way. Nothing else reads the address's query.
+ * them; the visual run (`e2e/visual/`) opens them this way. Beside it only `?home=off` (below) and the built-in
+ * skin's `?skin=` (`shop/skins/`) read the address's query.
  */
 function euFromAddress(): void {
   if (new URLSearchParams(window.location.search).get("eu") !== "on") return;
@@ -87,10 +88,23 @@ function euFromAddress(): void {
   world.write(() => world.update("settings", world.settings().id, { sells_eu: true }));
 }
 
+/**
+ * `?home=off`, read once as the page opens: the shop as an update leaves an install, its address the catalogue
+ * with no home page of its own (the works' "Home page" off). The demo as the website opens it shows Marlow Press's
+ * home page; the visual run opens every state from before the home page this way, so each still matches its
+ * baseline.
+ */
+function homeFromAddress(): void {
+  if (new URLSearchParams(window.location.search).get("home") !== "off") return;
+  const world = demoAdminium().world;
+  world.write(() => world.update("settings", world.settings().id, { home_page: false }));
+}
+
 export async function bootDemo(mount: HTMLElement): Promise<void> {
   // A new demo page is a new Marlow Press: nothing of the last one's basket, designs or sign-in.
   clearTab();
   euFromAddress();
+  homeFromAddress();
   useShop.setState({ port: demoAdminium().shop });
   createRoot(mount).render(
     <StrictMode>

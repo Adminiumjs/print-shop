@@ -120,13 +120,36 @@ export function kindItem(product: Product, catalogue: Catalogue, from: { currenc
   };
 }
 
-export function KindsPoint({ catalogue }: { catalogue: Catalogue }) {
+/** Every product as a kind, in the catalogue's order, each priced as the dry run says. */
+function useKinds(catalogue: Catalogue): KindItem[] {
   const { t, locale } = useI18n();
   const currency = useShop((s) => s.config.currency);
   // Read so the list draws again as the dry run's prices come in.
   useShop((s) => s.fromQuote);
-  const items = catalogue.products.map((product) => kindItem(product, catalogue, { currency, locale, t, figures: fromFigures(product) }));
-  return <Slot id="home.kinds" props={{ items }} />;
+  return catalogue.products.map((product) => kindItem(product, catalogue, { currency, locale, t, figures: fromFigures(product) }));
+}
+
+/** The home page's kinds: one slot for the whole list. */
+export function KindsPoint({ catalogue }: { catalogue: Catalogue }) {
+  return <Slot id="home.kinds" props={{ items: useKinds(catalogue) }} />;
+}
+
+/**
+ * The catalogue's cards: the list is the shop's own (one landmark, named "What we print"), each card a slot of its
+ * own (`product.card`), so a skin draws a card and never the list around it.
+ */
+export function CardsPoint({ catalogue }: { catalogue: Catalogue }) {
+  const { t } = useI18n();
+  const items = useKinds(catalogue);
+  return (
+    <ul className="mp-grid" aria-label={t("shop.products.list")}>
+      {items.map((item) => (
+        <li key={item.to} className="mp-tile-wrap">
+          <Slot id="product.card" props={item} />
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export function BenefitsPoint({ works }: { works: Works }) {

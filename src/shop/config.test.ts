@@ -115,7 +115,8 @@ describe("the shop's paths", () => {
 
   it("opens each screen its path names, and writes the same path back", () => {
     const cases: [string, ReturnType<typeof placeOf>][] = [
-      ["", { view: "products", code: null }],
+      ["", { view: "home", code: null }],
+      ["products", { view: "products", code: null }],
       ["product/business-cards", { view: "product", code: "business-cards" }],
       ["product/business-cards/design", { view: "design", code: "business-cards" }],
       ["product/business-cards/blank", { view: "blank", code: "business-cards" }],

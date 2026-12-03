@@ -204,7 +204,7 @@ describe.skipIf(why !== null)(`a works' own skin on a built Adminium${why === nu
         // A contract break: a skin for another major, or for a newer minor than the shop speaks, is refused at attach.
         for (const [key, contract] of [
           ["local-future-skin", "2.0"],
-          ["local-newer-skin", "1.1"],
+          ["local-newer-skin", "1.2"],
         ] as const) {
           ok(
             await upload(
@@ -273,6 +273,10 @@ describe.skipIf(why !== null)(`a works' own skin on a built Adminium${why === nu
         const browser = await chromium.launch();
         // A job in the basket, as the shop keeps it for the tab: the basket's order button is drawn.
         const served = await config("fern");
+        // Fern's home page on (Settings › Home page): the skin's hero, kinds and reasons at the shop's address.
+        const settings = encodeURIComponent(served.tables?.["settings"] ?? "printing_settings");
+        const row = ok(await staff.get<{ data: Json[] }>(`/api/v1/data/${db["fern"]!}/${settings}?limit=1`)).data[0]!;
+        ok(await staff.patch(`/api/v1/data/${db["fern"]!}/${settings}/${String(row["id"])}`, { values: { home_page: true } }));
         const catalogue = await new AdminiumShop({ baseUrl: server.base, publishableKey: served.publishableKey, ...(served.tables === undefined ? {} : { tables: served.tables }), ...(served.publicKeys === undefined ? {} : { publicKeys: served.publicKeys }) }, { fetch: (input, init) => fetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init?.headers)), origin: server.base } }) }).catalogue();
         const product = catalogue.products.find((p) => p.code === "business-cards")!;
         const basket = { lines: [{ id: "l-1", productId: product.id, choice: firstChoice(catalogue, product), design: null, features: [], artwork: [] }], clientKey: null, delivery: null };

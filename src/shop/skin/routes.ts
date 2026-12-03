@@ -11,6 +11,7 @@ import { goView, openProduct } from "../store.ts";
 import { FIXED_ROUTES, type FixedRoute, type RouteId } from "./props.ts";
 
 const FIXED: Record<FixedRoute, Place> = {
+  home: { view: "home", code: null },
   products: { view: "products", code: null },
   basket: { view: "basket", code: null },
   order: { view: "order", code: null },

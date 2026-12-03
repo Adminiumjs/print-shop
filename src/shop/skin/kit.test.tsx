@@ -33,7 +33,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { I18nProvider } from "../../i18n/index.tsx";
 import ShopApp from "../ShopApp.tsx";
 import { goView, resetShop, useShop } from "../store.ts";
-import { fakePort } from "../testing.ts";
+import { fakePort, sampleCatalogue } from "../testing.ts";
 import { skin } from "./kit.tsx";
 
 vi.mock("../../../vendor/customiser/index.js", () => ({
@@ -145,6 +145,9 @@ afterEach(() => {
 
 describe("the skin start-up", () => {
   it("wears the install's skin: its header with the shop's own controls, its footer and home sections, the band after it all", async () => {
+    // The works' home page on: the skin's hero, kinds and reasons.
+    const c = sampleCatalogue();
+    resetShop(fakePort({ ...c, works: { ...c.works, homePage: true } }));
     await skin.boot(entry);
     expect(fetchStub).toHaveBeenCalledWith(`${BASE}skin.json`, expect.objectContaining({ integrity: "sha256-AAAA", credentials: "same-origin", redirect: "error" }));
     expect(skin.getState().skin?.config.key).toBe("local-fernlight-skin");

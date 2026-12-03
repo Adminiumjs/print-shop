@@ -26,6 +26,8 @@ import { ConfigureScreen } from "./screens/Configure.tsx";
 import { ConfirmedScreen } from "./screens/Confirmed.tsx";
 import { DesignScreen } from "./screens/Design.tsx";
 import { ProductsScreen } from "./screens/Products.tsx";
+import { HomeScreen } from "./screens/Home.tsx";
+import { homeOn } from "./home.ts";
 import { AgainScreen } from "./screens/Again.tsx";
 import { DesignsScreen, SignInScreen } from "./screens/Designs.tsx";
 import { DeliveryScreen, FindUsScreen, TemplatesScreen } from "./screens/Info.tsx";
@@ -65,8 +67,11 @@ export function openPlace(place: Place): void {
   } else goView(place.view);
 }
 
-function Screen({ view }: { view: ShopView }): ReactNode {
+function Screen({ view, home }: { view: ShopView; home: boolean }): ReactNode {
   switch (view) {
+    // The shop's own address: its home page, or the catalogue while the works has the home page off.
+    case "home":
+      return home ? <HomeScreen /> : <ProductsScreen />;
     case "products":
       return <ProductsScreen />;
     case "product":
@@ -200,6 +205,7 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
   tellWords(t);
   const view = useShop((s) => s.view);
   const loading = useShop((s) => s.loading);
+  const home = useShop((s) => homeOn(s.catalogue?.works));
   const [own, setOwn] = useState(initialTheme);
   const theme = given ?? own;
   const setTheme = (next: "light" | "dark") => (onTheme === undefined ? setOwn(next) : onTheme(next));
@@ -244,7 +250,7 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
             {/* The legal pages and "Cancel a contract" open even where the catalogue could not be read (a closed surface). */}
             {/* On a rules screen the main content keeps the shop's own faces, whatever a skin's (and draws no slot). */}
             <div className="mp-page" {...(skin.isRulesScreen(view) ? { "data-kit-rules-main": "" } : {})}>
-              {loading === "loading" ? <Loading /> : loading === "failed" && !LEGAL_VIEWS.has(view) ? <Failed /> : <Screen view={view} />}
+              {loading === "loading" ? <Loading /> : loading === "failed" && !LEGAL_VIEWS.has(view) ? <Failed /> : <Screen view={view} home={home} />}
             </div>
           </main>
 

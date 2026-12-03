@@ -1,19 +1,26 @@
 /**
- * "The things we print, priced as you build them.": every product the works
- * shows, each with its "from" price — the job's own price in one dry run of
- * an order holding one job for each product, at its "from" quantity on its
- * cheapest stock, collected.
+ * The catalogue: every product the works shows, each a card with its "from"
+ * price (the job's own price in one dry run of an order holding one job for
+ * each product, at its "from" quantity on its cheapest stock, collected).
  *
- * The page's three sections are skin slots (`home.hero`, `home.kinds`,
- * `home.benefits`); the doors to the pages before an order and the VAT line
- * under the list are the shop's own, outside every slot.
+ * It is at `/products` always, and at the shop's own address too while the
+ * works has its home page off (`home.ts`), as an update leaves an install:
+ * then it is the page it always was, the works' introduction (`home.hero`)
+ * above it and the reasons to order (`home.benefits`) below. With the home
+ * page on, those are the home page's, and the catalogue is named for what it
+ * is.
+ *
+ * Each card is a skin slot (`product.card`); the doors to the pages before an
+ * order, the list itself and the VAT line under it are the shop's own,
+ * outside every slot.
  */
 import { Layers, Ruler, Truck } from "lucide-react";
 
 import "../legal.css";
 
 import { useI18n } from "../../i18n/index.tsx";
-import { BenefitsPoint, HeroPoint, KindsPoint } from "../skin/points.tsx";
+import { homeOn } from "../home.ts";
+import { BenefitsPoint, CardsPoint, HeroPoint } from "../skin/points.tsx";
 import { goView, useShop } from "../store.ts";
 
 export function ProductsScreen() {
@@ -21,9 +28,16 @@ export function ProductsScreen() {
   const catalogue = useShop((s) => s.catalogue);
   if (catalogue === null) return null;
   const works = catalogue.works;
+  const home = homeOn(works);
   return (
     <section className="mp-screen" aria-labelledby="mp-products-title">
-      <HeroPoint works={works} />
+      {home ? (
+        <h1 id="mp-products-title" className="mp-h1 mp-catalogue-title">
+          {t("shop.products.everything")}
+        </h1>
+      ) : (
+        <HeroPoint works={works} />
+      )}
       {/* A group, not a nav: the footer's "Before you order" column is the landmark of that name. */}
       <div className="mp-doors" role="group" aria-label={t("shop.products.before")}>
         <button type="button" className="mp-door" onClick={() => goView("samples")}>
@@ -39,14 +53,14 @@ export function ProductsScreen() {
           {t("shop.door.delivery")}
         </button>
       </div>
-      <KindsPoint catalogue={catalogue} />
+      <CardsPoint catalogue={catalogue} />
       {/* Once for the list, while the shop sells to consumers in the EU: what its prices are. Never inside a slot. */}
       {works.euOn === true && (
         <p className="lg-vat-note" data-legal="vat-list">
           {t(works.vatIncluded === true ? "legal.vat.list" : "legal.vat.listNet")}
         </p>
       )}
-      <BenefitsPoint works={works} />
+      {!home && <BenefitsPoint works={works} />}
     </section>
   );
 }

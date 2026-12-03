@@ -1,7 +1,7 @@
 {
-  "$comment": "Print Shop's skin contract. A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.0: the header (the nav, the basket and the theme switch are the shop's own hosts, each one required), the footer (the works' name and logo, its blurb, the 'Before you order' and 'Your orders' pages, the works' line and how to reach it, and the legal band's links read-only: the band is drawn after the footer whatever a skin does), and the home page's three sections (the hero; the catalogue's kinds, each with its 'from' price, what it buys and the day it is ready, worked out by Adminium and given as figures; the reasons to order with the works). The products, Templates & sizes, Delivery & collection, Find us and the 404 are the screens a skin dresses; every other screen (a product and its Customiser, artwork, the basket and its checkout, the confirmation, every screen after an order, sample packs, the sign-in link's page, the legal pages and 'Cancel a contract') is a rules screen, where only the header and footer draw and the main content keeps the shop's own faces. The legal band, the contract buttons, every figure on a rules screen and the EU's model form are never in a slot. Pages (kit 1.1) are shown at /pages/<address>.",
+  "$comment": "Print Shop's skin contract. A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.0: the header (the nav, the basket and the theme switch are the shop's own hosts, each one required), the footer (the works' name and logo, its blurb, the 'Before you order' and 'Your orders' pages, the works' line and how to reach it, and the legal band's links read-only: the band is drawn after the footer whatever a skin does), and the home page's three sections (the hero; the catalogue's kinds, each with its 'from' price, what it buys and the day it is ready, worked out by Adminium and given as figures; the reasons to order with the works). The products, Templates & sizes, Delivery & collection, Find us and the 404 are the screens a skin dresses; every other screen (a product and its Customiser, artwork, the basket and its checkout, the confirmation, every screen after an order, sample packs, the sign-in link's page, the legal pages and 'Cancel a contract') is a rules screen, where only the header and footer draw and the main content keeps the shop's own faces. The legal band, the contract buttons, every figure on a rules screen and the EU's model form are never in a slot. Pages (kit 1.1) are shown at /pages/<address>. 1.1 adds the home page as a screen of its own (route 'home', the shop's address, free; with the works' home page off it is the catalogue, as before) and the catalogue's product card ('product.card', one slot a product on /products, given the same props as a kind; the list around the cards and the VAT line under it stay the shop's).",
   "app": "printing",
-  "contract": "1.0",
+  "contract": "1.1",
   "kit": "1.1",
   "container": "shop",
   "reservedFaces": [
@@ -29,6 +29,7 @@
     }
   ],
   "routes": [
+    "home",
     "products",
     "basket",
     "order",
@@ -294,6 +295,55 @@
           }
         }
       }
+    },
+    "product.card": {
+      "props": {
+        "name": {
+          "kind": "text"
+        },
+        "to": {
+          "kind": "route"
+        },
+        "fromPrice": {
+          "kind": "figure",
+          "optional": true
+        },
+        "fromNote": {
+          "kind": "text",
+          "optional": true
+        },
+        "readyBy": {
+          "kind": "figure",
+          "optional": true
+        },
+        "family": {
+          "kind": "text"
+        },
+        "line": {
+          "kind": "text",
+          "optional": true
+        },
+        "size": {
+          "kind": "figure",
+          "optional": true
+        },
+        "sizes": {
+          "kind": "list",
+          "of": {
+            "kind": "text"
+          }
+        },
+        "picture": {
+          "kind": "image",
+          "optional": true
+        },
+        "icon": {
+          "kind": "icon"
+        }
+      },
+      "words": [
+        "from"
+      ]
     }
   },
   "screens": {

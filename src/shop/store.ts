@@ -212,7 +212,7 @@ function initial(): Omit<ShopState, "port"> {
     catalogue: null,
     legal: null,
     loading: "loading",
-    view: "products",
+    view: "home",
     productCode: null,
     choice: null,
     fromQuote: null,
@@ -343,7 +343,7 @@ const withProduct = (view: ShopView) => view === "product" || view === "design" 
 export function goView(view: ShopView, code: string | null = null): void {
   set({ view, productCode: code ?? (withProduct(view) ? get().productCode : null) });
   onNavigate?.(view, get().productCode);
-  if (view === "products") requoteFrom();
+  if (view === "products" || view === "home") requoteFrom();
   if (view === "basket") requoteBasket();
   if (view !== "basket") set({ priceMoves: null, termsMoved: false });
 }

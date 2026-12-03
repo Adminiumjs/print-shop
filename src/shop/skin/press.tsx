@@ -34,7 +34,7 @@ function Header({ brand }: SlotProps["header"]) {
   return (
     <header className="mp-header">
       <div className="mp-header-row">
-        <button type="button" className="mp-brand" onClick={() => goView("products")}>
+        <button type="button" className="mp-brand" onClick={() => goView("home")}>
           <span className={brand.logo !== null ? "mp-brand-mark mp-brand-mark--logo" : "mp-brand-mark"}>
             <BrandMark logo={brand.logo} size={34} icon={18} />
           </span>
@@ -115,50 +115,75 @@ function Hero({ title, text }: SlotProps["home.hero"]) {
   );
 }
 
-function Kinds({ items, t }: SlotProps["home.kinds"]) {
+/**
+ * A product's card on the catalogue: its family's tint (or its photo) with its first size and its family on it, then
+ * its name, the works' line, its sizes and its "from" price. The list around it is the shop's (`CardsPoint`).
+ */
+function Card({ name, to, picture, icon, size, family, line, sizes, fromPrice, fromNote, t }: SlotProps["product.card"]) {
   const catalogue = useShop((s) => s.catalogue);
   // While the dry run that prices them is out and a price is not yet known, its place shimmers.
   const pricing = useShop((s) => s.fromQuote === null || s.fromQuote.state === "busy");
+  const code = placeOfRoute(to)?.code ?? null;
+  const tint = catalogue?.products.find((p) => p.code === code)?.family ?? "other";
   return (
-    <ul className="mp-grid" aria-label={t.title}>
-      {items.map((item) => {
-        const code = placeOfRoute(item.to)?.code ?? null;
-        const family = catalogue?.products.find((p) => p.code === code)?.family ?? "other";
-        return (
-          <li key={item.to} className="mp-tile-wrap">
-            <button type="button" className="mp-tile" onClick={() => follow(item.to)}>
-              <span className={`mp-tile-art ${tintOf(family)}`}>
-                {item.picture !== null ? <img src={item.picture.url} alt="" /> : <ProductIcon name={item.icon} size={46} />}
-                {item.size !== null && <span className="mp-tile-size mp-mono">{item.size}</span>}
-                <span className="mp-tile-family">{item.family}</span>
-              </span>
-              <span className="mp-tile-body">
-                <span className="mp-tile-name">{item.name}</span>
-                {item.line !== null && <span className="mp-tile-line">{item.line}</span>}
-                <span className="mp-tags">
-                  {item.sizes.map((name) => (
-                    <span key={name} className="mp-tag">
-                      {name}
-                    </span>
-                  ))}
+    <button type="button" className="mp-tile" onClick={() => follow(to)}>
+      <span className={`mp-tile-art ${tintOf(tint)}`}>
+        {picture !== null ? <img src={picture.url} alt="" /> : <ProductIcon name={icon} size={46} />}
+        {size !== null && <span className="mp-tile-size mp-mono">{size}</span>}
+        <span className="mp-tile-family">{family}</span>
+      </span>
+      <span className="mp-tile-body">
+        <span className="mp-tile-name">{name}</span>
+        {line !== null && <span className="mp-tile-line">{line}</span>}
+        <span className="mp-tags">
+          {sizes.map((one) => (
+            <span key={one} className="mp-tag">
+              {one}
+            </span>
+          ))}
+        </span>
+        <span className="mp-from">
+          {fromPrice === null ? (
+            pricing && <span className="mp-skel" aria-hidden="true" />
+          ) : (
+            <>
+              <span className="mp-sr">{t.from} </span>
+              <span className="mp-from-price">{fromPrice}</span>
+              {fromNote !== null && <span className="mp-from-note">{fromNote}</span>}
+            </>
+          )}
+        </span>
+      </span>
+    </button>
+  );
+}
+
+/**
+ * The home page's kinds, as a list to read down: each kind's name, its sizes and its "from" price, one row each,
+ * every row a way to its page. The catalogue's cards are at `/products`.
+ */
+function Kinds({ items, t }: SlotProps["home.kinds"]) {
+  return (
+    <section className="mp-kinds-block" aria-labelledby="mp-kinds-title">
+      <h2 id="mp-kinds-title" className="mp-sec-h">
+        {t.title}
+      </h2>
+      <ul className="mp-kinds">
+        {items.map((item) => (
+          <li key={item.to}>
+            <button type="button" className="mp-kind" onClick={() => follow(item.to)}>
+              <span className="mp-kind-name">{item.name}</span>
+              {item.sizes.length > 0 && <span className="mp-kind-meta">{item.sizes.join(" · ")}</span>}
+              {item.fromPrice !== null && (
+                <span className="mp-kind-price">
+                  {t.from} <span className="mp-mono mp-kind-figure">{item.fromPrice}</span>
                 </span>
-                <span className="mp-from">
-                  {item.fromPrice === null ? (
-                    pricing && <span className="mp-skel" aria-hidden="true" />
-                  ) : (
-                    <>
-                      <span className="mp-sr">{t.from} </span>
-                      <span className="mp-from-price">{item.fromPrice}</span>
-                      {item.fromNote !== null && <span className="mp-from-note">{item.fromNote}</span>}
-                    </>
-                  )}
-                </span>
-              </span>
+              )}
             </button>
           </li>
-        );
-      })}
-    </ul>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -188,4 +213,5 @@ export const PRESS: { [K in SlotId]: ComponentType<SlotProps[K]> } = {
   "home.hero": Hero,
   "home.kinds": Kinds,
   "home.benefits": Benefits,
+  "product.card": Card,
 };
