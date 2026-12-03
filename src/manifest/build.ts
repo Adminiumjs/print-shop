@@ -89,11 +89,14 @@ export const SKIN_CONTRACT = "1.2";
  * 0.3.86 keeps the legal texts for each install (`legal`) and copies the ones
  * the settings kept into it once, sends at most so many withdrawal receipts
  * a day (`dailyCap`) and keeps the legal lines in an e-mail the owner edited
- * (`mustCarry`); an older one refuses the manifest. (Its `rules.legalVersion`
- * waits for a release that keeps the state a works' screen saw on such a
- * table: see `tables.ts`, orders.)
+ * (`mustCarry`); an older one refuses the manifest. 0.3.87 keeps the state a
+ * works' screen saw on a table with a before hook, so an order records the
+ * legal texts version it was placed under (`rules.legalVersion`) and a move
+ * named from a state the order left is still refused; it reads an empty
+ * worked-out EU switch as off, and its public client knows the refusal
+ * `LEGAL_VERSION_MOVED`.
  */
-export const MIN_ADMINIUM = "0.3.86";
+export const MIN_ADMINIUM = "0.3.87";
 
 /**
  * Where a carrier reads an order. The number and carrier of a bought label go
