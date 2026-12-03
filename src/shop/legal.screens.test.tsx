@@ -285,6 +285,52 @@ describe("the order button and the lines above it", () => {
     expect(document.querySelector('.mp-summary [data-kit-contract]')!.textContent).toBe("Order and pay");
   });
 
+  it("keeps a keyboard user's place: says it is working in a live region, and once a failed press is answered, the focus is back on it", async () => {
+    port = fakePort(works({ euOn: false }));
+    resetShop(port);
+    await mount();
+    await basketWithAJob();
+    await act(async () => useShop.setState({ details: { name: "Harbour Bakery", email: "orders@harbourbakery.example", line1: "12 Quay Street", line2: "", town: "Marlow", postcode: "SL7 1BT", phone: "", news: false }, delivery: "collect" }));
+    await settle();
+    // The next check of the total can't reach Adminium, and answers only when let go.
+    let fail: (error: Error) => void = () => undefined;
+    const quote = port.quote;
+    port.quote = () => {
+      port.quote = quote;
+      return new Promise((_, reject) => (fail = reject)) as ReturnType<typeof quote>;
+    };
+    const button = document.querySelector<HTMLButtonElement>(".mp-summary [data-kit-contract]")!;
+    expect(button.disabled).toBe(false);
+    button.focus();
+    await act(async () => button.click());
+    await settle(1);
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    expect(document.querySelector('.mp-summary [role="status"]')!.textContent).toBe("Checking…");
+    // A browser drops the focus of a button it disables, to the page itself.
+    button.blur();
+    await act(async () => fail(new TypeError("Failed to fetch")));
+    await settle();
+    expect(document.querySelector(".mp-summary [role=alert]")).not.toBeNull();
+    expect(document.querySelector('.mp-summary [role="status"]')!.textContent).toBe("");
+    expect(document.activeElement).toBe(document.querySelector(".mp-summary [data-kit-contract]"));
+  });
+
+  it("says why the button can't be pressed, as its own description, while a job has no artwork", async () => {
+    port = fakePort(works({ euOn: false }));
+    resetShop(port);
+    await mount();
+    const catalogue = useShop.getState().catalogue!;
+    const choice = { qty: 250, materialId: 10, sizeId: 12, width: null, height: null, sidesId: 14, laminationId: null, look: "matt", spotUvId: null, cornersId: null, edgesId: null, canvasId: null, packagingId: 1, proof: false, express: false } as const;
+    await act(async () => addLinesToBasket([{ productId: catalogue.products[0]!.id, choice: { ...choice }, design: null, features: [], artwork: [] }]));
+    await go("basket");
+    const button = document.querySelector<HTMLButtonElement>(".mp-summary [data-kit-contract]")!;
+    expect(button.disabled).toBe(true);
+    const reason = document.getElementById(button.getAttribute("aria-describedby")!)!;
+    expect(reason.getAttribute("role")).toBe("alert");
+    expect(reason.textContent).toContain(catalogue.products[0]!.name);
+  });
+
   it("draws the basket in Arabic with every legal part, and axe finds nothing", async () => {
     port = fakePort(works(EU));
     resetShop(port);
