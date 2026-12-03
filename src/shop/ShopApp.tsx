@@ -42,7 +42,7 @@ import { useWornSkin, WornSkin } from "./skins/index.ts";
 import { useWornLook } from "./look.ts";
 import { LookContext } from "./skin/hosts.tsx";
 import { ShopSkin, skin } from "./skin/kit.tsx";
-import { FooterPoint, HeaderPoint } from "./skin/points.tsx";
+import { AnnouncementPoint, FooterPoint, HeaderPoint } from "./skin/points.tsx";
 
 
 /** The screens that open whatever else the shop could read: the legal band's pages and "Cancel a contract". */
@@ -249,6 +249,8 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
       <WornSkin.Provider value={worn}>
       <ShopSkin view={view}>
         <div className="mp-app">
+          {/* The works' one line, above the header on every screen (Skin pane, contract 1.2). */}
+          <AnnouncementPoint />
           <HeaderPoint />
 
           <main className="mp-main">

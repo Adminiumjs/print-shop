@@ -473,3 +473,16 @@
     font-size: calc(var(--text-3xl) + 2px);
   }
 }
+/* The works' one line (Skin pane, contract 1.2) and its pages elsewhere in the footer. */
+:root[data-skin="editorial"] .ed-ann {
+  border-block-end: 1px solid var(--border-strong);
+}
+:root[data-skin="editorial"] .ed-ann .mp-ann-in {
+  font-weight: var(--weight-medium);
+}
+:root[data-skin="editorial"] .ed-ann .mp-ann-link {
+  color: var(--accent);
+}
+:root[data-skin="editorial"] .ed-social {
+  margin-block-start: 12px;
+}

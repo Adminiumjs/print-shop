@@ -23,7 +23,7 @@ import type { ComponentType } from "react";
 
 import { Host } from "../../skin/hosts.tsx";
 import type { SlotId, SlotProps } from "../../skin/props.ts";
-import { Column, Contact, From, Picture, To } from "../parts.tsx";
+import { AnnouncementLine, Column, Contact, From, Picture, Social, To } from "../parts.tsx";
 
 export { EDITORIAL_LOOK } from "../looks.ts";
 
@@ -51,13 +51,19 @@ function Header({ brand }: SlotProps["header"]) {
   );
 }
 
-function Footer({ brand, blurb, before, orders, line, contact, t }: SlotProps["footer"]) {
+/** The works' one line, on the page's own ground under a rule, its link in the accent: the page's own focus ring. */
+function Announcement(props: SlotProps["announcement"]) {
+  return <AnnouncementLine {...props} className="ed-ann" />;
+}
+
+function Footer({ brand, blurb, before, orders, line, contact, lines, social, t }: SlotProps["footer"]) {
   return (
     <footer className="ed-footer">
       <div className="ed-footer-in">
         <div className="ed-footer-brand">
           <div className="ed-footer-name">{brand.name}</div>
           <p>{blurb}</p>
+          <Social social={social} className="ed-social" linkClass="ed-footer-link" />
         </div>
         <Column id="ed-footer-before" head={t.before} links={before} className="ed-footer-col" headClass="ed-footer-head" linkClass="ed-footer-link" />
         <Column id="ed-footer-orders" head={t.orders} links={orders} className="ed-footer-col" headClass="ed-footer-head" linkClass="ed-footer-link" />
@@ -65,7 +71,7 @@ function Footer({ brand, blurb, before, orders, line, contact, t }: SlotProps["f
       {line !== null && (
         <div className="ed-footer-bottom">
           <span>{line}</span>
-          <Contact contact={contact} className="ed-footer-contact" />
+          <Contact contact={contact} lines={lines} className="ed-footer-contact" />
         </div>
       )}
     </footer>
@@ -136,6 +142,7 @@ function Card({ name, to, picture, icon, size, sizes, fromPrice, fromNote, t }: 
 
 /** Editorial's drawing of each slot. */
 export const EDITORIAL: { [K in SlotId]: ComponentType<SlotProps[K]> } = {
+  announcement: Announcement,
   header: Header,
   footer: Footer,
   "home.hero": Hero,

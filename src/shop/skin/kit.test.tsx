@@ -243,6 +243,44 @@ describe("the skin start-up", () => {
   });
 });
 
+describe("the announcement under a works' own package", () => {
+  const withLine = () => {
+    const c = sampleCatalogue();
+    resetShop(fakePort({ ...c, works: { ...c.works, look: { announcement_text: "Proofs by e-mail within the hour", announcement_link: "delivery", announcement_link_label: "Delivery times" } } }));
+  };
+  const line = () => document.querySelector('[role="region"][aria-label="Announcement"]');
+
+  it("draws the shop's own line above a 1.0 package's header: the package knows no announcement", async () => {
+    withLine();
+    await skin.boot(entry);
+    await mount();
+    expect(kitSlots()[0]).toBe("header");
+    expect(line()?.closest('[data-slot="announcement"]')).not.toBeNull();
+    expect(line()!.compareDocumentPosition(document.querySelector('[data-kit-slot="header"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const link = line()!.querySelector<HTMLAnchorElement>("a")!;
+    expect([link.textContent, link.getAttribute("href")]).toEqual(["Delivery times", "/delivery"]);
+  });
+
+  it("draws a 1.2 package's own announcement on a free screen, and the shop's on a rules screen", async () => {
+    withLine();
+    served = fernlight((s) => {
+      (s["of"] as Record<string, string>)["contract"] = "1.2";
+      (s["slots"] as Record<string, unknown>)["announcement"] = { t: "stack", cls: "ann", c: [{ t: "text", cls: "line", text: "{text}" }, { t: "link", when: "link", to: "{link.to}", cls: "a", text: "{link.label}" }] };
+    });
+    await skin.boot({ ...entry, contract: "1.2" });
+    expect(skin.getState().skin?.config.key).toBe("local-fernlight-skin");
+    await mount();
+    expect(kitSlots()).toEqual(["announcement", "header", "home.hero", "home.benefits", "footer"]);
+    expect(document.querySelector('[data-kit-slot="announcement"]')!.textContent).toContain("Proofs by e-mail within the hour");
+    // A rules screen: only the header and footer are the package's; the line is the shop's own.
+    await act(async () => goView("basket"));
+    await settle(2);
+    expect(kitSlots()).toEqual(["header", "footer"]);
+    expect(line()?.textContent).toContain("Proofs by e-mail within the hour");
+    expect(rulesScreenProblems(document)).toEqual([]);
+  });
+});
+
 describe("who boots a skin", () => {
   it("is the shop's own start alone: the demo and the works' side never do", () => {
     const files: string[] = [];

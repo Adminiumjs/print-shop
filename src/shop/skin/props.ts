@@ -22,6 +22,12 @@
  * screen and every screen that takes an order or money is a rules screen and
  * draws no slot of its own (`FREE_VIEWS` lists the screens a skin may dress).
  *
+ * The announcement (contract 1.2): one line of the works' plain words and an
+ * optional link the shop checked (`../theme.ts`), set on the works' Skin pane,
+ * drawn above the header on every screen. On a rules screen a skin package's
+ * drawing of it is not used: the shop draws its own there. The footer (1.2)
+ * also gets the works' own lines and its pages elsewhere from the same pane.
+ *
  * No text page slot: the shop's only text pages are its legal pages, which
  * are rules screens, and a rules screen's main content carries no slot
  * (CD42). A free page of words (or the owner's pages at `/pages/`) adds one
@@ -100,6 +106,13 @@ export interface BenefitItem {
 type Words<K extends string> = { readonly [k in K]: string };
 
 export interface SlotProps {
+  /** One line of the works' own words, and its link: a page of the shop's (a route id), or an `https:` or `mailto:` address. */
+  announcement: {
+    text: string;
+    /** The link's words and its target, checked by the shop (`../theme.ts`); null when it has none. */
+    link: { label: string; to: string } | null;
+    t: Words<"label">;
+  };
   header: {
     brand: { name: string; logo: Image; tagline: string | null };
     theme: "light" | "dark";
@@ -120,6 +133,10 @@ export interface SlotProps {
     /** The legal band's links, read-only: a footer may repeat them, the band is drawn after it all the same. */
     legal: Link[];
     theme: "light" | "dark";
+    /** The works' own lines (Skin pane), plain words, at most four: drawn in place of `contact` (1.2). */
+    lines: string[];
+    /** The works' pages elsewhere (Skin pane): a network's name and its `https:` address, at most six (1.2). */
+    social: { label: string; to: string }[];
     t: Words<"before" | "orders">;
   };
   "home.hero": { title: string; text: string; t: Words<never> };
@@ -134,7 +151,7 @@ export interface SlotProps {
 
 export type SlotId = keyof SlotProps;
 
-export const SLOT_IDS = ["header", "footer", "home.hero", "home.kinds", "home.benefits", "product.card"] as const satisfies readonly SlotId[];
+export const SLOT_IDS = ["announcement", "header", "footer", "home.hero", "home.kinds", "home.benefits", "product.card"] as const satisfies readonly SlotId[];
 
 /**
  * The shop's own controls a skin may place in a slot but never change: each

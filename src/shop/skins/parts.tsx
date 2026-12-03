@@ -65,8 +65,75 @@ export function cycleOf(to: string, of: number): number {
   return n % of;
 }
 
-/** How to reach the works, as the footer is given it: the phone in the shop's mono face, the e-mail, the hours. */
-export function Contact({ contact, className }: { contact: SlotProps["footer"]["contact"]; className: string }) {
+/**
+ * An owner's link the shop checked (`../theme.ts`): one of the shop's pages by its route id, as `To` draws it, or an
+ * `https:` or `mailto:` address as it is. A route id the shop doesn't know draws its words with no link.
+ */
+export function Target({ to, className, children }: { to: string; className: string; children: ReactNode }) {
+  if (/^(https|mailto):/i.test(to)) {
+    return (
+      <a href={to} className={className} {...(/^https:/i.test(to) ? { rel: "noopener noreferrer" } : {})}>
+        {children}
+      </a>
+    );
+  }
+  return placeOfRoute(to) === null ? (
+    <span className={className}>{children}</span>
+  ) : (
+    <To to={to} className={className}>
+      {children}
+    </To>
+  );
+}
+
+/** The works' one line (Skin pane), centred, and its link. Each skin sets the ground and the type in its own classes. */
+export function AnnouncementLine({ text, link, t, className, on }: SlotProps["announcement"] & { className: string; on?: "accent" }) {
+  return (
+    <div className={`mp-ann ${className}`} role="region" aria-label={t.label} {...(on === undefined ? {} : { "data-on": on })} data-noprint="">
+      <p className="mp-ann-in">
+        <span dir="auto">{text}</span>
+        {link !== null && (
+          <Target to={link.to} className="mp-ann-link">
+            <span dir="auto">{link.label}</span>
+          </Target>
+        )}
+      </p>
+    </div>
+  );
+}
+
+/** The works' pages elsewhere (Skin pane): one link a network, by its name. Nothing while it has set none. */
+export function Social({ social, className, linkClass }: { social: SlotProps["footer"]["social"]; className: string; linkClass: string }) {
+  if (social.length === 0) return null;
+  return (
+    <ul className={`mp-social ${className}`}>
+      {social.map((link) => (
+        <li key={`${link.label} ${link.to}`}>
+          <Target to={link.to} className={linkClass}>
+            {link.label}
+          </Target>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * How to reach the works, as the footer is given it: the works' own lines where it wrote them on its Skin pane,
+ * else the phone in the shop's mono face, the e-mail and the hours from its settings.
+ */
+export function Contact({ contact, lines = [], className }: { contact: SlotProps["footer"]["contact"]; lines?: readonly string[]; className: string }) {
+  if (lines.length > 0) {
+    return (
+      <span className={`${className} mp-own-lines`}>
+        {lines.map((line, i) => (
+          <span key={`${String(i)} ${line}`} dir="auto">
+            {line}
+          </span>
+        ))}
+      </span>
+    );
+  }
   if (contact === null) return null;
   return (
     <span className={className}>

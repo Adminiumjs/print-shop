@@ -25,7 +25,7 @@ import type { ComponentType } from "react";
 
 import { Host } from "../../skin/hosts.tsx";
 import type { SlotId, SlotProps } from "../../skin/props.ts";
-import { Column, Contact, From, Mark, Picture, To } from "../parts.tsx";
+import { AnnouncementLine, Column, Contact, From, Mark, Picture, Social, To } from "../parts.tsx";
 
 export { LETTERPRESS_LOOK } from "../looks.ts";
 
@@ -63,7 +63,12 @@ function Header({ brand }: SlotProps["header"]) {
   );
 }
 
-function Footer({ brand, blurb, before, orders, line, contact, t }: SlotProps["footer"]) {
+/** The works' one line, on the accent, set in spaced small capitals: its focus ring in the accent's own words (CD36). */
+function Announcement(props: SlotProps["announcement"]) {
+  return <AnnouncementLine {...props} className="lp-ann" on="accent" />;
+}
+
+function Footer({ brand, blurb, before, orders, line, contact, lines, social, t }: SlotProps["footer"]) {
   return (
     <footer className="lp-footer">
       <div className="lp-footer-in">
@@ -73,6 +78,7 @@ function Footer({ brand, blurb, before, orders, line, contact, t }: SlotProps["f
             {brand.name}
           </div>
           <p>{blurb}</p>
+          <Social social={social} className="lp-social" linkClass="lp-footer-link" />
         </div>
         <Column id="lp-footer-before" head={t.before} links={before} className="lp-footer-col" headClass="lp-footer-head" linkClass="lp-footer-link" />
         <Column id="lp-footer-orders" head={t.orders} links={orders} className="lp-footer-col" headClass="lp-footer-head" linkClass="lp-footer-link" />
@@ -80,7 +86,7 @@ function Footer({ brand, blurb, before, orders, line, contact, t }: SlotProps["f
       {line !== null && (
         <div className="lp-imprint">
           <span>{line}</span>
-          <Contact contact={contact} className="lp-imprint-contact" />
+          <Contact contact={contact} lines={lines} className="lp-imprint-contact" />
         </div>
       )}
     </footer>
@@ -164,6 +170,7 @@ function Card({ name, to, picture, icon, size, sizes, fromPrice, fromNote, t }: 
 
 /** Letterpress's drawing of each slot. */
 export const LETTERPRESS: { [K in SlotId]: ComponentType<SlotProps[K]> } = {
+  announcement: Announcement,
   header: Header,
   footer: Footer,
   "home.hero": Hero,

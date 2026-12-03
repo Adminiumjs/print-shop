@@ -1,0 +1,426 @@
+{
+  "$comment": "Print Shop's skin contract. A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.0: the header (the nav, the basket and the theme switch are the shop's own hosts, each one required), the footer (the works' name and logo, its blurb, the 'Before you order' and 'Your orders' pages, the works' line and how to reach it, and the legal band's links read-only: the band is drawn after the footer whatever a skin does), and the home page's three sections (the hero; the catalogue's kinds, each with its 'from' price, what it buys and the day it is ready, worked out by Adminium and given as figures; the reasons to order with the works). The products, Templates & sizes, Delivery & collection, Find us and the 404 are the screens a skin dresses; every other screen (a product and its Customiser, artwork, the basket and its checkout, the confirmation, every screen after an order, sample packs, the sign-in link's page, the legal pages and 'Cancel a contract') is a rules screen, where only the header and footer draw and the main content keeps the shop's own faces. The legal band, the contract buttons, every figure on a rules screen and the EU's model form are never in a slot. Pages (kit 1.1) are shown at /pages/<address>. 1.1 adds the home page as a screen of its own (route 'home', the shop's address, a screen a skin dresses; with the works' home page off it is the catalogue, as before) and the catalogue's product card ('product.card', one slot a product on /products, given the same props as a kind; the list around the cards and the VAT line under it stay the shop's). 1.2 adds the announcement ('announcement': the works' one line of plain words and its checked link, a page of the shop's by its route id or an https: or mailto: address, set on the works' Skin pane and drawn above the header on every screen; on a rules screen the shop draws its own) and gives the footer the works' own lines ('lines': plain words, one a line, which a footer draws in place of the phone, e-mail and hours) and its pages elsewhere ('social': each a network's name and its https: address).",
+  "app": "printing",
+  "contract": "1.2",
+  "kit": "1.1",
+  "container": "shop",
+  "reservedFaces": [
+    "Manrope",
+    "JetBrains Mono",
+    "Segoe UI",
+    "Roboto",
+    "SFMono-Regular",
+    "SF Mono",
+    "Menlo",
+    "Consolas"
+  ],
+  "derived": {
+    "--accent-soft": [
+      "--accent",
+      "--surface",
+      10
+    ]
+  },
+  "aaPairs": [
+    {
+      "fg": "--accent",
+      "on": "--accent-soft",
+      "need": 4.5
+    }
+  ],
+  "routes": [
+    "home",
+    "products",
+    "basket",
+    "order",
+    "proofs",
+    "reorder",
+    "quotes",
+    "samples",
+    "templates",
+    "delivery",
+    "find-us",
+    "designs",
+    "legal-notice",
+    "terms",
+    "privacy",
+    "withdrawal",
+    "withdraw"
+  ],
+  "pages": {
+    "prefix": "/pages/"
+  },
+  "icons": [
+    "calendar-check",
+    "credit-card",
+    "file-text",
+    "flag",
+    "image",
+    "mail",
+    "printer",
+    "scissors",
+    "sticker"
+  ],
+  "hosts": {
+    "nav": {},
+    "basket": {},
+    "theme": {}
+  },
+  "slots": {
+    "announcement": {
+      "props": {
+        "text": {
+          "kind": "text"
+        },
+        "link": {
+          "kind": "object",
+          "props": {
+            "label": {
+              "kind": "text"
+            },
+            "to": {
+              "kind": "target"
+            }
+          },
+          "optional": true
+        }
+      },
+      "words": [
+        "label"
+      ]
+    },
+    "header": {
+      "props": {
+        "brand": {
+          "kind": "object",
+          "props": {
+            "name": {
+              "kind": "text"
+            },
+            "logo": {
+              "kind": "image",
+              "optional": true
+            },
+            "tagline": {
+              "kind": "text",
+              "optional": true
+            }
+          }
+        },
+        "theme": {
+          "kind": "enum",
+          "values": [
+            "light",
+            "dark"
+          ]
+        }
+      },
+      "words": [
+        "home"
+      ],
+      "hosts": [
+        "nav",
+        "basket",
+        "theme"
+      ],
+      "requiredHosts": [
+        [
+          "nav"
+        ],
+        [
+          "basket"
+        ],
+        [
+          "theme"
+        ]
+      ]
+    },
+    "footer": {
+      "props": {
+        "brand": {
+          "kind": "object",
+          "props": {
+            "name": {
+              "kind": "text"
+            },
+            "logo": {
+              "kind": "image",
+              "optional": true
+            }
+          }
+        },
+        "blurb": {
+          "kind": "text"
+        },
+        "before": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "label": {
+                "kind": "text"
+              },
+              "to": {
+                "kind": "route"
+              }
+            }
+          }
+        },
+        "orders": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "label": {
+                "kind": "text"
+              },
+              "to": {
+                "kind": "route"
+              }
+            }
+          }
+        },
+        "line": {
+          "kind": "text",
+          "optional": true
+        },
+        "contact": {
+          "kind": "object",
+          "optional": true,
+          "props": {
+            "phone": {
+              "kind": "figure",
+              "optional": true
+            },
+            "email": {
+              "kind": "text",
+              "optional": true
+            },
+            "hours": {
+              "kind": "text",
+              "optional": true
+            }
+          }
+        },
+        "legal": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "label": {
+                "kind": "text"
+              },
+              "to": {
+                "kind": "route"
+              }
+            }
+          }
+        },
+        "theme": {
+          "kind": "enum",
+          "values": [
+            "light",
+            "dark"
+          ]
+        },
+        "lines": {
+          "kind": "list",
+          "of": {
+            "kind": "text"
+          },
+          "optional": true
+        },
+        "social": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "label": {
+                "kind": "text"
+              },
+              "to": {
+                "kind": "target"
+              }
+            }
+          },
+          "optional": true
+        }
+      },
+      "words": [
+        "before",
+        "orders"
+      ]
+    },
+    "home.hero": {
+      "props": {
+        "title": {
+          "kind": "text"
+        },
+        "text": {
+          "kind": "text"
+        }
+      }
+    },
+    "home.kinds": {
+      "props": {
+        "items": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "name": {
+                "kind": "text"
+              },
+              "to": {
+                "kind": "route"
+              },
+              "fromPrice": {
+                "kind": "figure",
+                "optional": true
+              },
+              "fromNote": {
+                "kind": "text",
+                "optional": true
+              },
+              "readyBy": {
+                "kind": "figure",
+                "optional": true
+              },
+              "family": {
+                "kind": "text"
+              },
+              "line": {
+                "kind": "text",
+                "optional": true
+              },
+              "size": {
+                "kind": "figure",
+                "optional": true
+              },
+              "sizes": {
+                "kind": "list",
+                "of": {
+                  "kind": "text"
+                }
+              },
+              "picture": {
+                "kind": "image",
+                "optional": true
+              },
+              "icon": {
+                "kind": "icon"
+              }
+            }
+          }
+        }
+      },
+      "words": [
+        "title",
+        "from"
+      ]
+    },
+    "home.benefits": {
+      "props": {
+        "items": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "icon": {
+                "kind": "icon"
+              },
+              "title": {
+                "kind": "text"
+              },
+              "text": {
+                "kind": "text"
+              }
+            }
+          }
+        }
+      }
+    },
+    "product.card": {
+      "props": {
+        "name": {
+          "kind": "text"
+        },
+        "to": {
+          "kind": "route"
+        },
+        "fromPrice": {
+          "kind": "figure",
+          "optional": true
+        },
+        "fromNote": {
+          "kind": "text",
+          "optional": true
+        },
+        "readyBy": {
+          "kind": "figure",
+          "optional": true
+        },
+        "family": {
+          "kind": "text"
+        },
+        "line": {
+          "kind": "text",
+          "optional": true
+        },
+        "size": {
+          "kind": "figure",
+          "optional": true
+        },
+        "sizes": {
+          "kind": "list",
+          "of": {
+            "kind": "text"
+          }
+        },
+        "picture": {
+          "kind": "image",
+          "optional": true
+        },
+        "icon": {
+          "kind": "icon"
+        }
+      },
+      "words": [
+        "from"
+      ]
+    }
+  },
+  "screens": {
+    "rules": [
+      "product",
+      "design",
+      "blank",
+      "artwork",
+      "basket",
+      "confirmed",
+      "order",
+      "find",
+      "reorder",
+      "proofs",
+      "quotes",
+      "quote",
+      "samples",
+      "saved-design",
+      "sign-in",
+      "legal-notice",
+      "terms",
+      "privacy",
+      "withdrawal-info",
+      "withdraw"
+    ],
+    "bare": []
+  },
+  "rulesSlots": [
+    "header",
+    "footer"
+  ],
+  "guards": [
+    "[data-kit-band]",
+    "main.mp-main"
+  ]
+}

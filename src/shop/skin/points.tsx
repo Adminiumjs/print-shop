@@ -18,6 +18,8 @@ import { LookContext } from "./hosts.tsx";
 import type { BenefitItem, Image, KindItem, Link } from "./props.ts";
 import { productRoute } from "./routes.ts";
 import { Slot } from "./slot.tsx";
+import { useLook } from "../look.ts";
+import { announcementOf, contactLinesOf, footerLinksOf } from "../theme.ts";
 
 /** The works' name as the shop shows it: its own, or the shop's while it has none. */
 function nameOf(works: Works | null, t: TFunction): string {
@@ -66,6 +68,7 @@ function legalLinks(works: Works | null, t: TFunction): Link[] {
 export function FooterPoint() {
   const { t } = useI18n();
   const works = useShop((s) => s.catalogue?.works ?? null);
+  const look = useLook();
   const { theme } = useContext(LookContext);
   const name = nameOf(works, t);
   return (
@@ -80,9 +83,18 @@ export function FooterPoint() {
         contact: works === null ? null : { phone: works.phone, email: works.email, hours: works.hours },
         legal: legalLinks(works, t),
         theme,
+        // The works' own lines and its pages elsewhere (Skin pane, 1.2): none until it sets them.
+        lines: contactLinesOf(look["footer_contact"]),
+        social: footerLinksOf(look["footer_links"]).map((link) => ({ label: link.network, to: link.to })),
       }}
     />
   );
+}
+
+/** The works' one line and its link (Skin pane), or nothing while it has none or it is switched off. */
+export function AnnouncementPoint() {
+  const announcement = announcementOf(useLook());
+  return announcement === null ? null : <Slot id="announcement" props={announcement} />;
 }
 
 export function HeroPoint({ works }: { works: Works }) {

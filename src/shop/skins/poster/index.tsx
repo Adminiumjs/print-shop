@@ -24,7 +24,7 @@ import type { ComponentType } from "react";
 import { ShopIcon } from "../../parts.tsx";
 import { Host } from "../../skin/hosts.tsx";
 import type { SlotId, SlotProps } from "../../skin/props.ts";
-import { Column, Contact, cycleOf, From, Mark, Picture, To } from "../parts.tsx";
+import { AnnouncementLine, Column, Contact, cycleOf, From, Mark, Picture, Social, To } from "../parts.tsx";
 
 export { POSTER_LOOK } from "../looks.ts";
 
@@ -49,7 +49,12 @@ function Header({ brand }: SlotProps["header"]) {
   );
 }
 
-function Footer({ brand, blurb, before, orders, line, contact, t }: SlotProps["footer"]) {
+/** The works' one line, on the accent, bold: its focus ring in the accent's own words (CD36). */
+function Announcement(props: SlotProps["announcement"]) {
+  return <AnnouncementLine {...props} className="po-ann" on="accent" />;
+}
+
+function Footer({ brand, blurb, before, orders, line, contact, lines, social, t }: SlotProps["footer"]) {
   return (
     <footer className="po-footer">
       <div className="po-footer-card">
@@ -60,6 +65,7 @@ function Footer({ brand, blurb, before, orders, line, contact, t }: SlotProps["f
               {brand.name}
             </div>
             <p>{blurb}</p>
+            <Social social={social} className="po-social" linkClass="po-footer-link" />
           </div>
           <Column id="po-footer-before" head={t.before} links={before} className="po-footer-col" headClass="po-footer-head" linkClass="po-footer-link" />
           <Column id="po-footer-orders" head={t.orders} links={orders} className="po-footer-col" headClass="po-footer-head" linkClass="po-footer-link" />
@@ -67,7 +73,7 @@ function Footer({ brand, blurb, before, orders, line, contact, t }: SlotProps["f
         {line !== null && (
           <div className="po-footer-bottom">
             <span>{line}</span>
-            <Contact contact={contact} className="po-footer-contact" />
+            <Contact contact={contact} lines={lines} className="po-footer-contact" />
           </div>
         )}
       </div>
@@ -152,6 +158,7 @@ function Card({ name, to, picture, icon, size, family, sizes, fromPrice, fromNot
 
 /** Poster's drawing of each slot. */
 export const POSTER: { [K in SlotId]: ComponentType<SlotProps[K]> } = {
+  announcement: Announcement,
   header: Header,
   footer: Footer,
   "home.hero": Hero,

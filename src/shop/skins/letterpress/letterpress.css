@@ -629,3 +629,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* The works' one line (Skin pane, contract 1.2) and its pages elsewhere in the footer. */
+:root[data-skin="letterpress"] .lp-ann {
+  padding-block: 7px;
+}
+:root[data-skin="letterpress"] .lp-ann .mp-ann-in {
+  font-size: calc(var(--text-md) + 1px);
+  font-weight: var(--weight-semibold);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+}
+:root[data-skin="letterpress"] .lp-social {
+  margin-block-start: 12px;
+}

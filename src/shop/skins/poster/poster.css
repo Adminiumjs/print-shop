@@ -603,3 +603,13 @@
     transform: none;
   }
 }
+/* The works' one line (Skin pane, contract 1.2) and its pages elsewhere in the footer. */
+:root[data-skin="poster"] .po-ann .mp-ann-in {
+  font-weight: var(--weight-heavy);
+}
+:root[data-skin="poster"] .po-ann {
+  border-block-end: 2px solid var(--border-control);
+}
+:root[data-skin="poster"] .po-social {
+  margin-block-start: 12px;
+}

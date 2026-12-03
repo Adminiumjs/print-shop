@@ -24,6 +24,7 @@ import type { SlotId, SlotProps } from "./props.ts";
 
 /** Each slot's own words, from the shop's messages. */
 export const WORDS: { [K in SlotId]: (t: TFunction) => SlotProps[K]["t"] } = {
+  announcement: (t) => ({ label: t("shop.announcement.label") }),
   header: (t) => ({ home: t("chrome.nav.products") }),
   footer: (t) => ({ before: t("shop.footer.before"), orders: t("chrome.footer.yourOrders") }),
   "home.hero": () => ({}),

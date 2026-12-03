@@ -2394,3 +2394,68 @@
   inline-size: 64px;
   block-size: 15px;
 }
+
+/* ── the owner's announcement and own footer lines (the works' Skin pane) ───────────────────────────── */
+/* The works' one line above the header (contract 1.2), Press's drawing; a skin sets its ground and type. */
+.mp-ann {
+  background: var(--bg);
+  color: var(--fg);
+  padding-block: 9px;
+  padding-inline: 22px;
+}
+.mp-ann[data-on="accent"] {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.mp-ann-in {
+  max-inline-size: 1180px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 14px;
+  text-align: center;
+  font-size: calc(var(--text-sm) + 0.5px);
+  font-weight: var(--weight-bold);
+  line-height: 1.45;
+}
+.mp-app .mp-ann-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* The focus ring follows the ground the line is drawn on (comp map CD36): the accent's own would not show on it. */
+.mp-ann[data-on="accent"] {
+  --focus-ring: var(--accent-fg);
+}
+/* The works' own footer lines, one a line, and its pages elsewhere: drawn only once set. */
+.mp-own-lines {
+  flex-direction: column;
+  gap: 2px;
+}
+.mp-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mp-footer-social {
+  margin-block-start: 10px;
+}
+.mp-app .mp-footer-social-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 28px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-muted);
+}
+.mp-app .mp-footer-social-link:hover {
+  color: var(--accent);
+}

@@ -23,7 +23,7 @@ import { join } from "node:path";
 
 import { contractProblems, parseContract, type SkinContract } from "@adminiumjs/skin-kit";
 import { kebabView } from "@adminiumjs/skin-kit/boot";
-import { assertAdditive, contractConformance } from "@adminiumjs/skin-kit/testing";
+import { assertAdditive, checkSkin, contractConformance } from "@adminiumjs/skin-kit/testing";
 import { describe, expect, it } from "vitest";
 
 import { SKIN_CONTRACT } from "../../manifest/build.ts";
@@ -116,5 +116,52 @@ describe("the shop's skin contract", () => {
     expect(manifest.frontends.find((f) => f.side === "customer")?.skin?.contract).toBe(contract.contract);
     expect(manifest.frontends.find((f) => f.side === "staff")?.skin).toBeUndefined();
     expect(contract.pages).toEqual({ prefix: "/pages/" });
+  });
+
+  it("adds the announcement and the footer's own lines in 1.2, and draws no package's announcement on a rules screen", () => {
+    // One line of the works' words and its checked link: a page of the shop's, or an https: or mailto: address.
+    expect(contract.slots["announcement"]?.props).toEqual({ text: { kind: "text" }, link: { kind: "object", props: { label: { kind: "text" }, to: { kind: "target" } }, optional: true } });
+    expect(contract.slots["announcement"]?.words).toEqual(["label"]);
+    expect(contract.rulesSlots).toEqual(["header", "footer"]);
+    expect(contract.slots["footer"]!.props["lines"]).toEqual({ kind: "list", of: { kind: "text" }, optional: true });
+    expect(contract.slots["footer"]!.props["social"]).toEqual({ kind: "list", of: { kind: "object", props: { label: { kind: "text" }, to: { kind: "target" } } }, optional: true });
+    // 1.0 and 1.1, as released, have neither.
+    for (const minor of ["1.0", "1.1"]) {
+      const released = read(`skin-contracts/${minor}.json`) as SkinContract;
+      expect(Object.keys(released.slots), minor).not.toContain("announcement");
+      expect(Object.keys(released.slots["footer"]!.props), minor).not.toEqual(expect.arrayContaining(["lines"]));
+    }
+  });
+});
+
+describe("packages written for each minor", () => {
+  const manifest = read("skins/fernlight/manifest.json") as { addOn: { skin: { assets: string[] } } };
+  const files = manifest.addOn.skin.assets;
+  /** Fernlight (written for 1.0), as a works' package for another minor of the contract. */
+  const fernlight = (minor: string, change: (skin: Record<string, unknown> & { slots: Record<string, unknown> }) => void = () => undefined) => {
+    const skin = structuredClone(read("skins/fernlight/skin.json")) as Record<string, unknown> & { slots: Record<string, unknown>; of: { contract: string } };
+    skin.of = { ...skin.of, contract: minor };
+    change(skin);
+    return skin;
+  };
+  const card = { t: "stack", cls: "card", c: [{ t: "link", to: "{to}", cls: "a", text: "{name}" }, { t: "text", cls: "from", when: "fromPrice", parts: [{ text: "{t.from} " }, { text: "{fromPrice}", mono: true }] }] };
+  const announcement = { t: "stack", cls: "ann", c: [{ t: "text", cls: "line", text: "{text}" }, { t: "link", when: "link", to: "{link.to}", cls: "a", text: "{link.label}" }] };
+
+  it("fits a 1.0 package and a 1.1 package to 1.2 as they are", () => {
+    const released = { "1.0": read("skin-contracts/1.0.json") as SkinContract, "1.1": read("skin-contracts/1.1.json") as SkinContract };
+    expect(checkSkin(released["1.0"], fernlight("1.0"), files).problems).toEqual([]);
+    expect(checkSkin(contract, fernlight("1.0"), files).problems).toEqual([]);
+    const withCard = fernlight("1.1", (s) => (s.slots["product.card"] = card));
+    expect(checkSkin(released["1.1"], withCard, files).problems).toEqual([]);
+    expect(checkSkin(contract, withCard, files).problems).toEqual([]);
+  });
+
+  it("fits a 1.2 package that draws the announcement to 1.2, and to no older minor", () => {
+    const withAnnouncement = fernlight("1.2", (s) => (s.slots["announcement"] = announcement));
+    expect(checkSkin(contract, withAnnouncement, files).problems).toEqual([]);
+    expect(checkSkin(read("skin-contracts/1.1.json") as SkinContract, withAnnouncement, files).problems).not.toEqual([]);
+    // A link to anything but a target the shop checked is no link at all: an announcement's `to` is never a raw address.
+    const scripted = fernlight("1.2", (s) => (s.slots["announcement"] = { t: "link", to: "javascript:alert(1)", text: "{text}" }));
+    expect(checkSkin(contract, scripted, files).problems).not.toEqual([]);
   });
 });

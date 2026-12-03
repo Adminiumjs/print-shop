@@ -21,6 +21,7 @@ import { goView, useShop } from "../store.ts";
 import { Host } from "./hosts.tsx";
 import type { SlotId, SlotProps } from "./props.ts";
 import { follow, placeOfRoute } from "./routes.ts";
+import { AnnouncementLine, Contact, Social } from "../skins/parts.tsx";
 
 /** The look's id, for tests and classes; what an owner reads is the app's own name for it. */
 export const PRESS_ID = "press";
@@ -68,7 +69,12 @@ function FooterColumn({ id, head, links }: { id: string; head: string; links: Sl
   );
 }
 
-function Footer({ brand, blurb, before, orders, line, contact, t }: SlotProps["footer"]) {
+/** The works' one line above the header, on the accent: its link and the focus ring in the accent's own words (CD36). */
+function Announcement(props: SlotProps["announcement"]) {
+  return <AnnouncementLine {...props} className="mp-ann--press" on="accent" />;
+}
+
+function Footer({ brand, blurb, before, orders, line, contact, lines, social, t }: SlotProps["footer"]) {
   return (
     <footer className="mp-footer">
       <div className="mp-footer-top">
@@ -80,6 +86,7 @@ function Footer({ brand, blurb, before, orders, line, contact, t }: SlotProps["f
             {brand.name}
           </div>
           <p>{blurb}</p>
+          <Social social={social} className="mp-footer-social" linkClass="mp-footer-social-link" />
         </div>
         <FooterColumn id="mp-footer-before" head={t.before} links={before} />
         <FooterColumn id="mp-footer-orders" head={t.orders} links={orders} />
@@ -88,7 +95,9 @@ function Footer({ brand, blurb, before, orders, line, contact, t }: SlotProps["f
         <div className="mp-footer-bottom">
           <div className="mp-footer-bottom-row">
             <span>{line}</span>
-            {contact !== null && (
+            {lines.length > 0 ? (
+              <Contact contact={contact} lines={lines} className="mp-footer-contact" />
+            ) : contact !== null && (
               <span className="mp-footer-contact">
                 {contact.phone !== null && (
                   <a className="mp-mono" href={`tel:${contact.phone.replace(/\s/g, "")}`}>
@@ -208,6 +217,7 @@ function Benefits({ items }: SlotProps["home.benefits"]) {
 
 /** Press's drawing of each slot. */
 export const PRESS: { [K in SlotId]: ComponentType<SlotProps[K]> } = {
+  announcement: Announcement,
   header: Header,
   footer: Footer,
   "home.hero": Hero,
