@@ -10,6 +10,7 @@ import "./shop.css";
 
 import { I18nProvider } from "../i18n/index.tsx";
 import { AdminiumShop } from "./door.ts";
+import { startSkinPreview } from "./preview.tsx";
 import { resolveShop } from "./served.ts";
 import ShopApp from "./ShopApp.tsx";
 import { skin } from "./skin/kit.tsx";
@@ -28,6 +29,15 @@ function notConnected(mount: HTMLElement): void {
   mount.append(box);
 }
 
+/** The origin of an address (the Adminium the shop talks to), or the page's own where it is none. */
+function originOf(url: string): string {
+  try {
+    return new URL(url, window.location.href).origin;
+  } catch {
+    return window.location.origin;
+  }
+}
+
 export async function bootShop(mount: HTMLElement): Promise<void> {
   const served = await resolveShop();
   if (served === null) {
@@ -35,6 +45,9 @@ export async function bootShop(mount: HTMLElement): Promise<void> {
     return;
   }
   useShop.setState({ port: new AdminiumShop(served) });
+  // A tab the works' Skin pane opened as its preview takes the unsaved skin from it, and only from it: the shop's own
+  // origin and the Adminium's it talks to, from the served config, never from the address (`preview.tsx`).
+  startSkinPreview([window.location.origin, originOf(served.baseUrl)]);
   // The install's own look, when it wears one: loaded within the kit's budget or not at all, before the first paint.
   // The demo never comes here, so it never wears one.
   await skin.boot(served.skin, async () => (await resolveShop())?.skin ?? null);

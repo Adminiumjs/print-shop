@@ -2395,7 +2395,7 @@
   block-size: 15px;
 }
 
-/* ── the owner's announcement and own footer lines (the works' Skin pane) ───────────────────────────── */
+/* ── the owner's announcement, own footer lines and the skin preview (the works' Skin pane) ─────────── */
 /* The works' one line above the header (contract 1.2), Press's drawing; a skin sets its ground and type. */
 .mp-ann {
   background: var(--bg);
@@ -2458,4 +2458,62 @@
 }
 .mp-app .mp-footer-social-link:hover {
   color: var(--accent);
+}
+/* A tab the works' Skin pane opened as its preview: a band across the top, never on the live shop. */
+.mp-preview {
+  background: var(--fg);
+  color: var(--bg);
+  padding-block: 10px;
+  padding-inline: 22px;
+}
+.mp-preview-in {
+  max-inline-size: 1180px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-family: var(--app-font-text);
+  font-size: var(--text-sm);
+}
+.mp-preview-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: var(--weight-heavy);
+}
+.mp-preview-line {
+  flex: 1 1 240px;
+  min-inline-size: 0;
+}
+.mp-preview-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mp-preview-live,
+.mp-preview-close {
+  min-block-size: 36px;
+  padding-block: 6px;
+  padding-inline: 14px;
+  border-radius: var(--radius-control);
+  font-weight: var(--weight-heavy);
+}
+.mp-preview-live {
+  border: 1px solid var(--bg);
+  background: var(--bg);
+  color: var(--fg);
+}
+.mp-preview-live:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.mp-preview-close {
+  border: 1px solid var(--bg);
+  background: transparent;
+  color: var(--bg);
+}
+/* On the band's ground the ring is the band's words' colour. */
+.mp-preview {
+  --focus-ring: var(--bg);
 }

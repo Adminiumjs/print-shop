@@ -1,6 +1,7 @@
 /**
  * THE LOOK THE SHOP WEARS NOW, in one place: the look's columns of the works'
- * settings row, the built-in skin they choose, a works' own
+ * settings row (with a preview's unsaved values over them while this tab is a
+ * preview the works' pane opened), the built-in skin they choose, a works' own
  * skin package over it while one is loaded, and the owner's theme held over
  * both (`brand.ts`). The shop's shell puts it on the page; the home page, the
  * nav, the announcement and the footer read their parts of it here.
@@ -9,6 +10,7 @@ import type { HoldLook, OwnerTheme } from "@adminiumjs/skin-kit";
 import { useMemo } from "react";
 
 import { packageLook } from "./brand.ts";
+import { previewed, usePreview } from "./preview.tsx";
 import { skin } from "./skin/kit.tsx";
 import { skinOf } from "./skins/index.ts";
 import { LOOKS, type SkinId } from "./skins/looks.ts";
@@ -26,10 +28,11 @@ export function lookOfWorks(works: Works | null | undefined): Readonly<Record<st
   return Object.fromEntries(Object.entries(named).filter(([, v]) => v !== undefined));
 }
 
-/** The look's columns as the shop reads them now. */
+/** The look's columns as the shop reads them now: the saved row's, a preview's over them. */
 export function useLook(): Readonly<Record<string, unknown>> {
   const works = useShop((s) => s.catalogue?.works ?? null);
-  return useMemo(() => lookOfWorks(works), [works]);
+  const preview = usePreview();
+  return useMemo(() => previewed(lookOfWorks(works), preview), [works, preview]);
 }
 
 export interface WornLook {

@@ -40,6 +40,7 @@ import { LegalBand } from "./LegalBand.tsx";
 import { applyBrand } from "./brand.ts";
 import { useWornSkin, WornSkin } from "./skins/index.ts";
 import { useWornLook } from "./look.ts";
+import { PreviewBanner } from "./preview.tsx";
 import { LookContext } from "./skin/hosts.tsx";
 import { ShopSkin, skin } from "./skin/kit.tsx";
 import { AnnouncementPoint, FooterPoint, HeaderPoint } from "./skin/points.tsx";
@@ -234,7 +235,7 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
 
   // The built-in skin the works chose on its Skin pane, worn once its sheet is in (Press otherwise), and the owner's
   // theme over it (colours, faces, corners), every colour held to AA in both themes over the worn skin, or over the
-  // works' own skin package while one is worn (`brand.ts`, `look.ts`).
+  // works' own skin package while one is worn (`brand.ts`, `look.ts`). A preview the pane opened shows its unsaved ones.
   const wornLook = useWornLook();
   const worn = useWornSkin(wornLook.skin);
   useEffect(() => applyBrand(wornLook.owner, wornLook.look, { packageWorn: wornLook.packageWorn }), [wornLook]);
@@ -249,6 +250,8 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
       <WornSkin.Provider value={worn}>
       <ShopSkin view={view}>
         <div className="mp-app">
+          {/* A tab the works' Skin pane opened: what it is, "Make it live" and "Close preview" (`preview.tsx`). */}
+          <PreviewBanner />
           {/* The works' one line, above the header on every screen (Skin pane, contract 1.2). */}
           <AnnouncementPoint />
           <HeaderPoint />
