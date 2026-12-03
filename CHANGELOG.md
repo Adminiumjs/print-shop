@@ -49,6 +49,28 @@ but a rules screen, where the shop draws its own; and the footer's optional `lin
 **Updating:** the update adds the new settings columns empty, so the shop looks exactly as it did until you set
 something. The settings page keeps the logo, tagline, accent, skin and "Home page" fields.
 
+**Your Landing pages inside the shop:** with the Landing pages add-on attached to Print Shop and switched on, each
+live page shows at `/pages/<its address>` inside the shop's header and footer, in the skin it wears, and the nav and
+the footer's "Before you order" list them (in the order Adminium lists them). A draft, a page switched off and an
+address nobody made all show the shop's own "This one never went to press." A page's form is not drawn inside the
+shop (it stays at its own address under `/x/pages/`). Without the add-on nothing changes. A skin package's own
+pages show at the same addresses where no Landing page has that address.
+
+**Customer surfaces** (Adminium 0.3.83+, set on the app's page in Studio): a second shop on its own domain, open to
+everyone, to customers who sign in, or to the customers you invite, or switched off.
+- **Switched off:** "This shop is closed", with the legal pages and "Cancel a contract" still open.
+- **For customers who sign in, or invited ones:** the shop asks for an e-mail and sends a sign-in link and a code
+  (no password); signed in, the shop opens as usual. Someone signed in with an address you have not invited is
+  told to ask you, with a button to write to you and one to sign in with another address.
+- Behind any of these, the nav, the basket and the footer's shop links are gone; the legal pages, "Cancel a
+  contract" and the sign-in link's page (`/c`) always open.
+- **A sign-in link for another of your shops**, opened here, goes to that shop's address with the same link; it is
+  never spent on the wrong one.
+- A shop whose key was taken back says "This shop is closed" and nothing else.
+
+**For skin authors:** contract 1.2 also names the works' pages (`page`, a screen a skin dresses; links to them are
+`page:<address>` routes) and the gate (`gate`, a rules screen). On the gate the nav and the basket are drawn as off.
+
 ## 0.2.8 (December 2026)
 
 Needs Adminium **0.3.83** (it was 0.3.74): update Adminium first. The add-ons
