@@ -10,10 +10,12 @@
  *   2. the shop Adminium serves (`/apps/printing/customer/`) asks for
  *      `surface-config.json` beside itself: the newest key bound to the app,
  *      the tables' real names, the other keys by purpose, the app's own
- *      settings and the install's own skin package, when it wears one;
+ *      settings, the install's own skin package when it wears one, and
+ *      where it takes the legal texts version an order was placed under;
  *   3. neither: null, and the page says the shop is not connected.
  */
 import type { ShopServed } from "./door.ts";
+import { servedLegalOf } from "./legal-texts.ts";
 
 /**
  * Where to ask for the config document: the app's own mount, a database's
@@ -81,6 +83,7 @@ export async function resolveShop(opts: ResolveOptions = {}): Promise<ShopServed
     const publicKeys = strings(doc["publicKeys"]);
     const settings = doc["settings"] !== null && typeof doc["settings"] === "object" && !Array.isArray(doc["settings"]) ? (doc["settings"] as Record<string, unknown>) : null;
     const rehearsal = doc["rehearsal"] !== null && typeof doc["rehearsal"] === "object" ? (doc["rehearsal"] as Record<string, unknown>) : null;
+    const legalVersion = servedLegalOf(doc["legal"]);
     const rehearsalToken = typeof rehearsal?.["csrfToken"] === "string" && rehearsal["csrfToken"] !== "" ? rehearsal["csrfToken"] : null;
     return {
       baseUrl: typeof served === "string" && served !== "" ? served : (opts.origin ?? window.location.origin),
@@ -90,6 +93,9 @@ export async function resolveShop(opts: ResolveOptions = {}): Promise<ShopServed
       ...(settings === null ? {} : { settings }),
       ...(rehearsalToken === null ? {} : { rehearsalToken }),
       ...(doc["skin"] === undefined || doc["skin"] === null ? {} : { skin: doc["skin"] }),
+      // Where this install takes the legal texts version an order was placed under (Adminium 0.3.86): absent for an
+      // install not updated yet, which then is sent none.
+      ...(legalVersion === null ? {} : { legalVersion }),
     };
   } catch {
     // No answer, or the page's own HTML answered for the document: not configured.

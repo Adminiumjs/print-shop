@@ -30,4 +30,13 @@ describe("the served config", () => {
       expect(bare !== null && "skin" in bare).toBe(false);
     }
   });
+
+  it("says where this install takes an order's legal texts version, and nothing for an install not updated yet", async () => {
+    const taking = await resolveShop({ baked: {}, base: "/apps/printing/customer/", origin: "https://works.example", fetchImpl: answering({ publishableKey: "adm_pub_shop", legal: { scope: "ins_1", version: 2, legalVersion: { orders: "legal_version" } } }) });
+    expect(taking?.legalVersion).toEqual({ orders: "legal_version" });
+    for (const legal of [undefined, { scope: "ins_1", version: null }]) {
+      const before = await resolveShop({ baked: {}, base: "/apps/printing/customer/", origin: "https://works.example", fetchImpl: answering({ publishableKey: "adm_pub_shop", legal }) });
+      expect(before !== null && "legalVersion" in before).toBe(false);
+    }
+  });
 });

@@ -7,6 +7,7 @@
  */
 import type { CustomiserApi } from "../../vendor/customiser/index.js";
 import type { AfterPort } from "./after-port.ts";
+import type { LegalAnswer } from "./legal-texts.ts";
 
 export type Id = string | number;
 export type Row = Record<string, unknown>;
@@ -178,6 +179,19 @@ export interface Works {
   tagline?: string | null;
   accent?: string | null;
   accentDark?: string | null;
+  /**
+   * Adminium's legal texts for this install (0.3.86, `legal-texts.ts`): the version shown (null while none is
+   * published, and the settings texts above are shown) and the business named on them. Absent before it is read.
+   */
+  legal?: { version: number | null; identity: LegalIdentity | null };
+}
+
+/** The business named on the legal texts: the owner's in Studio, else the works' settings, as Adminium answers it. */
+export interface LegalIdentity {
+  name: string;
+  address: string | null;
+  email: string | null;
+  phone: string | null;
 }
 
 export interface Catalogue {
@@ -311,8 +325,11 @@ export interface ShopPort {
   catalogue(): Promise<Catalogue>;
   /** A dry run of the order: every figure the save would write, nothing kept. */
   quote(body: OrderBody): Promise<Figures>;
-  /** The order, saved once, at the total the customer was shown. */
-  place(body: OrderBody, clientKey: string, expectTotal: string): Promise<Placed>;
+  /**
+   * The order, saved once, at the total the customer was shown, with the legal texts version the page showed (null:
+   * none was). The door sends the version only where the install takes one.
+   */
+  place(body: OrderBody, clientKey: string, expectTotal: string, legalVersion?: number | null): Promise<Placed>;
   /** One artwork file, taken for a job of the order about to be placed. */
   upload(file: Blob, name: string, signal?: AbortSignal): Promise<Uploaded>;
   /** The Customiser's calls, through the shop's own clients. */
@@ -330,6 +347,11 @@ export interface ShopPort {
    * surface closed to this visitor keeps the legal texts open, Adminium 0.3.83). Absent from a door that cannot say.
    */
   works?(): Promise<Works>;
+  /**
+   * Adminium's legal texts for this install read again (a new version was published while the customer ordered):
+   * what `withLegal` puts in the works' place. Absent: a door with no legal texts kept by Adminium.
+   */
+  legalTexts?(fresh?: boolean): Promise<LegalAnswer | null>;
 }
 
 /** A refusal is a thrown `ShopError`; anything else is a failure to reach Adminium. */

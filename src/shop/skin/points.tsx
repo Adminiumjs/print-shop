@@ -6,6 +6,7 @@
  * `{ url, alt }`) and never a product row, a settings row or the store, so
  * what a skin can show is exactly what is built here.
  */
+import { written } from "@adminiumjs/legal-kit";
 import { useContext } from "react";
 
 import { useI18n, type MessageKey, type TFunction } from "../../i18n/index.tsx";
@@ -50,14 +51,15 @@ const ORDERS: [Link["to"], MessageKey][] = [
   ["reorder", "shop.footer.again"],
 ];
 
-/** The legal band's links, as the band shows them: what a footer may repeat. */
+/** The legal band's links, as the band shows them (a page only once it is written): what a footer may repeat. */
 function legalLinks(works: Works | null, t: TFunction): Link[] {
   const euOn = works?.euOn === true;
+  const page = (text: string | null | undefined, link: Link): Link[] => (written(text) ? [link] : []);
   return [
-    { label: t("legal.band.legalNotice"), to: "legal-notice" },
-    { label: t("legal.band.terms"), to: "terms" },
-    { label: t("legal.band.privacy"), to: "privacy" },
-    ...(euOn ? [{ label: t("legal.band.withdrawal"), to: "withdrawal" } as Link, { label: t("legal.band.cancel"), to: "withdraw" } as Link] : []),
+    ...page(works?.legalNotice, { label: t("legal.band.legalNotice"), to: "legal-notice" }),
+    ...page(works?.terms, { label: t("legal.band.terms"), to: "terms" }),
+    ...page(works?.privacy, { label: t("legal.band.privacy"), to: "privacy" }),
+    ...(euOn ? [...page(works?.withdrawalInfo, { label: t("legal.band.withdrawal"), to: "withdrawal" } as Link), { label: t("legal.band.cancel"), to: "withdraw" } as Link] : []),
   ];
 }
 

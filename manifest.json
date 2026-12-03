@@ -7581,7 +7581,7 @@
             "type": "timestamptz",
             "label": {
               "en-US": "Terms accepted",
-              "de-DE": "AGB akzeptiert",
+              "de-DE": "AGB angenommen",
               "fr-FR": "Conditions acceptées",
               "da-DK": "Betingelser accepteret",
               "cs-CZ": "Podmínky přijaty",

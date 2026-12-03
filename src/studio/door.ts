@@ -86,7 +86,16 @@ export interface WorksData {
   withdrawals?: Row[];
   /** The receipts those sent, as the outbox keeps them: "Receipt not delivered" reads their state. */
   receipts?: Row[];
+  /**
+   * What this install's legal texts still need, as Adminium keeps them (0.3.86, `/api/v1/legal/needs`, told only to
+   * whoever may write them): absent where the works reads them from its own settings (the demo, an Adminium from
+   * before, a read that failed).
+   */
+  legalNeeds?: LegalNeed[];
 }
+
+/** One thing the install's legal texts still need: a text, the business named on them, or the earlier texts copied in. */
+export type LegalNeed = "legalNotice" | "privacy" | "terms" | "withdrawal" | "identity" | "import";
 
 /** The works' facts that are not rows: its zone, money, working week, clock and add-ons. */
 export interface WorksFacts {

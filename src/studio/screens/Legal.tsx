@@ -4,10 +4,13 @@
  * (the warnings, the country, the VAT card) or check a cancellation (the
  * card). Every check is a permission Adminium gave, never a role's name.
  *
- *   - A warning while a page the shop needs is empty: the legal notice
- *     always; the terms and the withdrawal information while the EU parts are
- *     on. The texts are written on the Settings page in Adminium. Orders are
- *     never paused.
+ *   - A warning while a text the shop needs is empty, as Adminium keeps them
+ *     (0.3.86, one rule for every app): the legal notice and the privacy
+ *     notice always; the terms and the withdrawal information while the shop
+ *     sells to consumers in the EU; the business named on them; settings texts
+ *     not copied in yet. The texts are written in Studio › Legal texts. Where
+ *     Adminium tells nothing (the demo, an Adminium from before), the works'
+ *     own settings texts are read as before. Orders are never paused.
  *   - No country set: the shop shows its EU parts (a works that has not said
  *     where it is gets them), and Today asks for the country, set here into
  *     the works' own `home_country`.
@@ -35,7 +38,7 @@ import { useFmt } from "../format.ts";
 import { mayEditRates } from "../roles.ts";
 import { COUNTRIES, countryName } from "../shipping.ts";
 import { go } from "../store.ts";
-import type { Table, WorksData, WorksDoor } from "../door.ts";
+import type { LegalNeed, Table, WorksData, WorksDoor } from "../door.ts";
 import { num, text, type Row } from "../wire.ts";
 import { useI18n, useT, type MessageKey } from "../../i18n/index.tsx";
 
@@ -45,9 +48,13 @@ export const euOn = (settings: Row | null): boolean => {
   return v === 1 || v === "1" || v === true;
 };
 
-export type Gap = "legalNotice" | "terms" | "withdrawal";
+export type Gap = LegalNeed;
 
-/** What the shop needs that is still empty: the legal notice always, and the terms and withdrawal text while EU is on. */
+/**
+ * What the shop needs that is still empty, from its own settings (the demo, and an Adminium that keeps no legal texts):
+ * the legal notice always, and the terms and withdrawal text while EU is on. On Adminium 0.3.86 the needs are
+ * Adminium's own (`WorksData.legalNeeds`), for the texts kept in Studio › Legal texts.
+ */
 export function legalGaps(settings: Row | null): Gap[] {
   // An install from before 0.2.8 (this bundle serves every install of the app) has no such columns yet: nothing to say.
   if (settings === null || !Object.hasOwn(settings, "legal_notice")) return [];
@@ -64,8 +71,11 @@ export function countryMissing(settings: Row | null): boolean {
 
 const GAP_WORDS: Record<Gap, MessageKey> = {
   legalNotice: "works.legal.missing.legalNotice",
+  privacy: "works.legal.missing.privacy",
   terms: "works.legal.missing.terms",
   withdrawal: "works.legal.missing.withdrawal",
+  identity: "works.legal.missing.identity",
+  import: "works.legal.missing.import",
 };
 
 /** Whether the person may write the settings (the warnings) or check a cancellation (the card): by permission. */
@@ -128,7 +138,7 @@ export function LegalWarnings() {
           </span>
         </div>
       )}
-      {legalGaps(data.settings).map((gap) => (
+      {(data.legalNeeds ?? legalGaps(data.settings)).map((gap) => (
         <div key={gap} className="lg-wk-warn" role="note" data-legal-gap={gap}>
           <TriangleAlert size={16} aria-hidden="true" />
           <span>
@@ -460,9 +470,9 @@ export function toCheck(data: WorksData): Row[] {
   return (data.withdrawals ?? []).filter((w) => w["checked"] !== true).sort((a, b) => String(a["received_at"] ?? "").localeCompare(String(b["received_at"] ?? "")) || Number(a["id"]) - Number(b["id"]));
 }
 
-/** Whether the outbox says the receipt did not go: its message failed, or was skipped (a stopped address, mail off). */
+/** Whether the outbox says the receipt did not go: its message failed, was skipped (a stopped address, mail off), or is held past the day's cap until staff let it go. */
 export function receiptFailed(data: WorksData, withdrawal: Row): boolean {
-  return (data.receipts ?? []).some((m) => String(m["withdrawal_id"]) === String(withdrawal["id"]) && ["failed", "skipped"].includes(text(m["status"]) ?? ""));
+  return (data.receipts ?? []).some((m) => String(m["withdrawal_id"]) === String(withdrawal["id"]) && ["failed", "skipped", "held"].includes(text(m["status"]) ?? ""));
 }
 
 const fold = (s: string): string =>

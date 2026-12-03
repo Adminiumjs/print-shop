@@ -17,15 +17,14 @@
  *
  * Every figure is the dry run's, as Adminium priced it: the page only labels.
  */
+import { GUARANTEE, localeOf, NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
 import { ContractButton as KitContractButton } from "@adminiumjs/skin-kit/react";
-import { Lock, ReceiptText, Truck } from "lucide-react";
+import { FileText, Lock, ReceiptText, Truck } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 import "../legal.css";
 
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
-import { GUARANTEE, NO_WITHDRAWAL } from "../../legal/texts.ts";
-import type { Tag } from "../../manifest/labels.ts";
 import { dayFull, money } from "../format.ts";
 import { rich } from "../parts.tsx";
 import { hrefOf } from "../route.ts";
@@ -77,10 +76,10 @@ export function CheckoutStartLines({ paying }: { paying: string }) {
   );
 }
 
-/** The legal-guarantee box, while the EU parts are on (`../../legal/texts.ts` has its words and why). */
+/** The legal-guarantee box, while the EU parts are on (legal-kit's `GUARANTEE` has its words and why). */
 export function GuaranteeBox() {
   const { locale } = useI18n();
-  const g = GUARANTEE[locale as Tag] ?? GUARANTEE["en-US"];
+  const g = GUARANTEE[localeOf(locale)];
   return (
     <div className="lg-guarantee" role="note" aria-labelledby="lg-guarantee-h" data-legal="guarantee">
       <span className="lg-guarantee-mark" aria-hidden="true">
@@ -97,13 +96,16 @@ export function GuaranteeBox() {
   );
 }
 
-/** The locked line: every job is printed to the customer's own design, so there is no right of withdrawal. */
+/**
+ * The locked line: every job is printed to the customer's own design, so there is no right of withdrawal (legal-kit's
+ * `printedToDesign`, § 312g(2) Nr. 1 BGB: it says no right exists, never that a job "can't be returned").
+ */
 export function MadeToDesign() {
   const { locale } = useI18n();
   return (
     <p className="lg-locked" data-legal="made-to-design">
       <Lock size={14} aria-hidden="true" />
-      <span>{NO_WITHDRAWAL[locale as Tag] ?? NO_WITHDRAWAL["en-US"]}</span>
+      <span>{NO_WITHDRAWAL[localeOf(locale)].printedToDesign}</span>
     </p>
   );
 }
@@ -185,6 +187,29 @@ export function ContractButton({ words, busy, disabled, onPress, busyWords, desc
         </span>
       )}
     </>
+  );
+}
+
+/**
+ * Adminium refused the legal texts version the page showed (the works published new texts while the customer
+ * ordered): nothing was ordered, the texts were read again, and this line says so above the button, with the pages
+ * as they are now. It takes the focus once, so a screen reader hears it and the next Tab reaches the pages and the
+ * button; the next press sends the version now shown.
+ */
+export function TermsMoved() {
+  const { t } = useI18n();
+  const euOn = useShop((s) => s.catalogue?.works.euOn === true);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => box.current?.focus(), []);
+  const links = { terms: <PageLink view="terms" label="legal.co.terms" />, privacy: <PageLink view="privacy" label="legal.co.privacy" />, button: t("legal.orderButton") };
+  return (
+    <div ref={box} tabIndex={-1} role="alert" className="mp-alert lg-moved" data-legal="terms-moved">
+      <FileText size={18} aria-hidden="true" />
+      <span>
+        {t("legal.moved.title")}
+        <span className="mp-alert-sub">{euOn ? rich(t, "legal.moved.bodyEu", { ...links, withdrawal: <PageLink view="withdrawalInfo" label="legal.co.withdrawal" /> }) : rich(t, "legal.moved.body", links)}</span>
+      </span>
+    </div>
   );
 }
 

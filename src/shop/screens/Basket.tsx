@@ -21,7 +21,7 @@ import { ProductIcon, rich, tintOf } from "../parts.tsx";
 import { usePay } from "../pay.ts";
 import type { Catalogue, Id } from "../port.ts";
 import { abroadCountry, chooseCountry, chooseDelivery, editLine, editLineDesign, firstBadField, formErrors, goView, openArtwork, placeOrder, productById, removeLine, setDetails, useShop, type BasketLine, type Field } from "../store.ts";
-import { BeforeOrder, CheckoutStartLines, ContractButton } from "./CheckoutLegal.tsx";
+import { BeforeOrder, CheckoutStartLines, ContractButton, TermsMoved } from "./CheckoutLegal.tsx";
 
 type T = ReturnType<typeof useI18n>["t"];
 
@@ -385,6 +385,7 @@ function Summary() {
   const shown = useShop((s) => s.shownTotal);
   const failure = useShop((s) => s.failure);
   const basket = useShop((s) => s.basket);
+  const termsMoved = useShop((s) => s.termsMoved);
   const m = (v: unknown) => money(v, currency, locale);
   const order = quote?.figures?.order ?? null;
   const band = deliveryOf(order, catalogue.bands);
@@ -449,6 +450,8 @@ function Summary() {
           {t(failure === "closed" ? "shop.checkout.closed" : failure === "unreachable" ? "shop.checkout.unreachable" : "shop.checkout.refused")}
         </p>
       )}
+      {/* The works published new legal texts while the customer ordered: nothing was ordered; read them, press again. */}
+      {termsMoved && <TermsMoved />}
       {/* Directly above the button: the main points with the total in mono, the guarantee and the locked line (EU), the pages it accepts. */}
       <BeforeOrder />
       {/* The law's own words, whatever the way to pay and after a price moved too (§ 312j(3) BGB): never the amount. */}

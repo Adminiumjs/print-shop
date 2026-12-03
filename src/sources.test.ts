@@ -252,6 +252,14 @@ const DECLARED_SENDERS: Readonly<Record<string, { means: readonly string[]; why:
    * Adminium handed out for their order (`payments.start`): Adminium's pay
    * page, never an address of this app's.
    */
+  /*
+   * Adminium's legal texts for this install, which the public client does not
+   * name yet: one GET to the same Adminium the client talks to.
+   */
+  'shop/legal-read.ts': {
+    means: ['fetch reached through a global'],
+    why: 'one GET of /api/v1/public/legal at the baseUrl the shop\u2019s own config names (the Adminium its public client already talks to), with its publishable key and nothing else',
+  },
   'shop/pay.ts': {
     means: ['location.assign()/replace(), a navigation'],
     why: 'the customer goes to the pay page their own Adminium handed out for the order, and comes back to it',
@@ -277,6 +285,10 @@ const ALLOWED_MODULES: readonly AllowedModule[] = [
   {
     name: '@adminiumjs/skin-kit',
     why: 'the engine\u2019s skin kit: the slot points, the shared prop types and the contract button, which draw and fetch nothing. Its loader, which reads this install\u2019s own skin package from the folder Adminium\u2019s config names and nothing else, is not imported until the skin start-up is wired',
+  },
+  {
+    name: '@adminiumjs/legal-kit',
+    why: 'the engine\u2019s legal kit (MIT): the law\u2019s fixed lines in every language, the model withdrawal form, the small Markdown reader and the withdrawal form\u2019s rules. Data and pure functions: it draws and fetches nothing',
   },
   {
     name: '@adminiumjs/public-client',

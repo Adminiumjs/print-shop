@@ -115,6 +115,7 @@ export const PRO_PHRASES: readonly {
   { phrase: 'pro Stück', language: 'German', means: '“per item”, i.e. each' },
   { phrase: 'pro odstoupení', language: 'Czech', means: '“for withdrawal”: the EU model withdrawal form’s own title' },
   { phrase: 'pro kterou', language: 'Czech', means: '“for which”' },
+  { phrase: 'pro potvrzení', language: 'Czech', means: '“for the receipt”: legal-kit’s label of the e-mail a cancellation’s receipt goes to' },
   { phrase: 'pro účetnictví', language: 'Czech', means: '“for the accounts”' },
   {
     phrase: 'pro {ref}',

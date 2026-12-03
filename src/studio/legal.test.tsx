@@ -142,7 +142,24 @@ describe("the warnings", () => {
     const door = new FakeDoor({ data: inTheEu({ legal_notice: null, terms: "", withdrawal_info: null, tax_mode: "added" }) });
     await mount(door);
     expect([...document.querySelectorAll<HTMLElement>("[data-legal-gap]")].map((w) => w.dataset["legalGap"])).toEqual(["legalNotice", "terms", "withdrawal"]);
-    expect(text()).toContain("In Adminium: Print Shop › Settings.");
+    expect(text()).toContain("In Adminium: Studio › Legal texts.");
+  });
+
+  it("says what Adminium tells this install's texts still need, in place of its own settings, the business and a failed copy too", async () => {
+    // The settings' texts are all written, but Adminium keeps the texts now: its needs are what is said.
+    const data = inTheEu({ legal_notice: "Marlow Press Ltd", terms: "§ 1", withdrawal_info: "None.", tax_mode: "added" });
+    data.legalNeeds = ["privacy", "terms", "identity", "import"];
+    await mount(new FakeDoor({ data }));
+    expect([...document.querySelectorAll<HTMLElement>("[data-legal-gap]")].map((w) => w.dataset["legalGap"])).toEqual(["privacy", "terms", "identity", "import"]);
+    expect(text()).toContain("Your privacy notice is empty. Every shop needs one. Orders still go through.");
+    await sweep("today · Adminium's needs");
+  });
+
+  it("says nothing while Adminium tells it needs nothing, whatever its own settings hold", async () => {
+    const data = inTheEu({ legal_notice: null, terms: null, withdrawal_info: null, tax_mode: "added" });
+    data.legalNeeds = [];
+    await mount(new FakeDoor({ data }));
+    expect([...document.querySelectorAll<HTMLElement>("[data-legal-gap]")].map((w) => w.dataset["legalGap"])).toEqual([]);
   });
 
   it("asks for the country while none is set, and sets the works' own", async () => {

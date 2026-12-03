@@ -24,7 +24,7 @@ import { deviceNow } from "./clock.ts";
 import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
 import { SessionPortError, type SessionTransport } from "./transport/sessionSource.ts";
 import { momentOf } from "./time.ts";
-import type { Action, ActivityEntry, AddOnTable, CatalogEntry, InstalledAddOn, PanelDoor, PanelList, PanelOpen, PanelUploaded, PaymentDoor, PaymentPanel, Person, ProofFile, Table, WorksData, WorksDoor, WorksFacts } from "./door.ts";
+import type { Action, ActivityEntry, AddOnTable, CatalogEntry, InstalledAddOn, PanelDoor, PanelList, PanelOpen, PanelUploaded, PaymentDoor, PaymentPanel, Person, ProofFile, Table, WorksData, WorksDoor, WorksFacts, LegalNeed } from "./door.ts";
 import { ApiError, text, type Id, type Row } from "./wire.ts";
 import { loadPanelModule } from "../add-ons/connected.ts";
 import { PANEL_HOST } from "./panels/host.tsx";
@@ -451,9 +451,11 @@ export class AdminiumWorks implements WorksDoor {
           ? this.listReal("messages", this.real("messages"), { where: { column: "kind", op: "eq", value: "withdrawal-receipt" } }).catch((error: unknown) => (closed(error) ? [] : Promise.reject(error)))
           : Promise.resolve([] as Row[]),
       ]);
+      const legalNeeds = await this.legalNeeds();
       return {
         withdrawals,
         receipts,
+        ...(legalNeeds === null ? {} : { legalNeeds }),
         settings: settings![0] ?? null,
         products: products!,
         options: options!,
@@ -483,6 +485,31 @@ export class AdminiumWorks implements WorksDoor {
   }
 
   /** The add-on attached to this app and on that provides the carrier contract; none when no list answers. */
+  /**
+   * What this install's legal texts still need, as Adminium tells whoever may write them (0.3.86): the texts kept in
+   * Studio › Legal texts, the business named on them, and the settings texts copied in. Null for anyone else, an
+   * Adminium from before or a read that failed: the works then reads its own settings, and never warns of texts it
+   * cannot see.
+   */
+  private async legalNeeds(): Promise<LegalNeed[] | null> {
+    try {
+      const reply = await this.t.get<{ data?: { installs?: { scope?: string; key?: string; missing?: string[]; identityMissing?: boolean; importFailed?: boolean }[] } }>("/api/v1/legal/needs");
+      const installs = reply.data?.installs;
+      if (!Array.isArray(installs)) return null;
+      const mine = installs.filter((one) => one.key === APP_KEY && (this.cfg.installId === null || one.scope === this.cfg.installId));
+      const KIND: Record<string, LegalNeed> = { legal_notice: "legalNotice", privacy: "privacy", terms: "terms", withdrawal_info: "withdrawal" };
+      const needs = new Set<LegalNeed>();
+      for (const one of mine) {
+        for (const kind of one.missing ?? []) if (KIND[kind] !== undefined) needs.add(KIND[kind]!);
+        if (one.identityMissing === true) needs.add("identity");
+        if (one.importFailed === true) needs.add("import");
+      }
+      return (["legalNotice", "privacy", "terms", "withdrawal", "identity", "import"] as const).filter((need) => needs.has(need));
+    } catch {
+      return null;
+    }
+  }
+
   private async findCarrier(on: ReadonlySet<string>): Promise<{ key: string; name: string } | null> {
     try {
       const got = await this.t.get<{ addOns: Record<string, unknown>[] }>("/api/v1/add-ons");

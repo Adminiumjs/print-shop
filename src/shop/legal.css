@@ -81,6 +81,38 @@
 .lg-text .lg-empty {
   color: var(--fg-muted);
 }
+/* A text's parts (legal-kit's small Markdown): a part's heading, a heading inside it, lists and links. */
+.lg-text h2 {
+  margin: 20px 0 8px;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+  scroll-margin-top: 80px;
+}
+.lg-text h3 {
+  margin: 14px 0 6px;
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+}
+.lg-text ul,
+.lg-text ol {
+  margin: 0 0 12px;
+  padding-inline-start: 22px;
+  font-size: calc(var(--text-md) + 0.5px);
+  line-height: 1.65;
+}
+.lg-text a {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.lg-toc {
+  margin: 0 0 8px;
+}
+.lg-toc h2 {
+  margin-top: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--fg-muted);
+}
 .lg-print {
   align-self: flex-start;
   display: inline-flex;

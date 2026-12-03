@@ -14,6 +14,8 @@ import { createPublicClient, newClientKey, pictureUrl, PublicApiError, type Publ
 
 import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type CustomiserApi } from "../../vendor/customiser/index.js";
 import { AdminiumAfter, keyClient, type AfterPort } from "./after-port.ts";
+import { readLegal } from "./legal-read.ts";
+import { legalColumnOf, withLegal, type LegalAnswer } from "./legal-texts.ts";
 import { ARTWORK_COLUMN, KEYS, shopRefs, type ShopRefs } from "./refs.ts";
 import {
   ShopError,
@@ -60,6 +62,11 @@ export interface ShopServed {
   rehearsalToken?: string;
   /** This install's own skin package, as the config's `skin` entry hands it; the kit checks it before anything is drawn (`skin/kit.tsx`). */
   skin?: unknown;
+  /**
+   * Where this install takes the legal texts version an order was placed under, by table (Adminium 0.3.86, the
+   * config's `legal.legalVersion`); absent: the install takes none, so the shop sends none (`legal-texts.ts`).
+   */
+  legalVersion?: Record<string, string>;
 }
 
 export interface ShopDoorOptions {
@@ -313,6 +320,7 @@ export class AdminiumShop implements ShopPort {
 
   catalogue(): Promise<Catalogue> {
     return answer(async () => {
+      const legal = this.legalTexts();
       const r = this.refs;
       const [products, options, materials, sizes, finishes, breaks, packs, bands, rules, settings] = await Promise.all(
         [r.products, r.options, r.materials, r.sizes, r.finishes, r.breaks, r.packaging, r.deliveryBands, r.optionRules, r.settings].map((ref) => this.list(ref)),
@@ -322,15 +330,28 @@ export class AdminiumShop implements ShopPort {
       const config = await this.clientConfig();
       const photo = (row: Row) => pictureUrl(this.served.baseUrl, config, r.products, String(row["id"]), "photo", row["photo"]);
       const logo = (row: Row) => pictureUrl(this.served.baseUrl, config, r.settings, String(row["id"]), "logo", row["logo"]);
-      return catalogueFrom({ products: products!, options: options!, materials: materials!, sizes: sizes!, finishes: finishes!, breaks: breaks!, packaging: packs!, bands: bands!, rules: rules!, settings: settings!, countries }, photo, logo);
+      const catalogue = catalogueFrom({ products: products!, options: options!, materials: materials!, sizes: sizes!, finishes: finishes!, breaks: breaks!, packaging: packs!, bands: bands!, rules: rules!, settings: settings!, countries }, photo, logo);
+      return { ...catalogue, works: withLegal(catalogue.works, await legal) };
     });
   }
 
+  /**
+   * Adminium's legal texts for this install (0.3.86, `GET /public/legal`, open on every surface): the newest published
+   * version, its texts and the business. Null where Adminium keeps none for the works (an older Adminium, a read that
+   * failed): the shop then shows its own settings texts. Read once a page; `fresh` reads again.
+   */
+  legalTexts(fresh = false): Promise<LegalAnswer | null> {
+    if (fresh || this.legal$ === null) this.legal$ = readLegal(this.served.baseUrl, this.served.publishableKey, this.fetchImpl);
+    return this.legal$;
+  }
+  private legal$: Promise<LegalAnswer | null> | null = null;
+
   works(): Promise<Works> {
     return answer(async () => {
+      const legal = this.legalTexts();
       const row = (await this.list(this.refs.settings))[0] ?? {};
       const config = await this.clientConfig();
-      return works(row, (r) => pictureUrl(this.served.baseUrl, config, this.refs.settings, String(r["id"]), "logo", r["logo"]));
+      return withLegal(works(row, (r) => pictureUrl(this.served.baseUrl, config, this.refs.settings, String(r["id"]), "logo", r["logo"])), await legal);
     });
   }
 
@@ -338,10 +359,12 @@ export class AdminiumShop implements ShopPort {
     return answer(async () => figuresOf(await this.client.quote<Row>(this.refs.placeOrder, { values: body.values, children: body.children as never })));
   }
 
-  place(body: OrderBody, clientKey: string, expectTotal: string): Promise<Placed> {
+  place(body: OrderBody, clientKey: string, expectTotal: string, legalVersion: number | null = null): Promise<Placed> {
     return answer(async () => {
+      // The legal texts version the page showed, only where this install takes one (Adminium 0.3.86).
+      const column = legalVersion === null ? null : legalColumnOf(await this.clientConfig(), this.refs.placeOrder, this.served.legalVersion ?? null);
       const made = await this.client.createTree<Row>(this.refs.placeOrder, {
-        values: { ...body.values, client_key: clientKey },
+        values: { ...body.values, client_key: clientKey, ...(column === null ? {} : { [column]: String(legalVersion) }) },
         children: body.children as never,
         expect: { total: expectTotal },
       });

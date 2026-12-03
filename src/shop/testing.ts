@@ -115,6 +115,11 @@ export function sampleCatalogue(): Catalogue {
       artworkMaxMb: 100,
       minDpi: 150,
       takingOrders: true,
+      // Its legal notice, terms and privacy written: the band links a page only once it is.
+      legalNotice: "Marlow Press Ltd\n\n3 Market Square, Marlow SL7 1AA",
+      terms: "Every job is printed to your own design.",
+      privacy: "We keep your details to make your order.",
+      withdrawalInfo: null,
     },
   };
 }
@@ -129,6 +134,8 @@ export interface FakeCall {
   clientKey?: string;
   expect?: string;
   name?: string;
+  /** The legal texts version an order was placed with (null: none shown). */
+  legalVersion?: number | null;
 }
 
 export interface FakePort extends ShopPort {
@@ -285,8 +292,8 @@ export function fakePort(catalogue: Catalogue = sampleCatalogue(), options: { va
       calls.push({ call: "quote", body });
       return answer(() => figures(body));
     },
-    place: (body, clientKey, expect) => {
-      calls.push({ call: "place", body, clientKey, expect });
+    place: (body, clientKey, expect, legalVersion = null) => {
+      calls.push({ call: "place", body, clientKey, expect, legalVersion });
       return answer((): Placed => {
         const made = figures(body);
         if (made.order["total"] !== expect) {

@@ -25,6 +25,7 @@ import { browserKey, KEYS } from "../browser-keys.ts";
 import { checkFile, isArtworkName, needsAcceptance, type CheckRow } from "./checks.ts";
 import { firstChoice, jobValues, optionById, optionsOf, settle, sidesOf, sizeProblems, stepsOf, trimOf, type Choice, type FinishKind } from "./config.ts";
 import { freshClientKey } from "./door.ts";
+import { withLegal } from "./legal-texts.ts";
 import { loadOffer } from "./pay.ts";
 import type { Elsewhere, OWN_VIEWS } from "./route.ts";
 import { isShopError, type ArtworkValues, type Catalogue, type DeliveryCountry, type Figures, type Id, type JobNode, type OrderBody, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPort, type StoredChecks, type Uploaded, type Works } from "./port.ts";
@@ -163,6 +164,12 @@ export interface ShopState {
   /** The total the basket showed, which the save is held to. */
   shownTotal: string | null;
   priceMoves: PriceMove[] | null;
+  /**
+   * The works published new legal texts while the customer ordered (Adminium refused the version the page showed,
+   * `LEGAL_VERSION_MOVED`): nothing was ordered, the texts were read again, and the basket says so until the customer
+   * presses again.
+   */
+  termsMoved: boolean;
   clientKey: string;
   confirmed: Confirmed | null;
   toasts: Toast[];
@@ -229,6 +236,7 @@ function initial(): Omit<ShopState, "port"> {
     checking: false,
     shownTotal: null,
     priceMoves: null,
+    termsMoved: false,
     clientKey: typeof kept.clientKey === "string" && kept.clientKey !== "" ? kept.clientKey : freshClientKey(),
     confirmed: null,
     toasts: [],
@@ -305,6 +313,20 @@ export async function loadShop(): Promise<void> {
   }
 }
 
+/**
+ * The works' legal texts read again from Adminium (a new version was published while the customer ordered): the
+ * catalogue's works and the settings-only works take them, as the band, its pages and the next order read them.
+ */
+export async function rereadLegal(): Promise<void> {
+  const answer = await get().port?.legalTexts?.(true).catch(() => null);
+  if (answer === undefined || answer === null) return;
+  const s = get();
+  set({
+    ...(s.catalogue === null ? {} : { catalogue: { ...s.catalogue, works: withLegal(s.catalogue.works, answer) } }),
+    ...(s.legal === null ? {} : { legal: withLegal(s.legal, answer) }),
+  });
+}
+
 /** The works as the legal band and its pages read it: the catalogue's, or the settings alone where only they were read. */
 export const worksOf = (s: Pick<ShopState, "catalogue" | "legal">): Works | null => s.catalogue?.works ?? s.legal;
 
@@ -323,7 +345,7 @@ export function goView(view: ShopView, code: string | null = null): void {
   onNavigate?.(view, get().productCode);
   if (view === "products") requoteFrom();
   if (view === "basket") requoteBasket();
-  if (view !== "basket") set({ priceMoves: null });
+  if (view !== "basket") set({ priceMoves: null, termsMoved: false });
 }
 
 /** A product's page (or its design), with the works' first choices, or the basket line it opened from. */
@@ -933,10 +955,10 @@ export function firstBadField(): Field | null {
  * stops it, saves nothing, and shows the customer the new figures; their
  * next press orders at those.
  */
-export async function placeOrder(): Promise<"placed" | "fix" | "moved" | "failed"> {
+export async function placeOrder(): Promise<"placed" | "fix" | "moved" | "terms" | "failed"> {
   const s = get();
   if (s.checking || s.port === null || s.basket.length === 0 || s.catalogue === null || s.shownTotal === null) return "failed";
-  set({ tried: true, refusedLine: null, failure: null, countryGone: null });
+  set({ tried: true, refusedLine: null, failure: null, countryGone: null, termsMoved: false });
   const abroad = abroadCountry(s) !== null;
   if (Object.keys(formErrors(s.details, s.delivery, abroad)).length > 0 || Object.keys(s.refusedFields).length > 0) return "fix";
   set({ checking: true });
@@ -950,10 +972,20 @@ export async function placeOrder(): Promise<"placed" | "fix" | "moved" | "failed
       set({ checking: false, priceMoves: moves, shownTotal: total, basketQuote: { key: get().basketQuote?.key ?? "", state: "ok", figures: quoted } });
       return "moved";
     }
-    const placed = await s.port.place(orderBody(values, s.basket, true), s.clientKey, shown);
+    // The legal texts version the page shows (null while Adminium has none published): the door sends it only where
+    // this install takes one.
+    const placed = await s.port.place(orderBody(values, s.basket, true), s.clientKey, shown, worksOf(get())?.legal?.version ?? null);
     confirm(placed);
     return "placed";
   } catch (error) {
+    if (isShopError(error) && error.refused.code === "LEGAL_VERSION_MOVED") {
+      // The works published new legal texts while the page was open: nothing was ordered. Read them again, show them,
+      // and the customer presses again (the next press sends the version now shown). The button stays busy until the
+      // texts are read, so the focus moves once: to the line that says so.
+      await rereadLegal();
+      set({ checking: false, termsMoved: true });
+      return "terms";
+    }
     set({ checking: false });
     if (!isShopError(error)) {
       set({ failure: "unreachable" });
