@@ -23,7 +23,7 @@ import { rolesFor } from "./roles.ts";
 import { SETTINGS } from "./settings.ts";
 import { TABLES } from "./tables.ts";
 
-export const VERSION = "0.2.9";
+export const VERSION = "0.2.10";
 
 /**
  * The works' legal texts, kept by Adminium for each install (Studio › Legal texts), numbered as versions: the shop reads
@@ -97,9 +97,11 @@ export const SKIN_CONTRACT = "1.2";
  * legal texts version it was placed under (`rules.legalVersion`) and a move
  * named from a state the order left is still refused; it reads an empty
  * worked-out EU switch as off, and its public client knows the refusal
- * `LEGAL_VERSION_MOVED`.
+ * `LEGAL_VERSION_MOVED`. 0.3.91 reads a staff row's `requires` naming a write
+ * of one column (`column:@settings.skin:update`, the works' Skin row); a 0.3.89
+ * or 0.3.90 server can't read that form and offers the row to nobody.
  */
-export const MIN_ADMINIUM = "0.3.87";
+export const MIN_ADMINIUM = "0.3.91";
 
 /**
  * Where a carrier reads an order. The number and carrier of a bought label go

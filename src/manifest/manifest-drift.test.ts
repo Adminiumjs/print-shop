@@ -47,11 +47,11 @@ describe("manifest.json is what src/manifest/ writes", () => {
     expect(readFileSync(FILE, "utf8") === manifestText()).toBe(true);
   });
 
-  it("is prefixed, keyed printing, at 0.2.9, and needs the engine that reads its rules", () => {
+  it("is prefixed, keyed printing, at 0.2.10, and needs the engine that reads its rules", () => {
     expect(manifest.requiredSchema.prefixed).toBe(true);
     expect(manifest["key"]).toBe("printing");
-    expect(manifest["version"]).toBe("0.2.9");
-    expect((manifest["compatibility"] as Json)["minAdminiumVersion"]).toBe("0.3.87");
+    expect(manifest["version"]).toBe("0.2.10");
+    expect((manifest["compatibility"] as Json)["minAdminiumVersion"]).toBe("0.3.91");
     // Both sides may be installed once per database.
     expect((manifest["frontends"] as Json[]).map((f) => [f["side"], f["instances"]])).toEqual([["staff", true], ["customer", true]]);
   });

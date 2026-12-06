@@ -4210,7 +4210,7 @@ const installBlocksShape = {
   /** The emails: an outbox table and what queues rows in it (see `outbox.ts`). */
   outbox: outboxSchema.optional(),
   /** The templates the outbox sends, in each language shipped. */
-  emailTemplates: z.array(emailTemplateSchema).max(32).optional(),
+  emailTemplates: z.array(emailTemplateSchema).max(64).optional(),
   sampleData: sampleDataSchema.optional(),
   /** Document profiles on the manifest's own tables, drawn by an add-on (see `documents.ts`). */
   documents: z.array(appDocumentSchema).max(16).optional(),

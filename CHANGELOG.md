@@ -1,5 +1,27 @@
 # Print Shop releases
 
+## 0.2.10 (December 2026)
+
+Needs Adminium **0.3.91** (it was 0.3.87): update Adminium first. The add-ons
+stay at **1.0.26** or later. The update changes no table and asks nothing
+new: orders, their legal texts versions, the skin and your words stay as they
+were. Product research, not legal advice.
+
+- **"How your contract is made"** above the main points and the total of every
+  press that makes a duty to pay (the order, and accepting a delivery quote),
+  folded to its title and opened with one press, and open on the terms page
+  after your terms. The words are Adminium's legal kit's, in every language the
+  shop speaks: the steps to the contract and the button's own words, that the
+  works keeps every order, that the order's confirmation e-mail carries its
+  terms, how to correct an entry before the press, the languages, and that the
+  works follows no code of conduct.
+- **The Skin row in Adminium's sidebar** is offered only to people who may
+  change the shop's skin (the owner, and any role that may write the settings'
+  skin). The Skin screen still opens by its address.
+- The withdrawal form's title in French and Traditional Chinese in the order
+  e-mails follows Adminium's legal kit ("Modèle de formulaire de rétractation",
+  "撤銷表格範本").
+
 ## 0.2.9 (December 2026)
 
 Needs Adminium **0.3.87** (it was 0.3.83): update Adminium first. The add-ons

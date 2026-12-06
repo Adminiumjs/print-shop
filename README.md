@@ -21,7 +21,7 @@ the two o'clock cut-off — and the works prints Monday to Friday.
 
 ## What it needs
 
-- Adminium **0.3.87** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.3.91** or later, on SQLite, Postgres or MySQL.
 - The **Customiser** add-on (1.0.26 or later): it is where a customer fills in a
   ready-made design or starts from blank, and the job names the design they
   made. Adminium installs it with the app.
@@ -179,6 +179,10 @@ and gives the owner the refund of this app's online payments. Adminium lists
 the wider reads and the owner's new right before the update and updates only
 once you allow it (**Update** in the dashboard). Payments stay off until you
 switch them on.
+
+**Updating to 0.2.10?** It needs Adminium 0.3.91: update Adminium first. The
+update changes no table and asks nothing new; orders, legal texts and the skin
+stay as they were.
 
 **Updating to 0.2.9?** It needs Adminium 0.3.87. Update every copy of Print
 Shop on the server one after the other: Adminium serves every copy the newest

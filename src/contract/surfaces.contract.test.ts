@@ -1,5 +1,5 @@
 /**
- * SEVERAL CUSTOMER SURFACES, ON A BUILT ADMINIUM (plan 84 F4; Adminium 0.3.87).
+ * SEVERAL CUSTOMER SURFACES, ON A BUILT ADMINIUM (plan 84 F4; Adminium 0.3.91).
  *
  * Print Shop installed with its sample and its built customer side, as an
  * operator installs it, with the manifest that ships, whose settings and
@@ -22,6 +22,8 @@
  * - on Shut the catalogue is refused `403 SURFACE_CLOSED`, heard as closed;
  *   the settings and the legal texts still read, "Cancel a contract" is
  *   taken, any other write is refused;
+ * - Adminium's sidebar offers the Skin row to the owner, who may change the skin, and to no copy of the
+ *   counter's role (the row's `requires`, a column write, Adminium 0.3.91);
  * - in a real browser on each domain: Shut draws "This shop is closed" in
  *   place of the products, with the legal band and no basket, and its terms as
  *   on any surface; Trade asks a stranger to sign in, and its sign-in link's
@@ -150,6 +152,31 @@ describe.skipIf(why !== null)(`several customer surfaces, on a built Adminium${w
         const manifest = JSON.parse(MANIFEST_TEXT) as { publicAccess: { table: string; methods: string[]; everySurface?: true }[] };
         expect(manifest.publicAccess.filter((e) => e.everySurface === true).map((e) => `${e.methods.join()} ${e.table}`).sort()).toEqual(["GET settings", "POST withdrawals"]);
       });
+
+      // Adminium 0.3.91 reads a staff row's `requires` naming a write of one column: the Skin screen changes the
+      // shop's skin, so only who may write the settings' `skin` is offered its row in Adminium's sidebar. The works'
+      // own roles open the app's screens alone, so the other reader is a dashboard role made as a copy of the counter's.
+      it("offers the Skin row in Adminium's sidebar to who may change the skin, every other works row to both", async () => {
+        const roles = ok(await works.staff.get<{ roles?: { id: string; slug: string }[] }>("/api/v1/roles")).roles ?? [];
+        const roleId = (slug: string) => roles.find((r) => r.slug === slug)!.id;
+        const desk = ok(await works.staff.post<{ id: string }>("/api/v1/roles", { name: `Front counter ${engine}`, cloneFromRoleId: roleId("printing-counter") }), 201);
+        const rowsOf = async (id: string, who: string): Promise<string[]> => {
+          const email = `${who}.${engine}@sidebar.marlow-press-guests.dev`;
+          const password = `contract-${who}-sidebar-Aa1!`;
+          const invited = ok(await works.staff.post<{ invite: { token: string } }>("/api/v1/users", { email, name: who, roleIds: [id] }), 201);
+          ok(await new Caller(works.server.base).post("/api/v1/auth/password/reset", { token: invited.invite.token, newPassword: password }));
+          const caller = new Caller(works.server.base);
+          ok(await caller.post("/api/v1/auth/login", { email, password }));
+          const boot = ok(await caller.get<{ data: { appSections?: { appKey: string; staff?: { items?: { id: string }[] } | null }[] } }>("/api/v1/bootstrap")).data;
+          return (boot.appSections ?? []).find((section) => section.appKey === "printing")?.staff?.items?.map((item) => item.id) ?? [];
+        };
+        const owner = await rowsOf(roleId("printing-owner"), "owner");
+        const counter = await rowsOf(desk.id, "counter");
+        expect(owner).toContain("skin");
+        expect(counter).not.toContain("skin");
+        expect(counter.length).toBeGreaterThan(0);
+        expect(owner.filter((id) => id !== "skin")).toEqual(counter);
+      }, 300_000);
 
       it("names each surface in its config, and serves the switched-off one", async () => {
         expect(surfaceOf((await shopOn(TRADE)).doc["surface"])).toEqual({ id: "trade", name: "Trade", audience: "group", open: true, primary: TRADE });
