@@ -11,6 +11,9 @@ import type { View } from "./view.ts";
 
 export const APP_KEY = "printing";
 
+/** Who is offered the Skin row in Adminium's sidebar: whoever may write the settings' `skin` column. */
+export const SKIN_REQUIRES = "column:@settings.skin:update";
+
 export type WorksNavEntry = SurfaceNavEntry<View> & { labelKey: MessageKey; icon: string };
 
 export const WORKS_NAV = [
@@ -20,7 +23,8 @@ export const WORKS_NAV = [
   { id: "prices", path: "prices", view: "prices", side: "staff", icon: "receipt-text", labelKey: "works.nav.prices" },
   { id: "shipments", path: "shipments", view: "shipments", side: "staff", icon: "package", labelKey: "works.nav.shipments" },
   { id: "addons", path: "add-ons", view: "addons", side: "staff", icon: "puzzle", labelKey: "works.nav.addOns" },
-  { id: "skin", path: "skin", view: "skin", side: "staff", icon: "palette", labelKey: "skin.nav" },
+  // Offered in Adminium's sidebar only to who may change the shop's skin (a write of the settings' `skin`, Adminium 0.3.91).
+  { id: "skin", path: "skin", view: "skin", side: "staff", icon: "palette", labelKey: "skin.nav", requires: SKIN_REQUIRES },
 ] as const satisfies readonly WorksNavEntry[];
 
 /**

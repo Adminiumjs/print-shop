@@ -48,6 +48,8 @@ export interface SurfaceJsonNavItem {
   path: string;
   icon?: string;
   persona?: string;
+  /** The app's own right a reader must hold to be offered the row in Adminium's sidebar (`SurfaceNavEntry.requires`). */
+  requires?: string;
   /** BCP-47 tag → label. Every locale the app ships. */
   labels: Record<string, string>;
 }
@@ -112,6 +114,7 @@ export function buildSurfaceJson<View extends string>(
         path: entry.path,
         ...(entry.icon === undefined ? {} : { icon: entry.icon }),
         ...(entry.persona === undefined ? {} : { persona: entry.persona }),
+        ...(entry.requires === undefined ? {} : { requires: entry.requires }),
         labels: lookup(entry.labelKey),
       };
     });
