@@ -60,6 +60,12 @@
       "version": "0.2.9",
       "integrity": "sha512-9xdQd07XQvevk0OtEt6hVLNNrLM/fqHQkc4KVt/QHOrpqW69xR1/MRpWygz8SkXP+sVixRcLBBFYafkBNuJhTg==",
       "publishedAt": "2026-12-03T17:22:11.000Z"
+    },
+    {
+      "name": "@adminiumjs/app-printing",
+      "version": "0.2.10",
+      "integrity": "sha512-IqQ3ekJxeu6lK/oSUx5ALR/efbJSYXsYSsyqL5zmkS343Tas/8Difl2zelo/badNVYv1ck9CIxNuRtVd7LEv6g==",
+      "publishedAt": "2026-12-06T13:19:16.000Z"
     }
   ]
 }
