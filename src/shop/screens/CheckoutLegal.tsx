@@ -5,6 +5,8 @@
  *   - At its start (§ 312j(1) BGB): where the works delivers (its own country
  *     and the ones the owner listed, or collection) and how one pays (nothing
  *     now; once the proofs are approved, online or the works' own way).
+ *   - "How your contract is made" (legal-kit's `contractSteps`, `ContractSteps.tsx`), folded to its title above the
+ *     main points and their total (owner ruling 2026-12-04), open on the terms page.
  *   - Directly above the order button (§ 312j(2)): the order's main points
  *     (each job and how many, the delivery, the ready-by, the total, each
  *     figure in mono), the legal-guarantee box and the made-to-design line
@@ -29,6 +31,7 @@ import { dayFull, money } from "../format.ts";
 import { rich } from "../parts.tsx";
 import { hrefOf } from "../route.ts";
 import { productById, useShop, type ShopView } from "../store.ts";
+import { ContractStepsFold } from "./ContractSteps.tsx";
 
 /** A country's name in the reader's language; its code where the browser has none. */
 function countryName(code: string, locale: string): string {
@@ -188,7 +191,7 @@ export function TermsMoved() {
   );
 }
 
-/** Directly above the order button: the main points, the guarantee and the locked line (EU), and the pages it accepts. */
+/** Above the order button: how the contract is made (folded), then directly above it the main points, the guarantee and the locked line (EU), and the pages it accepts. */
 export function BeforeOrder() {
   const { t, locale } = useI18n();
   const euOn = useShop((s) => s.catalogue?.works.euOn === true);
@@ -202,6 +205,7 @@ export function BeforeOrder() {
   const ready = order?.["ready_by"];
   return (
     <div className="lg-before" data-legal="before-order">
+      <ContractStepsFold kind="order" />
       <section className="lg-points" aria-labelledby="lg-points-h">
         <h3 id="lg-points-h">{t("legal.co.points")}</h3>
         <ul>

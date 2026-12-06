@@ -22,7 +22,7 @@
  *
  * Product research, not legal advice.
  */
-import { checkWithdrawal, localeOf, MODEL_FORM, parse, sectionsOf, TOC_FROM, WITHDRAW_FIELDS, written, type Block, type FieldProblem, type Inline } from "@adminiumjs/legal-kit";
+import { checkWithdrawal, localeOf, MODEL_FORM, parse, sectionsOf, TOC_FROM, WITHDRAW_FIELDS, written, type FieldProblem } from "@adminiumjs/legal-kit";
 import { ArrowLeft, Check, CircleAlert } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -35,41 +35,10 @@ import { isShopError, type Row, type Works } from "../port.ts";
 import { goView, useShop, worksOf, type ShopView } from "../store.ts";
 import { rich } from "../parts.tsx";
 import { PrintButton } from "../skin/hosts.tsx";
+import { ContractStepsBlock } from "./ContractSteps.tsx";
+import { Blocks } from "./LegalBlocks.tsx";
 
 const Mono = ({ children }: { children: ReactNode }) => <span className="mp-mono">{children}</span>;
-
-/** A line of a text: its words, and its links to web, e-mail and phone addresses (legal-kit keeps no other). */
-function Words({ parts }: { parts: readonly Inline[] }) {
-  return parts.map((part, i) =>
-    part.kind === "link" ? (
-      <a key={i} href={part.href} rel="noopener noreferrer" target={part.href.startsWith("http") ? "_blank" : undefined}>
-        {part.text}
-      </a>
-    ) : (
-      <span key={i}>{part.text}</span>
-    ),
-  );
-}
-
-/** One part's blocks, as text nodes: a heading inside a part is an `h3`, the part's own is drawn by the page. */
-function Blocks({ blocks }: { blocks: readonly Block[] }) {
-  return blocks.map((block, i) => {
-    if (block.kind === "heading") return <h3 key={i}>{block.text}</h3>;
-    if (block.kind === "para") {
-      return (
-        <p key={i}>
-          <Words parts={block.text} />
-        </p>
-      );
-    }
-    const items = block.items.map((item, j) => (
-      <li key={j}>
-        <Words parts={item} />
-      </li>
-    ));
-    return block.ordered ? <ol key={i}>{items}</ol> : <ul key={i}>{items}</ul>;
-  });
-}
 
 /**
  * One of the works' legal texts, cut at its headings into numbered parts (legal-kit's `sectionsOf`), with "On this
@@ -137,8 +106,13 @@ export function LegalNoticeScreen() {
   return <TextPage id="lg-notice-title" title="legal.page.legalNotice" text={useStudio()?.legalNotice} print />;
 }
 
+/** The terms of sale, and "How your contract is made" open after them (legal-kit's `contractSteps`, kind `order`). */
 export function TermsScreen() {
-  return <TextPage id="lg-terms-title" title="legal.band.terms" text={useStudio()?.terms} print />;
+  return (
+    <TextPage id="lg-terms-title" title="legal.band.terms" text={useStudio()?.terms} print>
+      <ContractStepsBlock />
+    </TextPage>
+  );
 }
 
 export function PrivacyScreen() {

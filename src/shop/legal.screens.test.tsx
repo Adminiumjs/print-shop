@@ -19,7 +19,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { I18nProvider } from "../i18n/index.tsx";
-import { NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
+import { contractSteps, NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
+import { LOCALES } from "../i18n/locales.ts";
 import ShopApp from "./ShopApp.tsx";
 import { catalogueFrom } from "./door.ts";
 import { ShopError } from "./port.ts";
@@ -41,6 +42,7 @@ vi.mock("../../vendor/customiser/index.js", () => ({
 }));
 vi.mock("../../vendor/customiser/editor.css", () => ({}));
 
+const LOCALE_TAGS = Object.keys(LOCALES) as (keyof typeof LOCALES)[];
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -417,6 +419,51 @@ describe("the order button and the lines above it", () => {
     await mount("ar-EG");
     await basketWithAJob();
     await sweep("ar · the basket in the EU");
+  });
+});
+
+describe("how your contract is made (legal-kit's contractSteps)", () => {
+  it("is folded to its title above the main points and their total, in the kit's words, the press named by the button's own", async () => {
+    port = fakePort(works(EU));
+    resetShop(port);
+    await mount("de-DE");
+    await basketWithAJob();
+    const before = document.querySelector('[data-legal="before-order"]')!;
+    const fold = before.querySelector<HTMLDetailsElement>('details[data-legal="contract-steps"]')!;
+    const steps = contractSteps("order", "de-DE", { stored: true, email: true, languages: [...LOCALE_TAGS], codes: [] });
+    expect(fold.open).toBe(false);
+    expect(fold.querySelector("summary")!.textContent).toBe(steps.title);
+    // Above the total, never between it and the button.
+    expect(fold.compareDocumentPosition(before.querySelector(".lg-points-total")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(fold.textContent).toContain("„Zahlungspflichtig bestellen“");
+    expect(fold.querySelectorAll("ol li")).toHaveLength(steps.steps.length);
+    expect(steps.missing).toEqual([]);
+    expect(contractButtonProblems(document)).toEqual([]);
+    await press(fold.querySelector("summary")!);
+    expect(fold.open).toBe(true);
+    await sweep("de · the basket, the steps open");
+  });
+
+  it("opens after the terms on the terms page, its title a heading of its own", async () => {
+    port = fakePort(works(WRITTEN));
+    resetShop(port);
+    await mount();
+    await go("terms");
+    const block = document.querySelector('section[data-legal="contract-steps"]')!;
+    expect(block.querySelector("h2")!.textContent).toBe("How your contract is made");
+    expect(block.textContent).toContain("We keep the text of your contract after it is made.");
+    expect(block.textContent).toContain("Your confirmation e-mail carries the text of your contract");
+    expect(block.textContent).toContain("Press “Order and pay”.");
+    await sweep("en · the terms page with the steps");
+  });
+
+  it("in Arabic too, and axe finds nothing", async () => {
+    port = fakePort(works(WRITTEN));
+    resetShop(port);
+    await mount("ar-EG");
+    await go("terms");
+    expect(document.querySelector('section[data-legal="contract-steps"] h2')!.textContent).toBe(contractSteps("order", "ar-EG").title);
+    await sweep("ar · the terms page with the steps");
   });
 });
 

@@ -191,6 +191,12 @@ describe("the writes and reads the pages after an order send", () => {
     const accept = document.querySelector<HTMLButtonElement>('.ma-proof [data-kit-contract]')!;
     expect(accept.textContent).toBe("Accept and pay");
     expect(contractButtonProblems(document)).toEqual([]);
+    // How the contract is made, folded above the total: the quote's own steps; no e-mail said (its mail carries no terms).
+    const fold = document.querySelector<HTMLDetailsElement>('[data-legal="before-accept"] details[data-legal="contract-steps"]')!;
+    expect(fold.querySelector("summary")!.textContent).toBe("How your contract is made");
+    expect(fold.textContent).toContain("Press “Accept and pay”.");
+    expect(fold.textContent).not.toContain("e-mail");
+    expect(fold.parentElement!.firstElementChild).toBe(fold);
     await press(accept);
     expect(calls("answerDelivery").map((c) => c.args)).toEqual([["link", 13, { delivery_quote_state: "accepted" }]]);
   });

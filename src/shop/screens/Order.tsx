@@ -19,6 +19,7 @@ import { tintOf } from "../parts.tsx";
 import { goView, useShop } from "../store.ts";
 import { Gate, SessionBar } from "./Gate.tsx";
 import { AcceptLine, ContractButton, MadeToDesign } from "./CheckoutLegal.tsx";
+import { ContractStepsFold } from "./ContractSteps.tsx";
 
 const STAGE_LABELS: Record<StageKey, MessageKey> = {
   received: "after.stage.received",
@@ -553,6 +554,8 @@ function DeliveryQuote() {
       {/* Accepting adds to what is owed: a contract button. The total with the delivery stands above it in
           mono, then the pages it accepts; the button's words are the law's and never carry the amount. */}
       <div className="lg-before" data-legal="before-accept">
+        {/* How the contract is made, folded to its title above the total (legal-kit's `contractSteps`, `acceptQuote`). */}
+        <ContractStepsFold kind="acceptQuote" />
         {/* An install from before serves no `quote_total`: the line is left out rather than shown empty. */}
         {order["quote_total"] !== undefined && order["quote_total"] !== null && (
           <p className="lg-total-above">
