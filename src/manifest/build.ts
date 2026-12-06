@@ -23,7 +23,7 @@ import { rolesFor } from "./roles.ts";
 import { SETTINGS } from "./settings.ts";
 import { TABLES } from "./tables.ts";
 
-export const VERSION = "0.2.9";
+export const VERSION = "0.2.10";
 
 /**
  * The works' legal texts, kept by Adminium for each install (Studio › Legal texts), numbered as versions: the shop reads
