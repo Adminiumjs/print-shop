@@ -117,6 +117,7 @@ export const PRO_PHRASES: readonly {
   { phrase: 'pro kterou', language: 'Czech', means: '“for which”' },
   { phrase: 'pro potvrzení', language: 'Czech', means: '“for the receipt”: legal-kit’s label of the e-mail a cancellation’s receipt goes to' },
   { phrase: 'pro účetnictví', language: 'Czech', means: '“for the accounts”' },
+  { phrase: 'pro vás', language: 'Czech', means: '“for you”: legal-kit’s “How your contract is made” (“the text is not available online for you”)' },
   {
     phrase: 'pro {ref}',
     language: 'Czech',
