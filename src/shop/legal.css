@@ -521,8 +521,9 @@
 /* ── "How your contract is made" (legal-kit's `contractSteps`): folded above a contract button's total, open on the
    terms page. The shop's own tokens: no skin slot. ─────────────────────── */
 
-.lg-steps.lg-text {
-  margin-block-start: 22px;
+/* On the terms page: one of the page's own parts, after the terms (the page's gap and its heading's margin space it). */
+.lg-steps.lg-text h2 {
+  margin-block-start: 4px;
 }
 .lg-steps--fold {
   font-size: calc(var(--text-sm) + 0.5px);
