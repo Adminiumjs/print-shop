@@ -950,7 +950,7 @@ export const publicAccessSchema = z
       ])
       .optional(),
     /** Image columns any visitor may see, through the rows this entry reads. */
-    pictures: z.array(refSchema).min(1).max(4).optional(),
+    pictures: z.array(refSchema).min(1).max(6).optional(),
     /**
      * File columns of product assets every visitor's browser may load,
      * through the rows this entry reads (`GET /public/assets`): a preview
