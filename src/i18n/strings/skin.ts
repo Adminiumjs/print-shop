@@ -484,7 +484,7 @@ export const skin = {
     "skin.note.letterpress": "Jako v akcidenční tiskárně: egyptienka, linky a desky.",
     "skin.sample": "Karty, plakáty, cedule",
     "skin.package": "Přes vzhled {skin} je nasazen Váš vlastní balíček vzhledu: {name}. Rozvržení je z balíčku; Vaše barvy a rohy platí dál a jeho vlastní písma zůstávají. Vybírá se ve Studio › Skins.",
-    "skin.package.server": "Balíček {name} vybral správce serveru pro každý obchod, přes vzhled {skin}. Rozvržení je z balíčku; Vaše barvy a rohy platí dál. Změnit ho může jen ten, kdo spravuje Studio.",
+    "skin.package.server": "Balíček {name} zvolil správce serveru všem obchodům, přes vzhled {skin}. Rozvržení je z balíčku; Vaše barvy a rohy platí dál. Změnit ho může jen ten, kdo spravuje Studio.",
     "skin.package.open": "Otevřít Studio › Skins",
     "skin.colour.title": "Barvy",
     "skin.colour.help": "Pouze hexadecimální hodnoty. Hodnota tmavého motivu je volitelná: bez ní platí tmavá barva vzhledu. Pokud by barva ztížila čtení textu, obchod ukáže blízkou barvu, se kterou zůstane čitelný.",
