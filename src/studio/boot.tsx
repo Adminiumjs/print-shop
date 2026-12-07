@@ -61,6 +61,7 @@ function fail(mount: HTMLElement, message: string): void {
 export const DASHBOARD_LINKS: Omit<WorksEnv, "door"> = {
   addOnPageHref: (key, ref) => `/add-ons/${encodeURIComponent(key)}/${encodeURIComponent(ref)}`,
   addOnsHref: "/studio/add-ons",
+  skinsHref: "/studio/add-ons#skins",
   signInHref: "/login",
   addOnSettingsHref: (key) => `/add-on-settings/${encodeURIComponent(key)}`,
   privacyHref: "/studio/privacy?tab=person",

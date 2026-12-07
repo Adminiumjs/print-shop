@@ -88,7 +88,7 @@ export function DemoRoot() {
   }, [persona, generation]);
   const env = useMemo<WorksEnv>(
     // An add-on's page is the dashboard's, which the demo does not have: the links stay on this page.
-    () => ({ door: demoAdminium().works, addOnPageHref: () => "#", addOnsHref: "#", signInHref: "#", addOnSettingsHref: () => "#", privacyHref: "#" }),
+    () => ({ door: demoAdminium().works, addOnPageHref: () => "#", addOnsHref: "#", skinsHref: "#", signInHref: "#", addOnSettingsHref: () => "#", privacyHref: "#" }),
     // A fresh world is a new door.
     [generation],
   );

@@ -15,6 +15,7 @@ import { act } from "react";
 import { describe, expect, it } from "vitest";
 
 import { LOOK_COLUMNS } from "../../shop/theme.ts";
+import type { WornPackage } from "../door.ts";
 import { fixture } from "../testing/fixture.ts";
 import { FakeDoor } from "../testing/fakeDoor.ts";
 import { button, click, freshPage, mount, settle, sweep, text, toasts, type } from "../testing/render.tsx";
@@ -26,6 +27,11 @@ function door(roles: string[] = ["owner"], more: Record<string, unknown> = {}): 
   const data = fixture();
   data.settings = { ...data.settings!, ...Object.fromEntries(LOOK_COLUMNS.map((c) => [c, null])), ...more };
   return new FakeDoor({ roles, data });
+}
+
+/** The owner's door, the shop wearing `pkg` (null: none), and Studio's Skins open to them or not. */
+function wearing(pkg: WornPackage | null, mayOpen: boolean): FakeDoor {
+  return Object.assign(door(), { skinPackage: async () => pkg, mayOpenStudioSkins: async () => mayOpen });
 }
 
 /** Choose an option of a select, as a person does: React hears its change. */
@@ -122,6 +128,40 @@ describe("the Skin pane", () => {
     await type(document.querySelector('input[aria-label="Address of link 1"]'), "https://instagram.com/marlowpress");
     await click(makeLive());
     expect(d.of("updateSettings")).toEqual([{ id: 1, values: { footer_contact: "3 Market Square, Marlow", footer_links: "Instagram https://instagram.com/marlowpress" } }]);
+  });
+
+  it("says nothing of a package while the shop wears none", async () => {
+    await mount(wearing(null, true), "skin");
+    expect(document.querySelector(".wk-skin-note")).toBeNull();
+  });
+
+  it("says which package the shop wears over its skin, and offers Studio's Skins only to who may open it", async () => {
+    await mount(wearing({ name: "Fernlight", server: false }, false), "skin");
+    const note = () => document.querySelector(".wk-skin-note")!;
+    expect(note().getAttribute("data-set")).toBe("shop");
+    expect(note().querySelector("p")!.textContent).toBe(
+      "Your own skin package is worn over Press: Fernlight. Its layout is the package's; your colours and corners still apply, and its own faces stay. It is chosen in Studio › Skins.",
+    );
+    expect(note().querySelector("a")).toBeNull();
+    await mount(wearing({ name: "Fernlight", server: false }, true), "skin");
+    const link = note().querySelector("a")!;
+    expect(link.textContent).toBe("Open Studio › Skins");
+    expect(link.getAttribute("href")).toBe("/studio/add-ons#skins");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener");
+    await sweep("the Skin pane, a package worn");
+  });
+
+  it("says the server's admin chose the package for every shop, and who may change it", async () => {
+    await mount(wearing({ name: "Fernlight", server: true }, false), "skin");
+    const note = document.querySelector(".wk-skin-note")!;
+    expect(note.getAttribute("data-set")).toBe("server");
+    expect(note.querySelector("p")!.textContent).toBe(
+      "Fernlight was chosen by the server's admin for every shop, over Press. Its layout is the package's; your colours and corners still apply. Only someone who manages Studio can change it.",
+    );
+    expect(note.querySelector("a")).toBeNull();
+    await mount(wearing({ name: "Fernlight", server: true }, true), "skin");
+    expect(document.querySelector(".wk-skin-note a")!.textContent).toBe("Open Studio › Skins");
   });
 
   it("tells an install a release behind to update, and shows nobody but the owner the pane", async () => {

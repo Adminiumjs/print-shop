@@ -157,10 +157,18 @@
   font-size: 13px;
   line-height: 1.45;
 }
-.wk-skin-note svg {
+.wk-skin-note > svg {
   flex: none;
   margin-block-start: 1px;
   color: var(--info);
+}
+.wk-skin-note > p {
+  margin: 0;
+  flex: 1 1 auto;
+}
+.wk-skin-note > .wk-btn {
+  flex: none;
+  align-self: center;
 }
 
 /* The colours: a row each, its name and what it paints, then a field per theme. */

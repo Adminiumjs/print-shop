@@ -24,7 +24,7 @@ import { deviceNow } from "./clock.ts";
 import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
 import { SessionPortError, type SessionTransport } from "./transport/sessionSource.ts";
 import { momentOf } from "./time.ts";
-import type { Action, ActivityEntry, AddOnTable, CatalogEntry, InstalledAddOn, PanelDoor, PanelList, PanelOpen, PanelUploaded, PaymentDoor, PaymentPanel, Person, ProofFile, Table, WorksData, WorksDoor, WorksFacts, LegalNeed } from "./door.ts";
+import type { Action, ActivityEntry, AddOnTable, CatalogEntry, InstalledAddOn, PanelDoor, PanelList, PanelOpen, PanelUploaded, PaymentDoor, PaymentPanel, Person, ProofFile, Table, WorksData, WorksDoor, WorksFacts, LegalNeed, WornPackage } from "./door.ts";
 import { ApiError, text, type Id, type Row } from "./wire.ts";
 import { loadPanelModule } from "../add-ons/connected.ts";
 import { PANEL_HOST } from "./panels/host.tsx";
@@ -560,18 +560,37 @@ export class AdminiumWorks implements WorksDoor {
     return m === null ? null : `${window.location.origin}${m[1]!}customer/`;
   }
 
-  /** The skin package the shop's config hands out, by its name: what a shopper's page reads (`surface-config.json`). */
-  async skinPackage(): Promise<string | null> {
+  /**
+   * The skin package the shop's config hands out, by its name: what a shopper's page reads (`surface-config.json`),
+   * and whether the server's admin chose it for every shop (Studio's every-install switch: `set: "server"`).
+   */
+  async skinPackage(): Promise<WornPackage | null> {
     const at = this.customerAddress();
     if (at === null) return null;
     try {
       const res = await this.fetchImpl(`${at}surface-config.json`, { credentials: "same-origin", cache: "no-store" });
       if (!res.ok) return null;
-      const skin = ((await res.json()) as { skin?: { key?: unknown; name?: unknown } | null }).skin;
+      const skin = ((await res.json()) as { skin?: { key?: unknown; name?: unknown; set?: unknown } | null }).skin;
       const name = typeof skin?.name === "string" && skin.name !== "" ? skin.name : skin?.key;
-      return typeof name === "string" && name !== "" ? name : null;
+      return typeof name === "string" && name !== "" ? { name, server: skin?.set === "server" } : null;
     } catch {
       return null;
+    }
+  }
+
+  /**
+   * Whether this person may open Studio's Skins: the dashboard's bootstrap names `manifests.manage` among their
+   * system actions. Only to offer the link; Studio decides. A session that can't read the bootstrap (a screens-only
+   * one) may not.
+   */
+  async mayOpenStudioSkins(): Promise<boolean> {
+    try {
+      const res = await this.fetchImpl("/api/v1/bootstrap", { credentials: "same-origin", cache: "no-store" });
+      if (!res.ok) return false;
+      const actions = ((await res.json()) as { data?: { systemActions?: unknown } | null }).data?.systemActions;
+      return Array.isArray(actions) && actions.includes("manifests.manage");
+    } catch {
+      return false;
     }
   }
 

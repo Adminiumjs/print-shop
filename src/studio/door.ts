@@ -294,6 +294,12 @@ export interface PanelDoor {
   access(addOn: string, table: string): readonly Action[] | null;
 }
 
+/** The works' own skin package the shop wears: its name, and whether the server's admin chose it for every shop. */
+export interface WornPackage {
+  name: string;
+  server: boolean;
+}
+
 export interface WorksDoor {
   who(): Person;
   /** The door the Customiser's panels draw through on these screens; null where no Adminium serves them (the demo). */
@@ -346,8 +352,16 @@ export interface WorksDoor {
   signOut?(): Promise<void>;
   /** The shop beside these screens (`/apps/printing[/<slug>]/customer/`), where the Skin pane's Preview opens; null where it can't be told. */
   customerAddress?(): string | null;
-  /** The works' own skin package the shop wears, by its name, read as a shopper's page reads it; null for none. */
-  skinPackage?(): Promise<string | null>;
+  /**
+   * The works' own skin package the shop wears, read as a shopper's page reads it (`surface-config.json`): its name,
+   * and whether the server's admin chose it for every shop (the entry's `set: "server"`); null for none.
+   */
+  skinPackage?(): Promise<WornPackage | null>;
+  /**
+   * Whether this person may open Studio's Skins, where a package is chosen: Adminium's bootstrap names
+   * `manifests.manage` among their system actions. Discovery only; false where it can't be read.
+   */
+  mayOpenStudioSkins?(): Promise<boolean>;
   /** The demo only: its own shop shows the unsaved skin, in the page, with "Make it live" saving it here. */
   previewHere?(values: PreviewValues, makeLive: () => Promise<boolean>): void;
 }

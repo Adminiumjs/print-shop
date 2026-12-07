@@ -5,7 +5,9 @@
  *
  *   - The skin (Press, Poster, Editorial, Letterpress), each thumbnail drawn in
  *     the owner's own colours, faces and corners, and the works' own skin
- *     package worn over it, when one is (attached in Studio › Apps, CD61).
+ *     package worn over it, when one is (chosen in Studio › Skins, CD61), or the
+ *     one the server's admin chose for every shop; who may open Studio's Skins
+ *     is offered the link there.
  *   - The colours: the accent, a second accent, the page background and the
  *     surface, each a light value and an optional dark one. Hex values only:
  *     one that is not can't be saved. A colour that would make text hard to read
@@ -45,6 +47,7 @@ import { holdTheme } from "../../shop/brand.ts";
 import { FACE_CATALOGUE, FACES, LOOKS, SKIN_IDS, type FaceId, type SkinId } from "../../shop/skins/looks.ts";
 import { ANNOUNCEMENT_ROUTES, COLOUR_COLUMNS, COLOURS, hexOf, MAX, NETWORKS, PREVIEW_SHAPE, type AnnouncementRoute, type Colour, type HomeSection, type Theme } from "../../shop/theme.ts";
 import { useI18n, useT, type MessageKey } from "../../i18n/index.tsx";
+import type { WornPackage } from "../door.ts";
 import { useData, useEnv, useRun } from "../env.tsx";
 import { changedParts, draftOf, hasProblems, ownerOf, previewOf, problemsOf, saveOf, takes, withSkin, type Part, type SkinDraft } from "../skin.ts";
 import { text } from "../wire.ts";
@@ -285,7 +288,7 @@ export function SkinScreen() {
 function SkinPane({ settings }: { settings: Readonly<Record<string, unknown>> }) {
   const t = useT();
   const faceName = useFaceName();
-  const { door } = useEnv();
+  const { door, skinsHref } = useEnv();
   const { busy, run } = useRun();
   const focusAfter = useFocusAfterMove();
   const columns = useMemo(() => takes(settings), [settings]);
@@ -301,10 +304,12 @@ function SkinPane({ settings }: { settings: Readonly<Record<string, unknown>> })
   const live = useRef({ draft, base });
   live.current = { draft, base };
 
-  const [pkg, setPkg] = useState<string | null>(null);
+  const [pkg, setPkg] = useState<WornPackage | null>(null);
+  const [mayOpenSkins, setMayOpenSkins] = useState(false);
   useEffect(() => {
     let on = true;
-    void door.skinPackage?.().then((name) => on && setPkg(name));
+    void door.skinPackage?.().then((worn) => on && setPkg(worn));
+    void door.mayOpenStudioSkins?.().then((may) => on && setMayOpenSkins(may));
     return () => {
       on = false;
     };
@@ -410,10 +415,16 @@ function SkinPane({ settings }: { settings: Readonly<Record<string, unknown>> })
           ))}
         </div>
         {pkg !== null && (
-          <p className="wk-skin-note">
+          <div className="wk-skin-note" data-set={pkg.server ? "server" : "shop"}>
             <Package size={16} aria-hidden="true" />
-            <span>{t("skin.package", { name: pkg, skin: t(NAME[draft.skin]) })}</span>
-          </p>
+            <p>{t(pkg.server ? "skin.package.server" : "skin.package", { name: pkg.name, skin: t(NAME[draft.skin]) })}</p>
+            {mayOpenSkins && (
+              <a className="wk-btn wk-btn--link" href={skinsHref} target="_blank" rel="noopener">
+                <ExternalLink size={14} aria-hidden="true" />
+                {t("skin.package.open")}
+              </a>
+            )}
+          </div>
         )}
       </div>
 

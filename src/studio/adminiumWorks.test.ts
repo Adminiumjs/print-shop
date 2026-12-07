@@ -7,7 +7,7 @@
  * real names, SQLite's moments and yes/no, the delivery company found by the
  * contract it provides, a closed table read as empty).
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AdminiumWorks } from "./adminiumWorks.ts";
 import type { SessionTransport } from "./transport/sessionSource.ts";
@@ -373,5 +373,42 @@ describe("the reads", () => {
       expect(asked(sent)).toContain("/api/v1/data/conn-1/holiday_calendars_holidays");
       expect(asked(sent)).toContain("/api/v1/data/conn-1/customiser_design_versions");
     });
+  });
+});
+
+describe("the skin package the shop wears, and who may open Studio's Skins", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  /** A door on the staff side of `/apps/printing/`, its fetch answering each address from the table. */
+  const doorAt = (answers: Record<string, Response | Error>) => {
+    vi.stubGlobal("window", { location: { origin: "https://works.example", pathname: "/apps/printing/staff/skin" } });
+    const asked: string[] = [];
+    const fetchImpl = (async (url: RequestInfo | URL) => {
+      asked.push(String(url));
+      const answer = answers[String(url)];
+      if (answer === undefined) return new Response("{}", { status: 404 });
+      if (answer instanceof Error) throw answer;
+      return answer;
+    }) as typeof fetch;
+    return { door: new AdminiumWorks(transport().t, CONFIG, { fetchImpl }), asked };
+  };
+  const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
+  const CONFIG_AT = "https://works.example/apps/printing/customer/surface-config.json";
+
+  it("reads the package's name from the shop's own config, and whether the server's admin chose it for every shop", async () => {
+    expect(await doorAt({ [CONFIG_AT]: json({ skin: { key: "fernlight", name: "Fernlight" } }) }).door.skinPackage()).toEqual({ name: "Fernlight", server: false });
+    expect(await doorAt({ [CONFIG_AT]: json({ skin: { key: "fernlight", name: "Fernlight", set: "server" } }) }).door.skinPackage()).toEqual({ name: "Fernlight", server: true });
+    expect(await doorAt({ [CONFIG_AT]: json({ skin: { key: "fernlight", set: "install" } }) }).door.skinPackage()).toEqual({ name: "fernlight", server: false });
+    expect(await doorAt({ [CONFIG_AT]: json({ skin: null }) }).door.skinPackage()).toBeNull();
+    expect(await doorAt({}).door.skinPackage()).toBeNull();
+  });
+
+  it("offers Studio's Skins only to someone whose bootstrap names manifests.manage", async () => {
+    const may = (answer: Response | Error) => doorAt({ "/api/v1/bootstrap": answer }).door.mayOpenStudioSkins();
+    expect(await may(json({ data: { csrfToken: "tok", systemActions: ["manifests.manage", "users.manage"] } }))).toBe(true);
+    expect(await may(json({ data: { csrfToken: "tok", systemActions: ["users.manage"] } }))).toBe(false);
+    expect(await may(json({ data: { csrfToken: "tok" } }))).toBe(false);
+    // A screens-only session can't read the bootstrap: no link.
+    expect(await may(new Response("{}", { status: 403 }))).toBe(false);
+    expect(await may(new TypeError("offline"))).toBe(false);
   });
 });

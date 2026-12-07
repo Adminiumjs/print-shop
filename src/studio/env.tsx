@@ -23,6 +23,8 @@ export interface WorksEnv {
   addOnPageHref: (key: string, ref: string) => string;
   /** Adminium's own add-ons page, where an add-on is installed and its keys are kept. */
   addOnsHref: string;
+  /** Studio's Skins, where a skin package is chosen for a shop (or for every one): offered on the Skin pane. */
+  skinsHref: string;
   /** Adminium's sign-in, where a sign-out lands. */
   signInHref: string;
   /** An add-on's own settings in the dashboard (Holiday calendars' closed days), for a role that keeps them. */
