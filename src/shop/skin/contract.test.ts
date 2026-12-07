@@ -13,7 +13,8 @@
  *  - Every route it lists resolves to a place of the shop's; a product route
  *    names one product and nothing else.
  *  - The faces it reserves are every family the shop's own stacks name; the
- *    derived tint it measures is the one the shop draws.
+ *    derived tint it measures is the one the shop draws, in each theme, and
+ *    the contract button's corner it pins is the shop's own (1.3, kit 1.2).
  *  - A minor only adds: every released contract stays additive to the
  *    current one (the kit's `assertAdditive`).
  *  - The manifest says the contract the customer side speaks.
@@ -88,7 +89,7 @@ describe("the shop's skin contract", () => {
 
   it("shows the works' pages at /pages/, as kit 1.1 reads it, and resolves a page's route id to its address only", () => {
     expect(parseContract(contract).pages).toEqual({ prefix: "/pages/" });
-    expect(contract.kit).toBe("1.1");
+    expect(contract.kit).toBe("1.2");
     expect(placeOfRoute("page:our-story")).toEqual({ view: "page", code: "our-story" });
     expect(pathOf({ view: "page", code: "our-story" })).toBe("pages/our-story");
     expect(placeOf("pages/our-story")).toEqual({ view: "page", code: "our-story" });
@@ -104,9 +105,11 @@ describe("the shop's skin contract", () => {
         .map((f) => f.trim().replace(/^"|"$/g, ""))
         .filter((f) => !["ui-sans-serif", "system-ui", "sans-serif", "ui-monospace", "monospace"].includes(f));
     expect([...contract.reservedFaces].sort()).toEqual([...stack("--app-font-text"), ...stack("--app-font-mono")].sort());
-    // The accent's tint, light: the accent at 10% (`--accent-soft`); the pair the shop's chosen chips and the basket button draw on.
-    expect(tokens).toMatch(/--accent-soft: color-mix\(in srgb, var\(--accent\) 10%, transparent\);/);
-    expect(contract.derived).toEqual({ "--accent-soft": ["--accent", "--surface", 10] });
+    // The accent's tint: the accent at 10% light and 20% dark (`--accent-soft`); the pair the shop's chosen chips and the basket button draw on.
+    const shares = [...tokens.matchAll(/--accent-soft: color-mix\(in srgb, var\(--accent\) (\d+)%, transparent\);/g)].map((m) => Number(m[1]));
+    expect(shares[0]).toBe(10);
+    expect(shares.slice(1).every((share) => share === 20) && shares.length > 1).toBe(true);
+    expect(contract.derived).toEqual({ "--accent-soft": ["--accent", "--surface", { light: 10, dark: 20 }] });
     expect(contract.aaPairs).toEqual([{ fg: "--accent", on: "--accent-soft", need: 4.5 }]);
   });
 
@@ -145,6 +148,16 @@ describe("the shop's skin contract", () => {
       expect(Object.keys(released.slots["footer"]!.props), minor).not.toEqual(expect.arrayContaining(["lines"]));
     }
   });
+
+  it("names the hero's title the page's title, keeps a card's price with what it buys, and pins the contract button's corner in 1.3", () => {
+    expect(contract.slots["home.hero"]!.props["title"]).toEqual({ kind: "text", heading: 1 });
+    expect(contract.slots["product.card"]!.together).toEqual([["fromPrice", "fromNote"]]);
+    // The corner the shop draws its contract buttons with, whatever skin is worn.
+    expect(contract.contractRadius).toBe(/--app-contract-radius: ([^;]+);/.exec(text("src/styles/tokens.css"))?.[1]);
+    // 1.2, as released, says none of it.
+    const released = read("skin-contracts/1.2.json") as SkinContract;
+    expect([released.kit, released.contractRadius, released.slots["home.hero"]!.props["title"], released.slots["product.card"]!.together]).toEqual(["1.1", undefined, { kind: "text" }, undefined]);
+  });
 });
 
 describe("packages written for each minor", () => {
@@ -157,10 +170,10 @@ describe("packages written for each minor", () => {
     change(skin);
     return skin;
   };
-  const card = { t: "stack", cls: "card", c: [{ t: "link", to: "{to}", cls: "a", text: "{name}" }, { t: "text", cls: "from", when: "fromPrice", parts: [{ text: "{t.from} " }, { text: "{fromPrice}", mono: true }] }] };
+  const card = { t: "stack", cls: "card", c: [{ t: "link", to: "{to}", cls: "a", text: "{name}" }, { t: "text", cls: "from", when: "fromPrice", parts: [{ text: "{t.from} " }, { text: "{fromPrice}", mono: true }, { text: " {fromNote}" }] }] };
   const announcement = { t: "stack", cls: "ann", c: [{ t: "text", cls: "line", text: "{text}" }, { t: "link", when: "link", to: "{link.to}", cls: "a", text: "{link.label}" }] };
 
-  it("fits a 1.0 package and a 1.1 package to 1.2 as they are", () => {
+  it("fits a 1.0 package and a 1.1 package to 1.3 as they are", () => {
     const released = { "1.0": read("skin-contracts/1.0.json") as SkinContract, "1.1": read("skin-contracts/1.1.json") as SkinContract };
     expect(checkSkin(released["1.0"], fernlight("1.0"), files).problems).toEqual([]);
     expect(checkSkin(contract, fernlight("1.0"), files).problems).toEqual([]);
@@ -176,5 +189,21 @@ describe("packages written for each minor", () => {
     // A link to anything but a target the shop checked is no link at all: an announcement's `to` is never a raw address.
     const scripted = fernlight("1.2", (s) => (s.slots["announcement"] = { t: "link", to: "javascript:alert(1)", text: "{text}" }));
     expect(checkSkin(contract, scripted, files).problems).not.toEqual([]);
+  });
+
+  it("fits Fernlight, the stand-in for every installed package, to 1.3 unchanged", () => {
+    const skin = read("skins/fernlight/skin.json");
+    expect(checkSkin(contract, skin, files).problems).toEqual([]);
+    expect(checkSkin(read("skin-contracts/1.2.json") as SkinContract, skin, files).problems).toEqual([]);
+  });
+
+  it("refuses at 1.3 a card that shows its price without what it buys, or a hero title drawn as anything but a level-1 heading", () => {
+    const released = read("skin-contracts/1.2.json") as SkinContract;
+    const priceAlone = fernlight("1.1", (s) => (s.slots["product.card"] = { t: "stack", cls: "card", c: [{ t: "link", to: "{to}", cls: "a", text: "{name}" }, { t: "text", cls: "from", when: "fromPrice", text: "{fromPrice}" }] }));
+    expect(checkSkin(released, priceAlone, files).problems).toEqual([]);
+    expect(checkSkin(contract, priceAlone, files).problems.map((p) => p.message).join(" ")).toContain("they go together");
+    const titleAsText = fernlight("1.0", (s) => (s.slots["home.hero"] = { t: "stack", cls: "hero", c: [{ t: "text", cls: "h", text: "{title}" }, { t: "text", cls: "p", text: "{text}" }] }));
+    expect(checkSkin(released, titleAsText, files).problems).toEqual([]);
+    expect(checkSkin(contract, titleAsText, files).problems.map((p) => p.message).join(" ")).toContain("is the page's title");
   });
 });

@@ -43,7 +43,7 @@ export const LEGAL = {
 };
 
 /** The skin contract the customer side speaks (`public/skin-contract.json`): a shop's own skin package is written for it. */
-export const SKIN_CONTRACT = "1.2";
+export const SKIN_CONTRACT = "1.3";
 
 /**
  * The Adminium release that first reads everything below: delivery bands
@@ -100,8 +100,12 @@ export const SKIN_CONTRACT = "1.2";
  * `LEGAL_VERSION_MOVED`. 0.3.91 reads a staff row's `requires` naming a write
  * of one column (`column:@settings.skin:update`, the works' Skin row); a 0.3.89
  * or 0.3.90 server can't read that form and offers the row to nobody.
+ * 0.3.93 serves the skin kit 1.2 the customer side's skin contract 1.3 is
+ * written for (a page title's heading level, props shown together, the
+ * contract button's pinned corner, a tint per theme); an older server's kit
+ * refuses a contract that says kit 1.2.
  */
-export const MIN_ADMINIUM = "0.3.91";
+export const MIN_ADMINIUM = "0.3.93";
 
 /**
  * Where a carrier reads an order. The number and carrier of a bought label go
