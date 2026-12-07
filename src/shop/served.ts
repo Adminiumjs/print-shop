@@ -19,10 +19,15 @@
  * while the Landing pages add-on is attached to it and switched on). A
  * surface whose key was taken back, or a host whose surface is gone, answers
  * `503 SURFACE_CLOSED`: the shop is closed there, and says so.
+ *
+ * A preview or throwaway server may name one of the shop's built-in skins
+ * (`look`, plan 86 K2): the shop wears it for that page load, stores nothing,
+ * and ignores an id it does not know.
  */
 import type { ShopServed } from "./door.ts";
 import { servedLegalOf } from "./legal-texts.ts";
 import type { ShopSurface } from "./port.ts";
+import { isSkinId } from "./skins/looks.ts";
 
 /**
  * Where to ask for the config document: the app's own mount, a database's
@@ -143,6 +148,8 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
     // Where this install's live Landing pages are read, and the customer surface the page is on (Adminium 0.3.83).
     const pages = pagesOf(doc["pages"]);
     const surface = surfaceOf(doc["surface"]);
+    // A preview or throwaway server's built-in skin (plan 86 K2): one of the shop's own ids, or nothing.
+    const look = isSkinId(doc["look"]) ? doc["look"] : null;
     const rehearsalToken = typeof rehearsal?.["csrfToken"] === "string" && rehearsal["csrfToken"] !== "" ? rehearsal["csrfToken"] : null;
     return {
       baseUrl: typeof served === "string" && served !== "" ? served : (opts.origin ?? window.location.origin),
@@ -152,6 +159,7 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
       ...(settings === null ? {} : { settings }),
       ...(rehearsalToken === null ? {} : { rehearsalToken }),
       ...(doc["skin"] === undefined || doc["skin"] === null ? {} : { skin: doc["skin"] }),
+      ...(look === null ? {} : { look }),
       // Where this install takes the legal texts version an order was placed under (Adminium 0.3.86): absent for an
       // install not updated yet, which then is sent none.
       ...(legalVersion === null ? {} : { legalVersion }),

@@ -15,6 +15,7 @@ import { readShop, resolveShop } from "./served.ts";
 import ShopApp from "./ShopApp.tsx";
 import { ClosedAlone } from "./screens/SurfaceGate.tsx";
 import { skin } from "./skin/kit.tsx";
+import { takeServedLook } from "./skins/index.ts";
 import { useShop } from "./store.ts";
 
 function notConnected(mount: HTMLElement): void {
@@ -71,6 +72,8 @@ export async function bootShop(mount: HTMLElement): Promise<void> {
   // A tab the works' Skin pane opened as its preview takes the unsaved skin from it, and only from it: the shop's own
   // origin and the Adminium's it talks to, from the served config, never from the address (`preview.tsx`).
   startSkinPreview([window.location.origin, originOf(served.baseUrl)]);
+  // A preview or throwaway server's built-in skin, worn for this page load only (stored nowhere); a package draws over it.
+  takeServedLook(served.look);
   // The install's own look, when it wears one: loaded within the kit's budget or not at all, before the first paint.
   // The demo never comes here, so it never wears one.
   await skin.boot(served.skin, async () => (await resolveShop())?.skin ?? null);

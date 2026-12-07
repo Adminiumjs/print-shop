@@ -18,6 +18,7 @@ import { legalAnswerOf, legalColumnOf, withLegal, type LegalAnswer } from "./leg
 import { ARTWORK_COLUMN, KEYS, shopRefs, type ShopRefs } from "./refs.ts";
 import { listenForSurface } from "./listen.ts";
 import { PAGE_ADDRESS } from "./route.ts";
+import type { SkinId } from "./skins/looks.ts";
 import { lookOf } from "./theme.ts";
 import {
   ShopError,
@@ -69,6 +70,11 @@ export interface ShopServed {
   rehearsalToken?: string;
   /** This install's own skin package, as the config's `skin` entry hands it; the kit checks it before anything is drawn (`skin/kit.tsx`). */
   skin?: unknown;
+  /**
+   * One of the shop's built-in skins, by id, as a preview or throwaway server names it in `surface-config.json` (plan
+   * 86 K2): worn for this page load instead of the works' choice, stored nowhere. A skin package still draws over it.
+   */
+  look?: SkinId;
   /**
    * Where this install takes the legal texts version an order was placed under, by table (Adminium 0.3.86, the
    * config's `legal.legalVersion`); absent: the install takes none, so the shop sends none (`legal-texts.ts`).

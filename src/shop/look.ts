@@ -1,7 +1,8 @@
 /**
  * THE LOOK THE SHOP WEARS NOW, in one place: the look's columns of the works'
  * settings row (with a preview's unsaved values over them while this tab is a
- * preview the works' pane opened), the built-in skin they choose, a works' own
+ * preview the works' pane opened), the built-in skin they choose (a served
+ * config's `look` standing in for the saved choice, for one load), a works' own
  * skin package over it while one is loaded, and the owner's theme held over
  * both (`brand.ts`). The shop's shell puts it on the page; the home page, the
  * nav, the announcement and the footer read their parts of it here.
@@ -10,9 +11,9 @@ import type { HoldLook, OwnerTheme } from "@adminiumjs/skin-kit";
 import { useMemo } from "react";
 
 import { packageLook } from "./brand.ts";
-import { previewed, usePreview } from "./preview.tsx";
+import { previewed, usePreview, type Preview } from "./preview.tsx";
 import { skin } from "./skin/kit.tsx";
-import { skinOf } from "./skins/index.ts";
+import { servedLook, skinOf } from "./skins/index.ts";
 import { LOOKS, type SkinId } from "./skins/looks.ts";
 import type { Works } from "./port.ts";
 import { useShop } from "./store.ts";
@@ -45,11 +46,21 @@ export interface WornLook {
   owner: OwnerTheme;
 }
 
+/**
+ * The built-in skin the look's columns choose, in order: a preview tab's unsaved one (the works' pane is showing it),
+ * then the one a preview or throwaway server's config names for this page load (`look`, plan 86 K2), then the saved one.
+ */
+export function chosenSkin(row: Readonly<Record<string, unknown>>, preview: Preview | null): SkinId {
+  const previewing = preview !== null && Object.hasOwn(preview.settings, "skin");
+  return skinOf(previewing ? row["skin"] : (servedLook() ?? row["skin"]));
+}
+
 /** The skin and theme the shop wears now. */
 export function useWornLook(): WornLook {
   const row = useLook();
+  const preview = usePreview();
   const loaded = skin.useSkin();
-  const chosen = skinOf(row["skin"]);
+  const chosen = chosenSkin(row, preview);
   // By its values: the row is a new object on every catalogue read.
   const ownerKey = JSON.stringify(ownerThemeOf(row));
   return useMemo(
