@@ -1,5 +1,26 @@
 # Print Shop releases
 
+## 0.2.11 (December 2026)
+
+Needs Adminium **0.3.93** (it was 0.3.91): update Adminium first. The add-ons
+stay at **1.0.26** or later. The update changes no table and asks nothing
+new: orders, their legal texts versions, the skin and your words stay as they
+were.
+
+- **Skins that use only the published contract may be under any licence.**
+  The licence says so now in plain words (AGPL section 7 permission). The
+  files of the skins built into Print Shop are MIT, so a copy may reuse them.
+- **The Skin pane says who chose the skin.** When a skin package is worn, or
+  was chosen by the server's admin for every shop, the pane names it and, for
+  people who may manage add-ons, links to Studio, Skins.
+- **The skin contract is 1.3.** It adds a heading slot on the home page title
+  and asks that a product card shows the price-from line together with its
+  note; a package whose card shows the first without the second is refused.
+  The contract's button follows the shop's corner radius.
+- **The built-in looks are listed in the skin contract** (Press, Poster,
+  Editorial, Letterpress), so a copy of Print Shop can be asked to wear one by
+  name for a single visit. Nothing is stored by that.
+
 ## 0.2.10 (December 2026)
 
 Needs Adminium **0.3.91** (it was 0.3.87): update Adminium first. The add-ons
