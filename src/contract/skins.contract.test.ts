@@ -204,7 +204,7 @@ describe.skipIf(why !== null)(`a works' own skin on a built Adminium${why === nu
         // A contract break: a skin for another major, or for a newer minor than the shop speaks, is refused at attach.
         for (const [key, contract] of [
           ["local-future-skin", "2.0"],
-          ["local-newer-skin", "1.3"],
+          ["local-newer-skin", "1.4"],
         ] as const) {
           ok(
             await upload(
