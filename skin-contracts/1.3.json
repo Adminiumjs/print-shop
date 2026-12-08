@@ -14,6 +14,28 @@
     "Menlo",
     "Consolas"
   ],
+  "looks": [
+    {
+      "id": "press",
+      "name": "Press",
+      "author": "the Print Shop authors"
+    },
+    {
+      "id": "poster",
+      "name": "Poster",
+      "author": "the Print Shop authors"
+    },
+    {
+      "id": "editorial",
+      "name": "Editorial",
+      "author": "the Print Shop authors"
+    },
+    {
+      "id": "letterpress",
+      "name": "Letterpress",
+      "author": "the Print Shop authors"
+    }
+  ],
   "derived": {
     "--accent-soft": [
       "--accent",
