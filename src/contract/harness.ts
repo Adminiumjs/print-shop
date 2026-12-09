@@ -234,7 +234,10 @@ export interface BootOptions {
   database?: string;
   /** The built Adminium checkout to run (default `ADMINIUM_REPO`). */
   adminium?: string;
-  /** More of the server's environment (a switch it reads at boot, such as `ADMINIUM_EXPERIMENTAL_SITES`). */
+  /**
+   * More of the server's environment (a switch it reads at boot, such as `ADMINIUM_EXPERIMENTAL_SITES`). The e2e script
+   * seals the server's own environment, so that switch reaches it only through `sites.mjs`.
+   */
   env?: NodeJS.ProcessEnv;
 }
 
@@ -262,6 +265,8 @@ export async function boot(engine: Engine, port: number, now: number, options: B
       `--import=${pathToFileURL(fileURLToPath(new URL("./clock.mjs", import.meta.url))).href}`,
       // A checkout built before its version was moved, run as the release it becomes (`release.ts`).
       ...(process.env["CONTRACT_ENGINE_RELEASE"] === undefined ? [] : [`--import=${pathToFileURL(fileURLToPath(new URL("./engine-release.mjs", import.meta.url))).href}`]),
+      // A server with sites or without, asked by name: the e2e script hands the server no switch of its own (`sites.mjs`).
+      ...(options.env?.["ADMINIUM_EXPERIMENTAL_SITES"] === undefined ? [] : [`--import=${pathToFileURL(fileURLToPath(new URL("./sites.mjs", import.meta.url))).href}`]),
     ]
       .join(" ")
       .trim(),

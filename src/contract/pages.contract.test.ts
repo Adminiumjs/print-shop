@@ -5,8 +5,8 @@
  * Landing pages add-on installed on the same database and attached to it, the
  * privacy notice set (the pages door's rule), and two pages: "Our story" live,
  * "Visiting the press" a draft. On each engine, on a server with sites
- * (`ADMINIUM_EXPERIMENTAL_SITES`), where the shop asks for the site page
- * format:
+ * (`ADMINIUM_EXPERIMENTAL_SITES`, handed to the server by `sites.mjs`: the e2e
+ * script hands it no switch), where the shop asks for the site page format:
  *  - before the add-on, the config names no pages and `/pages/our-story` is
  *    the shop's own 404: the add-on is optional;
  *  - with it, the config asked with `?pages=2` names the install's `_pages/`
