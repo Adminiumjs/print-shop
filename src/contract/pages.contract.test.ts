@@ -5,8 +5,8 @@
  * Landing pages add-on installed on the same database and attached to it, the
  * privacy notice set (the pages door's rule), and two pages: "Our story" live,
  * "Visiting the press" a draft. On each engine, on a server with sites
- * (`ADMINIUM_EXPERIMENTAL_SITES`, handed to the server by `sites.mjs`: the e2e
- * script hands it no switch), where the shop asks for the site page format:
+ * (the e2e boot's `E2E_EXPERIMENTAL_SITES`), where the shop asks for the site
+ * page format:
  *  - before the add-on, the config names no pages and `/pages/our-story` is
  *    the shop's own 404: the add-on is optional;
  *  - with it, the config asked with `?pages=2` names the install's `_pages/`
@@ -75,7 +75,7 @@ function onAServer(sites: boolean, slot: number) {
       let before: { pages?: unknown } = {};
 
       beforeAll(async () => {
-        works = await openWorks(engine as Engine, PORT_BASE + (slot * ENGINES.length + index) * PORTS_PER_ENGINE, `printing_pages_${sites ? "sites" : "v1"}_${engine}`, { built: true, env: { ADMINIUM_EXPERIMENTAL_SITES: sites ? "true" : "false" } });
+        works = await openWorks(engine as Engine, PORT_BASE + (slot * ENGINES.length + index) * PORTS_PER_ENGINE, `printing_pages_${sites ? "sites" : "v1"}_${engine}`, { built: true, env: { E2E_EXPERIMENTAL_SITES: sites ? "true" : "false" } });
         const { staff, connectionId } = works;
         const one = `?connectionId=${encodeURIComponent(connectionId)}`;
         // The works' legal texts published in Studio › Legal texts: the band links them, and its privacy notice is the pages' own rule.
