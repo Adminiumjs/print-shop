@@ -103,9 +103,12 @@ export const SKIN_CONTRACT = "1.4";
  * 0.3.93 serves the skin kit 1.2 the customer side's skin contract 1.3 is
  * written for (a page title's heading level, props shown together, the
  * contract button's pinned corner, a tint per theme); an older server's kit
- * refuses a contract that says kit 1.2.
+ * refuses a contract that says kit 1.2. 0.3.96 serves the skin kit 1.3 the
+ * skin contract 1.4 is written for, and on a server with sites serves the
+ * works' Landing pages in the site page format to a shop that asks for it
+ * (`?pages=2`); an older server's kit refuses a contract that says kit 1.3.
  */
-export const MIN_ADMINIUM = "0.3.93";
+export const MIN_ADMINIUM = "0.3.96";
 
 /**
  * Where a carrier reads an order. The number and carrier of a bought label go
