@@ -53,7 +53,7 @@ let host: HTMLDivElement | null = null;
 /** The customer config as a preview server serves it, with `look` as given. */
 async function served(look: unknown) {
   const fetchImpl = (async (url: string) => {
-    if (!String(url).endsWith("/apps/printing/customer/surface-config.json")) return new Response(null, { status: 404 });
+    if (!String(url).endsWith("/apps/printing/customer/surface-config.json?pages=2")) return new Response(null, { status: 404 });
     return Response.json({ publishableKey: "adm_pub_shop", baseUrl: "https://works.example", look });
   }) as typeof fetch;
   const read = await readShop({ baked: {}, base: "/apps/printing/customer/", origin: "https://works.example", fetchImpl });

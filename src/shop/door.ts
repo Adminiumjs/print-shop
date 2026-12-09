@@ -114,10 +114,21 @@ function pageEntry(value: unknown): PageEntry[] {
   return [{ address, title, language: typeof language === "string" ? language : "" }];
 }
 
-/** A served page as the shop reads it: the kit's document shape, or null for anything else. The kit checks the rest before drawing. */
+/**
+ * A served page as the shop reads it, or null for anything else: a one-page
+ * site document (the site format, asked for with `?v=2`), or the kit's version
+ * 1 document, which a server without sites still sends. The kit checks the
+ * rest before drawing.
+ */
 export function servedPage(value: unknown): ServedPage | null {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
   const doc = value as Record<string, unknown>;
+  if (doc["v"] === 2) {
+    const { defaultLanguage, languages, pages, words } = doc;
+    if (typeof defaultLanguage !== "string" || !Array.isArray(languages) || !Array.isArray(pages) || pages.length !== 1) return null;
+    if (words === null || typeof words !== "object" || Array.isArray(words)) return null;
+    return doc as unknown as ServedPage;
+  }
   if (doc["v"] !== 1 || typeof doc["title"] !== "string" || typeof doc["description"] !== "string" || !Array.isArray(doc["blocks"])) return null;
   if (doc["language"] !== undefined && typeof doc["language"] !== "string") return null;
   return doc as unknown as ServedPage;
@@ -447,7 +458,10 @@ export class AdminiumShop implements ShopPort {
     return this.afterPort;
   }
 
-  /** The works' live Landing pages, read beside the shop (`_pages/`) as plain data with the shop's own cookies only. */
+  /**
+   * The works' live Landing pages, read beside the shop (`_pages/`) as plain data with the shop's own cookies only. A
+   * page is asked for in the site format (`?v=2`); a server without sites reads that as nothing and sends version 1.
+   */
   pages(): ShopPages | null {
     const where = this.served.pages;
     if (where === undefined) return null;
@@ -466,7 +480,7 @@ export class AdminiumShop implements ShopPort {
       page: async (address) => {
         if (!PAGE_ADDRESS.test(address)) return null;
         try {
-          const res = await get(`${where.base}${encodeURIComponent(address)}`);
+          const res = await get(`${where.base}${encodeURIComponent(address)}?v=2`);
           if (!res.ok) return null;
           return servedPage(await res.json());
         } catch {

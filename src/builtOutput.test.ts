@@ -455,8 +455,9 @@ describe('nothing in the artefact can reach a host we do not control', () => {
    * Every address allowed to appear in this app's bundle, and why it is inert.
    *
    * None of them can cause a request. Two are XML namespaces — identifiers for
-   * a vocabulary, which no agent dereferences — and one is a message React
-   * prints, and four are text in the Customiser's 3D preview. Anything else,
+   * a vocabulary, which no agent dereferences — one is a message React
+   * prints, one is a link a page may offer a visitor (the map search), and
+   * four are text in the Customiser's 3D preview. Anything else,
    * from any file, is a finding: this app declares no egress at all.
    */
   const OURS: readonly InertOrigin[] = [
@@ -485,6 +486,10 @@ describe('nothing in the artefact can reach a host we do not control', () => {
     {
       origin: 'http://schemas.microsoft.com',
       why: "the 3MF model namespace the Customiser's 3D preview names when it reads a printed item's 3MF file: an XML vocabulary's name, never fetched",
+    },
+    {
+      origin: 'https://www.openstreetmap.org',
+      why: "the map search a site-format page's \"where we are\" links to, in the skin kit's page renderer: a link a visitor may follow, written only when a page names an address. The shop never fetches it",
     },
     {
       origin: 'https://react.dev',

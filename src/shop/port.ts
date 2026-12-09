@@ -338,11 +338,11 @@ export interface PageEntry {
 }
 
 /**
- * A live Landing page as the shop's own read serves it: exactly the skin kit's served page document (`{ v: 1, title,
- * description, language?, picture?, blocks }`), each picture's `file` its address beside the shop and each link to
- * another page that page's address. The kit checks it again before drawing.
+ * A live Landing page as a server without sites serves it (and every Adminium before 0.3.96): the skin kit's version 1
+ * served page document (`{ v: 1, title, description, language?, picture?, blocks }`), each picture's `file` its address
+ * beside the shop and each link to another page that page's address. The kit checks it again before drawing.
  */
-export interface ServedPage {
+export interface ServedPageV1 {
   v: 1;
   title: string;
   description: string;
@@ -351,6 +351,24 @@ export interface ServedPage {
   picture?: unknown;
   blocks: unknown[];
 }
+
+/**
+ * A live Landing page in the site page format (Adminium 0.3.96 with sites, kit 1.3): a one-page site document, its
+ * words by language, each picture's `src` its address beside the shop and each link to another page that page's
+ * address. The kit reads the rest, and checks it, before drawing.
+ */
+export interface ServedSitePage {
+  v: 2;
+  rev?: number;
+  defaultLanguage: string;
+  languages: string[];
+  /** The one page. */
+  pages: unknown[];
+  words: Record<string, Record<string, string>>;
+}
+
+/** A live Landing page as the shop's own read serves it: the site format, or version 1 where the server still serves that. */
+export type ServedPage = ServedPageV1 | ServedSitePage;
 
 /** The works' Landing pages the shop may show; absent where Adminium serves none to this install. */
 export interface ShopPages {

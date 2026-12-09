@@ -58,12 +58,17 @@ function strings(value: unknown): Record<string, string> | null {
 
 /** A path on this site (`/…`, never `//…`): the only place the shop reads its pages from. */
 const SITE_PATH = /^\/(?!\/)[^\s?#]*$/;
+/** The list's path, which names the site format (`?v=2`) on a server with sites. */
+const LIST_PATH = /^\/(?!\/)[^\s?#]*(?:\?v=2)?$/;
 
-/** The config's `pages` entry (Adminium 0.3.83): where this install's live Landing pages are read, when it serves any. */
+/**
+ * The config's `pages` entry (Adminium 0.3.83): where this install's live Landing pages are read, when it serves any.
+ * The shop asks for it in the site format (`?pages=2`); a server with sites names it only then.
+ */
 export function pagesOf(value: unknown): { base: string; list: string } | null {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
   const { base, list } = value as Record<string, unknown>;
-  if (typeof base !== "string" || typeof list !== "string" || !SITE_PATH.test(base) || !base.endsWith("/") || !SITE_PATH.test(list)) return null;
+  if (typeof base !== "string" || typeof list !== "string" || !SITE_PATH.test(base) || !base.endsWith("/") || !LIST_PATH.test(list)) return null;
   return { base, list };
 }
 
@@ -133,7 +138,8 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
   if (opts.hosted === false) return null;
   const base = opts.base ?? configBase(import.meta.env.BASE_URL, opts.pathname ?? window.location.pathname);
   try {
-    const res = await (opts.fetchImpl ?? fetch)(`${base}surface-config.json`, { cache: "no-store" });
+    // `?pages=2`: the shop reads its Landing pages in the site format (kit 1.3), so a server with sites names them.
+    const res = await (opts.fetchImpl ?? fetch)(`${base}surface-config.json?pages=2`, { cache: "no-store" });
     if (!res.ok) return (await closedAnswer(res)) ? "closed" : null;
     const doc = (await res.json()) as Record<string, unknown> | null;
     if (doc === null || typeof doc !== "object") return null;

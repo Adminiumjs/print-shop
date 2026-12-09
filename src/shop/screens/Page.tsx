@@ -13,25 +13,40 @@
  * takes pictures and links only through the shop (`pictureUrl`, the kit's
  * `renderLink`). With no Landing pages add-on the screen is the 404.
  */
+import { shopPageHead } from "@adminiumjs/skin-kit";
 import { PageView, SkinPage } from "@adminiumjs/skin-kit/react";
 import "@adminiumjs/skin-kit/page.css";
 import {
+  ArrowLeft,
+  ArrowRight,
   Calendar,
+  Camera,
   Check,
+  ChevronRight,
   Clock,
+  Coffee,
+  Gift,
   Heart,
+  Home,
+  Info,
   Leaf,
   Lock,
   Mail,
   MapPin,
+  Menu,
   Move,
+  Music,
   Phone,
+  Scissors,
+  Search,
   ShieldCheck,
+  ShoppingBag,
   Sparkles,
   Star,
   ThumbsUp,
   Truck,
   Users,
+  Utensils,
   VolumeX,
   Wind,
   Wrench,
@@ -70,6 +85,21 @@ const PAGE_ICONS: Readonly<Record<string, ComponentType<LucideProps>>> = {
   wrench: Wrench,
   "thumbs-up": ThumbsUp,
   lock: Lock,
+  // The site format's own, after the Landing pages' twenty.
+  "arrow-right": ArrowRight,
+  "arrow-left": ArrowLeft,
+  "chevron-right": ChevronRight,
+  menu: Menu,
+  search: Search,
+  "shopping-bag": ShoppingBag,
+  utensils: Utensils,
+  coffee: Coffee,
+  scissors: Scissors,
+  camera: Camera,
+  music: Music,
+  gift: Gift,
+  home: Home,
+  info: Info,
 };
 
 function pageIcon(name: string, className: string | undefined): ReactNode {
@@ -110,7 +140,7 @@ export function PageScreen() {
   }, [address, port]);
 
   // The page's title in the tab while it shows.
-  const title = read.state === "found" && read.address === address ? read.page.title : null;
+  const title = read.state === "found" && read.address === address ? (shopPageHead(read.page)?.title ?? null) : null;
   useEffect(() => {
     if (title === null) return;
     const before = document.title;
