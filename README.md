@@ -180,6 +180,10 @@ the wider reads and the owner's new right before the update and updates only
 once you allow it (**Update** in the dashboard). Payments stay off until you
 switch them on.
 
+**Updating to 0.2.12?** It needs Adminium 0.3.96: update Adminium first. The
+update changes no table and asks nothing new; orders, the works' pages, legal
+texts and the skin stay as they were.
+
 **Updating to 0.2.11?** It needs Adminium 0.3.93: update Adminium first. The
 update changes no table and asks nothing new; orders, legal texts and the skin
 stay as they were.
