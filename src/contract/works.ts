@@ -60,13 +60,14 @@ export type Row = Record<string, unknown>;
 
 /**
  * Boot, install, add the sample, open the shop (`built`: with its built
- * customer side, for a real browser). `database` names the run's
+ * customer side, for a real browser; `env`: more of the server's
+ * environment, such as a switch it reads at boot). `database` names the run's
  * own databases (the e2e server's and the works'), kept apart per checkout by
  * `CONTRACT_DB_SUFFIX`.
  */
-export async function openWorks(engine: Engine, port: number, database: string, options: { built?: boolean } = {}): Promise<Works> {
+export async function openWorks(engine: Engine, port: number, database: string, options: { built?: boolean; env?: NodeJS.ProcessEnv } = {}): Promise<Works> {
   const suffix = process.env["CONTRACT_DB_SUFFIX"] ?? "";
-  const server = await boot(engine, port, WEDNESDAY - 60_000, { database: `${database}_e2e${suffix}` });
+  const server = await boot(engine, port, WEDNESDAY - 60_000, { database: `${database}_e2e${suffix}`, env: options.env });
   try {
     const staff = new Caller(server.base, { origin: server.base });
     await staff.signIn(ADMIN.email, ADMIN.password);

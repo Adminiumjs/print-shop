@@ -234,7 +234,8 @@ export interface BootOptions {
   database?: string;
   /** The built Adminium checkout to run (default `ADMINIUM_REPO`). */
   adminium?: string;
-
+  /** More of the server's environment (a switch it reads at boot, such as `ADMINIUM_EXPERIMENTAL_SITES`). */
+  env?: NodeJS.ProcessEnv;
 }
 
 export async function boot(engine: Engine, port: number, now: number, options: BootOptions = {}): Promise<Server> {
@@ -264,6 +265,7 @@ export async function boot(engine: Engine, port: number, now: number, options: B
     ]
       .join(" ")
       .trim(),
+    ...options.env,
   };
   const script = join(checkout, "apps", "e2e", "scripts", "e2e-server.mjs");
   const child: ChildProcess = spawn(process.execPath, [script], { cwd: join(checkout, "apps", "e2e"), env, stdio: ["ignore", "pipe", "pipe"] });
