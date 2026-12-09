@@ -43,7 +43,7 @@ export const LEGAL = {
 };
 
 /** The skin contract the customer side speaks (`public/skin-contract.json`): a shop's own skin package is written for it. */
-export const SKIN_CONTRACT = "1.3";
+export const SKIN_CONTRACT = "1.4";
 
 /**
  * The Adminium release that first reads everything below: delivery bands
