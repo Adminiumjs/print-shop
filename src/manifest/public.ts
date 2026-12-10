@@ -216,6 +216,13 @@ function underQuote(key?: string) {
   return [{ table: "quote_lines", ...keyed, methods: ["GET"], level: "verified", visibleWith: { table: "saved_quotes", via: "quote_id" }, select: QUOTE_LINE_SELECT }];
 }
 
+/**
+ * What a look at one of the works' products is counted under on the owner's Visitors tab ("Products: views", "Top:
+ * Products"): a read of one product's row, by its page, and never a list. Nothing else the shop reads is a look at
+ * something for sale: an order, a saved quote, a job or a customer's details never is.
+ */
+export const COUNTED_PRODUCTS = "Products";
+
 export const PRODUCT_SELECT = [
   "id",
   "code",
@@ -319,7 +326,8 @@ export const PUBLIC_ACCESS = [
   ...underQuote(),
 
   // ── the rate card, the catalogue and the calendar ────────────────────────────
-  { table: "products", methods: ["GET"], select: PRODUCT_SELECT, filters: [{ column: "published", op: "eq", value: true }], pictures: ["photo"] },
+  // A look at one product's page is counted for the Visitors tab (Adminium 0.3.97), under the name the works gives them.
+  { table: "products", methods: ["GET"], select: PRODUCT_SELECT, filters: [{ column: "published", op: "eq", value: true }], pictures: ["photo"], counted: COUNTED_PRODUCTS },
   { table: "options", methods: ["GET"], select: OPTION_SELECT, filters: [{ column: "active", op: "eq", value: true }] },
   { table: "materials", methods: ["GET"], select: ["id", "code", "name", "short_name", "spec", "kind", "coated", "gsm", "rate", "roll_width_mm", "position"], filters: [{ column: "active", op: "eq", value: true }] },
   { table: "sizes", methods: ["GET"], select: ["id", "code", "name", "width_mm", "height_mm", "up", "up_upright", "up_rotated", "direct", "position"], filters: [{ column: "active", op: "eq", value: true }] },

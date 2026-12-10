@@ -30,6 +30,14 @@ describe("the manifest at the floor it ships with", () => {
     expect(result.ok ? [] : result.issues).toEqual([]);
   });
 
+  // Adminium 0.3.97: a look at one product is counted for the Visitors tab; an older floor refuses the word.
+  it("counts a look at one product from 0.3.97, and an older floor refuses it", () => {
+    const counted = (shipped["publicAccess"] as Json[]).filter((e) => e["counted"] !== undefined);
+    expect(counted.map((e) => e["table"])).toEqual(["products"]);
+    const older = validateManifest({ ...shipped, compatibility: { ...(shipped["compatibility"] as Json), minAdminiumVersion: "0.3.96" } });
+    expect(older.ok ? [] : older.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringContaining("counted")]);
+  });
+
   it("grants the Customiser's job panel to the owner, prepress and the press, its product panel to the owner, and none to the counter", () => {
     for (const [key, panels] of Object.entries(ROLE_PANELS)) {
       expect(panelsOf(shipped, key).sort()).toEqual(panels.map((p) => `page:@${p}:view`).sort());

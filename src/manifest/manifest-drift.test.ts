@@ -299,6 +299,14 @@ describe("a customer reads nothing of anyone else's, and nothing the works keeps
     ]),
   ];
 
+  it("counts a look at one product for the Visitors tab, and nothing else", () => {
+    const counted = manifest.publicAccess.filter((e) => e["counted"] !== undefined);
+    expect(counted.map((e) => [e.key ?? "customer", e.table, e["counted"]])).toEqual([["customer", "products", "Products"]]);
+    // Only an entry anyone reads, that only reads: never a customer's own row.
+    expect(counted[0]!.methods).toEqual(["GET"]);
+    for (const word of ["claim", "claimedBy", "visibleWith", "level"]) expect(counted[0]![word], word).toBeUndefined();
+  });
+
   it("never selects a link code, a retry key, a stamp of who, or a works note", () => {
     for (const entry of manifest.publicAccess) {
       for (const name of NEVER) expect(selects(entry), `${entry.table} ${entry.methods.join(",")}`).not.toContain(name);
