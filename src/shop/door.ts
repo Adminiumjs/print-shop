@@ -498,6 +498,15 @@ export class AdminiumShop implements ShopPort {
     this.refused = listener;
   }
 
+  seen(screen: string): void {
+    this.client.pageSeen(screen);
+  }
+
+  looked(productId: Id): void {
+    // The product's one row, read by its key: Adminium counts that as a look at it. What it answers is not needed.
+    void this.client.get(this.refs.products, String(productId)).catch(() => undefined);
+  }
+
   /** The app's own settings, as Adminium served them with the keys. */
   settings(): Readonly<Record<string, unknown>> {
     return this.served.settings ?? {};

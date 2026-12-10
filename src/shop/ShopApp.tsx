@@ -48,6 +48,7 @@ import { PreviewBanner } from "./preview.tsx";
 import { LookContext } from "./skin/hosts.tsx";
 import { ShopSkin, skin } from "./skin/kit.tsx";
 import { AnnouncementPoint, FooterPoint, HeaderPoint } from "./skin/points.tsx";
+import { useCountedVisits } from "./visits.ts";
 
 
 /** The screens that open whatever else the shop could read: the legal band's pages and "Cancel a contract". */
@@ -229,6 +230,9 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
   const wornLook = useWornLook();
   const worn = useWornSkin(wornLook.skin);
   useEffect(() => applyBrand(wornLook.owner, wornLook.look, { packageWorn: wornLook.packageWorn }), [wornLook]);
+
+  // Each screen the customer is shown, and each product they look at, told to Adminium once a change (Visitors).
+  useCountedVisits();
 
   // A new screen starts at its top.
   useEffect(() => {

@@ -201,6 +201,13 @@ export const CUSTOMER_ROUTES = {
   customiserDesign: "/design",
   // The sign-in link Adminium e-mails lands here, its code in the fragment.
   link: "/c",
+  // The screens the shop counts for the owner's Visitors tab by these names (Adminium 0.3.97), beside those above: the
+  // catalogue, a product's two ways into the Customiser (under its page, `/product/<code>/design` and `/blank`), and
+  // one of the works' pages (each at `/pages/<address>`; the prefix alone names none).
+  products: "/products",
+  design: "/product",
+  blank: "/product",
+  page: "/pages",
 };
 
 /** `floor` builds the manifest for another floor than the one it ships with (the tests try an older one). */

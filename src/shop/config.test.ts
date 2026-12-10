@@ -133,7 +133,8 @@ describe("the shop's paths", () => {
   });
 
   it("names a screen for every customer route of the manifest", () => {
-    const own = ["/", "/product", "/artwork", "/basket", "/confirmed"];
+    // The router's own, and `/pages`: the works' pages' prefix, each page at `/pages/<address>` (the screen counted as `page`).
+    const own = ["/", "/product", "/products", "/pages", "/artwork", "/basket", "/confirmed"];
     for (const path of Object.values(CUSTOMER_ROUTES)) {
       if (own.includes(path)) continue;
       expect(Object.values(ELSEWHERE), path).toContain(path.slice(1));

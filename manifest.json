@@ -86,7 +86,11 @@
         "withdrawal": "/withdrawal",
         "withdraw": "/withdraw",
         "customiserDesign": "/design",
-        "link": "/c"
+        "link": "/c",
+        "products": "/products",
+        "design": "/product",
+        "blank": "/product",
+        "page": "/pages"
       },
       "instances": true,
       "skin": {

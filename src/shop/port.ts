@@ -440,6 +440,17 @@ export interface ShopPort {
   surface?(): ShopSurface | null;
   /** Told whenever Adminium refuses a request for the surface's own reason; null stops telling. */
   onSurfaceRefused?(listener: ((gate: SurfaceGate) => void) | null): void;
+  /**
+   * The customer is shown one of the shop's screens, by the name the manifest's customer `routes` give it, for the
+   * owner's Visitors tab (Adminium 0.3.97). Adminium decides whether it is counted; nothing waits for it, nothing
+   * throws. Absent (the demo): nothing is sent.
+   */
+  seen?(screen: string): void;
+  /**
+   * The customer opened a product's page: its one row is read, which is what Adminium counts as a look at it (a list
+   * never is). Its answer is not needed; nothing throws. Absent (the demo): nothing is read.
+   */
+  looked?(productId: Id): void;
 }
 
 /** A refusal is a thrown `ShopError`; anything else is a failure to reach Adminium. */

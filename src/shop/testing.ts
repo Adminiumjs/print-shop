@@ -153,6 +153,10 @@ export interface FakePort extends ShopPort {
   customiserApi: CustomiserApi;
   /** The after-order door it hands the pages. */
   afterPort: FakeAfter;
+  /** The screens told to Adminium for the Visitors tab, by their route names, in order. */
+  screens: string[];
+  /** The products whose one row was read (a look at each), by id, in order. */
+  looks: string[];
 }
 
 /** `vat`: the prices include VAT (the works' rate card typed with it): the total is the subtotal, the tax inside it. */
@@ -254,9 +258,19 @@ export function fakePort(catalogue: Catalogue = sampleCatalogue(), options: { va
     const made = figures({ values: body.values, children: { jobs: body.children.quote_lines } });
     return { quote: made.order, lines: made.jobs };
   };
+  const screens: string[] = [];
+  const looks: string[] = [];
   return {
     afterPort,
     after: () => afterPort,
+    screens,
+    looks,
+    seen: (screen: string) => {
+      screens.push(screen);
+    },
+    looked: (productId: Id) => {
+      looks.push(String(productId));
+    },
     settings: () => ({ working_days: "mon,tue,wed,thu,fri", cutoff: "14:00" }),
     priceQuote: (body) => {
       calls.push({ call: "priceQuote", quoteBody: body });
