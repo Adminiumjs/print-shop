@@ -107,8 +107,12 @@ export const SKIN_CONTRACT = "1.4";
  * skin contract 1.4 is written for, and on a server with sites serves the
  * works' Landing pages in the site page format to a shop that asks for it
  * (`?pages=2`); an older server's kit refuses a contract that says kit 1.3.
+ * 0.3.97 counts what customers look at, for the owner's Visitors tab: a look
+ * at one product (`publicAccess[].counted`; an older server refuses the
+ * word), the shop's own screens by their route names (`pageSeen`), and the
+ * visit banner the skin kit draws from the server's own words.
  */
-export const MIN_ADMINIUM = "0.3.96";
+export const MIN_ADMINIUM = "0.3.97";
 
 /**
  * Where a carrier reads an order. The number and carrier of a bought label go
