@@ -10,8 +10,9 @@
  * printed to the customer's design, so no order carries a right of
  * withdrawal; the band still shows the button whenever the shop sells to
  * consumers in the EU (a stock item added later would carry the right), and the made-to-design line says so up front.
- * It is the shop's own and never a slot: no skin reaches it. Product
- * research, not legal advice.
+ * It is the shop's own and never a slot: no skin reaches it. "Visit
+ * counting" sits beside the links wherever the server counts something here
+ * (Adminium 0.3.97). Product research, not legal advice.
  */
 import { written } from "@adminiumjs/legal-kit";
 import { FileX } from "lucide-react";
@@ -21,6 +22,7 @@ import "./legal.css";
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
 import type { Works } from "./port.ts";
 import { goView, useShop, worksOf, type ShopView } from "./store.ts";
+import { ShopVisitLink } from "./Visits.tsx";
 
 /** The band's links, in order, each with the text it opens; `eu` ones only while the shop's EU parts are on. */
 const LINKS: { view: ShopView; label: MessageKey; text: keyof Pick<Works, "legalNotice" | "terms" | "privacy" | "withdrawalInfo">; eu?: true }[] = [
@@ -59,6 +61,8 @@ export function LegalBand() {
             {t("legal.band.cancel")}
           </button>
         )}
+        {/* "Visit counting" (Adminium 0.3.97): drawn only where the server says something is counted here. */}
+        <ShopVisitLink className="lg-band-link" />
       </div>
     </nav>
   );

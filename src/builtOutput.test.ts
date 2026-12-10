@@ -289,6 +289,18 @@ describe('the build wrote something to grep', () => {
     expect([...thirdParty.keys()].sort()).not.toContain('boot');
   });
 
+  // Adminium 0.3.97's visit banner: its drawn parts are the kit's code, in a chunk of their own the kit loads only
+  // once the server asks or tells the visitor something; never in the kit's chunk every page loads, nor the app's.
+  it("keeps the visit banner's drawn parts in their own lazy chunk", () => {
+    const js = built().filter((f) => f.endsWith('.js'));
+    const drawn = js.filter((f) => readFileSync(f, 'utf8').includes('kit-vc-band'));
+    expect(drawn.map(chunkName)).toEqual(['kit-visits']);
+    expect(thirdPartyChunks().has('kit-visits')).toBe(true);
+    // The kit's chunk only names it, to load it later.
+    const kit = js.find((f) => chunkName(f) === 'skin-kit')!;
+    expect(readFileSync(kit, 'utf8')).toContain(basename(drawn[0]!));
+  });
+
   it('keeps every app string out of the third-party chunks', () => {
     // The carve-out below rests on this: the dependency chunks hold no copy of
     // this app's, so excluding them from the copy grep cannot hide one.

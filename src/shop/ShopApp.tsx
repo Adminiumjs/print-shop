@@ -49,6 +49,7 @@ import { LookContext } from "./skin/hosts.tsx";
 import { ShopSkin, skin } from "./skin/kit.tsx";
 import { AnnouncementPoint, FooterPoint, HeaderPoint } from "./skin/points.tsx";
 import { useCountedVisits } from "./visits.ts";
+import { ShopVisitBanner } from "./Visits.tsx";
 
 
 /** The screens that open whatever else the shop could read: the legal band's pages and "Cancel a contract". */
@@ -263,6 +264,8 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
 
           <SaveQuoteSheet />
           <Toasts />
+          {/* The visit banner, the server's own words: outside every slot, so no skin reaches it. */}
+          <ShopVisitBanner />
         </div>
       </ShopSkin>
       </WornSkin.Provider>
