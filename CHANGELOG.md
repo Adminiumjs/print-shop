@@ -1,5 +1,25 @@
 # Print Shop releases
 
+## 0.2.13 (December 2026)
+
+Needs Adminium **0.3.98** (it was 0.3.96): update Adminium first. The add-ons
+stay at **1.0.26** or later. The update changes no table and asks nothing
+new: orders, the works' pages, the skin and your words stay as they were.
+
+- **Screens for the Visitors tab.** The shop tells Adminium which screen a
+  customer is shown, by the names its customer routes give them (the product
+  list, a product's page, the Customiser's two ways in and the works' pages
+  among the new ones). Adminium decides whether any of it is counted, and asks
+  the customer first where the owner said so; the shop keeps no consent of its
+  own, and the demo sends nothing.
+- **A look at a product is counted under "Products".** Opening a product's
+  page reads that product's own row, so the Visitors tab can show which
+  products are looked at. Orders, quotes, proofs, artwork and accounts are
+  never counted.
+- **The visit banner and "Visit counting".** Where Adminium counts visits, the
+  shop shows its banner once, and a "Visit counting" link in the legal band
+  opens what this browser said, to change it, stop it or delete its history.
+
 ## 0.2.12 (December 2026)
 
 Needs Adminium **0.3.96** (it was 0.3.93): update Adminium first. The add-ons
