@@ -78,6 +78,12 @@
       "version": "0.2.12",
       "integrity": "sha512-/LBq83aE9eAFq2L2sCzYt91ZRSKE/4q5HyCIEl4UESXqbLxlZHv/+gqtAjhrV9mNzb9zX8GvjDmj10D7fIfF9Q==",
       "publishedAt": "2026-12-10T12:21:48.000Z"
+    },
+    {
+      "name": "@adminiumjs/app-printing",
+      "version": "0.2.13",
+      "integrity": "sha512-L4M9huxi/bHRfpV4rzxtlMFnR0DwdMO5BskFV2OCnK6l7W3a2ZEepM67ARLvC0SxIdrygRQ+0iYGbwEpOqnY1g==",
+      "publishedAt": "2026-12-11T13:20:14.000Z"
     }
   ]
 }
