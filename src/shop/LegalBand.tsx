@@ -12,7 +12,7 @@
  * consumers in the EU (a stock item added later would carry the right), and the made-to-design line says so up front.
  * It is the shop's own and never a slot: no skin reaches it. "Visit
  * counting" sits beside the links wherever the server counts something here
- * (Adminium 0.3.97). Product research, not legal advice.
+ * (Adminium 0.3.98). Product research, not legal advice.
  */
 import { written } from "@adminiumjs/legal-kit";
 import { FileX } from "lucide-react";
@@ -61,7 +61,7 @@ export function LegalBand() {
             {t("legal.band.cancel")}
           </button>
         )}
-        {/* "Visit counting" (Adminium 0.3.97): drawn only where the server says something is counted here. */}
+        {/* "Visit counting" (Adminium 0.3.98): drawn only where the server says something is counted here. */}
         <ShopVisitLink className="lg-band-link" />
       </div>
     </nav>

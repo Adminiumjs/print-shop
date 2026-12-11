@@ -149,7 +149,7 @@ const config: ViteWithVitest = {
            */
           if (id.endsWith("/vendor/customiser/index.js")) return "customiser";
           /*
-           * The visit banner's drawn parts (Adminium 0.3.97) in a chunk of
+           * The visit banner's drawn parts (Adminium 0.3.98) in a chunk of
            * their own: the kit loads them only once the server asks or tells
            * the visitor something, so they stay lazy, out of the kit's chunk
            * every page loads.

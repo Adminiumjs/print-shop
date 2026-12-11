@@ -289,7 +289,7 @@ describe('the build wrote something to grep', () => {
     expect([...thirdParty.keys()].sort()).not.toContain('boot');
   });
 
-  // Adminium 0.3.97's visit banner: its drawn parts are the kit's code, in a chunk of their own the kit loads only
+  // Adminium 0.3.98's visit banner: its drawn parts are the kit's code, in a chunk of their own the kit loads only
   // once the server asks or tells the visitor something; never in the kit's chunk every page loads, nor the app's.
   it("keeps the visit banner's drawn parts in their own lazy chunk", () => {
     const js = built().filter((f) => f.endsWith('.js'));

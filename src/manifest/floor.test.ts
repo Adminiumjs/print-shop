@@ -23,15 +23,15 @@ const OLDER = "0.3.43";
 describe("the manifest at the floor it ships with", () => {
   const shipped = buildManifest();
 
-  it("ships at 0.3.97, which counts what customers look at, reads skin contract 1.4 (kit 1.3) and serves the works' pages in the site format, offers the Skin row to who may change the skin, keeps the state a works' screen saw on a table with a before hook, keeps the legal texts per install and records the version an order was placed under, keeps the legal pages and 'Cancel a contract' open on every customer surface, reads where an order's goods are for customs, where a carrier finds an order, the panels' grants, the copies into the versions, a role's personal columns and deletes, the owner's erase, installs the app once per database, sends a proof's earlier one again, installs the Customiser whose set-up the owner opens, tells the counter which add-ons it has, keeps a ready-by from moving earlier, and lets an order be paid online", () => {
-    expect(MIN_ADMINIUM).toBe("0.3.97");
+  it("ships at 0.3.98, which counts what customers look at, reads skin contract 1.4 (kit 1.3) and serves the works' pages in the site format, offers the Skin row to who may change the skin, keeps the state a works' screen saw on a table with a before hook, keeps the legal texts per install and records the version an order was placed under, keeps the legal pages and 'Cancel a contract' open on every customer surface, reads where an order's goods are for customs, where a carrier finds an order, the panels' grants, the copies into the versions, a role's personal columns and deletes, the owner's erase, installs the app once per database, sends a proof's earlier one again, installs the Customiser whose set-up the owner opens, tells the counter which add-ons it has, keeps a ready-by from moving earlier, and lets an order be paid online", () => {
+    expect(MIN_ADMINIUM).toBe("0.3.98");
     expect(shipped["compatibility"]).toMatchObject({ minAdminiumVersion: MIN_ADMINIUM });
     const result = validateManifest(shipped);
     expect(result.ok ? [] : result.issues).toEqual([]);
   });
 
-  // Adminium 0.3.97: a look at one product is counted for the Visitors tab; an older floor refuses the word.
-  it("counts a look at one product from 0.3.97, and an older floor refuses it", () => {
+  // Adminium 0.3.98: a look at one product is counted for the Visitors tab; an older floor refuses the word.
+  it("counts a look at one product from 0.3.98, and an older floor refuses it", () => {
     const counted = (shipped["publicAccess"] as Json[]).filter((e) => e["counted"] !== undefined);
     expect(counted.map((e) => e["table"])).toEqual(["products"]);
     const older = validateManifest({ ...shipped, compatibility: { ...(shipped["compatibility"] as Json), minAdminiumVersion: "0.3.96" } });

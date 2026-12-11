@@ -107,12 +107,12 @@ export const SKIN_CONTRACT = "1.4";
  * skin contract 1.4 is written for, and on a server with sites serves the
  * works' Landing pages in the site page format to a shop that asks for it
  * (`?pages=2`); an older server's kit refuses a contract that says kit 1.3.
- * 0.3.97 counts what customers look at, for the owner's Visitors tab: a look
+ * 0.3.98 counts what customers look at, for the owner's Visitors tab: a look
  * at one product (`publicAccess[].counted`; an older server refuses the
  * word), the shop's own screens by their route names (`pageSeen`), and the
  * visit banner the skin kit draws from the server's own words.
  */
-export const MIN_ADMINIUM = "0.3.97";
+export const MIN_ADMINIUM = "0.3.98";
 
 /**
  * Where a carrier reads an order. The number and carrier of a bought label go
@@ -201,7 +201,7 @@ export const CUSTOMER_ROUTES = {
   customiserDesign: "/design",
   // The sign-in link Adminium e-mails lands here, its code in the fragment.
   link: "/c",
-  // The screens the shop counts for the owner's Visitors tab by these names (Adminium 0.3.97), beside those above: the
+  // The screens the shop counts for the owner's Visitors tab by these names (Adminium 0.3.98), beside those above: the
   // catalogue, a product's two ways into the Customiser (under its page, `/product/<code>/design` and `/blank`), and
   // one of the works' pages (each at `/pages/<address>`; the prefix alone names none).
   products: "/products",

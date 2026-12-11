@@ -326,7 +326,7 @@ export const PUBLIC_ACCESS = [
   ...underQuote(),
 
   // ── the rate card, the catalogue and the calendar ────────────────────────────
-  // A look at one product's page is counted for the Visitors tab (Adminium 0.3.97), under the name the works gives them.
+  // A look at one product's page is counted for the Visitors tab (Adminium 0.3.98), under the name the works gives them.
   { table: "products", methods: ["GET"], select: PRODUCT_SELECT, filters: [{ column: "published", op: "eq", value: true }], pictures: ["photo"], counted: COUNTED_PRODUCTS },
   { table: "options", methods: ["GET"], select: OPTION_SELECT, filters: [{ column: "active", op: "eq", value: true }] },
   { table: "materials", methods: ["GET"], select: ["id", "code", "name", "short_name", "spec", "kind", "coated", "gsm", "rate", "roll_width_mm", "position"], filters: [{ column: "active", op: "eq", value: true }] },

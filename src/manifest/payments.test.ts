@@ -129,7 +129,7 @@ describe("an order paid online", () => {
     const templates = (before["emailTemplates"] as Json[]).map(({ mustCarry: _carry, ...t }) => t);
     const outbox = before["outbox"] as { producers: Json[] };
     const producers = outbox.producers.map(({ dailyCap: _cap, ...p }) => p);
-    // Adminium 0.3.97's word: a look at one product counted for the Visitors tab.
+    // Adminium 0.3.98's word: a look at one product counted for the Visitors tab.
     const publicAccess = (before["publicAccess"] as Json[]).map(({ counted: _counted, ...entry }) => entry);
     const older = { ...before, requiredSchema: { ...manifest.requiredSchema, tables }, emailTemplates: templates, outbox: { ...outbox, producers }, publicAccess };
     const at = (floor: string) => validateManifest({ ...older, people, roles: unrighted, compatibility: { ...(before["compatibility"] as Json), minAdminiumVersion: floor } });
