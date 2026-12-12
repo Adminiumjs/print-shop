@@ -116,7 +116,7 @@ export const SKIN_CONTRACT = "1.4";
  * `_words/<part>/<tag>.json`), offers the server's own languages on both sides
  * (the config's `languages`), and the legal kit's words written there in a
  * language the kit does not ship (`_words/legal`, read through the kit's
- * `kitWordsIn`, first in the 0.3.99 kit).
+ * `kitSetIn`; the kit is bundled, so its version is no floor).
  */
 export const MIN_ADMINIUM = "0.3.99";
 

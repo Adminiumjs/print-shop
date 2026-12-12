@@ -162,16 +162,6 @@ const config: ViteWithVitest = {
            * chunk that mixed them with the shop's code would read as the shop's.
            */
           if (id.includes("node_modules/@adminiumjs/skin-kit/")) return "skin-kit";
-          /*
-           * The legal kit (MIT, Adminium's) in a chunk of its own too. The
-           * lines the law fixes are read through its resolver (`i18n/kit.ts`,
-           * so a language a server added reads the words written there), and
-           * the resolver holds every one of the kit's word sets in its eight
-           * languages, most of them lines this app never shows. They are the
-           * kit's words, reviewed in its repo; a chunk that mixed them with
-           * the shop's code would read as the shop's.
-           */
-          if (id.includes("node_modules/@adminiumjs/legal-kit/")) return "legal-kit";
           return undefined;
         },
       },
