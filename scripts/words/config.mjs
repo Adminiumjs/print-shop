@@ -71,8 +71,12 @@ export default {
     note: 'Every word this app shows, pinned per language: a word added, changed or removed fails src/i18n/reviewedCopy.test.ts until somebody has read it in every language and run it with UPDATE_COPY_LEDGER=1. Read for one question above all: does it tell the reader that something costs money, or that more of the product can be had by paying?',
   },
 
-  /** Keys the folder's `index.json` names as locked, read on signed-out screens, or announced: none of this app's own. */
-  locked: [],
+  /**
+   * Keys the folder's `index.json` names as locked: the newsletter tick at checkout and the line under it, which
+   * Adminium's consent log keeps as shipped with each yes (`src/manifest/people.ts`, `NEWS_TICK`), so no edit may make
+   * what a customer saw differ from what they agreed to. None read on signed-out screens or announced.
+   */
+  locked: ['shop.checkout.news', 'shop.checkout.newsLine'],
   sensitive: [],
   accessibleNames: [],
 };

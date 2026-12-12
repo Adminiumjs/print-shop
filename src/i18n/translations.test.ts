@@ -1,43 +1,43 @@
 /**
  * Every language says every string, and says it with the same pieces:
- * the same placeholders as English, plural forms in the language's own CLDR
- * order, and no string left in English unless it is the same word there too
- * (a cognate, a unit, the brand or a trade term such as CMYK or SRA3, named
- * below — a new one fails until named).
+ * the same placeholders as English, one plural form per plural category of the
+ * language (as `Intl` names them, in CLDR's order: what Adminium checks a `|`
+ * word against), and no string left in English unless it is the same word
+ * there too (a cognate, a unit, the brand or a trade term such as CMYK or
+ * SRA3, named below — a new one fails until named).
  *
- * It reads the areas the app keeps (`chrome`, `shop`, `after`, `works`, and
- * `addOns`, the add-on host's own words) directly rather than the merged
- * bundle, so an add-on's registered strings do not decide what it checks.
+ * It reads the screens' words the app keeps in `translations/` (`shared`,
+ * `customer`, `staff`) directly rather than the merged bundle, so neither an
+ * add-on's registered strings nor the legal kit's lines decide what it checks.
  */
 import { describe, expect, it } from "vitest";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-import { LOCALE_TAGS, type LocaleTag } from "./locales.ts";
-import { addOns } from "./strings/addOns.ts";
-import { after } from "./strings/after.ts";
-import { chrome } from "./strings/chrome.ts";
-import { shop } from "./strings/shop.ts";
-import { works } from "./strings/works.ts";
-import { pay } from "./strings/pay.ts";
+// @ts-expect-error — a build script, plain JavaScript with no types of its own.
+import { readFolder } from "../../scripts/words/folder.mjs";
+import { pluralOrder } from "./index.tsx";
+import { LOCALE_TAGS, type ShippedTag } from "./locales.ts";
 
-const AREAS = [chrome, shop, after, works, addOns, pay] as const;
+const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
+const FOLDER = readFolder(ROOT) as { words: Record<string, Record<string, Record<string, string>>> };
 const BUNDLES = Object.fromEntries(
-  LOCALE_TAGS.map((t) => [t, Object.assign({}, ...AREAS.map((a) => a[t]))]),
-) as Record<LocaleTag, Record<string, string>>;
+  LOCALE_TAGS.map((t) => [t, Object.assign({}, ...["shared", "customer", "staff"].map((part) => FOLDER.words[part]?.[t] ?? {}))]),
+) as Record<ShippedTag, Record<string, string>>;
 
-/**
- * How many `|` forms a language's plural strings carry (one form is always
- * allowed): the length of `PLURAL_ORDER` in `index.tsx`, which picks a form by
- * its place in that list. A Czech string with a fourth form for fractions
- * would have its `other` read as the fraction form ("5 dne").
- */
-const FORMS: Record<LocaleTag, number> = { "en-US": 2, "de-DE": 2, "fr-FR": 2, "da-DK": 2, "cs-CZ": 3, "zh-CN": 1, "zh-TW": 1, "ar-EG": 6 };
+/** How many `|` forms a language's plural strings carry: one per plural category `Intl` names for it. */
+const FORMS: Record<ShippedTag, number> = { "en-US": 2, "de-DE": 2, "fr-FR": 3, "da-DK": 2, "cs-CZ": 4, "zh-CN": 1, "zh-TW": 1, "ar-EG": 6 };
 
-/** Strings that are the same word in English and in the language. */
-const SAME_AS_ENGLISH: Partial<Record<LocaleTag, string[]>> = {
-  "de-DE": ["after.samples.name", "after.samples.optional", "chrome.brand", "common.mm", "common.sqm", "shop.artwork.req.cmyk", "shop.check.colour.cmyk", "shop.config.look.matt", "shop.config.material", "shop.m2", "shop.mm", "shop.quote.part.material", "works.addOns.details", "works.materials.sra3", "works.materials.unitMetres", "works.prices.express", "works.prices.perM2", "works.proofSheet.size", "works.shelf.sheets", "works.spec.material", "works.spec.matt", "works.pay.online", "works.pay.onlineRow"],
-  "fr-FR": ["after.lookup.email", "after.proof.page1", "chrome.brand", "common.mm", "common.sqm", "shop.basket.express", "shop.checkout.email", "shop.config.options", "shop.m2", "shop.mm", "shop.quote.total", "works.actions.title", "works.addOns.cat.email", "works.addOns.version", "works.impose.title", "works.materials.sra3", "works.materials.unitMetres", "works.menu", "works.prices.express", "works.prices.perM2", "works.shelf.sheets", "pay.total"],
-  "cs-CZ": ["after.lookup.email", "chrome.brand", "common.mm", "common.sqm", "shop.artwork.req.cmyk", "shop.check.colour.cmyk", "shop.checkout.email", "shop.m2", "shop.mm", "works.addOns.cat.email", "works.materials.sra3", "works.materials.unitMetres", "works.prices.perM2", "works.proofSheet.size", "works.shelf.sheets", "works.pay.online", "works.pay.onlineRow"],
-  "da-DK": ["after.delivery.over", "after.lookup.email", "chrome.brand", "common.mm", "common.sqm", "shop.artwork.req.cmyk", "shop.check.colour.cmyk", "shop.checkout.email", "shop.config.finish", "shop.m2", "shop.mm", "shop.products.fromFor", "works.addOns.cat.email", "works.addOns.version", "works.materials.sra3", "works.materials.unitMetres", "works.menu", "works.nav.designs", "works.prices.perM2", "works.proofSheet.send", "works.proofSheet.size", "works.role.prepress", "works.shelf.sheets", "works.shipments.label", "works.stage.prepress", "works.pay.online", "works.pay.onlineRow"],
+it("names as many plural forms per language as Intl does", () => {
+  for (const tag of LOCALE_TAGS) expect(pluralOrder(tag).length, tag).toBe(FORMS[tag]);
+});
+
+/** Strings that are the same word in English and in the language (the skin's "Skin", "Text", "Link", "Live" among them). */
+const SAME_AS_ENGLISH: Partial<Record<ShippedTag, string[]>> = {
+  "de-DE": ["after.samples.name", "after.samples.optional", "chrome.brand", "common.mm", "common.sqm", "shop.artwork.req.cmyk", "shop.check.colour.cmyk", "shop.config.look.matt", "shop.config.material", "shop.m2", "shop.mm", "shop.quote.part.material", "works.addOns.details", "works.materials.sra3", "works.materials.unitMetres", "works.prices.express", "works.prices.perM2", "works.proofSheet.size", "works.shelf.sheets", "works.spec.material", "works.spec.matt", "works.pay.online", "works.pay.onlineRow", "legal.wd.k.name", "skin.ann.link", "skin.ann.text", "skin.live", "skin.nav", "skin.pick.title", "skin.title", "skin.type.text"],
+  "fr-FR": ["after.lookup.email", "after.proof.page1", "chrome.brand", "common.mm", "common.sqm", "shop.basket.express", "shop.checkout.email", "shop.config.options", "shop.m2", "shop.mm", "shop.quote.total", "works.actions.title", "works.addOns.cat.email", "works.addOns.version", "works.impose.title", "works.materials.sra3", "works.materials.unitMetres", "works.menu", "works.prices.express", "works.prices.perM2", "works.shelf.sheets", "pay.total", "skin.colour.accent", "skin.colour.accent2", "skin.colour.surface", "skin.nav", "skin.part.skin", "skin.pick.title", "skin.title"],
+  "cs-CZ": ["after.lookup.email", "chrome.brand", "common.mm", "common.sqm", "shop.artwork.req.cmyk", "shop.check.colour.cmyk", "shop.checkout.email", "shop.m2", "shop.mm", "works.addOns.cat.email", "works.materials.sra3", "works.materials.unitMetres", "works.prices.perM2", "works.proofSheet.size", "works.shelf.sheets", "works.pay.online", "works.pay.onlineRow", "skin.ann.text", "skin.type.text"],
+  "da-DK": ["after.delivery.over", "after.lookup.email", "chrome.brand", "common.mm", "common.sqm", "shop.artwork.req.cmyk", "shop.check.colour.cmyk", "shop.checkout.email", "shop.config.finish", "shop.m2", "shop.mm", "shop.products.fromFor", "works.addOns.cat.email", "works.addOns.version", "works.materials.sra3", "works.materials.unitMetres", "works.menu", "works.nav.designs", "works.prices.perM2", "works.proofSheet.send", "works.proofSheet.size", "works.role.prepress", "works.shelf.sheets", "works.shipments.label", "works.stage.prepress", "works.pay.online", "works.pay.onlineRow", "skin.ann.link", "skin.colour.accent", "skin.live", "skin.nav", "skin.part.skin", "skin.pick.title", "skin.title"],
   "zh-CN": ["chrome.brand", "shop.artwork.req.cmyk", "works.materials.sra3", "works.proofSheet.size", "works.shelf.sheets"],
   "zh-TW": ["chrome.brand", "shop.artwork.req.cmyk", "works.materials.sra3", "works.proofSheet.size", "works.shelf.sheets"],
   "ar-EG": ["chrome.brand", "shop.artwork.req.cmyk", "shop.check.colour.cmyk", "works.materials.sra3", "works.shelf.sheets"],
@@ -72,13 +72,10 @@ describe.each(LOCALE_TAGS.filter((t) => t !== "en-US"))("%s", (tag) => {
     expect(wrong).toEqual([]);
   });
 
-  it("writes plural forms in the language's CLDR order", () => {
+  it("writes one plural form per plural category of the language", () => {
     const wrong = Object.keys(EN)
       .filter((key) => EN[key]!.includes("|"))
-      .filter((key) => {
-        const n = (bundle[key] ?? "").split("|").length;
-        return n !== 1 && n !== FORMS[tag];
-      });
+      .filter((key) => (bundle[key] ?? "").split("|").length !== FORMS[tag]);
     expect(wrong).toEqual([]);
   });
 

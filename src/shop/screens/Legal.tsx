@@ -22,13 +22,14 @@
  *
  * Product research, not legal advice.
  */
-import { checkWithdrawal, localeOf, MODEL_FORM, parse, sectionsOf, TOC_FROM, WITHDRAW_FIELDS, written, type FieldProblem } from "@adminiumjs/legal-kit";
+import { checkWithdrawal, parse, sectionsOf, TOC_FROM, WITHDRAW_FIELDS, written, type FieldProblem } from "@adminiumjs/legal-kit";
 import { ArrowLeft, Check, CircleAlert } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import "../legal.css";
 
 import { useI18n, type MessageKey, type TFunction } from "../../i18n/index.tsx";
+import { modelForm } from "../../i18n/kit.ts";
 import { afterDoor, pageLanguage } from "../after.ts";
 import { freshClientKey } from "../door.ts";
 import { isShopError, type Row, type Works } from "../port.ts";
@@ -133,8 +134,8 @@ export function WithdrawalInfoScreen() {
  * settings), never another install's; the works' own settings where Adminium names none.
  */
 export function ModelFormBlock() {
-  const { t, locale } = useI18n();
-  const form = MODEL_FORM[localeOf(locale)];
+  const { t, locale, legal } = useI18n();
+  const form = modelForm(locale, legal);
   const studio = useStudio();
   const named = studio?.legal?.identity ?? null;
   const parts = named === null ? [studio?.name ?? null, studio?.address ?? null, studio?.email ?? null] : [named.name, named.address?.split("\n").join(", ") ?? null, named.email];

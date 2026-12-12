@@ -1,8 +1,9 @@
 /**
  * The message bundle's own suite: parity, placeholders, and the vocabulary ban.
  *
- * Parity is already a COMPILE error in `messages/index.ts`, so what this adds
- * is the two things a type cannot see — that a translation still carries the
+ * Parity is also held by Adminium's own reader over `translations/`
+ * (`translations-folder.test.ts`); what this adds is the merged bundle the
+ * runtime looks words up in — that a translation still carries the
  * placeholders its English does, and that nobody has reached for a banned word.
  *
  * An add-on's own strings arrive only when a connected add-on's bundle
@@ -13,7 +14,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { bannedSubstringsIn, TIERING_WORDS } from '../testing/lexicon.ts';
-import { LOCALE_TAGS, type LocaleTag } from './locales.ts';
+import { LOCALE_TAGS, type ShippedTag } from './locales.ts';
 import { MESSAGES } from './messages/index.ts';
 
 /** Placeholder names are not copy — `{spare}` is a number, not a word. */
@@ -38,7 +39,7 @@ describe('every locale carries every key', () => {
     expect(english.length).toBeGreaterThan(700);
   });
 
-  for (const locale of LOCALE_TAGS.filter((l): l is LocaleTag => l !== 'en-US')) {
+  for (const locale of LOCALE_TAGS.filter((l): l is Exclude<ShippedTag, 'en-US'> => l !== 'en-US')) {
     it(`${locale} matches English key for key`, () => {
       expect(Object.keys(MESSAGES[locale]).sort()).toEqual([...english].sort());
     });

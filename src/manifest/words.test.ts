@@ -10,9 +10,13 @@
  */
 import { describe, expect, it } from "vitest";
 
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// @ts-expect-error — a build script, plain JavaScript with no types of its own.
+import { readFolder } from "../../scripts/words/folder.mjs";
 import { bundleOffences } from "../testing/lexicon.ts";
 import type { Translation } from "./labels.ts";
-import { WORDS } from "./words.ts";
 
 type Tag = keyof Translation;
 const TAGS: Tag[] = ["de-DE", "fr-FR", "da-DK", "cs-CZ", "ar-EG", "zh-CN", "zh-TW"];
@@ -20,12 +24,17 @@ const TAGS: Tag[] = ["de-DE", "fr-FR", "da-DK", "cs-CZ", "ar-EG", "zh-CN", "zh-T
 /** Labels that are the same word in English and in the language. */
 const SAME_AS_ENGLISH: Partial<Record<Tag, string[]>> = {
   "de-DE": ["Code", "Express", "Express (+%)", "Logo", "Material", "Matt", "Name", "Online", "Option", "Position", "Proof", "Proofs", "Skin", "Status"],
-  "fr-FR": ["Code", "E-mail", "E-mails", "Express", "Express (+%)", "Logo", "Machine", "Machines", "Note", "Option", "Options", "Photo", "Position", "Skin", "Total"],
-  "da-DK": ["Design", "E-mail", "E-mails", "Logo", "Note", "Online", "Prepress", "Side", "Skin", "Status"],
+  "fr-FR": ["Code", "E-mail", "E-mails", "Express", "Express (+%)", "Logo", "Machine", "Machines", "Note", "Option", "Options", "Photo", "Position", "Skin", "Surface", "Total"],
+  "da-DK": ["Design", "E-mail", "E-mails", "Logo", "Note", "Online", "Prepress", "Reference", "Side", "Skin", "Status", "Subtotal"],
   "cs-CZ": ["E-mail", "Logo", "Online"],
 };
 
-const ENTRIES = Object.entries(WORDS);
+/** A typeface's name, the same in every language: the faces the theme layer offers. */
+const NAMES = ["Bricolage Grotesque", "DM Sans", "Fraunces", "IBM Plex Sans", "Libre Franklin", "Manrope", "Zilla Slab"];
+
+/** The manifest's labels in the folder Adminium reads: `translations/manifest/<tag>.json`, keyed by the English. */
+const MANIFEST = (readFolder(resolve(fileURLToPath(new URL("../..", import.meta.url)))) as { words: { manifest: Record<string, Record<string, string>> } }).words.manifest;
+const ENTRIES: [string, Translation][] = Object.keys(MANIFEST["en-US"] ?? {}).map((en) => [en, Object.fromEntries(TAGS.map((tag) => [tag, MANIFEST[tag]?.[en]])) as Translation]);
 const placeholders = (text: string) => [...text.matchAll(/\{\{?[^{}]+\}?\}/g)].map((m) => m[0]).sort();
 
 describe("the manifest's words", () => {
@@ -40,7 +49,7 @@ describe("the manifest's words", () => {
     });
 
     it("leaves nothing in English but the named same words", () => {
-      const same = ENTRIES.filter(([en, t]) => t[tag] === en).map(([en]) => en);
+      const same = ENTRIES.filter(([en, t]) => t[tag] === en && !NAMES.includes(en)).map(([en]) => en);
       expect(same.sort()).toEqual([...(SAME_AS_ENGLISH[tag] ?? [])].sort());
     });
 

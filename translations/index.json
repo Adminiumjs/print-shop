@@ -19,7 +19,10 @@
     "manifest"
   ],
   "plural": "pipe",
-  "locked": [],
+  "locked": [
+    "shop.checkout.news",
+    "shop.checkout.newsLine"
+  ],
   "sensitive": [],
   "accessibleNames": []
 }

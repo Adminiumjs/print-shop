@@ -20,7 +20,7 @@ import "./works.css";
 
 import { applyAddOnSettings, createRegistry } from "../add-ons/host.ts";
 import { loadConnectedAddOns } from "../add-ons/connected.ts";
-import { I18nProvider, useI18n } from "../i18n/index.tsx";
+import { I18nProvider, preloadChangedWords, useI18n } from "../i18n/index.tsx";
 import { resolveLocale } from "../i18n/locales.ts";
 import { AdminiumWorks } from "./adminiumWorks.ts";
 import { deviceNow } from "./clock.ts";
@@ -104,6 +104,9 @@ export async function bootWorks(mount: HTMLElement): Promise<void> {
   });
   useWorks.subscribe(sync.reflect);
 
+  // The words people changed in Adminium for the language the page opens in, before the first frame (none asked when
+  // the config names no folder).
+  await preloadChangedWords();
   createRoot(mount).render(
     <StrictMode>
       <I18nProvider>

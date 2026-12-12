@@ -77,6 +77,15 @@ describe("translations/", () => {
     expect(folder?.index.plural).toBe("pipe");
   });
 
+  it("locks the newsletter tick's words, which the consent log keeps as shipped with each yes", async () => {
+    const { folder } = await readTranslationsFolder(diskReader(ROOT));
+    expect(folder?.index.locked).toEqual(["shop.checkout.news", "shop.checkout.newsLine"]);
+    expect((config as { locked: string[] }).locked).toEqual(folder?.index.locked);
+    // The very keys the tick's recorded wording is made of.
+    const tick = readFileSync(new URL("../manifest/people.ts", import.meta.url), "utf8");
+    for (const key of folder?.index.locked ?? []) expect(tick).toContain(`"${key}"`);
+  });
+
   it("is what `node scripts/words/convert.mjs` writes: each key where it is shown, and a second run changes nothing", async () => {
     const { files } = (await plan(ROOT, config)) as { files: Record<string, string> };
     expect(drift(ROOT, files), "run `node scripts/words/convert.mjs`").toEqual([]);

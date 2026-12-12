@@ -19,7 +19,6 @@
  *
  * Every figure is the dry run's, as Adminium priced it: the page only labels.
  */
-import { GUARANTEE, localeOf, NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
 import { ContractButton as KitContractButton } from "@adminiumjs/skin-kit/react";
 import { FileText, Lock, ReceiptText, Truck } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
@@ -27,6 +26,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import "../legal.css";
 
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
+import { guarantee, printedToDesign } from "../../i18n/kit.ts";
 import { dayFull, money } from "../format.ts";
 import { rich } from "../parts.tsx";
 import { hrefOf } from "../route.ts";
@@ -81,8 +81,8 @@ export function CheckoutStartLines({ paying }: { paying: string }) {
 
 /** The legal-guarantee box, while the EU parts are on (legal-kit's `GUARANTEE` has its words and why). */
 export function GuaranteeBox() {
-  const { locale } = useI18n();
-  const g = GUARANTEE[localeOf(locale)];
+  const { locale, legal } = useI18n();
+  const g = guarantee(locale, legal);
   return (
     <div className="lg-guarantee" role="note" aria-labelledby="lg-guarantee-h" data-legal="guarantee">
       <span className="lg-guarantee-mark" aria-hidden="true">
@@ -104,11 +104,11 @@ export function GuaranteeBox() {
  * `printedToDesign`, § 312g(2) Nr. 1 BGB: it says no right exists, never that a job "can't be returned").
  */
 export function MadeToDesign() {
-  const { locale } = useI18n();
+  const { locale, legal } = useI18n();
   return (
     <p className="lg-locked" data-legal="made-to-design">
       <Lock size={14} aria-hidden="true" />
-      <span>{NO_WITHDRAWAL[localeOf(locale)].printedToDesign}</span>
+      <span>{printedToDesign(locale, legal)}</span>
     </p>
   );
 }

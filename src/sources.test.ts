@@ -106,6 +106,17 @@ const CLOCKS: readonly string[] = [
 const codeOf = (file: string) => withoutComments(read(file));
 const relative = (file: string) => file.slice(SRC.length);
 
+/**
+ * The screens' words, which every bundle carries: `translations/<part>/<tag>.json`,
+ * beside `src/` rather than in it, read by the rules below that are about words
+ * (an address, a company's name) like a source file.
+ */
+const ROOT_DIR = join(SRC, '..');
+const SCREEN_WORDS = ['shared', 'customer', 'staff'].flatMap((part) => walk(join(ROOT_DIR, 'translations', part)));
+/** A file as an offender is named: under `src/` as `relative` reads it, a words file from the repo's root. */
+const named = (file: string) => (file.startsWith(SRC) ? relative(file) : file.slice(ROOT_DIR.length + 1));
+const isWords = (file: string) => named(file).startsWith('translations/');
+
 /** The means this file is allowed to name, if any. Keyed the way `relative` reads. */
 const declaredMeans = (file: string): readonly string[] =>
   DECLARED_SENDERS[relative(file)]?.means ?? [];
@@ -343,8 +354,9 @@ describe('no real third-party call, no real clock', () => {
    * property of the text.
    */
   it('names no address outside the ones declared inert', () => {
-    const offenders = SHIPPED.flatMap((file) =>
-      offendingAddresses(codeOf(file), INERT).map((url) => `${relative(file)} → ${url}`),
+    expect(SCREEN_WORDS.length, 'no words file was read').toBeGreaterThanOrEqual(24);
+    const offenders = [...SHIPPED, ...SCREEN_WORDS].flatMap((file) =>
+      offendingAddresses(isWords(file) ? read(file) : codeOf(file), INERT).map((url) => `${named(file)} → ${url}`),
     );
     expect(offenders).toEqual([]);
   });
@@ -790,16 +802,17 @@ describe('the host names no company', () => {
    * integration ships in this app: the payment is Adminium's.
    */
   const PAY_LINE = (file: string, line: string): boolean =>
-    (file === "i18n/strings/pay.ts" && /^"pay\.where": /.test(line)) || (file === "studio/payment.ts" && /^if \(plain === "(stripe|paypal)"\) return "(Stripe|PayPal)";$/.test(line));
+    (file.startsWith("translations/") && /^"pay\.where": /.test(line)) || (file === "studio/payment.ts" && /^if \(plain === "(stripe|paypal)"\) return "(Stripe|PayPal)";$/.test(line));
 
   it('mentions one only where an add-on bundle is imported', () => {
-    const own = SHIPPED.filter((file) => !file.includes(`/vendor/`));
+    const own = [...SHIPPED.filter((file) => !file.includes(`/vendor/`)), ...SCREEN_WORDS];
+    expect(SCREEN_WORDS.length, 'no words file was read').toBeGreaterThanOrEqual(24);
     const offenders = own.flatMap((file) =>
-      codeOf(file)
+      (isWords(file) ? read(file) : codeOf(file))
         .split('\n')
         .map((line) => line.trim())
-        .filter((line) => COMPANIES.test(line) && !IMPORT_LINE.test(line) && !(relative(file) === "i18n/strings/shop.ts" && RULED_LINE.test(line)) && !(relative(file).startsWith("demo/") && ADD_ON_KEY_LINE.test(line)) && !PAY_LINE(relative(file), line))
-        .map((line) => `${relative(file)} · ${line}`),
+        .filter((line) => COMPANIES.test(line) && !IMPORT_LINE.test(line) && !(isWords(file) && RULED_LINE.test(line)) && !(named(file).startsWith("demo/") && ADD_ON_KEY_LINE.test(line)) && !PAY_LINE(named(file), line))
+        .map((line) => `${named(file)} · ${line}`),
     );
     expect(offenders).toEqual([]);
   });

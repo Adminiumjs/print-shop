@@ -1,23 +1,26 @@
 /**
- * The message registry.
+ * The message registry: the words this app ships, from `translations/`.
  *
- * The app's strings are split across area modules under `../strings/` so they
- * can be authored without one enormous file. This module is the only place that
- * knows they are separate: it flattens them into one bundle per locale, which
- * is what the runtime looks keys up in.
+ * The screens' words are in the folder Adminium reads (`translations/<part>/<tag>.json`):
+ * `staff` (the works), `customer` (the shop) and `shared` (both), each key in
+ * one part only. This module is the only place that knows they are separate:
+ * it puts the three parts of a language together, with the legal kit's lines
+ * (`../kit.ts`), which is what the runtime looks keys up in, under the words
+ * people changed in Adminium.
  *
- * Keys must be unique across areas — a later area silently wins a collision,
- * so namespace them (`chrome.*`, `shop.*`, `after.*`, `works.*`, `addon.*`).
+ * A word is changed in the folder, never here (see "This app's words" in the
+ * README); a new key goes into every language's file of its part, and
+ * `node scripts/words/convert.mjs` files it where its screen is.
  *
  * ── WHERE THE ADD-ONS' STRINGS COME FROM, AND WHAT THAT COST ────────────────
  *
  * They used to be imported here — three `import … from '../../add-ons/vendor/…'`
- * lines, folded into `AREAS`, and folded into the exported `MessageKey` union.
- * That gave add-on keys the same compile-time guarantees the host's own keys
- * have, and it was the wrong trade: it meant the HOST's key vocabulary was a
- * function of which add-ons happened to be vendored, and that this module — the
- * host's own i18n core — named three add-ons. A host that has to be edited to
- * add a fourth add-on does not have an add-on system.
+ * lines, folded into the bundle, and folded into the exported `MessageKey`
+ * union. That gave add-on keys the same compile-time guarantees the host's own
+ * keys have, and it was the wrong trade: it meant the HOST's key vocabulary was
+ * a function of which add-ons happened to be vendored, and that this module —
+ * the host's own i18n core — named three add-ons. A host that has to be edited
+ * to add a fourth add-on does not have an add-on system.
  *
  * An add-on now REGISTERS its bundle (`registerAddOnMessages`, called from
  * `add-ons/connected.ts` when an add-on's bundle loads), and here is the honest accounting of
@@ -38,66 +41,68 @@
  *            including the demo, so it cannot be skipped the way a test can.
  *   KEPT   — the runtime suite in `messages.test.ts`, which asserts parity,
  *            placeholders and the vocabulary ban over the MERGED bundle, and
- *            over the host's own areas.
- *   KEPT   — full compile-time parity for the HOST's own areas, below,
- *            unchanged.
+ *            over the host's own words.
  *
  * No add-on is vendored any more: each connected add-on's bundle arrives
  * from Adminium and registers its own strings.
  */
-import type { Translated } from "../untranslated.ts";
-import { LOCALE_TAGS, type LocaleTag } from "../locales.ts";
-import { addOns } from "../strings/addOns.ts";
-import { chrome } from "../strings/chrome.ts";
-import { shop } from "../strings/shop.ts";
-import { after } from "../strings/after.ts";
-import { works } from "../strings/works.ts";
-import { pay } from "../strings/pay.ts";
-import { legal } from "../strings/legal.ts";
-import { skin } from "../strings/skin.ts";
-import { surface } from "../strings/surface.ts";
+import customerAr from "../../../translations/customer/ar-EG.json" with { type: "json" };
+import customerCs from "../../../translations/customer/cs-CZ.json" with { type: "json" };
+import customerDa from "../../../translations/customer/da-DK.json" with { type: "json" };
+import customerDe from "../../../translations/customer/de-DE.json" with { type: "json" };
+import customerEn from "../../../translations/customer/en-US.json" with { type: "json" };
+import customerFr from "../../../translations/customer/fr-FR.json" with { type: "json" };
+import customerZhCn from "../../../translations/customer/zh-CN.json" with { type: "json" };
+import customerZhTw from "../../../translations/customer/zh-TW.json" with { type: "json" };
+import sharedAr from "../../../translations/shared/ar-EG.json" with { type: "json" };
+import sharedCs from "../../../translations/shared/cs-CZ.json" with { type: "json" };
+import sharedDa from "../../../translations/shared/da-DK.json" with { type: "json" };
+import sharedDe from "../../../translations/shared/de-DE.json" with { type: "json" };
+import sharedEn from "../../../translations/shared/en-US.json" with { type: "json" };
+import sharedFr from "../../../translations/shared/fr-FR.json" with { type: "json" };
+import sharedZhCn from "../../../translations/shared/zh-CN.json" with { type: "json" };
+import sharedZhTw from "../../../translations/shared/zh-TW.json" with { type: "json" };
+import staffAr from "../../../translations/staff/ar-EG.json" with { type: "json" };
+import staffCs from "../../../translations/staff/cs-CZ.json" with { type: "json" };
+import staffDa from "../../../translations/staff/da-DK.json" with { type: "json" };
+import staffDe from "../../../translations/staff/de-DE.json" with { type: "json" };
+import staffEn from "../../../translations/staff/en-US.json" with { type: "json" };
+import staffFr from "../../../translations/staff/fr-FR.json" with { type: "json" };
+import staffZhCn from "../../../translations/staff/zh-CN.json" with { type: "json" };
+import staffZhTw from "../../../translations/staff/zh-TW.json" with { type: "json" };
+
+import folderIndex from "../../../translations/index.json" with { type: "json" };
+import { LOCALE_TAGS, type ShippedTag } from "../locales.ts";
+import { kitMessages, type KitKey } from "../kit.ts";
+
+type Words = Readonly<Record<string, string>>;
+
+/** One language's words: the shared part, the shop's and the works' (no key is in two), and the kit's lines. */
+const language = (tag: ShippedTag, shared: Words, customer: Words, staff: Words): Record<string, string> => ({ ...shared, ...customer, ...staff, ...kitMessages(tag) });
 
 /**
- * Parity guard. `en-US` defines the keys; the other seven must each carry a
- * string for every one of them. A translation module that is missing an English
- * key is a COMPILE error here rather than a silent per-key fallback to English
- * at runtime — which is the failure mode this whole layer exists to prevent.
+ * The words of every language the app ships, by tag. A language the server added has none here: it reads English
+ * under its changed words. Mutable, because an add-on registers its bundle into it at load (below).
  */
-type Area<EN extends Record<string, string>> = { "en-US": EN } & Record<
-  Exclude<LocaleTag, "en-US">,
-  Translated<EN>
->;
+export const MESSAGES: Record<ShippedTag, Record<string, string>> = {
+  "en-US": language("en-US", sharedEn, customerEn, staffEn),
+  "de-DE": language("de-DE", sharedDe, customerDe, staffDe),
+  "fr-FR": language("fr-FR", sharedFr, customerFr, staffFr),
+  "da-DK": language("da-DK", sharedDa, customerDa, staffDa),
+  "cs-CZ": language("cs-CZ", sharedCs, customerCs, staffCs),
+  "ar-EG": language("ar-EG", sharedAr, customerAr, staffAr),
+  "zh-CN": language("zh-CN", sharedZhCn, customerZhCn, staffZhCn),
+  "zh-TW": language("zh-TW", sharedZhTw, customerZhTw, staffZhTw),
+};
 
-const AREAS: [
-  Area<(typeof chrome)["en-US"]>,
-  Area<(typeof addOns)["en-US"]>,
-  Area<(typeof shop)["en-US"]>,
-  Area<(typeof after)["en-US"]>,
-  Area<(typeof works)["en-US"]>,
-  Area<(typeof pay)["en-US"]>,
-  // The legal duties' words and prices with VAT, on the shop and the works' screens.
-  Area<(typeof legal)["en-US"]>,
-  // The owner's skin layer: the works' Skin pane, a preview's band and the announcement's name.
-  Area<(typeof skin)["en-US"]>,
-  // A customer surface's gate: closed, sign in, not invited.
-  Area<(typeof surface)["en-US"]>,
-] = [chrome, addOns, shop, after, works, pay, legal, skin, surface];
-
-export const MESSAGES = Object.fromEntries(
-  LOCALE_TAGS.map((t) => [t, Object.assign({}, ...AREAS.map((a) => a[t] ?? {}))]),
-) as Record<LocaleTag, Record<string, string>>;
+/**
+ * The keys no changed word replaces in a language the app ships (`translations/index.json`'s `locked`): the
+ * newsletter tick's words, which Adminium's consent log keeps as shipped with each yes.
+ */
+export const LOCKED: ReadonlySet<string> = new Set(folderIndex.locked);
 
 /** Keys are typed off English — the source of truth — so a typo is a compile error. */
-export type MessageKey =
-  | keyof (typeof chrome)["en-US"]
-  | keyof (typeof addOns)["en-US"]
-  | keyof (typeof shop)["en-US"]
-  | keyof (typeof after)["en-US"]
-  | keyof (typeof works)["en-US"]
-  | keyof (typeof pay)["en-US"]
-  | keyof (typeof legal)["en-US"]
-  | keyof (typeof skin)["en-US"]
-  | keyof (typeof surface)["en-US"];
+export type MessageKey = keyof typeof sharedEn | keyof typeof customerEn | keyof typeof staffEn | KitKey;
 
 /** One add-on's bundle, as it travels on the add-on object. */
 export type AddOnMessages = Readonly<Record<string, Readonly<Record<string, string>>>>;
@@ -192,7 +197,7 @@ export function registerAddOnMessages(addOnKey: string, bundle: AddOnMessages): 
   for (const key of everyKey) {
     if (MESSAGES["en-US"][key] === undefined && !owners.has(key)) continue;
     const owner = owners.get(key);
-    // `undefined` means the HOST's own five areas hold it — never overwritable.
+    // `undefined` means the HOST's own words hold it — never overwritable.
     if (owner !== addOnKey) {
       throw new Error(
         `add-on "${addOnKey}" would overwrite the ` +

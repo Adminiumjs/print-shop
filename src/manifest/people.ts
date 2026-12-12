@@ -21,7 +21,7 @@
  */
 import { withdrawalPeopleCopies } from "@adminiumjs/legal-kit/manifest";
 
-import { shop } from "../i18n/strings/shop.ts";
+import { MESSAGES } from "../i18n/messages/index.ts";
 import { LOCALES } from "./labels.ts";
 import { CUSTOMISER } from "./postings.ts";
 
@@ -32,7 +32,7 @@ export const NEWS_TICK = {
   wording: {
     version: 1,
     // The checkout's own words beside the tick, in each language it shows them.
-    text: Object.fromEntries(LOCALES.map((tag) => [tag, `${shop[tag]["shop.checkout.news"].replace("{works}", "Marlow Press")}. ${shop[tag]["shop.checkout.newsLine"]}`])),
+    text: Object.fromEntries(LOCALES.map((tag) => [tag, `${MESSAGES[tag]["shop.checkout.news"]!.replace("{works}", "Marlow Press")}. ${MESSAGES[tag]["shop.checkout.newsLine"]!}`])),
   },
 };
 
