@@ -146,7 +146,7 @@ export const SLOT_EMPTY_BEHAVIOUR: Readonly<Record<HostedSlotId, 'speaks' | 'sil
    * SPEAKS, and this table said `silent` until a render suite looked at the
    * page (2026-08-11, wave 4b round 2). The manage drawer puts this slot under
    * its own "Settings" heading, and has always passed
-   * `addon.host.manage.noSettings` — "This one has nothing to set." — as the
+   * `addons.host.manage.noSettings` — "This one has nothing to set." — as the
    * fallback. A heading with nothing under it is not a silent slot, it is a
    * hole; the words are right and the table was wrong, so the table moved.
    *
