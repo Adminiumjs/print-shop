@@ -201,8 +201,8 @@ export const PRO_PHRASES: readonly {
  *
  * "Does this sentence mean X" is undecidable here. "Has a human read every
  * sentence that ships" is not. Each host carries a copy ledger over its whole
- * message bundle — `i18n/reviewed-copy.json`, one fingerprint per key across
- * all eight locales — and a string that is added, edited or removed in any
+ * message bundle — here `translations/status/<tag>.json`, one fingerprint per
+ * key in each language — and a string that is added, edited or removed in any
  * language fails that suite until somebody updates the ledger, naming the keys
  * that moved. That is the gate this table cannot be; it decides nothing about
  * the words and it makes the reading happen.
