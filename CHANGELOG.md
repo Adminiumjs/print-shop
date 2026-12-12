@@ -1,5 +1,28 @@
 # Print Shop releases
 
+## 0.2.14 (December 2026)
+
+Needs Adminium **0.3.99** or later (it was 0.3.98): update Adminium first. The
+add-ons stay at **1.0.26** or later. It updates an install on 0.2.13 in place;
+the update changes no table and asks nothing new: orders, the works' pages,
+legal texts, the skin and the words on every screen stay as they were.
+
+- **Change the shop's words in Adminium.** Every word on the shop and the
+  works' screens can now be changed in Studio › Translations, for this install
+  or for every install, and a change stays across updates.
+- **The server's own languages.** A language added in Adminium is offered on
+  the shop and the works' screens too. Its words show in English until someone
+  writes them there.
+- **The legal lines in an added language.** In a language the shop ships, the
+  order button, the withdrawal button, the guarantee and the model withdrawal
+  form keep the law's own wording and cannot be changed. In an added language
+  they can be written once in Adminium, and show in English until they are.
+- **The news box at checkout stays as written.** "Send me news now and then"
+  and the line under it cannot be changed in a language the shop ships, since
+  the consent a customer gives is recorded in those words.
+- **Plural words in French and Czech** are now chosen by each language's own
+  plural rules. Every count shows the same words as before.
+
 ## 0.2.13 (December 2026)
 
 Needs Adminium **0.3.98** (it was 0.3.96): update Adminium first. The add-ons
