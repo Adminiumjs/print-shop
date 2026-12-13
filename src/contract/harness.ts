@@ -207,6 +207,28 @@ export function appBundle(options: { built?: boolean; manifest?: string; sample?
   return { ...bundle(files), key: manifest.key, version: manifest.version };
 }
 
+/**
+ * AN EARLIER RELEASE, AS AN OPERATOR HAS IT: the released package's bytes (a `.tgz` from downloads.adminium.dev),
+ * held to the integrity RELEASES.json records for it, uploaded as they are.
+ */
+export function earlierBundle(where: string): Bundle & { key: string; version: string } {
+  const buffer = readFileSync(where);
+  const integrity = `sha512-${createHash("sha512").update(buffer).digest("base64")}`;
+  const ledger = JSON.parse(read(join(REPO, "RELEASES.json"))) as { releases?: { version: string; integrity: string }[] };
+  const row = (ledger.releases ?? []).find((r) => r.integrity === integrity);
+  if (row === undefined) throw new Error(`${where} is not a package RELEASES.json records (${integrity})`);
+  return { buffer, integrity, key: "printing", version: row.version };
+}
+
+/** Why the earlier release named by an environment variable cannot be used here, or null when it can. */
+export function earlierMissing(name: string): string | null {
+  const where = process.env[name] ?? "";
+  if (where === "") return `${name} is not set (the released package of that version, a .tgz)`;
+  if (!existsSync(where)) return `nothing at ${where} (${name})`;
+  if (!where.endsWith(".tgz")) return `${where} is not a released package (${name})`;
+  return null;
+}
+
 // ── the server ──────────────────────────────────────────────────────────────
 
 export interface Server {
@@ -245,7 +267,7 @@ export async function boot(engine: Engine, port: number, now: number, options: B
     ...process.env,
     // An add-on packed from a checkout has no catalogue to vouch for its bytes:
     // a developer's server runs it by name. Ignored in production.
-    ADMINIUM_ADD_ON_DEV_TRUST: "customiser,holiday-calendars,shipping-dhl,shipping-shippo,pages",
+    ADMINIUM_ADD_ON_DEV_TRUST: "customiser,holiday-calendars,shipping-dhl,shipping-shippo,pages,forms",
     // Adminium reads that list only with NODE_ENV test or development, and refuses to boot with it otherwise.
     NODE_ENV: "test",
     E2E_ENGINE: engine,

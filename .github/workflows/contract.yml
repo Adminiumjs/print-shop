@@ -17,9 +17,11 @@
 #                  the shop's own 404), the customer surfaces' gate (closed,
 #                  sign in, not invited; the legal pages open behind it; a
 #                  sign-in link for another surface sent there) on a
-#                  domain of each surface's own, and two installs on one
-#                  server, one on the last release and one on this build.
-#                  It skips without the checkouts; here
+#                  domain of each surface's own, two installs on one
+#                  server, one on the last release and one on this build,
+#                  the review e-mails with Forms & surveys, and the last
+#                  release (0.2.14, its package) updated in place to this
+#                  build. It skips without the checkouts; here
 #                  `ADMINIUM_REQUIRE_CONTRACT=1` makes a skip a failure, so it
 #                  cannot go quietly green.
 #   the builds     both hosted sides and the website's demo (`demo.json`).
@@ -105,15 +107,22 @@ jobs:
           pnpm turbo run build --filter="@adminium/e2e..."
 
       # The add-ons the contract installs: the Customiser, which the app requires, DHL, whose
-      # booking the counter's dispatch screen draws, and Landing pages, whose live pages the
-      # shop shows at /pages/ (the pages contract attaches it).
-      - name: Build the Customiser, DHL and Landing pages
+      # booking the counter's dispatch screen draws, Landing pages, whose live pages the
+      # shop shows at /pages/ (the pages contract attaches it), and Forms & surveys, which
+      # keeps the reviews (plan 91).
+      - name: Build the Customiser, DHL, Landing pages and Forms
         run: |
           cd .add-ons
           npm ci
           npm run build -w packages/customiser
           npm run build -w packages/shipping-dhl
           npm run build -w packages/pages
+          npm run build -w packages/forms
+
+      # The last release, as an operator has it installed: the update contract (plan 91) installs these bytes, checked
+      # against RELEASES.json, and updates them in place to this build.
+      - name: The last release's package
+        run: curl -fsSL https://downloads.adminium.dev/apps/printing/printing-0.2.14.tgz -o "$RUNNER_TEMP/printing-0.2.14.tgz"
 
       - name: Move the checkouts out of the workspace
         run: |
@@ -136,6 +145,7 @@ jobs:
           ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
           ADD_ONS_REPO: ${{ runner.temp }}/add-ons
           ADMINIUM_REQUIRE_CONTRACT: "1"
+          CONTRACT_FROM_0214: ${{ runner.temp }}/printing-0.2.14.tgz
           TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
           TEST_MYSQL_URL: mysql://root@127.0.0.1:3306
         # One file at a time: each boots a server on every engine.
