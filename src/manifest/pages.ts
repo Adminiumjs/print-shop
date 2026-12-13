@@ -23,6 +23,14 @@ export const NAV_GROUPS = [
 ];
 
 type Field = Record<string, unknown>;
+
+/**
+ * What staff read out to the buyer before they tick "Told about the review e-mail" (LEG-6): the shop's notice line.
+ * A form's help is one text in Adminium 0.3.99, so it is in English here; the works' Reviews screen shows it in every
+ * language the works works in.
+ */
+export const TOLD_REVIEWS_SAY =
+  "Read it out: “After this we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.” Tick only once you have said it.";
 const f = (column: string, more: Field = {}): Field => ({ column, ...more });
 const title = (column: string): Field => ({ column, control: "title", span: 2 });
 const wide = (column: string, control = "textarea"): Field => ({ column, control, span: 2 });
@@ -126,6 +134,9 @@ const SPECS: PageSpec[] = [
       [f("dhl_service"), money("delivery_quote"), f("delivery_quote_state", { control: "segmented" }), when("delivery_quote_sent_at"), when("delivery_quote_accepted_at")],
       [when("ready_at"), when("collected_at"), when("dispatched_at"), f("handed_over_by"), f("carrier"), f("tracking"), f("label_carrier"), f("label_tracking"), when("cancelled_at"), wide("cancel_reason", "text")],
       [ref("customer_id"), number("warnings_accepted"), when("link_expires"), toggle("link_stopped")],
+      // Plan 91: how it was made, and its review request. An order made here is asked only when staff tell the buyer,
+      // and the sentence to read out sits under the tick (LEG-6). The tick is said when the order is made, never after.
+      [f("channel", { control: "segmented" }), { ...toggle("told_reviews"), help: TOLD_REVIEWS_SAY }, toggle("no_review_request"), when("review_ask_from"), ref("line_id"), number("review_ask")],
     ),
   },
   {
@@ -143,6 +154,8 @@ const SPECS: PageSpec[] = [
       [f("design_code")],
       [f("proof_state", { control: "segmented" }), number("changes"), number("turnaround_days"), toggle("artwork_checked"), number("artwork_count"), number("warnings_accepted")],
       [when("printing_at"), f("printed_by"), when("finishing_at"), when("ready_at"), when("handed_over_at"), number("spoiled_sheets"), wide("works_note", "text")],
+      // Plan 91: stamped by Adminium when its review is taken, never typed.
+      [when("reviewed_at")],
     )),
   },
   {
@@ -385,6 +398,8 @@ const SPECS: PageSpec[] = [
       [money("setup"), money("print_single"), money("print_double"), number("standard_days"), number("express_days"), number("express_percent"), money("proof_post_price"), number("proof_post_days"), number("change_days")],
       [number("sheet_width_mm"), number("sheet_height_mm"), number("sheet_mm2"), money("large_format_minimum"), number("tube_max_mm"), number("sheet_packing_kg"), number("roll_packing_kg"), number("frame_grams")],
       [number("artwork_max_mb"), number("min_dpi")],
+      // Plan 91: asking for reviews, showing them on the shop, and the works' page on a review site.
+      [toggle("reviews_on"), toggle("reviews_public"), when("reviews_public_since"), f("review_link")],
       // The EU switch (empty: the works' country) and whether the rate card's prices include VAT (empty: as the works was
       // set up; Today asks). The legal texts are written in Studio › Legal texts (Adminium keeps them per install).
       [f("home_country"), toggle("sells_eu"), f("tax_mode", { control: "select" }), number("vat_in_prices")],

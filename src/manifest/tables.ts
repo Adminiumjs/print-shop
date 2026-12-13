@@ -85,8 +85,49 @@ export interface Table {
   postings?: Record<string, unknown>[];
   check?: Record<string, unknown>;
   keep?: { law: "tax" | "health" | "contract" | "safety" };
+  /** Plan 91: what a review of a row is about, kept by an add-on (Forms & surveys). */
+  review?: Record<string, unknown>;
   columns: Column[];
 }
+
+/**
+ * Whether an order is asked for a review (`orders.review_ask`, plan 91): every condition, nested, since a formula has no
+ * "not". Written after the update (`review_ask_from`), a customer's, with a job to ask about (`line_id`), the box at
+ * checkout left unticked, handed over (collected or dispatched), and made through the shop or by staff who told the
+ * buyer (`told_reviews`). 1 once handed over only, so the review word's `when` reads it alone.
+ */
+const REVIEW_ASK = {
+  if: [
+    { isNull: "review_ask_from" },
+    0,
+    {
+      if: [
+        { isNull: "customer_id" },
+        0,
+        {
+          if: [
+            { isNull: "line_id" },
+            0,
+            {
+              if: [
+                { eq: ["no_review_request", true] },
+                0,
+                // Handed over: what the review e-mails hear, and what the review word's `when` reads (one path, so it is here).
+                {
+                  if: [
+                    { and: [{ or: [{ eq: ["status", "collected"] }, { eq: ["status", "dispatched"] }] }, { or: [{ eq: ["channel", "online"] }, { eq: ["told_reviews", true] }] }] },
+                    1,
+                    0,
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
 
 /** The record of a sale and its money, kept for the tax years whoever asks to be forgotten. */
 const KEPT_FOR_TAX = { law: "tax" } as const;
@@ -918,6 +959,21 @@ export const TABLES: Table[] = [
       int("min_dpi", "Least resolution (dpi)", { default: 150, rules: { validation: { min: 72, max: 1200 } } }),
       bool("taking_orders", "Taking orders", true),
       bool("sample_packs", "Sending sample packs", true),
+      // ── reviews (plan 91) ──
+      // Off until the owner turns it on, on a new install and an updated one alike: the settings row is the owner's own
+      // (the works' name, which nobody may invent), so no seed can turn it on for a new install.
+      bool("reviews_on", "Ask customers for a review", false),
+      // The shop's pages show the works' published reviews.
+      bool("reviews_public", "Show reviews on the shop", true),
+      // When the switch was last turned on: a review taken before it was taken while the shop showed none, and is not
+      // offered for publishing. Empty: on since the install.
+      at("reviews_public_since", "Reviews shown since", { ...opt, rules: { personal: false, ...stamp("now", { column: "reviews_public", values: [true] }) } }),
+      // The works' own page on a review site, offered to everyone who sent a review, whatever their stars.
+      text("review_link", 400, "Review us elsewhere (link)", { ...opt, rules: { personal: false, validation: { format: "url" } } }),
+      // The review e-mails' mark: 1 while the works asks for reviews and the shop shows them ("We show good and bad
+      // alike"), empty otherwise (a block is sent only with a value, and a yes/no reads as one either way). Adminium works
+      // it out when the row is written, and turning asking on is the save every works that sends these e-mails has made.
+      figure("reviews_shown", "int", "Reviews shown on the shop", { personal: false, formula: { if: [{ and: [{ eq: ["reviews_on", true] }, { eq: ["reviews_public", true] }] }, 1, NONE] } }),
       ...LEGAL_SETTINGS,
       ...VAT_SETTINGS,
     ],
@@ -1295,6 +1351,25 @@ export const TABLES: Table[] = [
       { ref: "legal_version", type: "text", maxLength: 30, nullable: true, label: l("Legal texts version"), rules: { legalVersion: { acceptedAt: "terms_accepted_at", assumed: "legal_assumed" } } },
       at("terms_accepted_at", "Terms accepted", opt),
       { ref: "legal_assumed", type: "bool", nullable: true, label: l("Legal texts version assumed") },
+      // ── the review request (plan 91) ──
+      // Where it was made: through the shop's own pages, or by staff (the dashboard). Adminium's, never typed. Empty on
+      // an order from before, which is never asked.
+      choice("channel", "Ordered through", { online: "Online", desk: "By staff" }, { ...opt, rules: { personal: false, stamp: { set: { byOrigin: { public: "online", staff: "desk" } }, on: onCreate, strict: true } } }),
+      // Set when it is written, so an order from before the update (empty) is never asked for a review.
+      at("review_ask_from", "Review request possible from", { ...opt, rules: { personal: false, stamp: { set: "now", on: onCreate, strict: true } } }),
+      // An order made by staff is asked only when they told the buyer about the review e-mail (said when it is made).
+      bool("told_reviews", "Told about the review e-mail", false),
+      // The checkout's box, "Don't ask me to review this order": the customer's own, for this order only (Q10).
+      bool("no_review_request", "No review request", false),
+      // Whether the customer was signed in when they ordered: what lets the order's own link take a review (MOD-7). No
+      // word of Adminium 0.3.99 fills it, so it stays empty: an order's own link never reviews, and a review comes from
+      // the review e-mail's link or the customer's signed-in account only.
+      { ref: "customer_proved", type: "bool", nullable: true, label: l("Signed in when ordering") },
+      // The job a review request is about: the dearest of the order (by its price ex tax), a cancelled job left out.
+      { ref: "line_id", type: "int", nullable: true, label: l("Job a review is asked for"), rules: { personal: false, rollup: { from: "jobs", via: "order_id", latest: { of: "id", by: "price" }, unlessSet: "cancelled_at" } } },
+      // 1 when the order may be asked for a review: written after the update, a customer's, with a job, not refused,
+      // handed over, and made online or by staff who told the buyer. What both review e-mails wait on.
+      { ref: "review_ask", type: "int", nullable: true, label: l("Asked for a review"), rules: { personal: false, formula: REVIEW_ASK } },
     ],
   },
   {
@@ -1318,6 +1393,21 @@ export const TABLES: Table[] = [
     },
     check: { by: { addOn: CUSTOMISER }, design: "design_id", paid: { table: "job_features", via: "job_id", feature: "feature" } },
     postings: [DESIGN_POSTING],
+    // Plan 91: a handed-over job may be reviewed once, by its customer, kept by Forms & surveys, about its product. Only
+    // an order the works may ask (`review_ask`, which holds the hand-over too), so an order from before the update is never
+    // reviewed. Many buyers are businesses: the name shown is cut from the customer's "Name or business" ("Acme G."), and
+    // staff see it before they publish (every review waits).
+    review: {
+      by: { addOn: "forms" },
+      needs: "reviews",
+      about: { link: "product_id", name: "product_name" },
+      when: { path: ["order_id", "review_ask"], in: [1] },
+      person: ["order_id", "customer_id"],
+      // A guest's order typed in somebody's address proves nothing: its own link reviews only a proved order (MOD-7).
+      proved: ["order_id", "customer_proved"],
+      shownName: { full: "name" },
+      stamp: "reviewed_at",
+    },
     columns: [
       id,
       fk("order_id", "orders", "Order", { index: true }),
@@ -1387,6 +1477,8 @@ export const TABLES: Table[] = [
       // What its runs spoiled, added up: sheets for sheet work, metres of the roll for large format.
       figure("spoiled_sheets", "decimal", "Spoiled", { rollup: { from: "spoils", via: "job_id", sum: "qty" } }, 2),
       text("works_note", 280, "Works note", opt),
+      // Stamped by Adminium when its review is taken: a job is reviewed once (plan 91).
+      at("reviewed_at", "Reviewed", { ...opt, rules: { personal: false } }),
     ],
   },
   {
@@ -1635,6 +1727,8 @@ export const TABLES: Table[] = [
       text("to_address", 254, "Sent to", { ...opt, semantic: "email" }),
       text("language", 16, "Language", opt),
       fk("order_id", "orders", "Order", opt),
+      // The job a review request is about: what its link reviews (copied from the order's own `line_id`, plan 91).
+      fk("line_id", "jobs", "Job", opt),
       fk("proof_id", "proofs", "Proof", opt),
       fk("quote_id", "saved_quotes", "Quote", opt),
       fk("sample_id", "sample_requests", "Sample pack", opt),

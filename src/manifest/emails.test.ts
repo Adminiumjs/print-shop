@@ -60,7 +60,7 @@ describe.each(LOCALES.filter((t) => t !== "en-US"))("the e-mails in %s", (tag) =
 });
 
 const columnsOf = (ref: string) => new Map(TABLES.find((t) => t.ref === ref)!.columns.map((c) => [c.ref, c]));
-const LINKED_TABLE: Record<string, string> = { order: "orders", quote: "saved_quotes", sample: "sample_requests", proof: "proofs", withdrawal: "withdrawals" };
+const LINKED_TABLE: Record<string, string> = { order: "orders", line: "jobs", quote: "saved_quotes", sample: "sample_requests", proof: "proofs", withdrawal: "withdrawals" };
 const linkNamed = (column: string) => Object.entries(OUTBOX.links).find(([, c]) => c === column)![0];
 /**
  * The rows a kind's template may read: the row its producer links, and the
@@ -72,7 +72,9 @@ const LINKS_OF: Record<Kind, Set<string>> = Object.fromEntries(
     const own = [...new Set(OUTBOX.producers.filter((p) => p.kind === kind).map((p) => linkNamed(String(p.link))))];
     if (own.length !== 1) throw new Error(`${kind} is linked ${String(own.length)} ways`);
     const row = columnsOf(LINKED_TABLE[own[0]!]!);
-    const filled = Object.entries(OUTBOX.links).filter(([name, column]) => name !== own[0] && LINKED_TABLE[name] !== undefined && row.get(column)?.type === "fk").map(([name]) => name);
+    // A reference, or a pick of one child row (an order's dearest job, `line_id`, plan 91): Adminium copies it onto the message.
+    const picks = (column: string) => (row.get(column)?.rules?.["rollup"] as { latest?: { of?: string } } | undefined)?.latest?.of === "id";
+    const filled = Object.entries(OUTBOX.links).filter(([name, column]) => name !== own[0] && LINKED_TABLE[name] !== undefined && (row.get(column)?.type === "fk" || picks(column))).map(([name]) => name);
     return [kind, new Set([own[0]!, ...filled])];
   }),
 ) as Record<Kind, Set<string>>;
@@ -80,7 +82,8 @@ const LINKS_OF: Record<Kind, Set<string>> = Object.fromEntries(
 const PERSONAL = new Set(["name", "email", "address_line1", "address_line2", "town", "postcode", "client_key"]);
 const SETTINGS = columnsOf("settings");
 const FORMS = new Set(["money", "number", "percent", "label", "date", "time", "day_month", "relative_day", "days_since"]);
-const GLOBALS = new Set(["appName", "manage_url", "booking_url", "staff_url", "pay_url", "recipient.name", "recipient.first_name"]);
+// `reviewLink` and `stopLink`: the links Adminium makes for a review e-mail as it sends it (plan 91).
+const GLOBALS = new Set(["appName", "manage_url", "booking_url", "staff_url", "pay_url", "recipient.name", "recipient.first_name", "reviewLink", "stopLink"]);
 const LEGAL_VARS = new Set(["legal.version", "legal.business.name", "legal.business.address", "legal.business.email", "legal.business.phone"]);
 
 describe("what the e-mails read", () => {

@@ -287,6 +287,11 @@ export const SETTINGS_SELECT = [
   "sample_packs",
   // Whether the rate card's prices include VAT: the shop says "incl. VAT" or "plus VAT" by it, never works it out.
   "vat_in_prices",
+  // Plan 91: whether the works asks for reviews (the checkout's box and notice show with it), whether the shop shows
+  // them, and the works' own page on a review site. An install a release behind serves none: the shop asks nothing then.
+  "reviews_on",
+  "reviews_public",
+  "review_link",
   ...LEGAL_SELECT,
 ];
 
@@ -359,7 +364,8 @@ export const PUBLIC_ACCESS = [
     select: PLACED_SELECT,
     // `legal_version`: the legal texts version the page showed (Adminium's `legalVersion`), sent only where the install's
     // own config says it takes one, so a build serving an install not yet updated sends none.
-    writable: ["name", "email", "address_line1", "address_line2", "town", "postcode", "delivery_country_id", "phone", "language", "delivery_method", "client_key", "may_email", "legal_version"],
+    // `no_review_request`: the box "Don't ask me to review this order" (plan 91, Q10), the customer's own for this order.
+    writable: ["name", "email", "address_line1", "address_line2", "town", "postcode", "delivery_country_id", "phone", "language", "delivery_method", "client_key", "may_email", "legal_version", "no_review_request"],
     requires: ["name", "email", "delivery_method"],
     requireSetting: [{ table: "settings", column: "taking_orders" }],
     claimedBy: { table: "customers", column: "customer_id", optional: true },

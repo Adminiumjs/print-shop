@@ -125,9 +125,10 @@ describe("an order paid online", () => {
     // The phone erased from a kept order is read from 0.3.74, as the shipping block is.
     const people = (before["people"] as { copies: Json[] }[]).map((p) => ({ ...p, copies: p.copies.map(({ evenIfKept: _kept, ...copy }) => copy) }));
     // Adminium 0.3.86's words: the order's legal texts version, the blocks an edited e-mail keeps, the receipts' day cap.
-    const tables = manifest.requiredSchema.tables.map((t) => ({ ...t, columns: t.columns.map((c) => (c.rules?.["legalVersion"] === undefined ? c : { ...c, rules: {} })) }));
+    // Plan 91's review word (0.3.68, its `proved` 0.3.70) and the review e-mails' links (0.3.71) are left out too.
+    const tables = manifest.requiredSchema.tables.map(({ review: _review, ...t }: typeof manifest.requiredSchema.tables[number] & { review?: unknown }) => ({ ...t, columns: t.columns.map((c) => (c.rules?.["legalVersion"] === undefined ? c : { ...c, rules: {} })) }));
     const templates = (before["emailTemplates"] as Json[]).map(({ mustCarry: _carry, ...t }) => t);
-    const outbox = before["outbox"] as { producers: Json[] };
+    const { reviewLinks: _links, ...outbox } = before["outbox"] as { producers: Json[]; reviewLinks?: unknown };
     const producers = outbox.producers.map(({ dailyCap: _cap, ...p }) => p);
     // Adminium 0.3.98's word: a look at one product counted for the Visitors tab.
     const publicAccess = (before["publicAccess"] as Json[]).map(({ counted: _counted, ...entry }) => entry);

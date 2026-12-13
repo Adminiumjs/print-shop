@@ -43,7 +43,7 @@ export const LEGAL = {
 };
 
 /** The skin contract the customer side speaks (`public/skin-contract.json`): a shop's own skin package is written for it. */
-export const SKIN_CONTRACT = "1.4";
+export const SKIN_CONTRACT = "1.5";
 
 /**
  * The Adminium release that first reads everything below: delivery bands
@@ -203,6 +203,10 @@ export const CUSTOMER_ROUTES = {
   privacy: "/privacy",
   withdrawal: "/withdrawal",
   withdraw: "/withdraw",
+  // Plan 91: every published review, and the page a review mail's link opens (`/review#<token>`, the outbox's
+  // `reviewLinks.page`).
+  reviews: "/reviews",
+  review: "/review",
   // A saved design's link: the key the Customiser's own e-mail looks for.
   customiserDesign: "/design",
   // The sign-in link Adminium e-mails lands here, its code in the fragment.

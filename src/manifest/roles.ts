@@ -3,8 +3,9 @@
  *
  *   owner     everything: the dashboard section, the rate card and the
  *             catalogue, the settings, the customers, the e-mails; the
- *             works' own screens; and Holiday calendars' closed days (its
- *             settings).
+ *             works' own screens; Holiday calendars' closed days (its
+ *             settings); and moderating the works' reviews (Forms &
+ *             surveys keeps them: publish, hide with a reason, reply).
  *   prepress  the works' screens, never the dashboard: the jobs and their
  *             artwork, marking the artwork checked, sending a proof (with its
  *             file) or sending one again, and putting an approved job on the
@@ -193,8 +194,27 @@ const typed = (ref: string, ...leaveOut: string[]): string[] =>
 /** The legal texts an order was placed under, when the customer accepted them, and whether Adminium assumed them: never staff's to write. */
 const LEGAL_ACCEPTANCE = ["legal_version", "terms_accepted_at", "legal_assumed"];
 
-/** What only the customer gives, on their own order or quote: the tick for the works' news, the link, the retry key, the country they chose at its price. */
-export const CUSTOMERS_OWN = ["may_email", "link_token", "client_key", "delivery_country_id", ...LEGAL_ACCEPTANCE];
+/**
+ * What only the customer gives, on their own order or quote: the tick for the works' news, the link, the retry key, the
+ * country they chose at its price, and the box "Don't ask me to review this order" (plan 91, Q10).
+ */
+export const CUSTOMERS_OWN = ["may_email", "link_token", "client_key", "delivery_country_id", ...LEGAL_ACCEPTANCE, "no_review_request"];
+
+/**
+ * Plan 91 (MOD-6): what Adminium decides of a review request, never a role: whether the customer was signed in when
+ * they ordered (empty while no word fills it), and a job's review stamp (set when its review is taken, so a job is
+ * reviewed once). Every other new review column is a stamp, a rollup or a formula, which no role types anyway.
+ */
+export const REVIEW_DECIDED_ON_ORDERS = ["customer_proved"];
+export const REVIEW_DECIDED_ON_JOBS = ["reviewed_at"];
+/** Said by staff when they make an order, and only then: that they told the buyer about the review e-mail (MOD-6). */
+export const REVIEW_SAID_AT_SALE = ["told_reviews"];
+
+/** The works' reviews, kept by Forms & surveys: read and moderated (publish, hide with a reason, reply), its own only. */
+const REVIEWS = [
+  { addOn: "forms", table: "reviews", actions: ["read", "update"], limit: { writable: ["state", "hide_reason", "reply"] } },
+  { addOn: "forms", table: "review_totals", actions: ["read"] },
+];
 
 /**
  * What Adminium alone fills of a payment: an online one's reference, service,
@@ -262,12 +282,18 @@ export const ROLES = [
         creatable: typed("payments", ...ONLINE_ONLY),
         creatableValues: { method: BY_HAND },
       },
-      orders: { writable: typed("orders", ...CUSTOMERS_OWN), creatable: typed("orders", ...CUSTOMERS_OWN) },
+      // The review tick is said when the order is made ("Told about the review e-mail"), never changed after (MOD-6).
+      orders: {
+        writable: typed("orders", ...CUSTOMERS_OWN, ...REVIEW_DECIDED_ON_ORDERS, ...REVIEW_SAID_AT_SALE),
+        creatable: typed("orders", ...CUSTOMERS_OWN, ...REVIEW_DECIDED_ON_ORDERS),
+      },
+      // A job's review stamp is Adminium's (plan 91).
+      jobs: { writable: typed("jobs", ...REVIEW_DECIDED_ON_JOBS), creatable: typed("jobs", ...REVIEW_DECIDED_ON_JOBS) },
       // What the customer typed stays as typed: the works links the order, checks it, and notes.
       withdrawals: { writable: ["order_id", "checked", "staff_note"] },
       saved_quotes: { writable: typed("saved_quotes", ...CUSTOMERS_OWN), creatable: typed("saved_quotes", ...CUSTOMERS_OWN) },
     },
-    tables: [...CUSTOMISER_SETUP, ...STOCK_READS, ...SHIPMENT_READS, ...HOLIDAY_READS],
+    tables: [...CUSTOMISER_SETUP, ...STOCK_READS, ...SHIPMENT_READS, ...HOLIDAY_READS, ...REVIEWS],
   },
   {
     key: "prepress",

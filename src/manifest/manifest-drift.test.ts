@@ -253,7 +253,8 @@ describe("every total, number and date is Adminium's", () => {
 describe("the Customiser is bound as its README asks", () => {
   it("requires it at the release that carries it, suggests neither Design Studio nor the Canva import, and names the page its saved-design mail opens", () => {
     expect(manifest.addOns.requires).toEqual([expect.objectContaining({ key: "customiser", range: "^1.0.26" })]);
-    expect(manifest.addOns.suggests.map((s) => s["key"])).toEqual(["shipping-dhl", "shipping-shippo", "inventory", "invoices", "holiday-calendars"]);
+    // Forms & surveys keeps the works' reviews (plan 91).
+    expect(manifest.addOns.suggests.map((s) => s["key"])).toEqual(["shipping-dhl", "shipping-shippo", "inventory", "invoices", "forms", "holiday-calendars"]);
     expect(CUSTOMER_ROUTES.customiserDesign).toBe("/design");
   });
 
@@ -401,6 +402,9 @@ describe("the e-mails", () => {
       "order-received-online": "service",
       "proof-approved-online": "service",
       "delivery-quote-accepted": "service",
+      // Plan 91: service mail a customer may still refuse (`purposes: surveys`, the stop link in each).
+      "review-request": "service",
+      "review-reminder": "service",
       "withdrawal-receipt": "service",
     });
     expect(Object.keys(manifest.outbox.kinds)).toContain("change-asked");

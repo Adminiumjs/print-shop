@@ -17,7 +17,17 @@
  *   quote-saved         the saved quote and its link;
  *   sample-pack-sent    the sample pack is in the post;
  *   delivery-quote      an order over the delivery bands: the price the works
- *                       set for its delivery, to accept or collect instead.
+ *                       set for its delivery, to accept or collect instead;
+ *   review-request      plan 91: at 10 the day after the order was collected,
+ *                       or seven days after it was dispatched (nobody knows
+ *                       when a parcel arrives), "how was it?", about the
+ *                       order's dearest job;
+ *   review-reminder     four days after the request, only while that job has
+ *                       no review. Both are sent for the `surveys` purpose:
+ *                       each carries Adminium's stop link, and a "no" to it
+ *                       stops them. Only for an order the works may ask
+ *                       (`orders.review_ask`), while "Ask customers for a
+ *                       review" is on and Forms & surveys keeps reviews.
  * While the works takes payments online (each producer's `payments`), three
  * say so instead of the words above, each with its own template:
  *   order-received-online    paying online is there once the proofs are
@@ -55,6 +65,8 @@ export const KINDS = [
   "order-received-online",
   "proof-approved-online",
   "delivery-quote-accepted",
+  "review-request",
+  "review-reminder",
   "withdrawal-receipt",
 ] as const;
 export type Kind = (typeof KINDS)[number];
@@ -78,10 +90,36 @@ export const KIND_NAMES: Record<Kind, string> = {
   "order-received-online": "Order received, paying online",
   "proof-approved-online": "Proof approved, paying online",
   "delivery-quote-accepted": "Delivery quote accepted",
+  "review-request": "Review request",
+  "review-reminder": "Review reminder",
   "withdrawal-receipt": "Cancellation received",
 };
 
 const works = { setting: { table: "settings", column: "email" } };
+
+/** The review request's reminder: four days after the request, as Bookings (plan 91). */
+export const REVIEW_REMINDER_DAYS = 4;
+/** The request: the day after an order was collected; seven days after it was dispatched, since nobody knows when it arrives. */
+export const REVIEW_AFTER_DAYS = { collected: 1, dispatched: 7 } as const;
+
+/**
+ * Both review e-mails hear the order's move to collected (dated from the collection) or dispatched (dated from the
+ * dispatch), only for an order the works may ask (`review_ask`), and only while the switch is on and Forms keeps
+ * reviews. The reminder overtakes a request still waiting; one due after the job was reviewed is skipped as reviewed.
+ * An order handed over is never moved back, so nothing undoes the move.
+ */
+const reviewMail = (kind: "review-request" | "review-reminder", move: "collected" | "dispatched") => ({
+  kind,
+  link: "order_id",
+  gate: { feature: "reviews", setting: { table: "settings", column: "reviews_on" } },
+  onChange: { table: "orders", column: "status", to: move, where: { column: "review_ask", eq: 1 } },
+  due: { date: `${move}_at`, days: REVIEW_AFTER_DAYS[move] + (kind === "review-request" ? 0 : REVIEW_REMINDER_DAYS), at: "10:00" },
+  supersede: "review",
+  dropWhen: [{ column: "review_ask", eq: 0, reason: "no-longer-needed" }],
+});
+
+/** The two review e-mails: a "no" to the `surveys` purpose stops them, and each prints its job's review link. */
+export const REVIEW_KINDS = ["review-request", "review-reminder"] as const satisfies readonly Kind[];
 
 export const OUTBOX = {
   table: "messages",
@@ -96,7 +134,7 @@ export const OUTBOX = {
     skipReason: "skip_reason",
     repeatKey: "repeat_key",
   },
-  links: { order: "order_id", proof: "proof_id", quote: "quote_id", sample: "sample_id", customer: "customer_id", withdrawal: "withdrawal_id" },
+  links: { order: "order_id", line: "line_id", proof: "proof_id", quote: "quote_id", sample: "sample_id", customer: "customer_id", withdrawal: "withdrawal_id" },
   recipient: {
     via: "customer_id",
     table: "customers",
@@ -112,6 +150,10 @@ export const OUTBOX = {
   pages: { manage: "/order", booking: "/quote" },
   kinds: Object.fromEntries(KINDS.map((kind) => [kind, `printing-${kind}`])),
   classes: Object.fromEntries(KINDS.filter((kind) => !TO_WORKS.has(kind)).map((kind) => [kind, "service"])),
+  // The review e-mails are the only ones a customer may refuse (plan 91): Adminium's stop link in each.
+  purposes: Object.fromEntries(REVIEW_KINDS.map((kind) => [kind, "surveys"])),
+  // Each prints `{{reviewLink}}`: a link that reviews its one job and nothing else, opening the shop's `/review`.
+  reviewLinks: { kinds: [...REVIEW_KINDS], link: "line", page: "/review" },
   producers: [
     // The order is in: while the works takes payments online, the e-mail says paying online is there once the proofs
     // are approved; while it does not, it says what it always said.
@@ -136,6 +178,11 @@ export const OUTBOX = {
     // The delivery quote accepted and the order payable by it: only while the works takes payments online, with the pay
     // button. With payments off accepting sends nothing, as it always did.
     { kind: "delivery-quote-accepted", link: "order_id", onChange: { table: "orders", column: "delivery_quote_state", to: "accepted", where: { column: "pay_open", eq: 1 } }, payments: "on" },
+    // Plan 91: "How was it?", the day after it was collected or a week after it was dispatched, and one reminder.
+    reviewMail("review-request", "collected"),
+    reviewMail("review-reminder", "collected"),
+    reviewMail("review-request", "dispatched"),
+    reviewMail("review-reminder", "dispatched"),
     // Each change asked, about its own proof: a second change on the next proof is told the works too.
     { kind: "change-asked", link: "proof_id", onChange: { table: "proofs", column: "state", to: "change_asked" }, recipient: works },
     { kind: "warnings-accepted", link: "order_id", onCreate: { table: "orders", where: { column: "has_warnings", eq: 1 } }, recipient: works },
