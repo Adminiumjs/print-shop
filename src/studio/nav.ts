@@ -38,6 +38,9 @@ export const WORKS_PLACES = [
   { id: "shipfrom", path: "shipments/ship-from", view: "shipfrom", side: "staff", icon: "map-pin", labelKey: "works.shipFrom.title" },
   { id: "addon", path: "add-on", view: "addon", side: "staff", icon: "puzzle", labelKey: "works.addOn.title" },
   { id: "activity", path: "add-ons/activity", view: "activity", side: "staff", icon: "history", labelKey: "works.activity.title" },
+  // Plan 91: the works' reviews and their two switches, for whoever may write the settings, once Forms keeps them. The
+  // works' own sidebar shows it then (it needs Forms' rows, which Adminium's sidebar cannot see).
+  { id: "reviews", path: "reviews", view: "reviews", side: "staff", icon: "star", labelKey: "works.rv.title" },
 ] as const satisfies readonly WorksNavEntry[];
 
 /** The sidebar item a screen lights: a ticket under Today, an add-on's page under Add-ons. */

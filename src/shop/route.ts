@@ -39,6 +39,10 @@ export const ELSEWHERE = {
   withdraw: "withdraw",
   // The sign-in link Adminium e-mails lands here, its code in the fragment.
   signIn: "c",
+  // Plan 91: every published review (`/reviews?about=<product>` on one product), and the review mail's page
+  // (`/review#<token>`).
+  reviews: "reviews",
+  review: "review",
 } as const;
 export type Elsewhere = keyof typeof ELSEWHERE;
 
@@ -114,6 +118,9 @@ export function pathOf(place: Place): string {
       return place.view;
     case "page":
       return `pages/${encodeURIComponent(place.code ?? "")}`;
+    // The reviews page standing on one product carries it in the query: `reviews?about=12`.
+    case "reviews":
+      return place.code === null ? "reviews" : `reviews?about=${encodeURIComponent(place.code)}`;
     default:
       return ELSEWHERE[place.view];
   }
@@ -143,14 +150,19 @@ export function hrefOf(place: Place): string {
  */
 export function attachShopUrl(go: (place: Place) => void): { push: (place: Place) => void; current: () => Place; detach: () => void } {
   const base = () => liveBase(window.location.pathname, mountBase());
-  const current = () => placeOf(relativePath(window.location.pathname, mountBase()));
+  const current = () => {
+    const place = placeOf(relativePath(window.location.pathname, mountBase()));
+    // `/reviews?about=<product>`: the reviews page, standing on that product.
+    const about = place.view === "reviews" ? new URLSearchParams(window.location.search).get("about") : null;
+    return about === null || about === "" ? place : { ...place, code: about };
+  };
   const onPop = () => go(current());
   window.addEventListener("popstate", onPop);
   return {
     current,
     push(place) {
       const path = `${base()}${pathOf(place)}`;
-      if (path === window.location.pathname) return;
+      if (path === `${window.location.pathname}${window.location.search}` || (place.view !== "reviews" && path === window.location.pathname)) return;
       window.history.pushState(window.history.state, "", path);
     },
     detach: () => window.removeEventListener("popstate", onPop),

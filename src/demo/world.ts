@@ -15,14 +15,15 @@
  */
 import { LOOK_COLUMNS } from "../shop/theme.ts";
 import { dayIn, momentOf } from "../studio/time.ts";
+import { DEMO_REVIEWS, demoReviews } from "./reviews.ts";
 import { deriveAll, newRow, nextWorkingDay, closuresIn, stamp, supersede, type Moment, type Tables } from "./rules.ts";
 import { DEMO_START, DEMO_ZONE, sampleTables, type Row } from "./sample.ts";
 
 /** Tables the sample adds no rows to, which the screens still read or write. */
 const EMPTY = ["artwork", "spoils", "job_features", "messages", "sample_stocks", "version_files", "customers", "withdrawals"];
 
-/** The add-ons a new demo starts with: the Customiser the app requires, and Invoices, which the install ticks. */
-export const START_ADD_ONS = ["customiser", "invoices"] as const;
+/** The add-ons a new demo starts with: the Customiser the app requires, and Invoices and Forms, which the install ticks. */
+export const START_ADD_ONS = ["customiser", "invoices", "forms"] as const;
 
 /** The add-ons the demo card switches, by their marketplace keys. */
 export const CARD_ADD_ONS = ["shipping-dhl", "inventory", "invoices", "holiday-calendars"] as const;
@@ -87,6 +88,8 @@ export class DemoWorld {
     // The settings row as Adminium serves it: the look's columns there, empty where the sample sets none (the works'
     // Skin pane edits only the columns an install's row has).
     for (const row of this.tables["settings"] ?? []) for (const column of LOOK_COLUMNS) if (!Object.hasOwn(row, column)) row[column] = null;
+    // Plan 91: Forms' reviews of the sample's products (the demo world's only; the install's sample has none).
+    this.tables[DEMO_REVIEWS] = demoReviews(this.tables, this.now);
     for (const [table, rows] of Object.entries(this.tables)) this.nextIds[table] = Math.max(0, ...rows.map((r) => r.id)) + 1;
     this.addOns = new Set(START_ADD_ONS);
     deriveAll(this.tables);

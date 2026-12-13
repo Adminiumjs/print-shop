@@ -29,7 +29,7 @@ export function demoLegal(version: number, settings: Row): LegalAnswer {
     version,
     texts: {
       legal_notice: [`## ${name}`, [address, email === null ? null : `E-mail: ${email}`, phone === null ? null : `Phone: ${phone}`].filter((line) => line !== null).join("\n"), "This is a demo shop: Marlow Press is made up, and this notice is a sample."].join("\n\n"),
-      privacy: "This is a demo shop: Marlow Press is made up, and this notice is a sample.\n\nNothing you type here leaves your browser: the demo keeps it in this page only.",
+      privacy: "This is a demo shop: Marlow Press is made up, and this notice is a sample.\n\nNothing you type here leaves your browser: the demo keeps it in this page only.\n\nAfter an order is collected or sent we may e-mail you to ask for a review of what we printed, with one reminder (our legitimate interest). You can say no at checkout, with the link in that e-mail, or by writing to us. A review you send shows the first word of your name, or your business's, and the last word's initial if we publish it.",
       terms,
       withdrawal_info: "This is a demo shop: Marlow Press is made up, and this text is a sample.\n\nEvery job is printed to your own design, so there is no right of withdrawal for it.",
     },

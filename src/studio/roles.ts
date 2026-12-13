@@ -81,6 +81,9 @@ export const SCREEN_ADD_ON_READS = [
   // What the delivery company attached booked: its shipments, whichever add-on it is.
   "carrier:shipments",
   "holiday-calendars:holidays",
+  // Plan 91: the works' reviews and their totals, kept by Forms & surveys (the owner's to moderate).
+  "forms:reviews",
+  "forms:review_totals",
 ] as const;
 export type ScreenAddOnRead = (typeof SCREEN_ADD_ON_READS)[number];
 

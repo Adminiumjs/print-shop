@@ -16,6 +16,7 @@ import type { PreviewValues } from "@adminiumjs/skin-kit/preview";
 import type { ActivityEntry, CatalogEntry, InstalledAddOn, Person, ProofFile, Table, WorksData, WorksDoor, WorksFacts } from "../studio/door.ts";
 import { ApiError, type Id, type Row } from "../studio/wire.ts";
 import { APP_SETTINGS, mayMove, WORKING_DAYS } from "./rules.ts";
+import { DEMO_REVIEWS, demoTotals } from "./reviews.ts";
 import { CARD_ADD_ONS, START_ADD_ONS, type DemoWorld } from "./world.ts";
 
 const same = (a: unknown, b: unknown) => a !== null && a !== undefined && b !== null && b !== undefined && String(a) === String(b);
@@ -32,6 +33,7 @@ const INSTALLED: Record<string, string> = {
   inventory: "Inventory",
   invoices: "Invoices & Receipts",
   "holiday-calendars": "Holiday Calendars",
+  forms: "Forms & surveys",
 };
 
 export class DemoWorks implements WorksDoor {
@@ -108,6 +110,8 @@ export class DemoWorks implements WorksDoor {
       // The cancellations a visitor sent through the demo shop, newest first.
       withdrawals: [...w.all("withdrawals")].sort((a, b) => Number(b.id) - Number(a.id)),
       receipts: [],
+      // Plan 91: Forms' reviews, newest first, and their totals, while Forms is on.
+      ...(w.addOns.has("forms") ? { reviews: [...w.all(DEMO_REVIEWS)].sort((a, b) => String(b["submitted_at"]).localeCompare(String(a["submitted_at"]))), reviewTotals: demoTotals(w.all(DEMO_REVIEWS)) } : {}),
     });
   }
 
@@ -141,6 +145,13 @@ export class DemoWorks implements WorksDoor {
 
   async updateSettings(settings: Row, values: Record<string, unknown>): Promise<Row> {
     return this.change("settings", settings.id, values);
+  }
+
+  /** Plan 91: a review published, hidden with a reason, or answered, as Forms would keep it. */
+  async saveReview(review: Row, values: { state?: "published" | "hidden"; hide_reason?: string; reply?: string }): Promise<Row> {
+    const saved = this.world.update(DEMO_REVIEWS, review.id, values);
+    this.world.changed();
+    return copy(saved);
   }
 
   /**

@@ -9,8 +9,10 @@
  * Tests only; nothing that ships imports it.
  */
 import type { CustomiserApi } from "../../vendor/customiser/index.js";
+import { demoReviewSource } from "../demo/reviews.ts";
+import type { RvOpen, RvSent } from "../reviews-module/index.ts";
 import { fakeAfter, type FakeAfter } from "./after-testing.ts";
-import { ShopError, type Catalogue, type Figures, type Id, type JobNode, type Option, type OrderBody, type Placed, type Product, type QuoteBody, type QuoteFigures, type Refused, type Row, type SavedQuote, type ShopConfig, type ShopPort, type Uploaded } from "./port.ts";
+import { ShopError, type Catalogue, type Figures, type Id, type JobNode, type Option, type OrderBody, type Placed, type Product, type QuoteBody, type QuoteFigures, type Refused, type Row, type SavedQuote, type ShopConfig, type ShopPort, type ShopReviews, type Uploaded } from "./port.ts";
 
 const product = (p: Partial<Product> & Pick<Product, "id" | "code" | "name" | "family" | "kind">): Product => ({
   line: null,
@@ -157,6 +159,22 @@ export interface FakePort extends ShopPort {
   screens: string[];
   /** The products whose one row was read (a look at each), by id, in order. */
   looks: string[];
+  /** Plan 91: Forms' reviews as it keeps them (every state); null (no Forms) unless a test sets them. */
+  reviewRows: Row[] | null;
+  /** The review mail's links Adminium answers, by token. */
+  reviewLinks: Record<string, RvOpen>;
+  /** The reviews sent through a link, in order. */
+  reviewsSent: { token: string; review: RvSent }[];
+}
+
+/** A few of Forms' reviews of the sample's products as the fake keeps them: two published, one waiting. */
+export function sampleReviews(): Row[] {
+  const review = (id: number, about: Id, name: string, stars: number, at: string, body: string, more: Row = {}): Row => ({ id, state: "published", stars, title: null, body, shown_name: name, submitted_at: at, about_table: "printing_products", about_key: String(about), about_name: "", about_detail: null, reply: null, ...more });
+  return [
+    review(1, IDS.letterheads, "Harbour B.", 5, "2026-07-28T09:00:00Z", "Heavy paper and the logo prints sharply.", { title: "Lovely paper", reply: "Thank you, Harbour Bakery." }),
+    review(2, IDS.letterheads, "Kestrel J.", 4, "2026-08-02T09:00:00Z", "Good, though one box came a little crushed."),
+    review(3, IDS.banners, "The G.", 5, "2026-08-04T09:00:00Z", "Bright and strong.", { state: "waiting" }),
+  ];
 }
 
 /** `vat`: the prices include VAT (the works' rate card typed with it): the total is the subtotal, the tax inside it. */
@@ -260,7 +278,31 @@ export function fakePort(catalogue: Catalogue = sampleCatalogue(), options: { va
   };
   const screens: string[] = [];
   const looks: string[] = [];
-  return {
+  let reviewDoor: ShopReviews | null = null;
+  const port: FakePort = {
+    reviewRows: null,
+    reviewLinks: {},
+    reviewsSent: [],
+    reviews: () => {
+      if (port.reviewRows === null) return null;
+      reviewDoor ??= {
+        source: (() => {
+          const source = demoReviewSource(() => port.reviewRows ?? []);
+          return () => source;
+        })(),
+        readLink: async (token: string) => {
+          const open = port.reviewLinks[token];
+          if (open === undefined) throw new ShopError({ code: "PUBLIC_REVIEW_LINK_INVALID", status: 404, column: null, child: null, index: null, reason: null, changed: null, raw: null }, "gone");
+          return structuredClone(open);
+        },
+        sendLink: async (token: string, review: RvSent) => {
+          port.reviewsSent.push({ token, review });
+          const open = port.reviewLinks[token];
+          if (open !== undefined) port.reviewLinks[token] = { ...open, open: false, reviewedAt: "2026-08-06T15:40:00.000Z" };
+        },
+      };
+      return reviewDoor;
+    },
     afterPort,
     after: () => afterPort,
     screens,
@@ -331,6 +373,7 @@ export function fakePort(catalogue: Catalogue = sampleCatalogue(), options: { va
     },
     customiser: () => api,
   };
+  return port;
 }
 
 /** The ids of the sample catalogue the tests reach for. */

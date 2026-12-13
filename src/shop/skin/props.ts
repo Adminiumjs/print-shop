@@ -67,6 +67,8 @@ export const FIXED_ROUTES = [
   "privacy",
   "withdrawal",
   "withdraw",
+  // 1.5 (plan 91): every published review.
+  "reviews",
 ] as const;
 export type FixedRoute = (typeof FIXED_ROUTES)[number];
 /** A fixed route, one product (`product:<code>`), or one of the works' pages (`page:<address>`, kit 1.1). */

@@ -45,6 +45,12 @@ export function shopRefs(tables: Readonly<Record<string, string>> = {}): ShopRef
   return out;
 }
 
+/**
+ * The works' reviews, which Forms & surveys serves on the app's own key (plan 91): its published reviews and their
+ * totals, by the add-on's refs (never the app's table names).
+ */
+export const REVIEW_REFS = { reviews: "forms_reviews", totals: "forms_review_totals" } as const;
+
 /** The artwork column a guest uploads into, under the order's entry: a job's artwork row's file. */
 export const ARTWORK_COLUMN = "jobs.artwork.file";
 

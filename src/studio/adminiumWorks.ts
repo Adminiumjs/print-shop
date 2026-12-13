@@ -35,8 +35,9 @@ const PAGE = 200;
 
 /** The moments each table holds: SQLite hands them back without a zone. */
 export const MOMENTS: Readonly<Partial<Record<Table | AddOnTable, readonly string[]>>> = {
-  orders: ["delivery_quote_sent_at", "delivery_quote_accepted_at", "placed_at", "ready_at", "collected_at", "dispatched_at", "cancelled_at", "link_expires", "last_paid_at"],
-  jobs: ["artwork_checked_at", "printing_at", "finishing_at", "ready_at", "handed_over_at"],
+  settings: ["reviews_public_since"],
+  orders: ["delivery_quote_sent_at", "delivery_quote_accepted_at", "placed_at", "ready_at", "collected_at", "dispatched_at", "cancelled_at", "link_expires", "last_paid_at", "review_ask_from"],
+  jobs: ["artwork_checked_at", "printing_at", "finishing_at", "ready_at", "handed_over_at", "reviewed_at"],
   artwork: ["uploaded_at"],
   proofs: ["sent_at", "answered_at"],
   spoils: ["spoiled_at"],
@@ -46,6 +47,8 @@ export const MOMENTS: Readonly<Partial<Record<Table | AddOnTable, readonly strin
   "customiser:designs": ["created_at", "updated_at"],
   "customiser:design_versions": ["made_at"],
   "customiser:version_files": ["made_at"],
+  // Plan 91: when a review was sent, against the settings' `reviews_public_since` (LEG-3).
+  "forms:reviews": ["submitted_at"],
 };
 /** A carrier's shipments' moments, whichever carrier keeps them. */
 const SHIPMENT_MOMENTS = ["created_at", "collection_from", "collection_to"];
@@ -55,10 +58,12 @@ export const CARRIER_CONTRACT = "shipping-carrier";
 export const HOLIDAYS = "holiday-calendars";
 /** The works is in England: of the sets Holiday calendars keeps, the bank holidays of England and Wales are its own. */
 export const HOLIDAY_SET = { country: "GB", region: "england-and-wales" } as const;
+/** Forms & surveys: it keeps the works' reviews (plan 91). */
+export const FORMS = "forms";
 
 /** The yes/no columns each table holds: SQLite and MySQL hand back 0 or 1. */
 export const YES_NO: Readonly<Partial<Record<Table, readonly string[]>>> = {
-  settings: ["taking_orders", "sample_packs", "sells_eu"],
+  settings: ["taking_orders", "sample_packs", "sells_eu", "reviews_on", "reviews_public"],
   materials: ["coated", "active"],
   sizes: ["direct", "active"],
   finishes: ["active"],
@@ -67,7 +72,7 @@ export const YES_NO: Readonly<Partial<Record<Table, readonly string[]>>> = {
   options: ["coated", "framed", "preselected", "active"],
   closures: ["active"],
   machines: ["active"],
-  orders: ["link_stopped", "may_email"],
+  orders: ["link_stopped", "may_email", "told_reviews", "no_review_request", "customer_proved"],
   jobs: ["proof_by_post", "express", "artwork_checked", "framed"],
   artwork: ["accepted"],
   withdrawals: ["checked"],
@@ -455,7 +460,10 @@ export class AdminiumWorks implements WorksDoor {
           : Promise.resolve([] as Row[]),
       ]);
       const legalNeeds = await this.legalNeeds();
+      // Plan 91: the works' reviews and their totals, as Forms & surveys keeps them, for whoever reads them (the owner).
+      const reviews = on.has(FORMS) && reads("forms:reviews") ? await this.reviews(reads("forms:review_totals")) : {};
       return {
+        ...reviews,
         withdrawals,
         receipts,
         ...(legalNeeds === null ? {} : { legalNeeds }),
@@ -551,6 +559,30 @@ export class AdminiumWorks implements WorksDoor {
 
   updateSettings(settings: Row, values: Record<string, unknown>): Promise<Row> {
     return this.run(() => this.change("settings", settings.id, values));
+  }
+
+  /** Plan 91: Forms' reviews, newest first, and their totals; nothing for someone Forms' tables are closed to. */
+  private async reviews(totals: boolean): Promise<Pick<WorksData, "reviews" | "reviewTotals">> {
+    try {
+      const [reviews, reviewTotals] = await Promise.all([
+        this.listReal("forms:reviews", this.realAddOn("forms:reviews"), { order: "submitted_at.desc" }),
+        totals ? this.listReal("forms:review_totals", this.realAddOn("forms:review_totals")) : Promise.resolve([] as Row[]),
+      ]);
+      return { reviews, reviewTotals };
+    } catch (error) {
+      // Someone Forms' tables are closed to sees no Reviews screen.
+      if (closed(error)) return {};
+      throw error;
+    }
+  }
+
+  saveReview(review: Row, values: { state?: "published" | "hidden"; hide_reason?: string; reply?: string }): Promise<Row> {
+    return this.run(async () => {
+      const real = this.realAddOn("forms:reviews");
+      const saved = (await this.t.mutate<{ data: Row }>(await this.path(real, `/${encodeURIComponent(String(review.id))}`), "PATCH", { values })).data;
+      // The reply is partial: what was written, over the row held.
+      return { ...review, ...this.row("forms:reviews", saved) };
+    });
   }
 
   /** The shop beside these screens: Adminium serves an app's two sides as `/apps/<key>[/<slug>]/staff/` and `…/customer/`. */

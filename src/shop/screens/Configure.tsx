@@ -22,6 +22,7 @@ import { AREA, cappedAt, deliveryOf, EACH, figure, levers, partsOf, type Part } 
 import { dayFull, decimal, money } from "../format.ts";
 import { ProductIcon, rich, tintOf } from "../parts.tsx";
 import type { Catalogue, Id, Option, Product, Row } from "../port.ts";
+import { ProductReviews } from "../reviews.tsx";
 import { addJobForArtwork, choose, chooseDelivery, goView, jobFigures, openProduct, productOf, stepFigures, toggleFinish, useShop } from "../store.ts";
 import { MadeToDesign } from "./CheckoutLegal.tsx";
 
@@ -694,6 +695,8 @@ export function ConfigureScreen() {
         </div>
         <QuotePanel catalogue={catalogue} product={product} choice={choice} />
       </div>
+      {/* Plan 91: the product's published reviews (`#reviews`); nothing until it has one. */}
+      <ProductReviews productId={product.id} />
       <QuoteBar catalogue={catalogue} product={product} choice={choice} />
       <WhySheet
         why={why}

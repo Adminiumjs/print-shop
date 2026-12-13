@@ -29,7 +29,7 @@
  * Product research, not legal advice.
  */
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Check, FileX, Link2, Percent, TriangleAlert } from "lucide-react";
+import { Check, FileX, Info, Link2, Percent, TriangleAlert } from "lucide-react";
 
 import "./legal.css";
 
@@ -146,6 +146,15 @@ export function LegalWarnings() {
           </span>
         </div>
       ))}
+      {/* Plan 91 (LEG-13): what the privacy text should say while the works asks for reviews. */}
+      {data.settings?.["reviews_on"] === true && (
+        <div className="lg-wk-warn lg-wk-note" role="note" data-legal-gap="reviews">
+          <Info size={16} aria-hidden="true" />
+          <span>
+            {t("works.legal.reviewsLine")} <span className="lg-wk-where">{t("works.legal.fill")}</span>
+          </span>
+        </div>
+      )}
     </>
   );
 }

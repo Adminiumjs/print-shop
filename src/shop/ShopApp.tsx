@@ -50,6 +50,7 @@ import { ShopSkin, skin } from "./skin/kit.tsx";
 import { AnnouncementPoint, FooterPoint, HeaderPoint } from "./skin/points.tsx";
 import { useCountedVisits } from "./visits.ts";
 import { ShopVisitBanner } from "./Visits.tsx";
+import { ReviewLinkScreen, ReviewsScreen } from "./reviews.tsx";
 
 
 /** The screens that open whatever else the shop could read: the legal band's pages and "Cancel a contract". */
@@ -70,6 +71,8 @@ export function openPlace(place: Place): void {
   const s = useShop.getState();
   if (place.view === "product" || place.view === "design" || place.view === "blank") openProduct(place.code, place.view, s.productCode === place.code ? s.editing : null);
   else if (place.view === "page") goView("page", place.code);
+  // `/reviews?about=<product>`: the reviews page standing on that product.
+  else if (place.view === "reviews") goView("reviews", place.code);
   else if (place.view === "confirmed") goView(s.confirmed === null ? "basket" : "confirmed");
   else if (place.view === "artwork") {
     if (s.artLine !== null) openArtwork(s.artLine);
@@ -137,6 +140,11 @@ function Screen({ view, home }: { view: DrawnView; home: boolean }): ReactNode {
       return <WithdrawalInfoScreen />;
     case "withdraw":
       return <WithdrawScreen />;
+    // Plan 91: every published review, and the review mail's page.
+    case "reviews":
+      return <ReviewsScreen />;
+    case "review":
+      return <ReviewLinkScreen />;
   }
 }
 
@@ -251,13 +259,22 @@ export default function ShopApp({ theme: given, onTheme }: ShopAppProps = {}) {
           <AnnouncementPoint />
           <HeaderPoint />
 
-          <main className="mp-main">
-            {/* The legal pages and "Cancel a contract" open even where the catalogue could not be read (a closed surface). */}
-            {/* On a rules screen the main content keeps the shop's own faces, whatever a skin's (and draws no slot). */}
-            <div className="mp-page" {...(skin.isRulesScreen(view) ? { "data-kit-rules-main": "" } : {})}>
-              {loading === "loading" ? <Loading /> : loading === "failed" && !LEGAL_VIEWS.has(view) ? <Failed /> : <Screen view={view} home={home} />}
+          {/* The review mail's page draws its own `<main>` (the reviews module's): one main on the page. */}
+          {view === "review" && loading === "ok" ? (
+            <div className="mp-main">
+              <div className="mp-page" data-kit-rules-main="">
+                <Screen view={view} home={home} />
+              </div>
             </div>
-          </main>
+          ) : (
+            <main className="mp-main">
+              {/* The legal pages and "Cancel a contract" open even where the catalogue could not be read (a closed surface). */}
+              {/* On a rules screen the main content keeps the shop's own faces, whatever a skin's (and draws no slot). */}
+              <div className="mp-page" {...(skin.isRulesScreen(view) ? { "data-kit-rules-main": "" } : {})}>
+                {loading === "loading" ? <Loading /> : loading === "failed" && !LEGAL_VIEWS.has(view) ? <Failed /> : <Screen view={view} home={home} />}
+              </div>
+            </main>
+          )}
 
           <FooterPoint />
           <LegalBand />

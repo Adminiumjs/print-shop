@@ -12,7 +12,7 @@
  * add-ons to the owner. What their roles cannot do, Adminium refuses anyway.
  */
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { FileQuestion, LayoutGrid, LayoutTemplate, Layers, List, LogOut, Menu, Moon, Package, Palette, Printer, Puzzle, ReceiptText, Search, Sun, UserX, X } from "lucide-react";
+import { FileQuestion, LayoutGrid, LayoutTemplate, Layers, List, LogOut, Menu, Moon, Package, Palette, Printer, Puzzle, ReceiptText, Search, Star, Sun, UserX, X } from "lucide-react";
 
 import { useData, useEnv } from "./env.tsx";
 import { onBoard, orderOf, refOf } from "./facts.ts";
@@ -30,6 +30,7 @@ import { ShipmentsScreen } from "./screens/Shipments.tsx";
 import { ActivityScreen, AddOnScreen, AddOnsScreen } from "./screens/AddOns.tsx";
 import { Overlays } from "./screens/Overlays.tsx";
 import { SkinScreen } from "./screens/Skin.tsx";
+import { ReviewsScreen, useReviewsShown } from "./screens/Reviews.tsx";
 import { Mono, Typed } from "./ui.tsx";
 import { text } from "./wire.ts";
 import type { Person, WorksData, WorksDoor } from "./door.ts";
@@ -267,6 +268,8 @@ function Nav({ view, reach }: { view: View; reach: string[] }) {
   const env = useEnv();
   // The Customiser's set-up (fonts, palettes, ready-made designs) is the owner's: no other role's grant opens it.
   const setsUp = maySetUpDesigns(env.door.who());
+  // Plan 91: the works' reviews, once Forms keeps them, for whoever may write the settings.
+  const reviews = useReviewsShown();
   const lit = navOf(view);
   const items = WORKS_NAV.filter((entry) => reach.includes(entry.id));
   const designs = items.findIndex((e) => e.id === "prices") + 1;
@@ -292,6 +295,12 @@ function Nav({ view, reach }: { view: View; reach: string[] }) {
         </a>
       )}
       {items.slice(designs).map(button)}
+      {reviews && (
+        <button type="button" className="wk-nav-item" aria-current={lit === "reviews" ? "page" : undefined} onClick={() => go("reviews")}>
+          <Star size={17} aria-hidden="true" />
+          {t("works.rv.title")}
+        </button>
+      )}
     </nav>
   );
 }
@@ -397,9 +406,16 @@ function Screen({ view, reach }: { view: View; reach: string[] }) {
       return <ActivityScreen />;
     case "skin":
       return <SkinScreen />;
+    case "reviews":
+      return <ReviewsDoor />;
     default:
       return <NotFoundScreen />;
   }
+}
+
+/** The works' reviews, for whoever may write the settings once Forms keeps them; for anyone else, no screen. */
+function ReviewsDoor() {
+  return useReviewsShown() ? <ReviewsScreen /> : <NotFoundScreen />;
 }
 
 /** The shop 404 (comp `I - Marlow Press` 1328-1339). */

@@ -124,7 +124,13 @@ export class FakeDoor implements WorksDoor {
     return { ...settings, ...values };
   }
 
-  async saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row> {
+  /** Plan 91: a review moved or answered, written into the fixture's reviews as Forms & surveys would store it. */
+  async saveReview(review: Row, values: { state?: "published" | "hidden"; hide_reason?: string; reply?: string }): Promise<Row> {
+    this.record("saveReview", { id: review.id, values });
+    return this.update((this.data.reviews ??= []), review.id as Id, values);
+  }
+
+    async saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row> {
     this.record("saveWithdrawal", { id: withdrawal.id, values });
     const row = (this.data.withdrawals ?? []).find((w) => same(w.id, withdrawal.id))!;
     Object.assign(row, values, values.checked === true ? { checked_at: "2026-08-06T16:41:00Z", checked_by: "Sam" } : {});

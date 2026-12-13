@@ -17,6 +17,9 @@
  *    the contract button's corner it pins is the shop's own (1.3, kit 1.2).
  *  - It takes the works' Landing pages in the site page format (1.4, kit
  *    1.3), and changes nothing else: a skin for an older minor fits as it is.
+ *  - It adds the works' reviews (1.5, plan 91): the route to every review and
+ *    the two rules screens, every review and the review mail's page; a skin
+ *    for an older minor fits as it is.
  *  - A minor only adds: every released contract stays additive to the
  *    current one (the kit's `assertAdditive`).
  *  - The manifest says the contract the customer side speaks.
@@ -34,6 +37,7 @@ import { SHOP_ICONS } from "../parts.tsx";
 import { ALL_VIEWS, pathOf, placeOf } from "../route.ts";
 import { FIXED_ROUTES, FREE_VIEWS, HOST_IDS, RULES_SLOTS, SLOT_HOSTS, SLOT_IDS } from "./props.ts";
 import { placeOfRoute } from "./routes.ts";
+import { skin } from "./kit.tsx";
 import { WORDS } from "./slot.tsx";
 
 const root = join(__dirname, "..", "..", "..");
@@ -137,9 +141,25 @@ describe("the shop's skin contract", () => {
   });
 
   it("takes its pages in the site format and changes nothing else (1.4, kit 1.3): a 1.3 skin fits as it is", () => {
+    // 1.4 against 1.3, as released: 1.5 adds more (below).
     const released = read("skin-contracts/1.3.json") as SkinContract;
-    const changes = diffContracts(released, contract);
+    const changes = diffContracts(released, read("skin-contracts/1.4.json") as SkinContract);
     expect(changes.map((c) => `${c.kind} ${c.path} ${c.what}`)).toEqual(["additive pages.format takes its pages in the site format"]);
+    const files = (read("skins/fernlight/manifest.json") as { addOn: { skin: { assets: string[] } } }).addOn.skin.assets;
+    expect(checkSkin(contract, read("skins/fernlight/skin.json"), files).problems).toEqual([]);
+  });
+
+  it("adds the reviews' two rules screens and their route, and changes nothing else (1.5, plan 91): a 1.4 skin fits as it is", () => {
+    expect(contract.contract).toBe("1.5");
+    expect(contract.kit).toBe("1.3");
+    const changes = diffContracts(read("skin-contracts/1.4.json") as SkinContract, contract);
+    expect(changes.every((c) => c.kind === "additive"), JSON.stringify(changes)).toBe(true);
+    expect(changes.map((c) => c.path).filter((p) => !/route|screen|rules/.test(p))).toEqual([]);
+    expect(contract.routes).toContain("reviews");
+    expect(contract.screens.rules).toEqual(expect.arrayContaining(["reviews", "review"]));
+    expect(skin.isRulesScreen("reviews")).toBe(true);
+    expect(skin.isRulesScreen("review")).toBe(true);
+    expect(placeOfRoute("reviews")).toEqual({ view: "reviews", code: null });
     const files = (read("skins/fernlight/manifest.json") as { addOn: { skin: { assets: string[] } } }).addOn.skin.assets;
     expect(checkSkin(contract, read("skins/fernlight/skin.json"), files).problems).toEqual([]);
   });
@@ -183,7 +203,7 @@ describe("packages written for each minor", () => {
   const card = { t: "stack", cls: "card", c: [{ t: "link", to: "{to}", cls: "a", text: "{name}" }, { t: "text", cls: "from", when: "fromPrice", parts: [{ text: "{t.from} " }, { text: "{fromPrice}", mono: true }, { text: " {fromNote}" }] }] };
   const announcement = { t: "stack", cls: "ann", c: [{ t: "text", cls: "line", text: "{text}" }, { t: "link", when: "link", to: "{link.to}", cls: "a", text: "{link.label}" }] };
 
-  it("fits a 1.0 package and a 1.1 package to 1.4 as they are", () => {
+  it("fits a 1.0 package and a 1.1 package to 1.5 as they are", () => {
     const released = { "1.0": read("skin-contracts/1.0.json") as SkinContract, "1.1": read("skin-contracts/1.1.json") as SkinContract };
     expect(checkSkin(released["1.0"], fernlight("1.0"), files).problems).toEqual([]);
     expect(checkSkin(contract, fernlight("1.0"), files).problems).toEqual([]);
@@ -201,9 +221,10 @@ describe("packages written for each minor", () => {
     expect(checkSkin(contract, scripted, files).problems).not.toEqual([]);
   });
 
-  it("fits Fernlight, the stand-in for every installed package, to 1.4 unchanged", () => {
+  it("fits Fernlight, the stand-in for every installed package, to 1.5 unchanged", () => {
     const skin = read("skins/fernlight/skin.json");
     expect(checkSkin(contract, skin, files).problems).toEqual([]);
+    expect(checkSkin(read("skin-contracts/1.4.json") as SkinContract, skin, files).problems).toEqual([]);
     expect(checkSkin(read("skin-contracts/1.3.json") as SkinContract, skin, files).problems).toEqual([]);
     expect(checkSkin(read("skin-contracts/1.2.json") as SkinContract, skin, files).problems).toEqual([]);
   });

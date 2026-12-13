@@ -163,8 +163,9 @@ describe("the add-ons shelf", () => {
     const connected = [...document.querySelectorAll(".wk-addon-row-name")].map((n) => n.firstChild?.textContent);
     const available = [...document.querySelectorAll(".wk-addon-card-name")].map((n) => n.textContent);
     expect(connected).toEqual(["Customiser", "DHL Shipping"]);
-    expect(available).toEqual(["Shipping labels", "Inventory", "Invoices & Receipts", "holiday-calendars"]);
-    expect([...document.querySelectorAll(".wk-cat")].map((c) => c.textContent)).toEqual(["All6", "Artwork1", "Delivery2", "Records2"]);
+    // Forms & surveys (plan 91: the works' reviews) and Holiday calendars are on no shelf the fake reads: named by key.
+    expect(available).toEqual(["Shipping labels", "Inventory", "Invoices & Receipts", "forms", "holiday-calendars"]);
+    expect([...document.querySelectorAll(".wk-cat")].map((c) => c.textContent)).toEqual(["All7", "Artwork1", "Delivery2", "Records2"]);
     await sweep("the shelf");
     await click([...document.querySelectorAll(".wk-cat")].find((c) => c.textContent === "Records2"));
     expect([...document.querySelectorAll(".wk-addon-card-name")].map((n) => n.textContent)).toEqual(["Inventory", "Invoices & Receipts"]);

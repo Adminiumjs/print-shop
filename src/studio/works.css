@@ -2848,3 +2848,106 @@ a.wk-art-name {
   border-radius: 4px;
   color: var(--fg-muted);
 }
+
+/* ── plan 91: the works' reviews ── */
+.wk-rv-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-inline-size: 820px;
+}
+.wk-rv-screen > .wk-head,
+.wk-rv-screen > .wk-filters,
+.wk-rv-note {
+  margin-block-end: 0;
+}
+.wk-rv-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wk-rv-switch,
+.wk-rv-told {
+  padding-block: 10px;
+  border-block-start: 1px solid var(--border);
+}
+.wk-rv-told p {
+  margin: 4px 0 0;
+}
+.wk-rv-count {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.wk-rv-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wk-rv-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wk-rv-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  justify-content: space-between;
+}
+.wk-rv-card-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+.wk-rv-card-title {
+  margin: 0;
+  font-weight: 700;
+}
+.wk-rv-card-body {
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.wk-rv-stars {
+  display: inline-flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.wk-rv-star--on {
+  color: var(--accent);
+  fill: currentColor;
+}
+.wk-rv-star--off {
+  color: var(--border-strong);
+}
+.wk-rv-reply {
+  border-inline-start: 3px solid var(--border-strong);
+  padding-inline-start: 10px;
+}
+.wk-rv-reply p {
+  margin: 3px 0 0;
+}
+.wk-rv-moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wk-rv-hide {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+.wk-rv-hide-reason {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}

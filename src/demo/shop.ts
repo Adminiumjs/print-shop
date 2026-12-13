@@ -18,6 +18,8 @@ import { demoPages } from "./pages.ts";
 import { ShopError, type Catalogue, type Figures, type Id, type JobNode, type OrderBody, type Placed, type QuoteBody, type QuoteFigures, type Refused, type SavedQuote, type ShopConfig, type ShopPages, type ShopPort, type Uploaded } from "../shop/port.ts";
 import { APP_SETTINGS, deriveAll, mayMove, newRow, stamp, TABLE_OF, type Row, type Tables } from "./rules.ts";
 import type { DemoWorld } from "./world.ts";
+import { DEMO_REVIEWS, demoReadLink, demoReviewSource, demoTakeLink } from "./reviews.ts";
+import type { ShopReviews } from "../shop/port.ts";
 
 const same = (a: unknown, b: unknown) => a !== null && a !== undefined && b !== null && b !== undefined && String(a) === String(b);
 const lower = (value: unknown) => String(value ?? "").trim().toLowerCase();
@@ -205,6 +207,29 @@ export class DemoShop implements ShopPort {
 
   after(): AfterPort {
     return this.afterDoor;
+  }
+
+  private reviews$: ShopReviews | null = null;
+
+  /** Plan 91: Forms' published reviews, while Forms is on, and the one review link the demo "sent" (`DEMO_REVIEW_TOKEN`). */
+  reviews(): ShopReviews | null {
+    if (!this.world.addOns.has("forms")) return null;
+    this.reviews$ ??= {
+      source: (() => {
+        const source = demoReviewSource(() => this.world.all(DEMO_REVIEWS));
+        return () => source;
+      })(),
+      readLink: async (token) => {
+        const open = demoReadLink(this.world.tables, token);
+        if (open === null) throw refusal("PUBLIC_REVIEW_LINK_INVALID", 404);
+        return open;
+      },
+      sendLink: async (token, review) => {
+        if (!demoTakeLink(this.world.tables, token, review, this.world.nowIso())) throw refusal("PUBLIC_REVIEW_TAKEN", 409);
+        this.world.changed();
+      },
+    };
+    return this.reviews$;
   }
 
   /** Marlow Press's live Landing page, "Our story", while the demo is opened with `?pages=on` (`pages.ts`). */

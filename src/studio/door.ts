@@ -93,6 +93,12 @@ export interface WorksData {
    * before, a read that failed).
    */
   legalNeeds?: LegalNeed[];
+  /**
+   * Plan 91: the works' reviews as Forms & surveys keeps them (waiting, published, hidden, newest first), and their
+   * totals per product (`review_totals`); absent where Forms is not attached or this person reads neither.
+   */
+  reviews?: Row[];
+  reviewTotals?: Row[];
 }
 
 /** One thing the install's legal texts still need: a text, the business named on them, or the earlier texts copied in. */
@@ -321,6 +327,11 @@ export interface WorksDoor {
   updateOrder(order: Row, values: Record<string, unknown>): Promise<Row>;
   /** The works' one settings row. */
   updateSettings(settings: Row, values: Record<string, unknown>): Promise<Row>;
+  /**
+   * Plan 91: a review moved or answered, as Forms & surveys keeps it: published, hidden with one of its reasons, or a
+   * reply. The owner's grant writes nothing else of it. Absent where nothing keeps reviews.
+   */
+  saveReview?(review: Row, values: { state?: "published" | "hidden"; hide_reason?: string; reply?: string }): Promise<Row>;
   /** A cancellation linked to an order, or checked. What the customer typed is never written. */
   saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row>;
   /** A proof of a job: its PDF stored first, then the row that sends it (Adminium numbers it, sends the job's earlier one still out again, and e-mails it). */

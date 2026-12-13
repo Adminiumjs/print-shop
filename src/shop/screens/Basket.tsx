@@ -346,6 +346,10 @@ function Details({ onNotListed }: { onNotListed: () => void }) {
   const delivery = useShop((s) => s.delivery);
   const news = useShop((s) => s.details.news);
   const works = useShop((s) => s.catalogue?.works.name ?? "");
+  // Plan 91: the review request's box and notice show while the works asks for reviews.
+  const reviewsOn = useShop((s) => s.catalogue?.works.reviewsOn === true);
+  const noReview = useShop((s) => s.details.noReview === true);
+  const reviewEmail = useShop((s) => s.catalogue?.works.email ?? s.catalogue?.works.name ?? "");
   return (
     <section className="mp-card" aria-labelledby="mp-details-title">
       <h2 id="mp-details-title" className="mp-card-title">
@@ -371,6 +375,19 @@ function Details({ onNotListed }: { onNotListed: () => void }) {
       <p id="mp-news-line" className="mp-consent-line">
         {t("shop.checkout.newsLine")}
       </p>
+      {/* Plan 91: while the works asks for reviews, the customer's own "no" for this order (Q10), and the notice
+          under the e-mail's ticks (LEG-5). */}
+      {reviewsOn && (
+        <>
+          <label className="mp-consent">
+            <input type="checkbox" checked={noReview} aria-describedby="mp-review-line" onChange={(e) => setDetails({ noReview: e.target.checked })} />
+            <span>{t("shop.checkout.reviewsNo")}</span>
+          </label>
+          <p id="mp-review-line" className="mp-consent-line">
+            {t("shop.checkout.reviewsLine", { email: reviewEmail })}
+          </p>
+        </>
+      )}
     </section>
   );
 }

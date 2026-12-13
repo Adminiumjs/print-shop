@@ -85,6 +85,8 @@ export interface Details {
   /** For the carrier, on a parcel going abroad. */
   phone: string;
   news: boolean;
+  /** Plan 91: "Don't ask me to review this order", the customer's own, shown while the works asks for reviews. */
+  noReview?: boolean;
 }
 
 export type Field = "name" | "email" | "line1" | "town" | "postcode" | "phone";
@@ -561,6 +563,8 @@ export function detailValues(details: Details, delivery: Delivery, abroad = fals
     if (abroad) put("phone", details.phone);
   }
   out["may_email"] = details.news;
+  // Plan 91 (Q10): sent only when ticked, so an order is as it was for everyone else.
+  if (details.noReview === true) out["no_review_request"] = true;
   return out;
 }
 

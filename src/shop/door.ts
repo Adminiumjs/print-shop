@@ -15,7 +15,8 @@ import { createPublicClient, newClientKey, pictureUrl, PublicApiError, type Publ
 import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type CustomiserApi } from "../../vendor/customiser/index.js";
 import { AdminiumAfter, keyClient, type AfterPort } from "./after-port.ts";
 import { legalAnswerOf, legalColumnOf, withLegal, type LegalAnswer } from "./legal-texts.ts";
-import { ARTWORK_COLUMN, KEYS, shopRefs, type ShopRefs } from "./refs.ts";
+import { ARTWORK_COLUMN, KEYS, REVIEW_REFS, shopRefs, type ShopRefs } from "./refs.ts";
+import { reviewsSource, type RvOpen, type RvSent, type RvSource } from "../reviews-module/index.ts";
 import { listenForSurface } from "./listen.ts";
 import { PAGE_ADDRESS } from "./route.ts";
 import type { SkinId } from "./skins/looks.ts";
@@ -50,6 +51,7 @@ import {
   type QuoteBody,
   type QuoteFigures,
   type ShopPort,
+  type ShopReviews,
   type Size,
   type Uploaded,
   type Works,
@@ -261,6 +263,10 @@ function works(row: Row, logo: (row: Row) => string | null = () => null): Works 
     privacy: text(row["privacy"]),
     withdrawalInfo: text(row["withdrawal_info"]),
     vatIncluded: num(row["vat_in_prices"]) === 1,
+    // Plan 91. A row a release behind has neither switch: no review request is sent, and no review is shown.
+    reviewsOn: yes(row["reviews_on"]),
+    reviewsPublic: row["reviews_public"] === undefined || row["reviews_public"] === null ? true : yes(row["reviews_public"]),
+    reviewLink: text(row["review_link"]),
     // The works' own look; an install from before serves none of them: the shop's own, as it was.
     logo: row["logo"] === null || row["logo"] === undefined || row["logo"] === "" ? null : logo(row),
     tagline: text(row["tagline"]),
@@ -322,6 +328,7 @@ export class AdminiumShop implements ShopPort {
   private afterPort: AfterPort | null = null;
   /** Who is told of a refusal for the surface's own reason. */
   private refused: ((gate: SurfaceGate) => void) | null = null;
+  private reviews$: ShopReviews | null = null;
 
   constructor(served: ShopServed, options: ShopDoorOptions = {}) {
     this.served = served;
@@ -344,6 +351,49 @@ export class AdminiumShop implements ShopPort {
     const orderKey = served.publicKeys?.[KEYS.order];
     // Its answers ask no human check; starting a payment always solves one first (`payments.start`), so it is not switched off.
     this.orderClient = orderKey === undefined ? null : make(orderKey, options.humanCheck === false ? false : { refs: [] });
+  }
+
+  /**
+   * A request sent as it is, through the shop's own key: the reviews module's reads (a counted list's rows, which the
+   * client loses) and the review link's two routes, which the client has no call for. Refusals come back as the
+   * client's errors, and every answer is listened to for the surface as the clients' are.
+   */
+  private async raw<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const headers: Record<string, string> = {
+      authorization: `Bearer ${this.served.publishableKey}`,
+      ...(init.body === undefined ? {} : { "content-type": "application/json" }),
+      ...(init.method !== undefined && init.method !== "GET" && this.served.rehearsalToken !== undefined ? { "x-adminium-csrf": this.served.rehearsalToken } : {}),
+    };
+    let res: Response;
+    try {
+      res = await this.fetchImpl(`${this.served.baseUrl}${path}`, { ...init, headers });
+    } catch (cause) {
+      throw new PublicApiError("PUBLIC_NETWORK_UNAVAILABLE" as never, 0, `could not reach ${this.served.baseUrl}: ${String(cause)}`, undefined, {});
+    }
+    const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string; params?: Row; details?: Row } } | null;
+    if (!res.ok) {
+      const err = body?.error ?? {};
+      throw new PublicApiError((err.code ?? "PUBLIC_QUERY_REFUSED") as never, res.status, err.message ?? "refused", undefined, err.params ?? err.details ?? {});
+    }
+    return body as T;
+  }
+
+  /** Plan 91: the works' reviews, kept by Forms & surveys, about the products (`products`, the review word's `about`). */
+  reviews(): ShopReviews {
+    if (this.reviews$ !== null) return this.reviews$;
+    const source: RvSource = reviewsSource((path) => this.raw(path), REVIEW_REFS, "products");
+    this.reviews$ = {
+      source: () => source,
+      readLink: (token: string) => answer(async () => (await this.raw<{ data: RvOpen }>("/api/v1/public/review-link", { method: "POST", body: JSON.stringify({ token }) })).data),
+      sendLink: (token: string, review: RvSent) =>
+        answer(async () => {
+          await this.raw("/api/v1/public/review-link/take", {
+            method: "POST",
+            body: JSON.stringify({ token, stars: review.stars, ...(review.title === null ? {} : { title: review.title }), body: review.body }),
+          });
+        }),
+    };
+    return this.reviews$;
   }
 
   private clientConfig(): Promise<PublicConfig> {
