@@ -173,6 +173,7 @@
   "shop.artwork.refused.kind": "這不是 PDF、TIFF 或 JPEG 檔案",
   "shop.artwork.refused.big": "檔案超過 {mb} MB——請傳送較小的檔案，或向我們索取連結",
   "shop.artwork.refused.cap": "今天我們無法再接收您的檔案——請寄信給我們，我們會傳送連結",
+  "shop.artwork.refused.found": "我們的惡意軟體檢查在此檔案中標記了問題，因此沒有保留它——請傳送其他檔案",
   "shop.artwork.refused.failed": "檔案沒有送達——請再試一次",
   "shop.artwork.checksOf": "{file} 的檢查結果",
   "shop.artwork.accept": "我接受這一點——繼續",

@@ -173,6 +173,7 @@
   "shop.artwork.refused.kind": "Det er ikke en PDF, TIFF eller JPEG",
   "shop.artwork.refused.big": "Filen er over {mb} MB — send en mindre, eller bed os om et link",
   "shop.artwork.refused.cap": "Vi kan ikke tage flere filer fra dig i dag — skriv til os, så sender vi et link",
+  "shop.artwork.refused.found": "Vores malwarekontrol markerede noget i filen, så vi gemte den ikke — send en anden",
   "shop.artwork.refused.failed": "Filen nåede ikke frem — prøv igen",
   "shop.artwork.checksOf": "Tjekkene af {file}",
   "shop.artwork.accept": "Det er fint med mig — fortsæt",

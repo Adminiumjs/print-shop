@@ -354,6 +354,10 @@ describe.each(["en-US", "ar-EG"] as const)("the customer side in %s", (locale) =
     await drop([pdf("poster.pdf", { w: 91, h: 61, pages: 2 })]);
     if (english) expect(text()).toContain("That file is over 100 MB");
     await press(".mp-file--refused .mp-button--small");
+    port.refuseUpload("found");
+    await drop([pdf("invoice-copy.pdf", { w: 91, h: 61, pages: 2 })]);
+    if (english) expect(text()).toContain("Our malware check flagged something in that file, so we didn't keep it — send a different one");
+    await press(".mp-file--refused .mp-button--small");
     await press(".mp-button--wide");
     expect(window.location.pathname).toBe("/basket");
     const files = useShop.getState().basket[0]!.artwork;
