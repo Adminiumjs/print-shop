@@ -103,6 +103,7 @@ export type ShopMessage =
   | "shop.artwork.refused.kind"
   | "shop.artwork.refused.big"
   | "shop.artwork.refused.cap"
+  | "shop.artwork.refused.found"
   | "shop.artwork.refused.failed";
 
 /** A field's error: a message key of the shop's, said beside the field. */
@@ -870,6 +871,8 @@ function uploadRefusal(error: unknown): ShopMessage {
   if (reason === "too-big") return "shop.artwork.refused.big";
   if (reason === "kind") return "shop.artwork.refused.kind";
   if (reason === "cap" || reason === "quota") return "shop.artwork.refused.cap";
+  // The works' malware scanner found something in it: nothing of it was kept.
+  if (reason === "found") return "shop.artwork.refused.found";
   return "shop.artwork.refused.failed";
 }
 

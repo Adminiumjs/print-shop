@@ -173,6 +173,7 @@
   "shop.artwork.refused.kind": "To není PDF, TIFF ani JPEG",
   "shop.artwork.refused.big": "Soubor je větší než {mb} MB — pošlete menší nebo si od nás řekněte o odkaz",
   "shop.artwork.refused.cap": "Dnes už od vás další soubory nepřijmeme — napište nám a pošleme odkaz",
+  "shop.artwork.refused.found": "Naše kontrola malwaru v tomto souboru něco označila, proto jsme ho neuložili — pošlete jiný",
   "shop.artwork.refused.failed": "Soubor k nám nedorazil — zkuste to znovu",
   "shop.artwork.checksOf": "Kontroly souboru {file}",
   "shop.artwork.accept": "Takhle mi to vyhovuje — pokračovat",

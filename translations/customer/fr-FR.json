@@ -173,6 +173,7 @@
   "shop.artwork.refused.kind": "Ce n'est pas un PDF, un TIFF ou un JPEG",
   "shop.artwork.refused.big": "Ce fichier dépasse {mb} Mo — envoyez-en un plus léger ou demandez-nous un lien",
   "shop.artwork.refused.cap": "Nous ne pouvons plus prendre de fichiers de votre part aujourd'hui — écrivez-nous et nous vous enverrons un lien",
+  "shop.artwork.refused.found": "Notre contrôle antimalware a signalé quelque chose dans ce fichier, nous ne l’avons donc pas conservé — envoyez-en un autre",
   "shop.artwork.refused.failed": "Ce fichier ne nous est pas parvenu — réessayez",
   "shop.artwork.checksOf": "Les contrôles de {file}",
   "shop.artwork.accept": "Cela me convient — continuer",

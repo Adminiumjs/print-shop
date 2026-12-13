@@ -173,6 +173,7 @@
   "shop.artwork.refused.kind": "That isn't a PDF, TIFF or JPEG",
   "shop.artwork.refused.big": "That file is over {mb} MB — send a smaller one or ask us for a link",
   "shop.artwork.refused.cap": "We can't take more files from you today — e-mail us and we'll send a link",
+  "shop.artwork.refused.found": "Our malware check flagged something in that file, so we didn't keep it — send a different one",
   "shop.artwork.refused.failed": "That file didn't reach us — try it again",
   "shop.artwork.checksOf": "The checks on {file}",
   "shop.artwork.accept": "I'm happy with this — carry on",

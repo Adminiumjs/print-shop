@@ -173,6 +173,7 @@
   "shop.artwork.refused.kind": "هذا ليس ملف PDF أو TIFF أو JPEG",
   "shop.artwork.refused.big": "حجم الملف يتجاوز {mb} ميغابايت — أرسل ملفًا أصغر أو اطلب منا رابطًا",
   "shop.artwork.refused.cap": "لا يمكننا استقبال ملفات أخرى منك اليوم — راسلنا وسنرسل لك رابطًا",
+  "shop.artwork.refused.found": "أشار فحص البرمجيات الخبيثة لدينا إلى شيء في هذا الملف، لذلك لم نحتفظ به — أرسل ملفًا آخر",
   "shop.artwork.refused.failed": "لم يصلنا هذا الملف — حاول مرة أخرى",
   "shop.artwork.checksOf": "فحوص {file}",
   "shop.artwork.accept": "هذا يناسبني — أكمل",

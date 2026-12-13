@@ -173,6 +173,7 @@
   "shop.artwork.refused.kind": "Das ist kein PDF, TIFF oder JPEG",
   "shop.artwork.refused.big": "Die Datei ist größer als {mb} MB — schicken Sie eine kleinere oder fragen Sie uns nach einem Link",
   "shop.artwork.refused.cap": "Heute können wir keine weiteren Dateien von Ihnen annehmen — schreiben Sie uns, dann schicken wir einen Link",
+  "shop.artwork.refused.found": "Unsere Malware-Prüfung hat in dieser Datei etwas beanstandet, deshalb haben wir sie nicht behalten – senden Sie bitte eine andere",
   "shop.artwork.refused.failed": "Die Datei ist nicht bei uns angekommen — versuchen Sie es noch einmal",
   "shop.artwork.checksOf": "Die Prüfungen von {file}",
   "shop.artwork.accept": "Passt für mich — weiter",
