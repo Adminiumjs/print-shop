@@ -190,3 +190,31 @@ is still empty.
 **Baselines:** `__screenshots__/linux/` **216 PNGs, 17 MB** (was 200, 16 MB). On the PC the
 first run (writing the 16 new) had `announcement-rules` fail once on timing; the
 compare run right after was green, 218/218.
+
+## 7. Review requests (plan 91, step 1; skin contract 1.5)
+
+**One existing state moved:** `privacy` (light 1280). The demo's sample
+privacy notice (`src/demo/legal.ts`) gained the line LEG-13 asks for while the
+works asks for reviews: after an order is collected or sent the works may
+e-mail to ask for a review, with one reminder (its legitimate interest), how to
+say no, and what a published review shows (the first word of the name, or of
+the business's, and the last word's initial). Nothing else moved: the header
+nav is the shop's own (the new `reviews` entry is Adminium's surface nav only),
+the demo's reviews avoid the business cards and the PVC banners, so the product
+states stay as they were, and the works' Reviews row is not in any shot of the
+Skin pane.
+
+**States added: 22** (16 in Press's table, 2 in each built-in skin's).
+
+| State | Shots | What it shows |
+|---|---|---|
+| `reviews` | light and dark, 1280 and 390, en-US and ar-EG (8) | every published review at `/reviews`: the works' average and star bars, how the reviews are checked and when one is taken down, four reviews newest first, two with the works' reply; business names as Adminium cuts them ("Harbour B.", "Fenwick S.") |
+| `product-reviews` | light 1280, dark 1280, light 390, ar-EG 390 | the letterheads' page scrolled to its reviews block (`#reviews`): one published review and the line on how reviews are checked |
+| `review-link` | light 1280, dark 1280, light 390, ar-EG 390 | the review e-mail's page (`/review#<token>&star=4`, the demo's one link): "How was it?", four stars chosen, the name it will show, the works' address to write to later |
+| `<skin>-reviews` | light 1280, dark 390 | each built-in skin dressing the reviews page, a rules screen |
+
+**Every one passes axe** with `color-contrast` and `target-size` on; `ALLOWED`
+is still empty. The module's accent-coloured words read Press's light accent
+(`#ba2165`, which holds 4.5:1 since section 2), so the app needs no override.
+
+**Baselines:** `__screenshots__/linux/` **238 PNGs, 18 MB** (was 216, 17 MB).

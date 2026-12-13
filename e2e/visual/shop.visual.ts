@@ -40,6 +40,8 @@
  *   screens; and the order button in German at 390, once. Long pages are taken
  *   as the viewport shows them, from the top or with the part the state is
  *   about scrolled into view; the home page at 1280 is taken whole.
+ *   Every customer review at `/reviews` (plan 91) is taken in all eight looks:
+ *   light and dark, 1280 and 390, English and Arabic.
  *
  *   The shop has no phone menu: at 390 its nav wraps under the name. The
  *   Arabic phone shots of the home page and the product page show that header.
@@ -60,6 +62,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+import { DEMO_REVIEW_TOKEN } from "../../src/demo/review-token.ts";
+
 // ── the looks ───────────────────────────────────────────────────────────────
 
 type Theme = "light" | "dark";
@@ -78,6 +82,10 @@ const PHONE: Look = { theme: "light", width: 390, lang: "en-US" };
 const ARABIC: Look = { theme: "light", width: 390, lang: "ar-EG" };
 const GERMAN: Look = { theme: "light", width: 390, lang: "de-DE" };
 const PHONE_DARK: Look = { theme: "dark", width: 390, lang: "en-US" };
+// Plan 91's reviews page, in every look: Arabic dark at 390, and Arabic at 1280 both ways.
+const ARABIC_DARK: Look = { theme: "dark", width: 390, lang: "ar-EG" };
+const ARABIC_WIDE: Look = { theme: "light", width: 1280, lang: "ar-EG" };
+const ARABIC_WIDE_DARK: Look = { theme: "dark", width: 1280, lang: "ar-EG" };
 
 /** The built-in skins beside Press (`src/shop/skins/`), asked for by the demo's address (`?skin=`). */
 const SKINS = ["poster", "editorial", "letterpress"] as const;
@@ -127,7 +135,9 @@ async function open(page: Page, look: Look, path: string, eu: boolean, home: "on
   if (skin !== undefined) query.set("skin", skin);
   // The works' Landing pages (`?pages=on`) and a customer surface's gate (`?gate=`), each read once by the demo.
   for (const [key, value] of Object.entries(extra)) query.set(key, value);
-  await page.goto(`${path}${query.size === 0 ? "" : `?${query.toString()}`}`);
+  // The query before a hash (the review e-mail's page reads its link from `#<token>&star=4`).
+  const [before, hash] = path.split("#") as [string, string | undefined];
+  await page.goto(`${before}${query.size === 0 ? "" : `?${query.toString()}`}${hash === undefined ? "" : `#${hash}`}`);
   await expect(page.locator(".mp-app")).toBeVisible();
   await expect(page.locator(".mp-loading")).toHaveCount(0);
   // The skin is on once its sheet is in (`wearSkin`): Press's own sheets are always in.
@@ -524,6 +534,13 @@ const STATES: State[] = [
     },
     proof: ".lg-wd .lg-done",
   },
+
+  // Plan 91: every customer review at `/reviews`, in every look; a product's own on its page (the letterheads: the
+  // business cards and the banners have none, so their states stay as they were); and the review e-mail's page opened
+  // on the star tapped in it (the demo's one link, `DEMO_REVIEW_TOKEN`).
+  { id: "reviews", path: "reviews", proof: ".rv-page .rv-card", also: [DARK, PHONE, PHONE_DARK, ARABIC, ARABIC_DARK, ARABIC_WIDE, ARABIC_WIDE_DARK] },
+  { id: "product-reviews", path: "product/letterheads", proof: "#reviews .rv-card", at: "#reviews", also: [DARK, PHONE, ARABIC] },
+  { id: "review-link", path: `review#${DEMO_REVIEW_TOKEN}&star=4`, proof: '.rv-form [aria-checked="true"]', also: [DARK, PHONE, ARABIC] },
 ];
 
 // ── axe ─────────────────────────────────────────────────────────────────────
@@ -561,14 +578,15 @@ function allowed(rule: string, target: string, state: string, theme: Theme): boo
 
 /**
  * EACH BUILT-IN SKIN'S REDUCED TABLE (plan 84 §7.3, Q13; V24), the same for Poster, Editorial and Letterpress,
- * 36 shots a skin, every one swept by axe as Press's are:
+ * 38 shots a skin, every one swept by axe as Press's are:
  *
  *   - the skin's own screens (the home page, the catalogue, Templates & sizes, Find us, Delivery, the 404): light
  *     and dark at 1280 and 390 where they matter, in English; the home page once in Arabic at 390. Print Shop has no
  *     phone menu (its nav wraps under the name), so the Arabic 390 shots of the home page and the product page show
  *     its header there;
  *   - the rules screens (the product page, the checkout, an order, the Customiser's design, artwork, the terms,
- *     "Cancel a contract", the withdrawal page with its model form): light at 1280 and dark at 390, viewport only;
+ *     "Cancel a contract", the withdrawal page with its model form, and every customer review, plan 91): light at
+ *     1280 and dark at 390, viewport only;
  *   - the order button in German at 390 ("Zahlungspflichtig bestellen", V24).
  *
  * The home page at 1280 is shot whole; everything else as the viewport shows it.
@@ -594,6 +612,8 @@ const SKIN_TABLE: { id: string; looks: Look[] }[] = [
   { id: "owner-theme", looks: [LIGHT] },
   // A5: one of the works' pages, a free screen the skin dresses round the kit's page renderer.
   { id: "owner-page", looks: [LIGHT] },
+  // Plan 91 (skin contract 1.5): every customer review, a rules screen the skin dresses round the module's page.
+  { id: "reviews", looks: [LIGHT, PHONE_DARK] },
 ];
 
 /** One state in one look (and a built-in skin, or Press): shot, swept by axe. */
