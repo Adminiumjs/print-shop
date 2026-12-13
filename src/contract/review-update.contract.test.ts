@@ -6,6 +6,7 @@
  * Marlow. Before the update, one order collected at the counter and one printed and ready, not yet handed over. Then
  * THIS build, as an operator updates it, Forms & surveys ticked as the update suggests. After it:
  *
+ *   - the update is refused until the operator allows its role-table and public-widening changes;
  *   - nothing is queued for a row from before: no review e-mail at all;
  *   - the new settings read their defaults: asking nobody, showing reviews, shown since never set, no review link;
  *   - every order from before keeps what it held, and is never asked (no `review_ask_from`), even handed over after
@@ -174,7 +175,13 @@ describe.skipIf(why !== null)(`0.2.14 updated to the review requests${why === nu
         expect([200, 201], JSON.stringify(staged.body).slice(0, 800)).toContain(staged.status);
         const next = ok(await staff.post<{ plan: { checksum: string; installable: boolean; problems: unknown[] } }>(`/api/v1/apps/plan?connectionId=${encodeURIComponent(connectionId)}`, { key: app.key, version: app.version, connectionId, addOns: [customiser.key, forms.key] })).plan;
         expect([next.installable, next.problems]).toEqual([true, []]);
-        const reply = await staff.post<{ from: string; to: string; app?: { rules?: { skipped: unknown[] } } }>(`/api/v1/apps/printing/update?connectionId=${encodeURIComponent(connectionId)}`, {
+        // The update widens what the public key may write (the checkout's no-box) and grants the owner Forms' tables: refused
+        // until the operator allows both, and nothing changes on a refusal.
+        const update = `/api/v1/apps/printing/update?connectionId=${encodeURIComponent(connectionId)}`;
+        const refused = await staff.post(update, { planChecksum: next.checksum, addOns: [{ key: forms.key, version: forms.version }], publicAccess: true, roleGrants: true });
+        expect(refused.status, JSON.stringify(refused.body).slice(0, 1500)).not.toBe(200);
+        expect(JSON.stringify(refused.body)).toMatch(/role|public/i);
+        const reply = await staff.post<{ from: string; to: string; app?: { rules?: { skipped: unknown[] } } }>(update, {
           planChecksum: next.checksum,
           addOns: [{ key: forms.key, version: forms.version }],
           publicAccess: true,

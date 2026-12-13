@@ -17,6 +17,8 @@
  *     stand (http://127.0.0.1) Adminium makes no stop link, so the e-mail gives the works' address to write to;
  *   - through the shop's door the link names the product and the business's name as Adminium cuts it, takes one
  *     review into Forms & surveys, waiting, stamps the job, and refuses a second;
+ *   - the works' own door (`AdminiumWorks`, as Works › Reviews reads it) reads the new yes/no columns as yes/no and
+ *     the new moments as moments on every engine (SQLite and MySQL answer 0/1 and text), and publishes through Forms;
  *   - once published by the works, the shop's own reader shows it with its product's totals;
  *   - and once the job is reviewed, the reminder is never sent.
  *
@@ -33,6 +35,10 @@ import { firstChoice } from "../shop/config.ts";
 import { AdminiumShop } from "../shop/door.ts";
 import { isShopError, type Catalogue, type Row } from "../shop/port.ts";
 import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
+import { AdminiumWorks } from "../studio/adminiumWorks.ts";
+import { reviewsShown } from "../studio/screens/Reviews.tsx";
+import { createSessionTransport } from "../studio/transport/sessionSource.ts";
+import { loadStaffConfig } from "../studio/transport/staffConnection.ts";
 import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
 import { sinkMail, subjectOf } from "./mail.ts";
 import { MANIFEST_TEXT } from "./release.ts";
@@ -293,9 +299,35 @@ describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skip
         expect((await reviews.readLink(token!)).reviewedAt).not.toBeNull();
       }, 300_000);
 
+      it("reads the new yes/no columns and moments as such through the works' own door, and publishes there", async () => {
+        const cfg = (await loadStaffConfig({ hostedStaff: true, base: "/apps/printing/staff/", fetchImpl: staff.fetchAs() }))!;
+        const transport = createSessionTransport({
+          tableOfRef: cfg.tables,
+          connectionId: cfg.connectionId ?? undefined,
+          staff: { csrfToken: cfg.csrfToken, timezone: cfg.timezone, timezoneSource: cfg.timezoneSource, serverTimezone: cfg.serverTimezone, currency: cfg.currency },
+          fetchImpl: staff.fetchAs(),
+        });
+        const works = new AdminiumWorks(transport, cfg, { fetchImpl: staff.fetchAs() });
+        const data = await works.load();
+        expect([data.settings?.["reviews_on"], data.settings?.["reviews_public"]]).toEqual([true, true]);
+        expect(reviewsShown(works, data)).toBe(true);
+        const order = data.orders.find((o) => String(o["id"]) === String(asked["id"]))!;
+        expect([order["told_reviews"], order["no_review_request"]]).toEqual([false, false]);
+        expect(typeof order["review_ask_from"]).toBe("string");
+        expect(Number.isNaN(Date.parse(String(order["review_ask_from"])))).toBe(false);
+        const job = data.jobs.find((j) => String(j["id"]) === String(asked["line_id"]))!;
+        expect(Number.isNaN(Date.parse(String(job["reviewed_at"])))).toBe(false);
+        const review = data.reviews!.find((r) => String(r["subject_key"]) === String(asked["line_id"]))!;
+        expect([review["state"], review["shown_name"], Number.isNaN(Date.parse(String(review["submitted_at"])))]).toEqual(["waiting", "Harbour B.", false]);
+        const told = (await rows("orders")).find((o) => o["channel"] === "desk" && num(o["review_ask"]) === 1)!;
+        expect(data.orders.find((o) => String(o["id"]) === String(told["id"]))!["told_reviews"]).toBe(true);
+        const published = await works.saveReview(review, { state: "published" });
+        expect(published["state"]).toBe("published");
+      }, 120_000);
+
       it("shows the review on the shop once the works publishes it, through the shop's own reader", async () => {
         const review = (await rows("forms_reviews")).find((r) => String(r["subject_key"]) === String(asked["line_id"]))!;
-        await patch("forms_reviews", review["id"], { state: "published" });
+        expect(review["state"]).toBe("published");
         const dearest = await row("jobs", asked["line_id"]);
         const source = door.reviews().source();
         const about = String(dearest["product_id"]);

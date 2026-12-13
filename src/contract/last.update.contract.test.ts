@@ -6,7 +6,8 @@
  *   1. Print 0.2.9 installed as it shipped (its manifest and sample, from the commit it was released from), the
  *      works in Germany with its EU parts on, its legal texts published in Adminium, a skin chosen;
  *   2. an order placed under version 1 of the texts, through this checkout's shop door;
- *   3. the update to this checkout's manifest, in place, with nothing more to allow than 0.2.9 had;
+ *   3. the update to this checkout's manifest, in place: refused until the operator allows the owner's new Forms
+ *      tables (plan 91's reviews) and the checkout's wider public writes, then made;
  *   4. EVERY ORDER AS IT WAS: its figures and the legal texts version it was placed under; the skin and the
  *      owner's words as they were;
  *   5. Adminium's sidebar offers the Skin row by its new `requires` (Adminium 0.3.91): the server's own
@@ -133,14 +134,23 @@ describe.skipIf(why !== null)(`Print 0.2.9 updated to this checkout${why === nul
         expect(before["terms_accepted_at"]).toBeTruthy();
       });
 
-      it("updates in place to this checkout, asking nothing 0.2.9 had not been allowed", async () => {
+      it("updates in place to this checkout once the owner's Forms tables are allowed, refused before", async () => {
         const app = appBundle({ manifest: MANIFEST_TEXT, built: true });
         expect(app.version).toBe(THIS_VERSION);
         const staged = await staff.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(app.integrity)}`, app.buffer);
         expect([200, 201], JSON.stringify(staged.body).slice(0, 600)).toContain(staged.status);
         const plan = ok(await staff.post<{ plan: { checksum: string; installable: boolean; problems: unknown[] } }>("/api/v1/apps/plan", { key: app.key, version: app.version, connectionId })).plan;
         expect([plan.installable, plan.problems]).toEqual([true, []]);
-        const reply = await staff.post<{ from: string; to: string }>("/api/v1/apps/printing/update", { planChecksum: plan.checksum });
+        // Plan 91: the owner reads and moderates Forms & surveys' reviews, and the checkout may say "don't ask me for a
+        // review": refused until the operator allows the wider role tables and the wider public writes.
+        const asked = await staff.post<{ error: { details: { reason: string; roleTables: { role: string; addOn: string; table: string }[] } } }>("/api/v1/apps/printing/update", { planChecksum: plan.checksum });
+        expect(asked.status, JSON.stringify(asked.body).slice(0, 600)).toBe(422);
+        expect(asked.body.error.details.reason).toBe("ROLE_TABLES_WIDER");
+        expect(asked.body.error.details.roleTables.map((w) => [w.role, w.addOn, w.table])).toEqual([
+          ["owner", "forms", "reviews"],
+          ["owner", "forms", "review_totals"],
+        ]);
+        const reply = await staff.post<{ from: string; to: string }>("/api/v1/apps/printing/update", { planChecksum: plan.checksum, roleTables: true, publicWider: true });
         expect(reply.status, JSON.stringify(reply.body).slice(0, 1500)).toBe(200);
         expect([reply.body.from, reply.body.to]).toEqual(["0.2.9", THIS_VERSION]);
         served = ok(await new Caller(server.base).get<typeof served>("/apps/printing/customer/surface-config.json"));

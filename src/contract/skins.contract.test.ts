@@ -39,6 +39,7 @@ import { checkSkinCss, HOSTILE_CSS } from "@adminiumjs/skin-kit/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { firstChoice } from "../shop/config.ts";
+import { SKIN_CONTRACT } from "../manifest/build.ts";
 import { AdminiumShop } from "../shop/door.ts";
 import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, skinBundle, until, type Bundle, type Engine, type Server } from "./harness.ts";
 import { ADMIN, emptyDatabase, WEDNESDAY } from "./works.ts";
@@ -204,7 +205,8 @@ describe.skipIf(why !== null)(`a works' own skin on a built Adminium${why === nu
         // A contract break: a skin for another major, or for a newer minor than the shop speaks, is refused at attach.
         for (const [key, contract] of [
           ["local-future-skin", "2.0"],
-          ["local-newer-skin", "1.5"],
+          // One minor past the contract this build speaks.
+          ["local-newer-skin", `${SKIN_CONTRACT.split(".")[0]!}.${String(Number(SKIN_CONTRACT.split(".")[1]) + 1)}`],
         ] as const) {
           ok(
             await upload(

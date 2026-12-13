@@ -187,6 +187,9 @@ describe.skipIf(why !== null)(`a works on ${FROM} updated, its proofs as they we
         expect(asked.body.error.details.roleTables.map((w) => [w.role, w.table, w.wider.actions])).toEqual([
           ["owner", "settings", ["update"]],
           ["owner", "shipments", ["read"]],
+          // Plan 91: the owner reads and moderates Forms & surveys' reviews.
+          ["owner", "reviews", ["read", "update"]],
+          ["owner", "review_totals", ["read"]],
           ["prepress", "settings", ["read"]],
           ["press", "settings", ["read"]],
           ["counter", "shipments", ["read"]],
