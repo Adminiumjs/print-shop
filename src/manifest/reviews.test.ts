@@ -117,6 +117,10 @@ describe("the review e-mails", () => {
       const mail = templateOf(kind, tag) as Any;
       const stars = mail.blocks.find((b: Any) => b.id === "stars");
       expect(stars.data.links.map((l: Any) => l.url)).toEqual([1, 2, 3, 4, 5].map((n) => `{{reviewLink}}&star=${String(n)}`));
+      // Each star's own words, its figure first (Arabic-Indic in ar-EG): "★★ 2 stars", never "2 star".
+      const figure = (n: number) => (tag === "ar-EG" ? "٠١٢٣٤٥"[n]! : String(n));
+      stars.data.links.forEach((l: Any, i: number) => expect(l.label.startsWith(`${"★".repeat(i + 1)} ${figure(i + 1)} `), l.label).toBe(true));
+      expect(new Set(stars.data.links.map((l: Any) => l.label.replace(/^★+ \S+ /, ""))).size).toBeGreaterThan(tag.startsWith("zh") ? 0 : 1);
       expect(mail.blocks.find((b: Any) => b.id === "write").data.url).toBe("{{reviewLink}}");
       expect(mail.blocks.find((b: Any) => b.id === "stop").data).toMatchObject({ onlyWith: "stopLink", links: [{ url: "{{stopLink}}" }] });
       expect(mail.blocks.find((b: Any) => b.id === "stop-note").data.onlyWith).toBe("stopLink");
