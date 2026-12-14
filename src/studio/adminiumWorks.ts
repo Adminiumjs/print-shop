@@ -586,7 +586,11 @@ export class AdminiumWorks implements WorksDoor {
   }
 
   deleteReview(review: Row, reason: RvReason): Promise<void> {
-    return this.run(async () => deleteReview((path, body) => this.t.mutate(path, "POST", body), await this.conn(), this.realAddOn("forms:reviews"), String(review.id), reason));
+    return this.run(async () => {
+      // The session's write token comes with the first read: a delete may be the first thing this door is asked.
+      await this.t.port.config();
+      await deleteReview((path, body) => this.t.mutate(path, "POST", body), await this.conn(), this.realAddOn("forms:reviews"), String(review.id), reason);
+    });
   }
 
   saveReview(review: Row, values: { state?: "published" | "hidden"; hide_reason?: string; reply?: string }): Promise<Row> {
