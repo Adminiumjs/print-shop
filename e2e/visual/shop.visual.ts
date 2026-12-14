@@ -41,7 +41,8 @@
  *   as the viewport shows them, from the top or with the part the state is
  *   about scrolled into view; the home page at 1280 is taken whole.
  *   Every customer review at `/reviews` (plan 91) is taken in all eight looks:
- *   light and dark, 1280 and 390, English and Arabic.
+ *   light and dark, 1280 and 390, English and Arabic; the works' Reviews screen
+ *   and the checkout's review box at both widths, both themes and in Arabic.
  *
  *   The shop has no phone menu: at 390 its nav wraps under the name. The
  *   Arabic phone shots of the home page and the product page show that header.
@@ -227,6 +228,30 @@ async function skinPane(page: Page): Promise<void> {
   await go(page, "skin");
   await expect(page.locator(".wk-skin-bar")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
+}
+
+/**
+ * The works' Reviews screen, as the owner opens it from the works' own sidebar (its Reviews row shows once Forms keeps
+ * the works' reviews); at 390 the sidebar is behind the menu button.
+ */
+async function worksReviews(page: Page): Promise<void> {
+  await go(page, "today");
+  await expect(page.locator(".wk-nav")).toBeAttached();
+  const menu = page.locator(".wk-menu-btn");
+  if (await menu.isVisible()) await menu.click();
+  // The sidebar's own row, or the menu's at 390 (both are in the page there).
+  await page.locator(".wk-nav-item:has(svg.lucide-star)").filter({ visible: true }).first().click();
+  await expect(page.locator(".wk-rv-screen")).toBeVisible();
+  await page.mouse.move(1, 600);
+}
+
+/** The owner turns "Ask customers for a review" on (it starts off on every install), and the works says it is saved. */
+async function askOn(page: Page): Promise<void> {
+  await worksReviews(page);
+  const ask = page.locator('[aria-labelledby="wk-rv-on-h"]');
+  await ask.click();
+  await expect(ask).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator(".wk-toast")).toHaveCount(0, { timeout: 10_000 });
 }
 
 /** "Make it live", and the pane says everything is live. */
@@ -541,6 +566,53 @@ const STATES: State[] = [
   { id: "reviews", path: "reviews", proof: ".rv-page .rv-card", also: [DARK, PHONE, PHONE_DARK, ARABIC, ARABIC_DARK, ARABIC_WIDE, ARABIC_WIDE_DARK] },
   { id: "product-reviews", path: "product/letterheads", proof: "#reviews .rv-card", at: "#reviews", also: [DARK, PHONE, ARABIC] },
   { id: "review-link", path: `review#${DEMO_REVIEW_TOKEN}&star=4`, proof: '.rv-form [aria-checked="true"]', also: [DARK, PHONE, ARABIC] },
+  // The works' Reviews screen (T09): as an install starts (asking off: the note says where it is turned on), The Little
+  // Gallery's review waiting with the name the shop would show; a review being hidden, Forms' reasons; the published
+  // ones with the works' replies. And the checkout once the owner asks for reviews: the customer's own "no" for this
+  // order and the notice under the e-mail's ticks.
+  { id: "works-reviews", path: "./", drive: worksReviews, proof: ".wk-rv-card", also: [DARK, PHONE, PHONE_DARK, ARABIC] },
+  {
+    id: "works-reviews-hide",
+    path: "./",
+    drive: async (p) => {
+      await worksReviews(p);
+      await p.locator(".wk-rv-card .wk-rv-moves .wk-btn").filter({ has: p.locator("svg.lucide-eye-off") }).click();
+      await p.locator(".wk-rv-hide input[value='author-asked']").check();
+    },
+    proof: ".wk-rv-hide",
+    at: ".wk-rv-hide",
+    also: [ARABIC],
+  },
+  {
+    id: "works-reviews-published",
+    path: "./",
+    drive: async (p) => {
+      await askOn(p);
+      await p.locator(".wk-filter").nth(1).click();
+      await expect(p.locator(".wk-rv-reply").first()).toBeVisible();
+    },
+    proof: ".wk-rv-reply",
+    at: ".wk-rv-list",
+    also: [DARK, ARABIC],
+  },
+  {
+    id: "checkout-reviews",
+    path: "./",
+    drive: async (p) => {
+      await askOn(p);
+      // Back to the shop as a customer opens it, its rows read again with asking on; the card's "Set up 500 cards"
+      // asked again until the product's page is there (the persona's move can overtake the first ask).
+      await shopFront(p);
+      await expect(async () => {
+        await shortcut(p, "cards");
+        await expect(p.locator(".mp-quote--panel, .mp-quote-bar").filter({ visible: true }).first()).toBeVisible({ timeout: 3000 });
+      }).toPass({ timeout: 20_000 });
+      await checkout(p);
+    },
+    proof: "#mp-review-line",
+    at: "#mp-review-line",
+    also: [PHONE, ARABIC],
+  },
 ];
 
 // ── axe ─────────────────────────────────────────────────────────────────────

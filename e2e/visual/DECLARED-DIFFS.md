@@ -218,3 +218,29 @@ is still empty. The module's accent-coloured words read Press's light accent
 (`#ba2165`, which holds 4.5:1 since section 2), so the app needs no override.
 
 **Baselines:** `__screenshots__/linux/` **238 PNGs, 18 MB** (was 216, 17 MB).
+
+## 8. The review screens looked at (plan 91 T09): the works' Reviews screen, the checkout's box
+
+**No existing state moved.** The promise line on the review e-mail's page names the review's shown name inside a
+sentence ("…فسيظهر باسم “Marsh D.”."); in Arabic the name, a left-to-right run ending in a full stop, was not
+isolated, so its full stop and the closing quote came out in the wrong places. The shop's glue now isolates the
+name (U+2068 … U+2069, `isolateName` in `src/shop/reviews.tsx`). In `review-link` (ar-EG 390) that moves a few
+glyphs, under the run's tolerance: the baseline still matches and was not remade. The isolates draw nothing in a
+left-to-right sentence.
+
+**States added: 13**, all in Press's table.
+
+| State | Shots | What it shows |
+|---|---|---|
+| `works-reviews` | light 1280, dark 1280, light 390, dark 390, ar-EG 390 | the works' Reviews screen as an install starts: the note that the works doesn't ask yet, the two switches (asking off, showing on), the sentence staff read out before they tick "Told about the review e-mail", the tabs, and The Little Gallery's review waiting with the name the shop would show ("The G.") |
+| `works-reviews-hide` | light 1280, ar-EG 390 | Hide pressed on that review: Forms' five reasons, "The author asked" chosen |
+| `works-reviews-published` | light 1280, dark 1280, ar-EG 390 | asking turned on, the Published tab: each card with its product's average, the works' replies, Hide and Reply |
+| `checkout-reviews` | light 1280, light 390, ar-EG 390 | asking turned on in the works, then the checkout: "Don't ask me to review this order" and the notice under it, below the news box |
+
+The screen's own fixes are in these first baselines: Publish, Hide and Reply carry their icon beside the word; a
+note's icon sits beside its words; an empty star is a control's edge (`--border-control`, 3:1), not a hairline;
+the hide reasons' legend is the card's 13 px bold; the tab counts are written in the language's digits.
+
+**Every one passes axe** with `color-contrast` and `target-size` on; `ALLOWED` is still empty.
+
+**Baselines:** `__screenshots__/linux/` **251 PNGs** (was 238).
