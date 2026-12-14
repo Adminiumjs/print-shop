@@ -13,6 +13,10 @@ interface ImportMetaEnv {
   readonly VITE_ADMINIUM_SURFACE_SIDE?: string;
   readonly VITE_ADMINIUM_API_BASE_URL?: string;
   readonly VITE_ADMINIUM_PUBLISHABLE_KEY?: string;
+  /** A shop served on its own: the public keys of an order's, a design's and a saved quote's own links. */
+  readonly VITE_ADMINIUM_ORDER_KEY?: string;
+  readonly VITE_ADMINIUM_DESIGN_KEY?: string;
+  readonly VITE_ADMINIUM_QUOTE_KEY?: string;
 }
 
 interface ImportMeta {

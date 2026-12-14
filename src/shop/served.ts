@@ -121,13 +121,14 @@ export async function resolveShop(opts: ResolveOptions = {}): Promise<ShopServed
  * key was taken back, or the host's surface is gone); null where it is not connected at all.
  */
 export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | "closed" | null> {
-  const env = import.meta.env as Record<string, string | undefined>;
+  // Dot access, each flag on its own: `define` in `vite.config.ts` matches the expression's text, so a bracket or an
+  // alias of `import.meta.env` would match nothing and leave a lookup in the bundle.
   const baked = opts.baked ?? {
-    baseUrl: env["VITE_ADMINIUM_API_BASE_URL"],
-    publishableKey: env["VITE_ADMINIUM_PUBLISHABLE_KEY"],
-    orderKey: env["VITE_ADMINIUM_ORDER_KEY"],
-    designKey: env["VITE_ADMINIUM_DESIGN_KEY"],
-    quoteKey: env["VITE_ADMINIUM_QUOTE_KEY"],
+    baseUrl: import.meta.env.VITE_ADMINIUM_API_BASE_URL,
+    publishableKey: import.meta.env.VITE_ADMINIUM_PUBLISHABLE_KEY,
+    orderKey: import.meta.env.VITE_ADMINIUM_ORDER_KEY,
+    designKey: import.meta.env.VITE_ADMINIUM_DESIGN_KEY,
+    quoteKey: import.meta.env.VITE_ADMINIUM_QUOTE_KEY,
   };
   if (baked.baseUrl && baked.publishableKey) {
     const publicKeys: Record<string, string> = {};
