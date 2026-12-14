@@ -180,6 +180,24 @@ the wider reads and the owner's new right before the update and updates only
 once you allow it (**Update** in the dashboard). Payments stay off until you
 switch them on.
 
+**Updating to 0.2.15?** It needs Adminium 0.3.99 or later, as 0.2.14 did. It
+updates a 0.2.14 install in place and keeps every row. Print Shop can now ask a
+customer for a review the day after an order is collected, or a week after it
+is sent, by e-mail, with one reminder four days later. **Asking starts off**,
+after an update and on a new install alike: the owner turns it on in the
+works' **Reviews** screen ("Ask customers for a review"). No order from before
+the update is ever asked. Forms & surveys (1.0.34 or later) keeps the reviews:
+the update suggests it, ticked. The update asks for two wider things and
+updates only once you allow both (**Update** in the dashboard lists them;
+through the API `"publicWider": true` and `"roleTables": true`; without them
+it is refused, `PUBLIC_WIDER` or `ROLE_TABLES_WIDER`, and nothing changes):
+the shop's settings read shows `reviews_on`, `reviews_public` and
+`review_link`, and an order placed on the shop takes `no_review_request` (the
+customer's "Don't ask me to review this order"); and the owner reads and
+moderates Forms & surveys' `reviews` and `review_totals`. Nothing is published
+unless the owner publishes it on the Reviews screen while "Show reviews on the
+shop" is on; a review sent while that is off is never published.
+
 **Updating to 0.2.14?** It needs Adminium 0.3.99: update Adminium first. It
 updates a 0.2.13 install in place, changes no table and asks nothing new;
 orders, the works' pages, legal texts, the skin and your words stay as they

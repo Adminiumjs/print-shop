@@ -1,5 +1,43 @@
 # Print Shop releases
 
+## 0.2.15 (December 2026)
+
+Needs Adminium **0.3.99** or later, as before. The add-ons stay at **1.0.26**
+or later; the reviews need Forms & surveys **1.0.34** or later. It updates an
+install on 0.2.14 in place and keeps every row: orders, jobs, the works'
+pages, legal texts, the skin and your words stay as they were.
+
+- **Ask customers for a review.** The day after an order is collected, or a
+  week after it is sent, the works can e-mail the customer to ask how the
+  product was, with one reminder four days later if no review came. The
+  e-mail is about the order's dearest job and links to a page on the shop
+  ("How was it?") with the star they tapped already chosen. Every e-mail says
+  how to stop them.
+- **Asking starts off**, on an update and on a new install alike. The owner
+  turns it on in the works' new **Reviews** screen ("Ask customers for a
+  review"). No order from before the update is ever asked. An order made on
+  the dashboard is asked only when staff tick "Told about the review e-mail"
+  as they make it, after reading the sentence beside it to the customer.
+- **The customer can say no.** At checkout, "Don't ask me to review this
+  order" and a line saying what will be sent and how to say no; in every
+  e-mail, a stop link (or the works' address to write to).
+- **Forms & surveys keeps the reviews.** The update suggests it, ticked. On the
+  Reviews screen the owner publishes a review, hides it with a reason, or
+  replies. Nothing shows on the shop until the owner publishes it, and only
+  while "Show reviews on the shop" is on; a review sent while that is off is
+  never published.
+- **On the shop:** a product's published reviews on its page, and every one at
+  `/reviews`, with the line on how reviews are checked and when one is taken
+  down.
+- **The update asks for two wider things**, listed before it runs: the shop's
+  settings read shows whether the works asks for and shows reviews, and its
+  review-site link, and an order placed on the shop takes the customer's "no"
+  box (`PUBLIC_WIDER`); the owner reads and moderates Forms & surveys' reviews
+  and their totals (`ROLE_TABLES_WIDER`). **Update** in the dashboard allows
+  both; without them the update is refused and nothing changes.
+- **A flagged artwork file is named.** When the malware check flags an uploaded
+  file, the artwork step now says so, instead of a plain "didn't reach us".
+
 ## 0.2.14 (December 2026)
 
 Needs Adminium **0.3.99** or later (it was 0.3.98): update Adminium first. The
