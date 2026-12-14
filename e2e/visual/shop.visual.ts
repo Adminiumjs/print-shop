@@ -12,7 +12,7 @@
  * message, and lists the move in `DECLARED-DIFFS.md`.
  *
  * What it drives. The demo build (`npm run build:demo`), served as the website
- * frames it (`serve.mjs`), with no Adminium anywhere: the demo holds Marlow
+ * frames it (the kit's `adminium-app serve-demo`), with no Adminium anywhere: the demo holds Marlow
  * Press in the page and mounts the same `ShopApp` a real shop does. A state is
  * reached by its address, by clicking what a customer clicks, or by the demo
  * card's own messages (`adminium:demo:go` / `do` / `set`, the protocol in
@@ -328,6 +328,8 @@ interface State {
   pages?: boolean;
   /** With `?gate=`: the shop behind a customer surface's gate (`src/demo/surface.ts`). */
   gate?: "closed" | "sign-in" | "not-member";
+  /** With `?admin=on`: the demo's owner also runs the server, so may delete a review (`src/demo/reviews.ts`). */
+  admin?: boolean;
 }
 
 const CONTRACT = "[data-kit-contract]";
@@ -576,7 +578,8 @@ const STATES: State[] = [
     path: "./",
     drive: async (p) => {
       await worksReviews(p);
-      await p.locator(".wk-rv-card .wk-rv-moves .wk-btn").filter({ has: p.locator("svg.lucide-eye-off") }).click();
+      // The Little Gallery's review (Bramble Yoga's waits beside it).
+      await p.locator(".wk-rv-card").filter({ hasText: "Rich colours" }).locator(".wk-rv-moves .wk-btn").filter({ has: p.locator("svg.lucide-eye-off") }).click();
       await p.locator(".wk-rv-hide input[value='author-asked']").check();
     },
     proof: ".wk-rv-hide",
@@ -611,7 +614,46 @@ const STATES: State[] = [
     },
     proof: "#mp-review-line",
     at: "#mp-review-line",
-    also: [PHONE, ARABIC],
+    also: [DARK, PHONE, ARABIC],
+  },
+  // How new reviews go out: the owner picks "publish at once, hold flagged ones" under the switches (which answers the
+  // one-time note); Bramble Yoga's review, held for the phone number the check found; Delete open on a review, the
+  // reasons and "This can't be undone"; and the review e-mail's page once sent, thanked as waiting (the demo checks
+  // each first).
+  {
+    id: "works-reviews-mode",
+    path: "./",
+    drive: async (p) => {
+      await worksReviews(p);
+      await p.locator('#wk-rv-settings input[value="hold"]').check();
+      await expect(p.locator(".wk-toast")).toHaveCount(0, { timeout: 10_000 });
+    },
+    proof: '#wk-rv-settings input[value="hold"]:checked',
+    at: "#wk-rv-settings",
+    also: [DARK, ARABIC],
+  },
+  { id: "works-reviews-held", path: "./", drive: worksReviews, proof: ".wk-rv-card .rv-st-held", at: ".wk-rv-list", also: [DARK, ARABIC] },
+  {
+    id: "works-reviews-delete",
+    path: "./",
+    drive: async (p) => {
+      await worksReviews(p);
+      await p.locator(".wk-rv-card .wk-rv-moves .wk-btn").filter({ has: p.locator("svg.lucide-trash2") }).first().click();
+      await p.locator(".wk-rv-delete input[value='looks-fake']").check();
+    },
+    proof: ".wk-rv-delete",
+    at: ".wk-rv-delete",
+    admin: true,
+    also: [DARK, ARABIC],
+  },
+  {
+    id: "review-link-sent",
+    path: `review#${DEMO_REVIEW_TOKEN}&star=4`,
+    drive: async (p) => {
+      await p.locator(".rv-form").locator('button[type="submit"]').click();
+    },
+    proof: ".rv-status",
+    also: [DARK, ARABIC],
   },
 ];
 
@@ -698,7 +740,7 @@ function shoot(state: State, look: Look, skin?: Skin): void {
           if (url.protocol !== "data:" && url.protocol !== "blob:" && url.host !== new URL(info.project.use.baseURL!).host) outside.push(r.url());
         });
 
-        await open(page, look, state.path, state.eu === true, state.home ?? "off", skin, { ...(state.pages === true ? { pages: "on" } : {}), ...(state.gate === undefined ? {} : { gate: state.gate }) });
+        await open(page, look, state.path, state.eu === true, state.home ?? "off", skin, { ...(state.pages === true ? { pages: "on" } : {}), ...(state.gate === undefined ? {} : { gate: state.gate }), ...(state.admin === true ? { admin: "on" } : {}) });
         await state.drive?.(page);
         await expect(page.locator(state.proof).filter({ visible: true }).first(), `never reached ${state.proof}`).toBeVisible({ timeout: 15_000 });
         await still(page, state.overlay === true ? null : (state.at ?? null), state.overlay !== true);

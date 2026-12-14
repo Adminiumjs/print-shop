@@ -244,3 +244,40 @@ the hide reasons' legend is the card's 13 px bold; the tab counts are written in
 **Every one passes axe** with `color-contrast` and `target-size` on; `ALLOWED` is still empty.
 
 **Baselines:** `__screenshots__/linux/` **251 PNGs** (was 238).
+
+## 9. How new reviews go out, why one waits, and delete (plan 91, step 2)
+
+**States added: 4, and one shot more of an old one**, all in Press's table.
+
+| State | Shots | What it shows |
+|---|---|---|
+| `works-reviews-mode` | light 1280, dark 1280, ar-EG 390 | under the two switches, the choice of how new reviews go out (checked first, published at once with flagged ones held, published at once), "publish at once, hold flagged ones" picked, which also answers the one-time note |
+| `works-reviews-held` | light 1280, dark 1280, ar-EG 390 | Bramble Yoga's review, waiting, with why: the check found a phone number |
+| `works-reviews-delete` | light 1280, dark 1280, ar-EG 390 | Delete open on a review (`?admin=on`: the demo's owner also runs the server): the fixed reasons, "Looks fake" chosen, "This can't be undone" |
+| `review-link-sent` | light 1280, dark 1280, ar-EG 390 | the review e-mail's page once sent: thanked, and told the review waits to be checked |
+| `checkout-reviews` | dark 1280 (new) | the checkout's review box in the dark look, which T09 left out |
+
+**Baselines that moved, and why.** The module's step 2 (`src/reviews-module/`, copied from the master):
+`review-link*` and the skins' `*-reviews` drop the "Shown as" line (the name choice now says it), and the form's
+inputs take a control's edge (`--border-control`); `works-reviews*` lose the "the shop shows no reviews" note
+(the one-time mode note and the held notes replace it), and their mode radios take the accent (`accent-color`).
+
+**Every one passes axe** with `color-contrast` and `target-size` on; `ALLOWED` is still empty. `works-reviews-held`
+is framed at the list (`.wk-rv-list`): framed at the screen's top, the mode radios sit partly under the sticky
+header, and axe's `target-size` counts the covered part.
+
+**Baselines still to make.** The PC's queue timed out twice (an hour each) while other lanes held it, so this commit
+adds the states without their PNGs, and the old review baselines are not remade yet. To make them in the Playwright
+image: `npx playwright test -c e2e/visual/playwright.config.ts --update-snapshots=changed -g review`, then the whole
+run. The last run that reached the PC (with the module one copy back) found these, and no other state moved:
+
+- new, 13: `works-reviews-mode`, `works-reviews-held`, `works-reviews-delete`, `review-link-sent` (light 1280, dark
+  1280, ar-EG 390 each) and `checkout-reviews` dark 1280;
+- moved, 25: `reviews` (all 8), `review-link` (light 1280, dark 1280, light 390, ar-EG 390), `works-reviews` (light
+  1280, dark 1280, light 390, dark 390, ar-EG 390), `works-reviews-hide` (light 1280, ar-EG 390), and the skins'
+  `editorial-reviews`, `letterpress-reviews`, `poster-reviews` (light 1280, dark 390 each).
+
+The module's latest copy keeps a promised name on one line (no-break spaces), which may move `review-link` and
+`review-link-sent` again; the remake covers it.
+
+**Baselines:** `__screenshots__/linux/` stays at **251 PNGs** until the remake, which brings it to **264**.

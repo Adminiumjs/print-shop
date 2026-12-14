@@ -64,6 +64,15 @@ export function demoReviews(tables: Record<string, Row[]>, now: number): Row[] {
   return out;
 }
 
+/** The address as the page opened, before anything rewrote it. */
+const OPENED_WITH = typeof window === "undefined" ? "" : window.location.search;
+
+/**
+ * Whether the demo's owner also runs the server (`?admin=on`), so may delete a review for good. Rosa holds the app's
+ * owner role, which never may (only the Super Admin and the Admin do): off unless the demo is opened so.
+ */
+export const adminAsked = (search: string = OPENED_WITH): boolean => new URLSearchParams(search).get("admin") === "on";
+
 /** Why the demo's waiting reviews wait, as Adminium would keep it, by the review's id: only the one the check held. */
 export function demoHolds(rows: readonly Row[]): Map<string, RvHold> {
   const out = new Map<string, RvHold>();
