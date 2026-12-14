@@ -34,7 +34,7 @@ import { AdminiumShop } from "../shop/door.ts";
 import type { Catalogue } from "../shop/port.ts";
 import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
 import { sinkMail } from "./mail.ts";
-import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
+import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "../testing/contract-harness.ts";
 import { engineAtLeast, MANIFEST_TEXT } from "./release.ts";
 
 const why = missing() ?? missingAddOn("customiser") ?? (engineAtLeast("0.3.60") ? null : "an app takes payments from Adminium 0.3.60");

@@ -1,96 +1,58 @@
+import { adminiumApp } from "@adminiumjs/app-kit/vite";
 import { defineConfig, type UserConfig } from "vite";
+import type { InlineConfig } from "vitest/node";
 import react from "@vitejs/plugin-react";
 
-import { surfaceJsonPlugin } from "./surface-emit.ts";
-import { demoJsonPlugin } from "./demo-emit.ts";
 import { CARD_MESSAGES, DEMO_CARD } from "./src/demo/card.ts";
 import { MESSAGES } from "./src/i18n/messages/index.ts";
 import { APP_KEY, APP_LABEL_KEY, SURFACE_NAV } from "./src/surface-nav.ts";
 
 /*
- * Every build-time flag is defined, always, even when unset: Vite replaces
- * `import.meta.env` with an object of the variables it loaded, so an unset
- * one compiles to a lookup no minifier folds, and code meant for one build
- * ships in another. `define` always writes a literal, so `SURFACE_SIDE` and
- * the rest in `src/surface.ts` fold in every build.
+ * The shop's own build flags, beside the kit's three: an order's, a design's
+ * and a saved quote's links (the manifest's `quote` key), baked for a shop
+ * served on its own. Named in a list of their own so `define-rules.test.ts`
+ * reads them here, as it reads the kit's in the kit's build.
  */
-const FLAGS = [
-  "VITE_ADMINIUM_SURFACE_SIDE",
-  "VITE_ADMINIUM_API_BASE_URL",
-  "VITE_ADMINIUM_PUBLISHABLE_KEY",
-  "VITE_ADMINIUM_ORDER_KEY",
-  "VITE_ADMINIUM_DESIGN_KEY",
-  // A saved quote's own link (the manifest's `quote` key), baked beside the order's for a shop served on its own.
-  "VITE_ADMINIUM_QUOTE_KEY",
-] as const;
-const define = Object.fromEntries(FLAGS.map((name) => [`import.meta.env.${name}`, JSON.stringify(process.env[name] ?? "")]));
-
-/**
- * Vite's config type plus the block vitest reads out of the same file.
- *
- * NOT `import { defineConfig } from "vitest/config"`, and not
- * `/// <reference types="vitest/config" />` either. The import drags in the copy
- * of Vite nested under `vitest/`, and `tsc -b` then refuses the React plugin —
- * a `PluginOption` from one Vite is not assignable to `PluginOption` from the
- * other — which fails a build whose first half IS `tsc -b`. The triple-slash
- * reference does not augment under this tsconfig's resolution at all. One local
- * interface types the two settings that are actually used, keeps the plugin
- * types on Vite's own copy, and is checked like everything else.
- */
-interface ViteWithVitest extends UserConfig {
-  test: { testTimeout: number; hookTimeout: number };
-}
+const SHOP_FLAGS = ["VITE_ADMINIUM_ORDER_KEY", "VITE_ADMINIUM_DESIGN_KEY", "VITE_ADMINIUM_QUOTE_KEY"];
 
 // https://vite.dev/config/
 // `base` defaults to "/" (root deploy on Vercel / DigitalOcean). The
 // `build:demo` script overrides it with --base=/demo/print-shop/app/, where the
 // website frames the demo.
-const config: ViteWithVitest = {
-  define,
+/*
+ * The suite's settings sit beside the build's. Vitest carries its own Vite, so
+ * its `test` key is typed here rather than by its augmentation of that copy
+ * (whose `PluginOption` `tsc -b` would refuse beside this one's).
+ */
+const config: UserConfig & { test: InlineConfig } = {
   plugins: [
     react(),
     /*
-     * `surface.json` beside `index.html`, on surface builds only: Adminium
-     * reads it to list the app's sections. A build with no side writes
-     * nothing, so the demo and standalone builds stay as they were.
+     * The kit's plugin. Every build flag defined, always, even when unset, so
+     * `SURFACE_SIDE` and the rest in `src/surface.ts` fold in every build: the
+     * kit's three and the shop's own. A hosted build blanks the address and
+     * every key: the shop then reads them from `surface-config.json`
+     * (`src/shop/served.ts`).
+     *
+     * The dev proxy: `npm run dev:hosted` sends `/api` to a local Adminium
+     * (`ADMINIUM_ORIGIN`), so the browser signs in through this origin and the
+     * loader's own same-origin fence is exercised for real. `vite build` does
+     * not read it, so nothing of it reaches a bundle, and `sources.test.ts`,
+     * which walks `src/`, has no address to forgive.
+     *
+     * `surface.json` beside a surface build's `index.html`, from the same nav
+     * the app routes with (Adminium reads it to list the app's sections), and
+     * `demo.json` beside the demo build's only, for the website's demo card.
      */
-    surfaceJsonPlugin({ appKey: APP_KEY, appLabelKey: APP_LABEL_KEY, nav: SURFACE_NAV, messages: MESSAGES }),
-    /*
-     * `demo.json` beside the demo build's `index.html`, for the website's demo
-     * card: the customer's screens and the shop's, the shortcuts, the two
-     * people, the clock and the add-ons, in the card's eight languages. Only a
-     * `/demo/` build writes it.
-     */
-    demoJsonPlugin({ ...DEMO_CARD, messages: CARD_MESSAGES }),
-  ],
-  /*
-   * ── THE DEV SERVER, AND THE ONE THING IT PROXIES ──────────────────────────
-   *
-   * Connected add-on mode reads `GET /api/v1/add-ons`, which is behind
-   * `manifests.manage` on a real Adminium SESSION rather than a publishable
-   * key. A session is a cookie, and a cookie belongs to an ORIGIN — so the only
-   * arrangement in which this works is the app being served from the same
-   * origin as the API. In production that is what a hosted surface IS; Adminium
-   * serves the bundle itself.
-   *
-   * `npm run dev:hosted` reproduces that without a surface build: the dev
-   * server proxies `/api` to a local Adminium, so the browser signs in through
-   * this origin, keeps the cookie on this origin, and the loader's own
-   * same-origin fence is exercised for real rather than only in a suite. Point
-   * it elsewhere with ADMINIUM_ORIGIN.
-   *
-   * It is dev-only. `vite build` does not read `server`, so nothing here
-   * reaches a bundle — which is why this is not an address `sources.test.ts`
-   * has to forgive: that gate walks `src/`, and this file is not in it.
-   */
-  server: {
-    proxy: {
-      '/api': {
-        target: process.env['ADMINIUM_ORIGIN'] ?? 'http://127.0.0.1:4600',
-        changeOrigin: false,
+    adminiumApp({
+      flags: SHOP_FLAGS,
+      proxy: { targetEnv: "ADMINIUM_ORIGIN" },
+      emit: {
+        surface: { appKey: APP_KEY, appLabelKey: APP_LABEL_KEY, nav: SURFACE_NAV, messages: MESSAGES },
+        demo: { ...DEMO_CARD, messages: CARD_MESSAGES },
       },
-    },
-  },
+    }),
+  ],
   /*
    * ── THE TEST RUN, AND WHY IT NEEDS A TIMEOUT AT ALL ───────────────────────
    *

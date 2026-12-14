@@ -42,10 +42,10 @@ import { AdminiumShop, freshClientKey } from "../shop/door.ts";
 import { servedLegalOf } from "../shop/legal-texts.ts";
 import { isShopError, type Catalogue, type Row } from "../shop/port.ts";
 import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
-import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
+import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "../testing/contract-harness.ts";
 import { sinkMail, type Mail } from "./mail.ts";
 import { MANIFEST_TEXT } from "./release.ts";
-import { ADMIN, emptyDatabase, WEDNESDAY } from "./works.ts";
+import { ADMIN, emptyDatabase, WEDNESDAY } from "../testing/contract-works.ts";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 /** The commit Print 0.2.8, the last release, was released from (`v0.2.8`). */

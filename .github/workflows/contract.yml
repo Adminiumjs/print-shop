@@ -24,6 +24,8 @@
 #                  updated in place to this build. It skips without the checkouts; here
 #                  `ADMINIUM_REQUIRE_CONTRACT=1` makes a skip a failure, so it
 #                  cannot go quietly green.
+#   the ledger     the deferred-translation ledger, which fails when it no
+#                  longer matches the sources (the kit's `adminium-app untranslated`).
 #   the builds     both hosted sides and the website's demo (`demo.json`).
 #
 # Both checkouts are moved out of the workspace before the suite runs:
@@ -131,6 +133,10 @@ jobs:
 
       - name: Types
         run: npx tsc -b
+
+      # The deferred-translation ledger (`src/i18n/untranslated.json`): fails when it no longer matches the sources.
+      - name: The untranslated ledger
+        run: npm exec --no -- adminium-app untranslated --check
 
       # The skins and two-install contracts serve the built customer side and
       # its skin contract, and draw it in a real Chromium.

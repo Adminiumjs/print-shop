@@ -55,9 +55,9 @@ import { brandCss } from "../shop/brand.ts";
 import { LOOKS } from "../shop/skins/looks.ts";
 import { announcementOf, contactLinesOf, footerLinksOf, HOME_SECTIONS, LOOK_COLUMNS, NEW_THEME_COLUMNS, ownerThemeOf, shownSections } from "../shop/theme.ts";
 import { draftOf, saveOf, takes, withSkin } from "../studio/skin.ts";
-import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, skinBundle, until, type Bundle, type Engine, type Server } from "./harness.ts";
+import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, skinBundle, until, type Bundle, type Engine, type Server } from "../testing/contract-harness.ts";
 import { MANIFEST_TEXT } from "./release.ts";
-import { ADMIN, emptyDatabase, WEDNESDAY } from "./works.ts";
+import { ADMIN, emptyDatabase, WEDNESDAY } from "../testing/contract-works.ts";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 /** The commit Print 0.2.8, the last release, was released from (`v0.2.8`): what a partner's other works still runs. */

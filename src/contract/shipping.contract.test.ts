@@ -11,13 +11,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { AdminiumWorks } from "../studio/adminiumWorks.ts";
 import { tellNewNumber } from "../studio/actions.ts";
-import { createSessionTransport } from "../studio/transport/sessionSource.ts";
-import { loadStaffConfig } from "../studio/transport/staffConnection.ts";
+import { createSessionTransport, loadStaffConfig } from "@adminiumjs/app-kit/staff";
+import { onStaffDocument } from "../studio/transport/staffConnection.ts";
 import { isApiError, type Row } from "../studio/wire.ts";
-import { Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE } from "./harness.ts";
+import { Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE } from "../testing/contract-harness.ts";
 import { delivered } from "./mail.ts";
 import { MANIFEST_TEXT } from "./release.ts";
-import { openWorks, type Works } from "./works.ts";
+import { openWorks, type Works } from "../testing/contract-works.ts";
 
 const why = missing() ?? missingAddOn("customiser");
 const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 5310);
@@ -45,7 +45,7 @@ describe.skipIf(why !== null)(`handing an order over${why === null ? "" : ` — 
         return caller;
       };
       const doorOf = async (caller: Caller): Promise<AdminiumWorks> => {
-        const cfg = (await loadStaffConfig({ hostedStaff: true, base: "/apps/printing/staff/", fetchImpl: caller.fetchAs() }))!;
+        const cfg = (await loadStaffConfig({ hosted: true, base: "/apps/printing/staff/", pathname: null, fetch: caller.fetchAs(), onDocument: onStaffDocument }))!;
         const transport = createSessionTransport({
           tableOfRef: cfg.tables,
           connectionId: cfg.connectionId ?? undefined,

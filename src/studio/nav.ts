@@ -1,12 +1,12 @@
 /**
  * The works' screens with an address of their own, as data: the staff build
- * routes by them (`urlSync.ts`), Adminium's sidebar offers them
+ * routes by them (the kit's URL sync), Adminium's sidebar offers them
  * (`surface.json`), and the works' own sidebar lists them. Labels are message
  * keys every locale carries. A job's ticket opens over the board and keeps
  * the board's address; Shipments shows only while a delivery company is on.
  */
 import type { MessageKey } from "../i18n/messages/index.ts";
-import type { SurfaceNavEntry } from "../surface-types.ts";
+import type { SurfaceNavEntry } from "@adminiumjs/app-kit/url";
 import type { View } from "./view.ts";
 
 export const APP_KEY = "printing";

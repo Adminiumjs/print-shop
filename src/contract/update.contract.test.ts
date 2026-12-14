@@ -46,7 +46,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { firstChoice } from "../shop/config.ts";
 import { AdminiumShop } from "../shop/door.ts";
 import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
-import { ADMINIUM_REPO, addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
+import { ADMINIUM_REPO, addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "../testing/contract-harness.ts";
 import { engineAtLeast, ENGINE_VERSION, MANIFEST_TEXT } from "./release.ts";
 
 const why = missing() ?? missingAddOn("customiser");

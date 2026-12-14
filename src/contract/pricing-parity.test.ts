@@ -26,10 +26,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { JOB_FIGURES } from "../sample/marlow-press.ts";
-import { ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
+import { ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine } from "../testing/contract-harness.ts";
 import { ALL_FIXES, FIXES, legacyQuote, SLIPS, type Fix, type LegacyQuote } from "./legacy-price.ts";
 import { describeJob, parityJobs, toLegacy, toLine, type Catalogue, type Job } from "./parity-configs.ts";
-import { ADDRESS, dryRun, openWorks, PACE_MS, readCatalogue, type Row, type Works } from "./works.ts";
+import { ADDRESS, dryRun, openWorks, PACE_MS, readCatalogue, type Row, type Works } from "../testing/contract-works.ts";
 
 const why = missing() ?? missingAddOn("customiser");
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);

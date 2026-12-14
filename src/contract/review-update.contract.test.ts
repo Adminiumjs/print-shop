@@ -29,10 +29,10 @@ import { AdminiumShop } from "../shop/door.ts";
 import type { Catalogue, Row } from "../shop/port.ts";
 import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
 import { AdminiumWorks } from "../studio/adminiumWorks.ts";
-import { createSessionTransport } from "../studio/transport/sessionSource.ts";
-import { loadStaffConfig } from "../studio/transport/staffConnection.ts";
+import { createSessionTransport, loadStaffConfig } from "@adminiumjs/app-kit/staff";
+import { onStaffDocument } from "../studio/transport/staffConnection.ts";
 import type { Row as WorksRow } from "../studio/wire.ts";
-import { addOnBundle, appBundle, boot, Caller, earlierBundle, earlierMissing, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
+import { addOnBundle, appBundle, boot, Caller, earlierBundle, earlierMissing, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "../testing/contract-harness.ts";
 import { sinkMail } from "./mail.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 
@@ -130,7 +130,7 @@ describe.skipIf(why !== null)(`0.2.15 updated to say how reviews go out${why ===
       };
       /** The works' own door, as Works › Reviews reads it, for whoever the caller is signed in as. */
       const worksAs = async (caller: Caller): Promise<AdminiumWorks> => {
-        const cfg = (await loadStaffConfig({ hostedStaff: true, base: "/apps/printing/staff/", fetchImpl: caller.fetchAs() }))!;
+        const cfg = (await loadStaffConfig({ hosted: true, base: "/apps/printing/staff/", pathname: null, fetch: caller.fetchAs(), onDocument: onStaffDocument }))!;
         const transport = createSessionTransport({
           tableOfRef: cfg.tables,
           connectionId: cfg.connectionId ?? undefined,

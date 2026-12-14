@@ -17,8 +17,8 @@ import { rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { addOnBundle, appBundle, boot, Caller, ok, until, type Engine, type Reply, type Server } from "./harness.ts";
-import type { Catalogue } from "./parity-configs.ts";
+import { addOnBundle, appBundle, boot, Caller, ok, until, type Engine, type Reply, type Server } from "./contract-harness.ts";
+import type { Catalogue } from "../contract/parity-configs.ts";
 
 export const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
 /** 10:20 on Wednesday 5 August 2026 in Marlow (British Summer Time), before the two o'clock cut-off. */

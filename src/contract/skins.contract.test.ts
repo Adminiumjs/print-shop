@@ -41,8 +41,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { firstChoice } from "../shop/config.ts";
 import { SKIN_CONTRACT } from "../manifest/build.ts";
 import { AdminiumShop } from "../shop/door.ts";
-import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, skinBundle, until, type Bundle, type Engine, type Server } from "./harness.ts";
-import { ADMIN, emptyDatabase, WEDNESDAY } from "./works.ts";
+import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, skinBundle, until, type Bundle, type Engine, type Server } from "../testing/contract-harness.ts";
+import { ADMIN, emptyDatabase, WEDNESDAY } from "../testing/contract-works.ts";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 const built = existsSync(join(REPO, "dist-surface", "printing", "customer", "skin-contract.json"));

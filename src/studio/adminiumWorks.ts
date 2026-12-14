@@ -21,8 +21,8 @@
  */
 import { movePaidLabel, paidLabelHeaders } from "../add-ons/paid-label.tsx";
 import { deviceNow } from "./clock.ts";
-import { withInstall, type StaffConfig } from "./transport/staffConnection.ts";
-import { SessionPortError, type SessionTransport } from "./transport/sessionSource.ts";
+import { SessionPortError, withInstall, type SessionTransport } from "@adminiumjs/app-kit/staff";
+import type { StaffConfig } from "./transport/staffConnection.ts";
 import { momentOf } from "./time.ts";
 import type { Action, ActivityEntry, AddOnTable, CatalogEntry, InstalledAddOn, PanelDoor, PanelList, PanelOpen, PanelUploaded, PaymentDoor, PaymentPanel, Person, ProofFile, Table, WorksData, WorksDoor, WorksFacts, LegalNeed, WornPackage } from "./door.ts";
 import { ApiError, text, type Id, type Row } from "./wire.ts";
@@ -215,7 +215,7 @@ export class AdminiumWorks implements WorksDoor {
   }
   private async change(table: Table, id: Id, values: Record<string, unknown>, from?: string, keep: readonly string[] = []): Promise<Row> {
     const body = from === undefined ? { values } : { values, from };
-    return this.row(table, (await this.t.mutate<{ data: Row }>(await this.path(this.real(table), `/${encodeURIComponent(String(id))}`), "PATCH", body, paidLabelHeaders(keep))).data);
+    return this.row(table, (await this.t.mutate<{ data: Row }>(await this.path(this.real(table), `/${encodeURIComponent(String(id))}`), "PATCH", body, { headers: paidLabelHeaders(keep) })).data);
   }
 
   // ── who, and the works ────────────────────────────────────────────────────

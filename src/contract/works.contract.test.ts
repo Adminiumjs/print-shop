@@ -33,10 +33,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { AdminiumWorks } from "../studio/adminiumWorks.ts";
 import { collectJob, sendProof, walkJob } from "../studio/actions.ts";
-import { createSessionTransport } from "../studio/transport/sessionSource.ts";
-import { loadStaffConfig } from "../studio/transport/staffConnection.ts";
+import { createSessionTransport, loadStaffConfig } from "@adminiumjs/app-kit/staff";
+import { onStaffDocument } from "../studio/transport/staffConnection.ts";
 import { isApiError, num, type Row } from "../studio/wire.ts";
-import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
+import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "../testing/contract-harness.ts";
 import { CONFIG_WRITABLE } from "../manifest/public.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 
@@ -71,7 +71,7 @@ describe.skipIf(why !== null)(`the works against a built Adminium${why === null 
         }
       };
       const doorFor = async (caller: Caller, role?: string): Promise<AdminiumWorks> => {
-        const cfg = (await loadStaffConfig({ hostedStaff: true, base: "/apps/printing/staff/", fetchImpl: caller.fetchAs() }))!;
+        const cfg = (await loadStaffConfig({ hosted: true, base: "/apps/printing/staff/", pathname: null, fetch: caller.fetchAs(), onDocument: onStaffDocument }))!;
         if (role !== undefined) sessions[role] = { caller, csrf: cfg.csrfToken ?? "" };
         tables = { ...tables, ...cfg.tables };
         const transport = createSessionTransport({

@@ -39,7 +39,7 @@ import { AdminiumShop } from "../shop/door.ts";
 import type { ProofAnswer } from "../shop/after-port.ts";
 import { type Catalogue, type Row } from "../shop/port.ts";
 import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
-import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
+import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "../testing/contract-harness.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 import { delivered, sinkMail, subjectOf, type Mail } from "./mail.ts";
 

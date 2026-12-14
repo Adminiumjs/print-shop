@@ -26,10 +26,10 @@ import { createPublicClient } from "@adminiumjs/public-client";
 
 import { isShopError, type Catalogue, type Row } from "../shop/port.ts";
 import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
-import { ADD_ONS_REPO, addOnBundle, appBundle, boot, bundle, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
+import { ADD_ONS_REPO, addOnBundle, appBundle, boot, bundle, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "../testing/contract-harness.ts";
 import { sinkMail } from "./mail.ts";
 import { engineAtLeast, MANIFEST_TEXT } from "./release.ts";
-import { ADMIN, emptyDatabase, WEDNESDAY } from "./works.ts";
+import { ADMIN, emptyDatabase, WEDNESDAY } from "../testing/contract-works.ts";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 /** The commit Print 0.2.6 was released from. */

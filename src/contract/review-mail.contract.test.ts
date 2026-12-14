@@ -37,9 +37,9 @@ import { isShopError, type Catalogue, type Row } from "../shop/port.ts";
 import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
 import { AdminiumWorks } from "../studio/adminiumWorks.ts";
 import { reviewsShown } from "../studio/screens/Reviews.tsx";
-import { createSessionTransport } from "../studio/transport/sessionSource.ts";
-import { loadStaffConfig } from "../studio/transport/staffConnection.ts";
-import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
+import { createSessionTransport, loadStaffConfig } from "@adminiumjs/app-kit/staff";
+import { onStaffDocument } from "../studio/transport/staffConnection.ts";
+import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "../testing/contract-harness.ts";
 import { sinkMail, subjectOf } from "./mail.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 
@@ -300,7 +300,7 @@ describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skip
       }, 300_000);
 
       it("reads the new yes/no columns and moments as such through the works' own door, and publishes there", async () => {
-        const cfg = (await loadStaffConfig({ hostedStaff: true, base: "/apps/printing/staff/", fetchImpl: staff.fetchAs() }))!;
+        const cfg = (await loadStaffConfig({ hosted: true, base: "/apps/printing/staff/", pathname: null, fetch: staff.fetchAs(), onDocument: onStaffDocument }))!;
         const transport = createSessionTransport({
           tableOfRef: cfg.tables,
           connectionId: cfg.connectionId ?? undefined,

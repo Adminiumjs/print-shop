@@ -37,9 +37,9 @@ import { readShopPage } from "@adminiumjs/skin-kit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { servedPage } from "../shop/door.ts";
-import { ADD_ONS_REPO, addOnBundle, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
+import { ADD_ONS_REPO, addOnBundle, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine } from "../testing/contract-harness.ts";
 import { engineAtLeast } from "./release.ts";
-import { openWorks, type Row, type Works } from "./works.ts";
+import { openWorks, type Row, type Works } from "../testing/contract-works.ts";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 const built = existsSync(join(REPO, "dist-surface", "printing", "customer", "index.html"));

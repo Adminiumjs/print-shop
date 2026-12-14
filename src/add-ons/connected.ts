@@ -99,7 +99,7 @@ import * as JsxRuntime from 'react/jsx-runtime';
 import type { AddOn } from './host.ts';
 import { registerAddOnMessages } from '../i18n/messages/index.ts';
 import { installAddOnRuntime, type AddOnRuntime } from './vendor/host/runtime/index.ts';
-import { withInstall } from '../studio/transport/staffConnection.ts';
+import { withInstall } from '@adminiumjs/app-kit/staff';
 import { createEngineCarrier, type EngineCarrier, type EngineSend } from './vendor/host/engine-carrier.ts';
 
 /** The panels' host API, once a screen has asked for one: kept, so a later install never takes it away. */

@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { buildSurfaceJson } from "../surface-emit.ts";
+import { buildSurfaceJson } from "@adminiumjs/app-kit/vite";
 import { MESSAGES } from "./i18n/messages/index.ts";
 import { buildManifest } from "./manifest/build.ts";
 import { SKIN_REQUIRES } from "./studio/nav.ts";

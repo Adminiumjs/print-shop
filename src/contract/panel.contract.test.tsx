@@ -51,10 +51,10 @@ import { sendProof } from "../studio/actions.ts";
 import { AdminiumWorks } from "../studio/adminiumWorks.ts";
 import type { PanelDoor, WorksData } from "../studio/door.ts";
 import { PanelScopeProvider } from "../studio/panels/host.tsx";
-import { createSessionTransport } from "../studio/transport/sessionSource.ts";
-import { loadStaffConfig } from "../studio/transport/staffConnection.ts";
+import { createSessionTransport, loadStaffConfig } from "@adminiumjs/app-kit/staff";
+import { onStaffDocument } from "../studio/transport/staffConnection.ts";
 import type { Row } from "../studio/wire.ts";
-import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
+import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "../testing/contract-harness.ts";
 import { MANIFEST_TEXT } from "./release.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -141,7 +141,7 @@ describe.skipIf(why !== null)(`the Customiser's panels on the works' screens, ag
 
       /** A door booted as the staff build boots it, on a person's own session; a panel's code imported as the browser imports it. */
       const doorFor = async (caller: Caller): Promise<AdminiumWorks> => {
-        const cfg = (await loadStaffConfig({ hostedStaff: true, base: "/apps/printing/staff/", fetchImpl: caller.fetchAs() }))!;
+        const cfg = (await loadStaffConfig({ hosted: true, base: "/apps/printing/staff/", pathname: null, fetch: caller.fetchAs(), onDocument: onStaffDocument }))!;
         const transport = createSessionTransport({
           tableOfRef: cfg.tables,
           connectionId: cfg.connectionId ?? undefined,
@@ -176,7 +176,7 @@ describe.skipIf(why !== null)(`the Customiser's panels on the works' screens, ag
       };
       const panelsOf = (who: string): PanelDoor => doors[who]!.panels();
       /** The session's write token, as the person's screens take it from the staff config. */
-      const tokenOf = async (who: string): Promise<Record<string, string>> => ({ "x-adminium-csrf": (await loadStaffConfig({ hostedStaff: true, base: "/apps/printing/staff/", fetchImpl: callers[who]!.fetchAs() }))!.csrfToken ?? "" });
+      const tokenOf = async (who: string): Promise<Record<string, string>> => ({ "x-adminium-csrf": (await loadStaffConfig({ hosted: true, base: "/apps/printing/staff/", pathname: null, fetch: callers[who]!.fetchAs(), onDocument: onStaffDocument }))!.csrfToken ?? "" });
 
       beforeAll(async () => {
         server = await boot(engine as Engine, PORT_BASE + index * PORTS_PER_ENGINE, WEDNESDAY - 60_000, { database: `printing_panel_${engine}${process.env["CONTRACT_DB_SUFFIX"] ?? ""}` });
@@ -277,7 +277,7 @@ describe.skipIf(why !== null)(`the Customiser's panels on the works' screens, ag
         const kept = await callers["owner"]!.put<{ values: Record<string, unknown> }>("/api/v1/add-ons/holiday-calendars/settings", { values: { days } }, await tokenOf("owner"));
         expect(kept.status, JSON.stringify(kept.body).slice(0, 400)).toBe(200);
         // The works' screens read them back from the staff config, as the add-on's public setting.
-        const cfg = (await loadStaffConfig({ hostedStaff: true, base: "/apps/printing/staff/", fetchImpl: callers["owner"]!.fetchAs() }))!;
+        const cfg = (await loadStaffConfig({ hosted: true, base: "/apps/printing/staff/", pathname: null, fetch: callers["owner"]!.fetchAs(), onDocument: onStaffDocument }))!;
         expect(cfg.addOns["holiday-calendars"]?.settings["days"]).toEqual(days);
         const refused = await callers["press"]!.put("/api/v1/add-ons/holiday-calendars/settings", { values: { days: [] } }, await tokenOf("press"));
         expect([refused.status, refused.code === "CSRF_FAILED"]).toEqual([403, false]);

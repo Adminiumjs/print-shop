@@ -14,8 +14,7 @@ import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// @ts-expect-error — a build script, plain JavaScript with no types of its own.
-import { readFolder } from "../../scripts/words/folder.mjs";
+import { readFolder } from "@adminiumjs/app-kit/words";
 import { pluralOrder } from "./index.tsx";
 import { LOCALE_TAGS, type ShippedTag } from "./locales.ts";
 

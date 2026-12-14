@@ -46,10 +46,10 @@ import { AdminiumShop, freshClientKey, type ShopServed } from "../shop/door.ts";
 import { elsewhereOf } from "../shop/gate.ts";
 import { isShopError, type SurfaceGate } from "../shop/port.ts";
 import { surfaceOf } from "../shop/served.ts";
-import { Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine } from "./harness.ts";
+import { Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine } from "../testing/contract-harness.ts";
 import { sinkMail, type Mail } from "./mail.ts";
 import { MANIFEST_TEXT } from "./release.ts";
-import { openWorks, type Works } from "./works.ts";
+import { openWorks, type Works } from "../testing/contract-works.ts";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 const built = existsSync(join(REPO, "dist-surface", "printing", "customer", "index.html"));

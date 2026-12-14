@@ -28,7 +28,9 @@ import { reload, WorksProvider, type WorksEnv } from "./env.tsx";
 import { APP_KEY, WORKS_NAV, WORKS_PLACES } from "./nav.ts";
 import { currentView, go, useWorks } from "./store.ts";
 import { WorksApp } from "./WorksApp.tsx";
-import { createSessionTransport } from "./transport/sessionSource.ts";
+import { connectToHost } from "@adminiumjs/app-kit/embed";
+import { createSessionTransport } from "@adminiumjs/app-kit/staff";
+import { attachUrlSync } from "@adminiumjs/app-kit/url";
 import { loadStaffConfig } from "./transport/staffConnection.ts";
 
 /** The host's language, as the dashboard last said it; null until it says. */
@@ -90,10 +92,8 @@ export async function bootWorks(mount: HTMLElement): Promise<void> {
   const env: WorksEnv = { door, ...DASHBOARD_LINKS };
 
   // The address and the screen in step; inside the dashboard, its sidebar too.
-  const { attachUrlSync } = await import("../urlSync.ts");
   let bridge: { navigated: (path: string) => void } | null = null;
-  const sync = attachUrlSync({ nav: [...WORKS_NAV, ...WORKS_PLACES], side: "staff", go: (view) => go(view), current: currentView, onPath: (path) => bridge?.navigated(path) });
-  const { connectToHost } = await import("../embed.ts");
+  const sync = attachUrlSync({ nav: [...WORKS_NAV, ...WORKS_PLACES], side: "staff", bakedBase: import.meta.env.BASE_URL, go: (view) => go(view), current: currentView, onPath: (path) => bridge?.navigated(path) });
   bridge = await connectToHost(APP_KEY, "staff", sync.path(), {
     onTheme: (theme) => useWorks.setState({ theme }),
     onLocale: (locale) => {

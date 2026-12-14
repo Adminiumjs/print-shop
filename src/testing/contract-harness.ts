@@ -11,12 +11,14 @@
  * Tests only; nothing that ships imports it.
  */
 import { spawn, type ChildProcess } from "node:child_process";
-import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { gzipSync } from "node:zlib";
+
+import { bundle, filesUnder, integrityOf, type Bundle } from "@adminiumjs/app-kit/testing";
+
+export { bundle, solve, until, type Bundle } from "@adminiumjs/app-kit/testing";
 
 export type Engine = "sqlite" | "postgres" | "mysql";
 
@@ -65,41 +67,6 @@ export const ENGINES: [Engine, boolean][] = [
 ];
 
 // ── the packages, as an operator uploads them ───────────────────────────────
-
-const BLOCK = 512;
-
-/** An npm-shaped tarball (`package/…` members), which is what the server's hardened unpacker reads. */
-function tarball(files: Record<string, Buffer>): Buffer {
-  const members: Buffer[] = [];
-  const put = (block: Buffer, at: number, length: number, value: string) => Buffer.from(value, "latin1").subarray(0, length).copy(block, at);
-  for (const [path, body] of Object.entries(files)) {
-    const header = Buffer.alloc(BLOCK);
-    put(header, 0, 100, `package/${path}`);
-    put(header, 100, 8, "0000644\0");
-    put(header, 124, 12, `${body.length.toString(8).padStart(11, "0")}\0`);
-    put(header, 136, 12, "00000000000\0");
-    put(header, 156, 1, "0");
-    put(header, 257, 6, "ustar\0");
-    put(header, 263, 2, "00");
-    header.fill(0x20, 148, 156);
-    let sum = 0;
-    for (const byte of header) sum += byte;
-    put(header, 148, 8, `${sum.toString(8).padStart(6, "0")}\0 `);
-    members.push(header, body, Buffer.alloc((BLOCK - (body.length % BLOCK)) % BLOCK));
-  }
-  members.push(Buffer.alloc(BLOCK * 2));
-  return gzipSync(Buffer.concat(members), { mtime: 0 } as never);
-}
-
-export interface Bundle {
-  buffer: Buffer;
-  integrity: string;
-}
-
-export const bundle = (files: Record<string, Buffer>): Bundle => {
-  const buffer = tarball(files);
-  return { buffer, integrity: `sha512-${createHash("sha512").update(buffer).digest("base64")}` };
-};
 
 /**
  * The version the app asks of an add-on (`addOns.requires[].range` `>=x.y.z`), and the
@@ -156,15 +123,6 @@ export function addOnBundle(key = "customiser"): Bundle & { key: string; version
   return { ...bundle(files), key: manifest.key, version };
 }
 
-/** Every file under a directory, by its path below it. */
-function filesUnder(root: string, into: string, files: Record<string, Buffer>): void {
-  for (const name of readdirSync(root)) {
-    const absolute = join(root, name);
-    if (statSync(absolute).isDirectory()) filesUnder(absolute, `${into}${name}/`, files);
-    else files[`${into}${name}`] = readFileSync(absolute);
-  }
-}
-
 /**
  * A skin package from a folder of this repo (`skins/fernlight`), its files
  * changed first by `change` (another key, a hostile file): what an owner
@@ -213,7 +171,7 @@ export function appBundle(options: { built?: boolean; manifest?: string; sample?
  */
 export function earlierBundle(where: string): Bundle & { key: string; version: string } {
   const buffer = readFileSync(where);
-  const integrity = `sha512-${createHash("sha512").update(buffer).digest("base64")}`;
+  const integrity = integrityOf(buffer);
   const ledger = JSON.parse(read(join(REPO, "RELEASES.json"))) as { releases?: { version: string; integrity: string }[] };
   const row = (ledger.releases ?? []).find((r) => r.integrity === integrity);
   if (row === undefined) throw new Error(`${where} is not a package RELEASES.json records (${integrity})`);
@@ -260,7 +218,20 @@ export interface BootOptions {
   env?: NodeJS.ProcessEnv;
 }
 
+/**
+ * The ports Node's `fetch` refuses outright (the Fetch standard's bad ports): a
+ * server booted on one answers nothing this harness can ask, and the run fails
+ * far from the cause. Refused at boot, naming the port.
+ */
+const FETCH_BAD_PORTS: ReadonlySet<number> = new Set([
+  1, 7, 9, 11, 13, 15, 17, 19, 20, 21, 22, 23, 25, 37, 42, 43, 53, 69, 77, 79, 87, 95, 101, 102, 103, 104, 109, 110, 111, 113, 115, 117, 119,
+  123, 135, 137, 139, 143, 161, 179, 389, 427, 465, 512, 513, 514, 515, 526, 530, 531, 532, 540, 548, 554, 556, 563, 587, 601, 636, 989, 990, 993,
+  995, 1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669, 6679, 6697, 10080,
+]);
+
 export async function boot(engine: Engine, port: number, now: number, options: BootOptions = {}): Promise<Server> {
+  const bad = [port, port + 1, port + 2].filter((p) => FETCH_BAD_PORTS.has(p));
+  if (bad.length > 0) throw new Error(`port ${bad.join(", ")} is one fetch refuses: move CONTRACT_PORT_BASE so ${String(port)}–${String(port + 2)} misses it`);
   const clockFile = join(tmpdir(), `printing-contract-clock-${String(port)}`);
   const checkout = options.adminium ?? ADMINIUM_REPO;
   const env: NodeJS.ProcessEnv = {
@@ -281,9 +252,9 @@ export async function boot(engine: Engine, port: number, now: number, options: B
     CONTRACT_CLOCK_FILE: clockFile,
     NODE_OPTIONS: [
       process.env["NODE_OPTIONS"] ?? "",
-      `--import=${pathToFileURL(fileURLToPath(new URL("./clock.mjs", import.meta.url))).href}`,
+      `--import=${pathToFileURL(fileURLToPath(new URL("../contract/clock.mjs", import.meta.url))).href}`,
       // A checkout built before its version was moved, run as the release it becomes (`release.ts`).
-      ...(process.env["CONTRACT_ENGINE_RELEASE"] === undefined ? [] : [`--import=${pathToFileURL(fileURLToPath(new URL("./engine-release.mjs", import.meta.url))).href}`]),
+      ...(process.env["CONTRACT_ENGINE_RELEASE"] === undefined ? [] : [`--import=${pathToFileURL(fileURLToPath(new URL("../contract/engine-release.mjs", import.meta.url))).href}`]),
     ]
       .join(" ")
       .trim(),
@@ -423,31 +394,3 @@ export function ok<T>(reply: Reply<T>, status = 200): T {
   if (reply.status !== status) throw new Error(`expected ${String(status)}, got ${String(reply.status)}: ${JSON.stringify(reply.body).slice(0, 1500)}`);
   return reply.body;
 }
-
-/** The nonce a human check asks for: sha256(salt + nonce) starting with that many zero bits. */
-export function solve(salt: string, difficulty: number): string {
-  for (let n = 0; ; n += 1) {
-    const nonce = n.toString(36);
-    const digest = createHash("sha256").update(`${salt}${nonce}`).digest();
-    let bits = 0;
-    for (const byte of digest) {
-      if (byte === 0) {
-        bits += 8;
-        continue;
-      }
-      bits += Math.clz32(byte) - 24;
-      break;
-    }
-    if (bits >= difficulty) return nonce;
-  }
-}
-
-export const until = async <T>(read: () => Promise<T | undefined>, label: string, ms = 120_000): Promise<T> => {
-  const deadline = Date.now() + ms;
-  for (;;) {
-    const found = await read();
-    if (found !== undefined) return found;
-    if (Date.now() > deadline) throw new Error(`waited ${String(ms / 1000)} s for ${label}`);
-    await new Promise((resolve) => setTimeout(resolve, 1_000));
-  }
-};

@@ -10,12 +10,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AdminiumWorks } from "./adminiumWorks.ts";
-import type { SessionTransport } from "./transport/sessionSource.ts";
-import { SessionPortError } from "./transport/sessionSource.ts";
+import { parseStaffConfig, SessionPortError, type SessionTransport } from "@adminiumjs/app-kit/staff";
 import type { StaffConfig } from "./transport/staffConnection.ts";
 import type { Row } from "./wire.ts";
 
 const CONFIG: StaffConfig = {
+  ...parseStaffConfig({})!,
   connectionId: "conn-1",
   installId: null,
   appName: "Marlow Press",
@@ -68,7 +68,7 @@ function transport(reads: Record<string, unknown> = {}): { t: SessionTransport; 
 const JOB: Row = { id: 1, order_id: 4126, stage: "printing" };
 
 describe("the works' payments, through Adminium's own payment routes", () => {
-  const paying: StaffConfig = { ...CONFIG, payments: { on: true, online: true, test: false, refund: true }, kit: { contract: 1, entry: "/assets/kit-abc.js" } };
+  const paying: StaffConfig = { ...CONFIG, payments: { on: true, online: true, test: false, refund: true }, kit: { contract: 1, entry: "/assets/kit-abc.js", styles: [] } };
   const withTable = (t: SessionTransport) => Object.assign(t, { tableId: async (name: string) => `main.${name}` });
   // The add-ons list the counter's carrier is found in: none here.
   const reads = { "/api/v1/add-ons": { addOns: [] } };

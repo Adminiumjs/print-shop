@@ -21,9 +21,9 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
+import { Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine } from "../testing/contract-harness.ts";
 import { MANIFEST_TEXT } from "./release.ts";
-import { openWorks, type Row, type Works } from "./works.ts";
+import { openWorks, type Row, type Works } from "../testing/contract-works.ts";
 
 const why = missing() ?? missingAddOn("customiser");
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);

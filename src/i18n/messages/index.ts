@@ -10,7 +10,7 @@
  *
  * A word is changed in the folder, never here (see "This app's words" in the
  * README); a new key goes into every language's file of its part, and
- * `node scripts/words/convert.mjs` files it where its screen is.
+ * `npm run words` (the kit's `adminium-app words`) files it where its screen is.
  *
  * ── WHERE THE ADD-ONS' STRINGS COME FROM, AND WHAT THAT COST ────────────────
  *

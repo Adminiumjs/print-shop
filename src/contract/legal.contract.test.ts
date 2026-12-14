@@ -40,9 +40,9 @@ import { firstChoice } from "../shop/config.ts";
 import { AdminiumShop, freshClientKey } from "../shop/door.ts";
 import { isShopError, type Catalogue, type Row } from "../shop/port.ts";
 import { orderBody, useShop, type BasketLine } from "../shop/store.ts";
-import { Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine } from "./harness.ts";
+import { Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine } from "../testing/contract-harness.ts";
 import { sinkMail, type Mail } from "./mail.ts";
-import { openWorks, WEDNESDAY, type Works } from "./works.ts";
+import { openWorks, WEDNESDAY, type Works } from "../testing/contract-works.ts";
 
 const HOUR = 3_600_000;
 

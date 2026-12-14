@@ -242,14 +242,11 @@ const DECLARED_SENDERS: Readonly<Record<string, { means: readonly string[]; why:
   /*
    * THE WORKS' OWN SCREENS (the staff build), served BY the works' Adminium at
    * /apps/printing/staff/ and reading it over the signed-in person's session.
-   * The transport reads the data API at its own origin; the door sends a
-   * proof's PDF through the files route at the same origin; the start sends a
-   * person who is not signed in to Adminium's own sign-in and back.
+   * The transport (the kit's, `@adminiumjs/app-kit/staff`) reads the data API
+   * at its own origin; the door sends a proof's PDF through the files route at
+   * the same origin; the start sends a person who is not signed in to
+   * Adminium's own sign-in and back.
    */
-  'studio/transport/sessionSource.ts': {
-    means: ['fetch reached through a global'],
-    why: 'the staff build reads its own Adminium at the same origin, on the signed-in session, and nowhere else',
-  },
   'studio/adminiumWorks.ts': {
     means: ['fetch reached through a global'],
     why: 'a proof PDF goes to the same Adminium\u2019s files route as the request body, on the signed-in session',
@@ -309,6 +306,10 @@ const ALLOWED_MODULES: readonly AllowedModule[] = [
   {
     name: '@adminiumjs/legal-kit',
     why: 'the engine\u2019s legal kit (MIT): the law\u2019s fixed lines in every language, the model withdrawal form, the small Markdown reader and the withdrawal form\u2019s rules. Data and pure functions: it draws and fetches nothing',
+  },
+  {
+    name: '@adminiumjs/app-kit',
+    why: 'the plumbing every Adminium app shares (MIT): the works\u2019 session transport and staff config, the URL sync and the dashboard\u2019s embed bridge. Its transport reads the works\u2019 own Adminium at the same origin, on the signed-in session, and nowhere else: it refuses any path that is not on this origin',
   },
   {
     name: '@adminiumjs/public-client',

@@ -60,7 +60,7 @@
  * had changed. Each language keeps its own pins, in its own status file, so a
  * failure names the language as well as the key. (Before the words moved to
  * `translations/`, one fingerprint covered a key's eight languages at once, in
- * `src/i18n/reviewed-copy.json`; `scripts/words/status.mjs` carried it over only
+ * `src/i18n/reviewed-copy.json`; the words scripts carried it over only
  * after checking every key still matched the words it was read for.)
  *
  * ── AND IT COVERS THIS APP'S OWN COPY, NOT THE ADD-ONS' OR THE KIT'S ───────
@@ -81,12 +81,10 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-// @ts-expect-error — build scripts, plain JavaScript with no types of their own.
+import { fingerprint, pinned, readFolder, STATUS_DIR, withCopy } from "@adminiumjs/app-kit/words";
+
+// @ts-expect-error — a build script, plain JavaScript with no types of its own.
 import config from "../../scripts/words/config.mjs";
-// @ts-expect-error — as above.
-import { readFolder } from "../../scripts/words/folder.mjs";
-// @ts-expect-error — as above.
-import { fingerprint, pinned, STATUS_DIR, withCopy } from "../../scripts/words/status.mjs";
 import { LOCALE_TAGS } from "./locales.ts";
 
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
