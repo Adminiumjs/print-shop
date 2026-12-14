@@ -513,5 +513,11 @@
   "Job a review is asked for": "Zakázka k recenzi",
   "Ordered through": "Objednáno přes",
   "Reviews shown on the shop": "Recenze zobrazené v obchodě",
-  "Take reviews from customers who ordered.": "Sbírat recenze od zákazníků, kteří objednali."
+  "Take reviews from customers who ordered.": "Sbírat recenze od zákazníků, kteří objednali.",
+  "How new reviews go out": "Jak se zveřejňují nové recenze",
+  "Check each first": "Nejdřív každou zkontrolovat",
+  "Publish at once, hold flagged ones": "Zveřejnit hned, označené podržet",
+  "Publish at once, no filter": "Zveřejnit hned, bez filtru",
+  "Answered the note on how reviews go out": "Upozornění na zveřejňování zodpovězeno",
+  "Read it out: “After this we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.” Tick only once you have said it.": "Přečtěte nahlas: „Potom vás e-mailem požádáme o recenzi a jednou to připomeneme. Kdykoli to můžete bez poplatku odmítnout: odkazem v tom e-mailu nebo napsáním nám.“ Zaškrtněte, až to řeknete."
 }

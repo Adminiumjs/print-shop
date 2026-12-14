@@ -961,8 +961,16 @@ export const TABLES: Table[] = [
       bool("sample_packs", "Sending sample packs", true),
       // ── reviews (plan 91) ──
       // Off until the owner turns it on, on a new install and an updated one alike: the settings row is the owner's own
-      // (the works' name, which nobody may invent), so no seed can turn it on for a new install.
+      // (the works' name, which nobody may invent), so no seed can turn it on for a new install. Nor can a seed row leave
+      // the sample's rate card in place: the sample fills only the settings it finds empty, and a seeded row holds every
+      // price's default (the Reviews screen asks instead).
       bool("reviews_on", "Ask customers for a review", false),
+      // How a new review goes out, read by Adminium when it is taken: each checked first (every install starts here, an
+      // updated one never publishing what it promised to read), published at once with the ones the check flags held,
+      // or published at once. A change applies to reviews sent after it: a review already waiting stays waiting.
+      choice("reviews_publish", "How new reviews go out", { check: "Check each first", hold: "Publish at once, hold flagged ones", open: "Publish at once, no filter" }, { default: "check" }),
+      // The Reviews screen's one-time note offering "publish at once, hold flagged ones": shown until the owner answers it.
+      bool("reviews_publish_noted", "Answered the note on how reviews go out", false),
       // The shop's pages show the works' published reviews.
       bool("reviews_public", "Show reviews on the shop", true),
       // When the switch was last turned on: a review taken before it was taken while the shop showed none, and is not
@@ -1396,7 +1404,7 @@ export const TABLES: Table[] = [
     // Plan 91: a handed-over job may be reviewed once, by its customer, kept by Forms & surveys, about its product. Only
     // an order the works may ask (`review_ask`, which holds the hand-over too), so an order from before the update is never
     // reviewed. Many buyers are businesses: the name shown is cut from the customer's "Name or business" ("Acme G."), and
-    // staff see it before they publish (every review waits).
+    // staff see it on the Reviews screen, which says how new reviews go out.
     review: {
       by: { addOn: "forms" },
       needs: "reviews",
@@ -1407,6 +1415,9 @@ export const TABLES: Table[] = [
       proved: ["order_id", "customer_proved"],
       shownName: { full: "name" },
       stamp: "reviewed_at",
+      // How a review goes out, from the works' settings: checked first, published at once with flagged ones held, or
+      // published at once; and the shop's switch, which holds the public read and every Publish (Adminium 0.4.0-rc.5).
+      publish: { mode: { table: "settings", column: "reviews_publish" }, site: { table: "settings", column: "reviews_public" } },
     },
     columns: [
       id,

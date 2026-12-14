@@ -26,8 +26,8 @@ type Field = Record<string, unknown>;
 
 /**
  * What staff read out to the buyer before they tick "Told about the review e-mail" (LEG-6): the shop's notice line.
- * A form's help is one text in Adminium 0.3.99, so it is in English here; the works' Reviews screen shows it in every
- * language the works works in.
+ * Each language's own (a form's help may be one per language from Adminium 0.4.0-rc.5), each kept to the 200 letters
+ * a help line takes; the works' Reviews screen shows it too, with the works' own address in it.
  */
 export const TOLD_REVIEWS_SAY =
   "Read it out: “After this we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.” Tick only once you have said it.";
@@ -136,7 +136,7 @@ const SPECS: PageSpec[] = [
       [ref("customer_id"), number("warnings_accepted"), when("link_expires"), toggle("link_stopped")],
       // Plan 91: how it was made, and its review request. An order made here is asked only when staff tell the buyer,
       // and the sentence to read out sits under the tick (LEG-6). The tick is said when the order is made, never after.
-      [f("channel", { control: "segmented" }), { ...toggle("told_reviews"), help: TOLD_REVIEWS_SAY }, toggle("no_review_request"), when("review_ask_from"), ref("line_id"), number("review_ask")],
+      [f("channel", { control: "segmented" }), { ...toggle("told_reviews"), help: l(TOLD_REVIEWS_SAY) }, toggle("no_review_request"), when("review_ask_from"), ref("line_id"), number("review_ask")],
     ),
   },
   {
@@ -399,7 +399,7 @@ const SPECS: PageSpec[] = [
       [number("sheet_width_mm"), number("sheet_height_mm"), number("sheet_mm2"), money("large_format_minimum"), number("tube_max_mm"), number("sheet_packing_kg"), number("roll_packing_kg"), number("frame_grams")],
       [number("artwork_max_mb"), number("min_dpi")],
       // Plan 91: asking for reviews, showing them on the shop, and the works' page on a review site.
-      [toggle("reviews_on"), toggle("reviews_public"), when("reviews_public_since"), f("review_link")],
+      [toggle("reviews_on"), toggle("reviews_public"), f("reviews_publish", { control: "select" }), when("reviews_public_since"), f("review_link")],
       // The EU switch (empty: the works' country) and whether the rate card's prices include VAT (empty: as the works was
       // set up; Today asks). The legal texts are written in Studio › Legal texts (Adminium keeps them per install).
       [f("home_country"), toggle("sells_eu"), f("tax_mode", { control: "select" }), number("vat_in_prices")],

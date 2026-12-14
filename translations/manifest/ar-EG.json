@@ -513,5 +513,11 @@
   "Job a review is asked for": "المهمة المطلوب تقييمها",
   "Ordered through": "طُلب عبر",
   "Reviews shown on the shop": "التقييمات معروضة في المتجر",
-  "Take reviews from customers who ordered.": "اجمع تقييمات العملاء الذين طلبوا."
+  "Take reviews from customers who ordered.": "اجمع تقييمات العملاء الذين طلبوا.",
+  "How new reviews go out": "كيف تُنشر التقييمات الجديدة",
+  "Check each first": "مراجعة كل تقييم أولًا",
+  "Publish at once, hold flagged ones": "النشر فورًا مع حجز ما يُعلَّم منها",
+  "Publish at once, no filter": "النشر فورًا دون فلتر",
+  "Answered the note on how reviews go out": "تم الرد على ملاحظة طريقة النشر",
+  "Read it out: “After this we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.” Tick only once you have said it.": "اقرأها بصوت عالٍ: «بعد ذلك سنراسلك لنطلب تقييمك، مع تذكير واحد. يمكنك الرفض في أي وقت دون أي تكلفة: عبر الرابط في تلك الرسالة أو بالكتابة إلينا.» لا تحدد المربع إلا بعد أن تقولها."
 }

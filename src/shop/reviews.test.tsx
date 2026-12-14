@@ -229,12 +229,35 @@ describe("the review mail's page", () => {
     // A company's name, cut as Adminium cuts any name: step 1 takes it, staff read it before publishing.
     // The name isolated, so an Arabic sentence keeps its full stop and quotes where they belong.
     expect(text()).toContain("If it goes on our site, it shows as “\u2068Acme G.\u2069”.");
-    expect(text()).toContain("Want it taken down later? Write to hello@marlowpress.example.");
+    expect(text()).toContain("Want it taken down later? Write to \u2068hello@marlowpress.example\u2069.");
     await act(async () => $<HTMLFormElement>(".rv-form")!.requestSubmit());
     await settle();
     expect(port.reviewsSent).toEqual([{ token: TOKEN, review: { stars: 4, title: null, body: null } }]);
     expect(text()).toContain("Thank you for your review");
+    // An engine that says neither published nor waiting: the thanks promise nothing they can't keep.
+    expect(text()).not.toContain("It's on our site now.");
+    expect(text()).not.toContain("We'll check it before it goes up.");
     expect($<HTMLAnchorElement>('a[href="https://reviews.example/marlow-press"]')).not.toBeNull();
+  });
+
+  it("promises what the works' way says before the send, and thanks with what Adminium says it did", async () => {
+    links[TOKEN] = { open: true, reviewedAt: null, shownName: "Acme G.", about: "Letterheads", detail: null };
+    await mount(`/review#${TOKEN}&star=5`, { reviewsPublish: "open" });
+    expect(text()).toContain("It goes on our site now, as “\u2068Acme G.\u2069”.");
+    port.reviewTaken = "published";
+    await act(async () => $<HTMLFormElement>(".rv-form")!.requestSubmit());
+    await settle();
+    expect(text()).toContain("It's on our site now.");
+    await unmount();
+    links[TOKEN] = { open: true, reviewedAt: null, shownName: "Acme G.", about: "Letterheads", detail: null };
+    await mount(`/review#${TOKEN}&star=5`, { reviewsPublish: "hold" });
+    // Publish at once, hold flagged ones: the page promises "now"; a review the check holds is thanked as waiting.
+    expect(text()).toContain("It goes on our site now");
+    port.reviewTaken = "waiting";
+    await act(async () => $<HTMLFormElement>(".rv-form")!.requestSubmit());
+    await settle();
+    expect(text()).toContain("We'll check it before it goes up.");
+    await clean("the review e-mail's thanks, held");
   });
 
   it("promises the review stays with the works while the shop shows none, and reads a dead link plainly", async () => {

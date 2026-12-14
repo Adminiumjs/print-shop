@@ -513,5 +513,11 @@
   "Job a review is asked for": "邀請評價的印件",
   "Ordered through": "下單管道",
   "Reviews shown on the shop": "商店中展示評價",
-  "Take reviews from customers who ordered.": "收集已下單顧客的評價。"
+  "Take reviews from customers who ordered.": "收集已下單顧客的評價。",
+  "How new reviews go out": "新評價的發布方式",
+  "Check each first": "逐則先審核",
+  "Publish at once, hold flagged ones": "立即發布，暫扣被標記的",
+  "Publish at once, no filter": "立即發布，不篩選",
+  "Answered the note on how reviews go out": "已回應發布方式提示",
+  "Read it out: “After this we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.” Tick only once you have said it.": "請唸出：「之後我們會寄郵件請您評價，並提醒一次。您可隨時拒絕，不收取任何費用：使用該郵件中的連結，或寫信給我們。」說完後再勾選。"
 }

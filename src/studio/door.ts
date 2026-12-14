@@ -9,6 +9,8 @@
  * and never adds a figure of its own.
  */
 import type { PreviewValues } from "@adminiumjs/skin-kit/preview";
+
+import type { RvHold, RvReason } from "../reviews-module/index.ts";
 import type { Id, Row } from "./wire.ts";
 import type { PanelId } from "../manifest/panels.ts";
 
@@ -99,7 +101,16 @@ export interface WorksData {
    */
   reviews?: Row[];
   reviewTotals?: Row[];
+  /**
+   * Why each review waits, as Adminium kept it when the review was taken, by the review's id: what the check found
+   * (codes only), whether it can never be published, the way reviews went out then, and whether it was held for what
+   * the check found. A review taken before Adminium kept these has none. Absent where Adminium does not say.
+   */
+  reviewHolds?: ReadonlyMap<string, RvHold>;
+  /** Whether this person may delete a review for good (the Super Admin and the Admin): what offers Delete. */
+  mayDeleteReviews?: boolean;
 }
+
 
 /** One thing the install's legal texts still need: a text, the business named on them, or the earlier texts copied in. */
 export type LegalNeed = "legalNotice" | "privacy" | "terms" | "withdrawal" | "identity" | "import";
@@ -332,6 +343,11 @@ export interface WorksDoor {
    * reply. The owner's grant writes nothing else of it. Absent where nothing keeps reviews.
    */
   saveReview?(review: Row, values: { state?: "published" | "hidden"; hide_reason?: string; reply?: string }): Promise<Row>;
+  /**
+   * A review deleted for good, with one of the reasons a review is hidden for: it leaves the shop and its product's
+   * totals, its job is never reviewed again, and there is no undo. Only for whoever may (`mayDeleteReviews`).
+   */
+  deleteReview?(review: Row, reason: RvReason): Promise<void>;
   /** A cancellation linked to an order, or checked. What the customer typed is never written. */
   saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row>;
   /** A proof of a job: its PDF stored first, then the row that sends it (Adminium numbers it, sends the job's earlier one still out again, and e-mails it). */

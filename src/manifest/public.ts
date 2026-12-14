@@ -292,6 +292,8 @@ export const SETTINGS_SELECT = [
   "reviews_on",
   "reviews_public",
   "review_link",
+  // How a new review goes out: what the review page promises ("goes on our site now", or "we read it first").
+  "reviews_publish",
   ...LEGAL_SELECT,
 ];
 

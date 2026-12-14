@@ -29,6 +29,7 @@ import { ApiError, text, type Id, type Row } from "./wire.ts";
 import { loadPanelModule } from "../add-ons/connected.ts";
 import { PANEL_HOST } from "./panels/host.tsx";
 import { mayHandOver, mayReadAddOn } from "./roles.ts";
+import { deleteReview, readHolds, type RvHold, type RvReason } from "../reviews-module/index.ts";
 
 export const APP_KEY = "printing";
 const PAGE = 200;
@@ -561,19 +562,31 @@ export class AdminiumWorks implements WorksDoor {
     return this.run(() => this.change("settings", settings.id, values));
   }
 
-  /** Plan 91: Forms' reviews, newest first, and their totals; nothing for someone Forms' tables are closed to. */
-  private async reviews(totals: boolean): Promise<Pick<WorksData, "reviews" | "reviewTotals">> {
+  /**
+   * Forms' reviews, newest first, and their totals; nothing for someone Forms' tables are closed to. Beside them, why
+   * each waits, as Adminium kept it when it was taken (none for a review from before it kept them), and whether this
+   * person may delete one for good (the Super Admin and the Admin: their system actions say `reviews.delete`).
+   */
+  async reviews(totals = true): Promise<Pick<WorksData, "reviews" | "reviewTotals" | "reviewHolds" | "mayDeleteReviews">> {
     try {
-      const [reviews, reviewTotals] = await Promise.all([
-        this.listReal("forms:reviews", this.realAddOn("forms:reviews"), { order: "submitted_at.desc" }),
+      const real = this.realAddOn("forms:reviews");
+      const [reviews, reviewTotals, mayDeleteReviews] = await Promise.all([
+        this.listReal("forms:reviews", real, { order: "submitted_at.desc" }),
         totals ? this.listReal("forms:review_totals", this.realAddOn("forms:review_totals")) : Promise.resolve([] as Row[]),
+        this.holdsSystemAction("reviews.delete"),
       ]);
-      return { reviews, reviewTotals };
+      const waiting = reviews.filter((r) => r["state"] !== "published").map((r) => String(r.id));
+      const reviewHolds = waiting.length === 0 ? new Map<string, RvHold>() : await readHolds((path) => this.t.get(path), await this.conn(), real, waiting);
+      return { reviews, reviewTotals, reviewHolds, mayDeleteReviews };
     } catch (error) {
       // Someone Forms' tables are closed to sees no Reviews screen.
       if (closed(error)) return {};
       throw error;
     }
+  }
+
+  deleteReview(review: Row, reason: RvReason): Promise<void> {
+    return this.run(async () => deleteReview((path, body) => this.t.mutate(path, "POST", body), await this.conn(), this.realAddOn("forms:reviews"), String(review.id), reason));
   }
 
   saveReview(review: Row, values: { state?: "published" | "hidden"; hide_reason?: string; reply?: string }): Promise<Row> {
@@ -615,12 +628,17 @@ export class AdminiumWorks implements WorksDoor {
    * system actions. Only to offer the link; Studio decides. A session that can't read the bootstrap (a screens-only
    * one) may not.
    */
-  async mayOpenStudioSkins(): Promise<boolean> {
+  mayOpenStudioSkins(): Promise<boolean> {
+    return this.holdsSystemAction("manifests.manage");
+  }
+
+  /** Whether the dashboard's bootstrap names this among the person's system actions; false where it can't be read. */
+  private async holdsSystemAction(action: string): Promise<boolean> {
     try {
       const res = await this.fetchImpl("/api/v1/bootstrap", { credentials: "same-origin", cache: "no-store" });
       if (!res.ok) return false;
       const actions = ((await res.json()) as { data?: { systemActions?: unknown } | null }).data?.systemActions;
-      return Array.isArray(actions) && actions.includes("manifests.manage");
+      return Array.isArray(actions) && actions.includes(action);
     } catch {
       return false;
     }

@@ -30,12 +30,22 @@ describe("the manifest at the floor it ships with", () => {
     expect(result.ok ? [] : result.issues).toEqual([]);
   });
 
+  // Adminium 0.4.0-rc.5: how the works' reviews go out (the review word's `publish`), and a form's help in each
+  // language (the told-them read-out); an older floor refuses both.
+  it("says how reviews go out and the read-out in each language from 0.4.0-rc.5, and an older floor refuses them", () => {
+    const jobs = (shipped["requiredSchema"] as { tables: Json[] }).tables.find((t) => t["ref"] === "jobs")!;
+    expect((jobs["review"] as Json)["publish"]).toEqual({ mode: { table: "settings", column: "reviews_publish" }, site: { table: "settings", column: "reviews_public" } });
+    const older = validateManifest({ ...shipped, compatibility: { ...(shipped["compatibility"] as Json), minAdminiumVersion: "0.3.99" } });
+    expect(older.ok ? [] : older.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringContaining("publish"), expect.stringContaining("help")]);
+  });
+
   // Adminium 0.3.98: a look at one product is counted for the Visitors tab; an older floor refuses the word.
   it("counts a look at one product from 0.3.98, and an older floor refuses it", () => {
     const counted = (shipped["publicAccess"] as Json[]).filter((e) => e["counted"] !== undefined);
     expect(counted.map((e) => e["table"])).toEqual(["products"]);
     const older = validateManifest({ ...shipped, compatibility: { ...(shipped["compatibility"] as Json), minAdminiumVersion: "0.3.96" } });
-    expect(older.ok ? [] : older.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringContaining("counted")]);
+    // The words of 0.4.0-rc.5 (how reviews go out, a help line in each language) are refused there too.
+    expect(older.ok ? [] : older.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringContaining("publish"), expect.stringContaining("help"), expect.stringContaining("counted")]);
   });
 
   it("grants the Customiser's job panel to the owner, prepress and the press, its product panel to the owner, and none to the counter", () => {

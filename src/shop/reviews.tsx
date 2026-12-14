@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
-import { ReviewForm, reviewLinkFromHash, ReviewsBlock, ReviewsPage, type RvKey, type RvSent, type RvSource, type RvThing, type RvWords } from "../reviews-module/index.ts";
+import { promiseOf, ReviewForm, reviewLinkFromHash, ReviewsBlock, ReviewsPage, type RvKey, type RvSent, type RvSource, type RvThing, type RvWords } from "../reviews-module/index.ts";
 import "../reviews-module/reviews.css";
 import { isShopError, type Id } from "./port.ts";
 import { hrefOf } from "./route.ts";
@@ -46,13 +46,19 @@ export const RV_WORDS: Record<RvKey, MessageKey> = {
   "form.titleLabel": "shop.rv.form.titleLabel",
   "form.body": "shop.rv.form.body",
   "form.errAddress": "shop.rv.form.errAddress",
-  "form.shownAs": "shop.rv.form.shownAs",
+  "form.sentAs": "shop.rv.form.sentAs",
   "form.promisePrivate": "shop.rv.form.promisePrivate",
   "form.promiseChecked": "shop.rv.form.promiseChecked",
+  "form.promiseNow": "shop.rv.form.promiseNow",
+  "form.mayShow": "shop.rv.form.mayShow",
+  "form.notTicked": "shop.rv.form.notTicked",
+  "form.nameLegend": "shop.rv.form.nameLegend",
   "form.send": "shop.rv.form.send",
   "form.failed": "shop.rv.form.failed",
   "form.takeDown": "shop.rv.form.takeDown",
   "thanks.title": "shop.rv.thanks.title",
+  "thanks.published": "shop.rv.thanks.published",
+  "thanks.waiting": "shop.rv.thanks.waiting",
   "thanks.elsewhere": "shop.rv.thanks.elsewhere",
   "thanks.back": "shop.rv.thanks.back",
   "already.title": "shop.rv.already.title",
@@ -60,16 +66,10 @@ export const RV_WORDS: Record<RvKey, MessageKey> = {
   loading: "shop.rv.loading",
 };
 
-/**
- * The name a review shows is the customer's own words, in any script, set inside a sentence ("it shows as “Acme G.”"):
- * isolated (U+2068 … U+2069), so a right-to-left sentence keeps the name's full stop and the quotes in their places.
- */
-export const isolateName = (vars: Record<string, string | number> | undefined): Record<string, string | number> | undefined =>
-  vars === undefined || typeof vars["name"] !== "string" ? vars : { ...vars, name: `\u2068${vars["name"]}\u2069` };
-
+/** The module's words in the shop's own. (The module sets a name, an address and the works' name apart from the sentence itself.) */
 function useRvWords(): RvWords {
   const { t } = useI18n();
-  return useCallback<RvWords>((key, vars, count) => t(RV_WORDS[key], isolateName(vars as Record<string, string | number> | undefined), count), [t]);
+  return useCallback<RvWords>((key, vars, count) => t(RV_WORDS[key], vars as Record<string, string | number> | undefined, count), [t]);
 }
 
 /** A link inside the shop: its router takes the click (the block's "See all" opens the page on its product). */
@@ -166,7 +166,7 @@ export function ReviewsScreen() {
  * links). The module draws the page's own `<main id="main">`, so the shop draws this screen without its own.
  */
 export function ReviewLinkScreen() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const words = useRvWords();
   const shown = useReviewsShown();
   const works = useShop((s) => s.catalogue?.works ?? null);
@@ -181,7 +181,8 @@ export function ReviewLinkScreen() {
       const reviews = port?.reviews?.() ?? null;
       if (token === null || reviews === null) throw new Error("no link");
       try {
-        await reviews.sendLink(token, review);
+        // What Adminium did with it: the thanks say "on the shop now" or "we'll check it first".
+        return await reviews.sendLink(token, review);
       } catch (error) {
         // The module reads a refusal by its code (an address in the words: `PUBLIC_WRITE_REJECTED`).
         throw isShopError(error) ? Object.assign(new Error(error.message), { code: error.refused.code }) : error;
@@ -194,7 +195,8 @@ export function ReviewLinkScreen() {
       load={load}
       send={send}
       words={words}
-      promise={shown ? "checked" : "private"}
+      promise={promiseOf(shown, works?.reviewsPublish)}
+      locale={locale}
       fallbackName={t("shop.product.aCustomer")}
       contactEmail={works?.email ?? null}
       elsewhere={works?.reviewLink ?? null}

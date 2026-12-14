@@ -132,7 +132,13 @@ describe("an order paid online", () => {
     const producers = outbox.producers.map(({ dailyCap: _cap, ...p }) => p);
     // Adminium 0.3.98's word: a look at one product counted for the Visitors tab.
     const publicAccess = (before["publicAccess"] as Json[]).map(({ counted: _counted, ...entry }) => entry);
-    const older = { ...before, requiredSchema: { ...manifest.requiredSchema, tables }, emailTemplates: templates, outbox: { ...outbox, producers }, publicAccess };
+    // Adminium 0.4.0-rc.5's: a form's help in each language, read in English alone before it.
+    const english = (field: Json): Json => (typeof field["help"] === "object" && field["help"] !== null ? { ...field, help: (field["help"] as Json)["en-US"] } : field);
+    const pages = (before["pages"] as Json[]).map((page) => {
+      const form = ((page["config"] as Json | undefined)?.["form"] as { sections: { fields: Json[] }[] } | undefined);
+      return form === undefined ? page : { ...page, config: { ...(page["config"] as Json), form: { ...form, sections: form.sections.map((s) => ({ ...s, fields: s.fields.map(english) })) } } };
+    });
+    const older = { ...before, pages, requiredSchema: { ...manifest.requiredSchema, tables }, emailTemplates: templates, outbox: { ...outbox, producers }, publicAccess };
     const at = (floor: string) => validateManifest({ ...older, people, roles: unrighted, compatibility: { ...(before["compatibility"] as Json), minAdminiumVersion: floor } });
     expect(at("0.3.62").ok).toBe(true);
     expect(at("0.3.61").ok).toBe(false);

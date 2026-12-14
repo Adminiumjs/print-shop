@@ -513,5 +513,11 @@
   "Job a review is asked for": "Auftrag für die Bewertungsanfrage",
   "Ordered through": "Bestellt über",
   "Reviews shown on the shop": "Bewertungen im Shop gezeigt",
-  "Take reviews from customers who ordered.": "Bewertungen von Kunden sammeln, die bestellt haben."
+  "Take reviews from customers who ordered.": "Bewertungen von Kunden sammeln, die bestellt haben.",
+  "How new reviews go out": "Wie neue Bewertungen erscheinen",
+  "Check each first": "Jede zuerst prüfen",
+  "Publish at once, hold flagged ones": "Sofort veröffentlichen, markierte zurückhalten",
+  "Publish at once, no filter": "Sofort veröffentlichen, ohne Filter",
+  "Answered the note on how reviews go out": "Hinweis zur Veröffentlichung beantwortet",
+  "Read it out: “After this we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.” Tick only once you have said it.": "Vorlesen: „Danach bitten wir Sie per E-Mail um eine Bewertung, mit einer Erinnerung. Sie können jederzeit ohne Kosten Nein sagen: per Link in der E-Mail oder Nachricht an uns.“ Erst dann ankreuzen."
 }

@@ -130,6 +130,12 @@ export class FakeDoor implements WorksDoor {
     return this.update((this.data.reviews ??= []), review.id as Id, values);
   }
 
+  /** A review deleted for good, gone from the fixture's reviews. */
+  async deleteReview(review: Row, reason: string): Promise<void> {
+    this.record("deleteReview", { id: review.id, reason });
+    this.data.reviews = (this.data.reviews ?? []).filter((r) => !same(r.id, review.id));
+  }
+
     async saveWithdrawal(withdrawal: Row, values: { order_id?: Id | null; checked?: boolean }): Promise<Row> {
     this.record("saveWithdrawal", { id: withdrawal.id, values });
     const row = (this.data.withdrawals ?? []).find((w) => same(w.id, withdrawal.id))!;

@@ -10,8 +10,8 @@
  *
  * DEMO BUILD ONLY — nothing in a real build imports it.
  */
-import type { RvOpen, RvPage, RvQuery, RvSent, RvSource, RvTotals } from "../reviews-module/index.ts";
-import { reviewOf } from "../reviews-module/index.ts";
+import type { RvHold, RvOpen, RvPage, RvQuery, RvSent, RvSource, RvTaken, RvTotals } from "../reviews-module/index.ts";
+import { modeOf, reviewOf } from "../reviews-module/index.ts";
 import { shownNameOfFull } from "./shown-name.ts";
 import { DEMO_REVIEW_ORDER, DEMO_REVIEW_TOKEN } from "./review-token.ts";
 import type { Row } from "./sample.ts";
@@ -22,12 +22,15 @@ export { DEMO_REVIEW_ORDER, DEMO_REVIEW_TOKEN };
 export const DEMO_REVIEWS = "forms_reviews";
 
 /** What each customer wrote, about which product, how many days before the demo's day, and the works' reply. */
-const WRITTEN: { customer: string; product: string; daysAgo: number; stars: number; title: string | null; body: string | null; reply?: string; state?: "waiting" }[] = [
+const WRITTEN: { customer: string; product: string; daysAgo: number; stars: number; title: string | null; body: string | null; reply?: string; state?: "waiting"; hold?: Omit<RvHold, "id"> }[] = [
   { customer: "Harbour Bakery", product: "flyers", daysAgo: 23, stars: 5, title: "Bright and crisp", body: "The colours came out exactly as on screen, and they were ready a day early.", reply: "Thank you. Good luck with the opening week." },
   { customer: "Kestrel Joinery", product: "stickers", daysAgo: 19, stars: 4, title: null, body: "Good strong vinyl. The cut line on two of them was a little off centre." },
   { customer: "Fenwick & Sons", product: "letterheads", daysAgo: 16, stars: 5, title: "Lovely paper", body: "Heavy, smooth and our logo prints sharply. We will order the compliment slips to match." },
   { customer: "Ostara Flowers", product: "folded-cards", daysAgo: 12, stars: 3, title: "Nice cards, slow proof", body: "The cards are lovely, but the proof took two days longer than we hoped.", reply: "Sorry about the wait for the proof, and thank you for telling us." },
   { customer: "The Little Gallery", product: "canvas", daysAgo: 6, stars: 4, title: null, body: "Rich colours and tight corners. One frame had a small mark on the back.", state: "waiting" },
+  // Taken while the works published at once and held what the check flagged: it found a phone number (the number is in
+  // the range set aside for drama, which reaches no one).
+  { customer: "Bramble Yoga", product: "posters", daysAgo: 3, stars: 5, title: "Great posters", body: "Bold colours, thick paper. Ring me on 07700 900123 if you print yoga mats too.", state: "waiting", hold: { reasons: ["phone"], private: null, mode: "hold", held: true } },
 ];
 
 const DAY = 86_400_000;
@@ -61,6 +64,16 @@ export function demoReviews(tables: Record<string, Row[]>, now: number): Row[] {
   return out;
 }
 
+/** Why the demo's waiting reviews wait, as Adminium would keep it, by the review's id: only the one the check held. */
+export function demoHolds(rows: readonly Row[]): Map<string, RvHold> {
+  const out = new Map<string, RvHold>();
+  for (const row of rows) {
+    const words = WRITTEN.find((w) => w.body === row["body"]);
+    if (words?.hold !== undefined) out.set(String(row.id), { id: String(row.id), ...words.hold });
+  }
+  return out;
+}
+
 /** The job the demo's review link is for, its order and customer, and its product. */
 function linkedJob(tables: Record<string, Row[]>): { job: Row; order: Row; customer: Row | undefined; product: Row | undefined } | null {
   const order = (tables["orders"] ?? []).find((o) => o["number"] === DEMO_REVIEW_ORDER);
@@ -82,15 +95,21 @@ export function demoReadLink(tables: Record<string, Row[]>, token: string): RvOp
   return { open: reviewedAt === null, reviewedAt, shownName: shownNameOfFull(found.customer?.["name"] ?? found.order["name"]), about: String(found.product?.["name"] ?? found.job["product_name"] ?? ""), detail: null };
 }
 
-/** The review sent through the demo's link: it waits for the works, and the job is stamped, once. */
-export function demoTakeLink(tables: Record<string, Row[]>, token: string, review: RvSent, now: string): boolean {
+/**
+ * The review sent through the demo's link, and the job stamped, once: published at once or waiting, as the works'
+ * settings say how new reviews go out (the demo has no filter, so "hold flagged ones" holds none). Null for a link
+ * that takes no review.
+ */
+export function demoTakeLink(tables: Record<string, Row[]>, token: string, review: RvSent, now: string): RvTaken | null {
   const open = demoReadLink(tables, token);
   const found = linkedJob(tables);
-  if (open === null || !open.open || found === null) return false;
+  if (open === null || !open.open || found === null) return null;
+  const settings = (tables["settings"] ?? [])[0];
+  const state = settings?.["reviews_public"] !== false && modeOf(settings?.["reviews_publish"]) !== "check" ? "published" : "waiting";
   const rows = (tables[DEMO_REVIEWS] ??= []);
   rows.push({
     id: Math.max(0, ...rows.map((r) => Number(r.id))) + 1,
-    state: "waiting",
+    state,
     stars: review.stars,
     title: review.title,
     body: review.body,
@@ -105,7 +124,7 @@ export function demoTakeLink(tables: Record<string, Row[]>, token: string, revie
     hide_reason: null,
   });
   found.job["reviewed_at"] = now;
-  return true;
+  return { state };
 }
 
 /** A review as Forms keeps it (the demo's rows, or a test's). */

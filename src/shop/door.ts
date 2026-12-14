@@ -16,7 +16,7 @@ import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type Customise
 import { AdminiumAfter, keyClient, type AfterPort } from "./after-port.ts";
 import { legalAnswerOf, legalColumnOf, withLegal, type LegalAnswer } from "./legal-texts.ts";
 import { ARTWORK_COLUMN, KEYS, REVIEW_REFS, shopRefs, type ShopRefs } from "./refs.ts";
-import { reviewsSource, type RvOpen, type RvSent, type RvSource } from "../reviews-module/index.ts";
+import { reviewsSource, takenOf, type RvOpen, type RvSent, type RvSource } from "../reviews-module/index.ts";
 import { listenForSurface } from "./listen.ts";
 import { PAGE_ADDRESS } from "./route.ts";
 import type { SkinId } from "./skins/looks.ts";
@@ -267,6 +267,7 @@ function works(row: Row, logo: (row: Row) => string | null = () => null): Works 
     reviewsOn: yes(row["reviews_on"]),
     reviewsPublic: row["reviews_public"] === undefined || row["reviews_public"] === null ? true : yes(row["reviews_public"]),
     reviewLink: text(row["review_link"]),
+    reviewsPublish: text(row["reviews_publish"]),
     // The works' own look; an install from before serves none of them: the shop's own, as it was.
     logo: row["logo"] === null || row["logo"] === undefined || row["logo"] === "" ? null : logo(row),
     tagline: text(row["tagline"]),
@@ -386,12 +387,15 @@ export class AdminiumShop implements ShopPort {
       source: () => source,
       readLink: (token: string) => answer(async () => (await this.raw<{ data: RvOpen }>("/api/v1/public/review-link", { method: "POST", body: JSON.stringify({ token }) })).data),
       sendLink: (token: string, review: RvSent) =>
-        answer(async () => {
-          await this.raw("/api/v1/public/review-link/take", {
-            method: "POST",
-            body: JSON.stringify({ token, stars: review.stars, ...(review.title === null ? {} : { title: review.title }), body: review.body }),
-          });
-        }),
+        answer(async () =>
+          // What Adminium did with it: on the shop now, or waiting to be checked (never why).
+          takenOf(
+            await this.raw("/api/v1/public/review-link/take", {
+              method: "POST",
+              body: JSON.stringify({ token, stars: review.stars, ...(review.title === null ? {} : { title: review.title }), body: review.body }),
+            }),
+          ),
+        ),
     };
     return this.reviews$;
   }

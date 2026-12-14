@@ -9,7 +9,7 @@ import type { CustomiserApi } from "../../vendor/customiser/index.js";
 import type { VisitChoiceClient } from "@adminiumjs/skin-kit/visits";
 import type { AfterPort } from "./after-port.ts";
 import type { LegalAnswer } from "./legal-texts.ts";
-import type { RvOpen, RvSent, RvSource } from "../reviews-module/index.ts";
+import type { RvOpen, RvSent, RvSource, RvTaken } from "../reviews-module/index.ts";
 
 export type Id = string | number;
 export type Row = Record<string, unknown>;
@@ -179,6 +179,8 @@ export interface Works {
   reviewsPublic?: boolean;
   /** The works' own page on a review site, offered after every review (`review_link`). */
   reviewLink?: string | null;
+  /** How a new review goes out (`reviews_publish`): what the review page promises; empty on a release that has none. */
+  reviewsPublish?: string | null;
   /**
    * The works' own look (`brand.ts`), each null where the shop keeps its own: its logo's address, the line under its
    * name, its accent (#rrggbb, or anything typed: the hold ignores what is no colour) in light and dark.
@@ -478,7 +480,7 @@ export interface ShopReviews {
   /** What a review mail's link is for; a thrown `ShopError` for one that no longer works. */
   readLink(token: string): Promise<RvOpen>;
   /** The review sent through that link; a thrown `ShopError` for a refusal (taken already, out of date). */
-  sendLink(token: string, review: RvSent): Promise<void>;
+  sendLink(token: string, review: RvSent): Promise<RvTaken>;
 }
 
 /** A refusal is a thrown `ShopError`; anything else is a failure to reach Adminium. */

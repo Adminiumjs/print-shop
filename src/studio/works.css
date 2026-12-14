@@ -2978,3 +2978,46 @@ a.wk-art-name {
   gap: 8px;
   font-size: 13px;
 }
+/* How new reviews go out, under the two switches. */
+.wk-rv-mode {
+  padding-block: 10px;
+  border-block-start: 1px solid var(--border);
+}
+.wk-rv-mode .rv-st-mode-label {
+  font-size: 13px;
+  font-weight: 700;
+}
+.wk-rv-mode .wk-muted,
+.wk-rv-part .wk-muted {
+  font-size: 12.5px;
+}
+/* The module's notes and the delete form in the works' look: a note's words in a column, never beside its buttons. */
+.wk-rv-part {
+  flex-direction: column;
+  align-items: stretch;
+  margin-block-end: 0;
+}
+.wk-rv-part--warn {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+  color: var(--fg);
+}
+.wk-rv-part-strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fg);
+}
+.wk-rv-part-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+.wk-rv-delete {
+  border: 1px solid var(--danger);
+  border-radius: 12px;
+  padding: 12px;
+}
+/* The works' radios (the hide and delete reasons, the ways reviews go out) in its accent, not the browser's blue. */
+.wk-rv-screen input[type="radio"] {
+  accent-color: var(--accent);
+}

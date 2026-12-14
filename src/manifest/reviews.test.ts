@@ -34,6 +34,8 @@ describe("what a review is about", () => {
       // Many buyers are businesses: the name shown is cut from "Name or business", and staff read it before publishing.
       shownName: { full: "name" },
       stamp: "reviewed_at",
+      // How a review goes out, and the shop's switch: both the works' settings, read by Adminium as it takes one.
+      publish: { mode: { table: "settings", column: "reviews_publish" }, site: { table: "settings", column: "reviews_public" } },
     });
     expect(column("customers", "name").label["en-US"]).toBe("Name or business");
     expect(column("jobs", "reviewed_at")).toMatchObject({ type: "timestamptz", nullable: true });
@@ -184,17 +186,33 @@ describe("the dashboard's order form (LEG-6)", () => {
   it("has the tick with the sentence to read out under it", () => {
     const fields = JSON.stringify((pages() as Any[]).filter((p) => JSON.stringify(p).includes('"told_reviews"')));
     expect(fields).toContain('"column":"told_reviews"');
-    expect(TOLD_REVIEWS_SAY.length).toBeLessThanOrEqual(200);
-    expect(fields).toContain(JSON.stringify(TOLD_REVIEWS_SAY).slice(1, -1));
+    const field = (pages() as Any[]).flatMap((p) => p.config?.form?.sections ?? []).flatMap((s: Any) => s.fields).find((x: Any) => x.column === "told_reviews");
+    // In each of the eight languages, each within the 200 letters a help line takes.
+    expect(Object.keys(field.help).sort()).toEqual(["ar-EG", "cs-CZ", "da-DK", "de-DE", "en-US", "fr-FR", "zh-CN", "zh-TW"]);
+    for (const text of Object.values(field.help) as string[]) expect(text.length).toBeLessThanOrEqual(200);
+    expect(field.help["en-US"]).toBe(TOLD_REVIEWS_SAY);
+    expect(field.help["de-DE"]).toContain("Nachricht an uns");
   });
 });
 
 describe("the settings (Q12)", () => {
+  it("say how a new review goes out: checked first until the owner says otherwise, the note answered once", () => {
+    expect(column("settings", "reviews_publish")).toMatchObject({ type: "enum", enum: ["check", "hold", "open"], default: "check" });
+    expect(column("settings", "reviews_publish").nullable).toBeUndefined();
+    expect(column("settings", "reviews_publish_noted")).toMatchObject({ type: "bool", default: false });
+    // The review page reads it, to promise "it goes on our site now" or "we read it first".
+    const settings = (PUBLIC_ACCESS as Any[]).filter((e) => e.table === "settings");
+    expect(settings.length).toBeGreaterThan(0);
+    for (const entry of settings) expect(entry.select).toContain("reviews_publish");
+    for (const entry of settings) expect(entry.select).not.toContain("reviews_publish_noted");
+  });
+
   it("start asking nobody, showing reviews, never shown since", () => {
     expect(column("settings", "reviews_on").default).toBe(false);
     expect(column("settings", "reviews_public").default).toBe(true);
     expect(column("settings", "reviews_public_since").rules.stamp).toEqual({ set: "now", on: { column: "reviews_public", values: [true] } });
-    // No seed: the settings row is the owner's own (its name, which nobody may invent), so only the sample fills it.
+    // No seed: the settings row is the owner's own (its name, which nobody may invent), so only the sample fills it; and a
+    // seeded row would keep every rate-card default the sample's own prices fill (it fills only what is empty).
     expect(manifest.seeds).toBeUndefined();
     expect(column("settings", "works_name").nullable).toBeUndefined();
     expect(column("settings", "works_name").default).toBeUndefined();

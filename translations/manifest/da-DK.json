@@ -513,5 +513,11 @@
   "Job a review is asked for": "Opgave, der bedes anmeldt",
   "Ordered through": "Bestilt via",
   "Reviews shown on the shop": "Anmeldelser vist i butikken",
-  "Take reviews from customers who ordered.": "Indsaml anmeldelser fra kunder, der har bestilt."
+  "Take reviews from customers who ordered.": "Indsaml anmeldelser fra kunder, der har bestilt.",
+  "How new reviews go out": "Sådan udgives nye anmeldelser",
+  "Check each first": "Tjek hver enkelt først",
+  "Publish at once, hold flagged ones": "Udgiv med det samme, hold markerede tilbage",
+  "Publish at once, no filter": "Udgiv med det samme, uden filter",
+  "Answered the note on how reviews go out": "Har svaret på beskeden om udgivelse",
+  "Read it out: “After this we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.” Tick only once you have said it.": "Læs op: ”Bagefter beder vi om en anmeldelse på e-mail, med én påmindelse. Du kan altid sige nej, uden omkostninger: via linket i e-mailen eller ved at skrive til os.” Sæt flueben, når det er sagt."
 }

@@ -96,7 +96,25 @@ describe("Publish (Q9, LEG-3)", () => {
     await mount(doorOf({ reviews_on: true, reviews_public: false, reviews_public_since: null }), "reviews");
     expect(inCard(cards()[0], "Publish")).toBeUndefined();
     expect(page()).toContain("The shop shows no reviews, so none can be published.");
-    expect(document.querySelectorAll('[role="note"]').length).toBeGreaterThanOrEqual(2);
+    expect(document.querySelectorAll('[role="note"]').length).toBeGreaterThanOrEqual(1);
+    // The switch holds the shop's public read too (Adminium 0.4.0-rc.5): no caveat about the next release.
+    expect(page()).not.toContain("Until the next Adminium release");
+  });
+
+  it("reads Adminium's mark over the old rule: a review taken private is never offered Publish, one not marked is", () => {
+    const at = (submitted_at: string): Row => ({ id: 1, submitted_at });
+    const on = { id: 1, reviews_public: true, reviews_public_since: "2026-08-05T00:00:00Z" };
+    expect(mayPublish(on, at("2026-08-04T00:00:00Z"), { id: "1", reasons: [], private: null, mode: "check", held: false })).toBe(true);
+    expect(mayPublish(on, at("2026-08-06T00:00:00Z"), { id: "1", reasons: [], private: "site-off", mode: "hold", held: false })).toBe(false);
+    expect(mayPublish({ ...on, reviews_public: false }, at("2026-08-06T00:00:00Z"), { id: "1", reasons: [], private: null, mode: "open", held: false })).toBe(false);
+  });
+
+  it("says on a card Adminium marked private that it stays with the works, and offers no Publish", async () => {
+    const door = doorOf();
+    door.data.reviewHolds = new Map([["3", { id: "3", reasons: [], private: "site-off", mode: "check", held: false }]]);
+    await mount(door, "reviews");
+    expect(inCard(cards()[0], "Publish")).toBeUndefined();
+    expect(cards()[0]!.textContent).toContain("Sent while the shop showed no reviews");
   });
 
   it("keeps a review sent in an earlier 'on' spell private, said so on its card", async () => {
@@ -148,6 +166,105 @@ describe("hiding and replying", () => {
     await type(area, "  Thank you, Marsh Lane.  ");
     await click(inCard(cards()[0], "Post the reply"));
     expect(door.of("saveReview")).toEqual([{ id: 3, values: { reply: "Thank you, Marsh Lane." } }]);
+  });
+});
+
+describe("what the check found", () => {
+  it("says why a held review waits, and gives the rest as advice before Publish", async () => {
+    const door = doorOf();
+    door.data.reviews = [...REVIEWS(), { ...REVIEWS()[0]!, id: 4, title: "Loud", body: "CALL ME", submitted_at: "2026-08-15T10:20:00Z" }];
+    door.data.reviewHolds = new Map([
+      ["3", { id: "3", reasons: ["phone", "shouting"], private: null, mode: "hold", held: true }],
+      ["4", { id: "4", reasons: ["web-address"], private: null, mode: "check", held: false }],
+    ]);
+    await mount(door, "reviews");
+    const [crisp, loud] = cards();
+    expect(crisp!.textContent).toContain("Held for you to read: the check found what looks like a phone number and shouting.");
+    expect(loud!.textContent).toContain("The check found what looks like a web address. Read it before you publish.");
+    // A held review may still be published by whoever reads it.
+    expect(inCard(crisp, "Publish")).toBeTruthy();
+    await sweep("reviews · held and advice");
+  });
+
+  it("says nothing for a review with no note, or with nothing found", async () => {
+    const door = doorOf();
+    door.data.reviewHolds = new Map([["3", { id: "3", reasons: [], private: null, mode: "check", held: false }]]);
+    await mount(door, "reviews");
+    expect(cards()[0]!.textContent).not.toContain("The check found");
+  });
+});
+
+describe("Delete (Q11)", () => {
+  it("is offered only to whoever may delete for good (the Super Admin and the Admin)", async () => {
+    await mount(doorOf(), "reviews");
+    expect(inCard(cards()[0], "Delete")).toBeUndefined();
+  });
+
+  it("asks a reason from the fixed list, says it can't be undone, and deletes", async () => {
+    const door = doorOf();
+    door.data.mayDeleteReviews = true;
+    await mount(door, "reviews");
+    await click(inCard(cards()[0], "Delete"));
+    expect(cards()[0]!.textContent).toContain("This can't be undone.");
+    const radios = [...cards()[0]!.querySelectorAll<HTMLInputElement>('.wk-rv-delete input[type="radio"]')];
+    expect(radios.map((r) => r.value)).toEqual(["abusive", "names-someone", "not-about-us", "looks-fake", "author-asked"]);
+    await click(inCard(cards()[0], "Delete the review"));
+    expect(cards()[0]!.textContent).toContain("Choose a reason.");
+    expect(door.of("deleteReview")).toEqual([]);
+    await sweep("reviews · deleting");
+    await click(radios[3]);
+    await click(inCard(cards()[0], "Delete the review"));
+    expect(door.of("deleteReview")).toEqual([{ id: 3, reason: "looks-fake" }]);
+    expect(toasts()).toContain("Review deleted.");
+  });
+
+  it("goes back without deleting", async () => {
+    const door = doorOf();
+    door.data.mayDeleteReviews = true;
+    await mount(door, "reviews");
+    await click(inCard(cards()[0], "Delete"));
+    await click(inCard(cards()[0], "Cancel"));
+    expect(document.querySelector(".wk-rv-delete")).toBeNull();
+    expect(door.of("deleteReview")).toEqual([]);
+  });
+});
+
+describe("how new reviews go out", () => {
+  const withMode = (mode: string | null, noted = false) => ({ reviews_on: true, reviews_public: true, reviews_public_since: null, reviews_publish: mode, reviews_publish_noted: noted });
+
+  it("offers the three ways, each saying what it does, and saves the one chosen", async () => {
+    const door = doorOf(withMode("check", true));
+    await mount(door, "reviews");
+    const radios = [...document.querySelectorAll<HTMLInputElement>('#wk-rv-settings input[type="radio"]')];
+    expect(radios.map((r) => [r.value, r.checked])).toEqual([["check", true], ["hold", false], ["open", false]]);
+    expect(page()).toContain("A change applies to reviews sent after it.");
+    expect(page()).toContain("A review with a web or e-mail address is still refused.");
+    await click(radios[1]);
+    expect(door.of("updateSettings").map((c) => c["values"])).toEqual([{ reviews_publish: "hold", reviews_publish_noted: true }]);
+  });
+
+  it("shows the one-time note while the works checks each and has not answered it, and keeps either answer", async () => {
+    const door = doorOf(withMode("check"));
+    await mount(door, "reviews");
+    expect(page()).toContain("New reviews wait for you");
+    await sweep("reviews · the note");
+    await click([...document.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === "Keep checking each"));
+    expect(door.of("updateSettings").map((c) => c["values"])).toEqual([{ reviews_publish: "check", reviews_publish_noted: true }]);
+    expect(page()).not.toContain("New reviews wait for you");
+    const other = doorOf(withMode(null));
+    await mount(other, "reviews");
+    await click([...document.querySelectorAll<HTMLButtonElement>(".wk-rv-part button")].find((b) => b.textContent === "Publish at once, hold flagged ones"));
+    expect(other.of("updateSettings").map((c) => c["values"])).toEqual([{ reviews_publish: "hold", reviews_publish_noted: true }]);
+  });
+
+  it("shows no note once answered or on another way, and neither part on an install a release behind", async () => {
+    await mount(doorOf(withMode("check", true)), "reviews");
+    expect(page()).not.toContain("New reviews wait for you");
+    await mount(doorOf(withMode("hold")), "reviews");
+    expect(page()).not.toContain("New reviews wait for you");
+    await mount(doorOf(), "reviews");
+    expect(page()).not.toContain("New reviews wait for you");
+    expect(document.querySelectorAll('#wk-rv-settings input[type="radio"]')).toHaveLength(0);
   });
 });
 

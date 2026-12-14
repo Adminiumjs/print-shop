@@ -3,20 +3,26 @@
  * published, hidden. Publish; hide with a reason from Forms' fixed list (never about stars, and there is no "hide low
  * ratings"); a reply shown under the review as the works'.
  *
- * Above them the two switches, the works' own settings: "Ask customers for a review" (off on every install until the
- * owner turns it on: the settings row is the owner's own, so nothing seeds it) and "Show reviews on the shop". While
- * the shop shows no reviews nothing is published, and a review sent before the switch last went on
- * (`reviews_public_since`) was promised to stay with the works: it is never offered Publish (LEG-3). Under them, the
- * sentence staff read out before they tick "Told about the review e-mail" on an order made on the dashboard (LEG-6).
+ * Above them the works' own settings: "Ask customers for a review" (off on every install until the owner turns it on:
+ * the settings row is the owner's own, so nothing seeds it), "Show reviews on the shop", and how new reviews go out
+ * (each checked first, published at once with flagged ones held, or published at once), with a one-time note offering
+ * the second while the works still checks each. While the shop shows no reviews nothing is published, and a review
+ * sent then stays with the works for good: Adminium marks it so as it is taken, and for a review from before it kept
+ * such marks, one sent before the switch last went on (`reviews_public_since`) is never offered Publish. Under them,
+ * the sentence staff read out before they tick "Told about the review e-mail" on an order made on the dashboard.
+ *
+ * Each waiting review says what Adminium's check found in it: why it is held, or advice for whoever publishes. The
+ * Super Admin and the Admin may delete one for good, with a reason from the same list as hiding.
  *
  * Many buyers are businesses: the name a review shows is cut from the customer's "Name or business" ("Acme G."), and
  * it is shown here, before Publish, as the shop would show it.
  */
-import { useRef, useState } from "react";
-import { Eye, EyeOff, Info, Mail, MessageSquare, Star, TriangleAlert } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
+import { Eye, EyeOff, Info, Mail, MessageSquare, Star, Trash2 } from "lucide-react";
 
 // The switch is the works' own (the Skin pane's).
 import "./skin.css";
+import "../../reviews-module/reviews.css";
 
 import { useData, useEnv, useRun } from "../env.tsx";
 import { refOf } from "../facts.ts";
@@ -24,7 +30,8 @@ import { useFmt } from "../format.ts";
 import { go } from "../store.ts";
 import { num, text, type Row } from "../wire.ts";
 import type { Person, WorksData, WorksDoor } from "../door.ts";
-import { useT, type MessageKey } from "../../i18n/index.tsx";
+import { useI18n, useT, type MessageKey } from "../../i18n/index.tsx";
+import { keptPrivate, modeOf, RvDeleteForm, RvHeldNote, RvModeChoice, RvModeNote, type RvHold, type RvParts, type RvStaffKey, type RvStaffWords } from "../../reviews-module/index.ts";
 
 /** Forms & surveys' reasons to hide a review: its fixed list (1.0.34 adds the author's own ask). */
 export const HIDE_REASONS: Record<string, MessageKey> = {
@@ -34,6 +41,65 @@ export const HIDE_REASONS: Record<string, MessageKey> = {
   "looks-fake": "works.rv.reason.looksFake",
   "author-asked": "works.rv.reason.authorAsked",
 };
+
+/** The module's staff words, by the works' key for each (the reasons are the works' own hide reasons). */
+export const RV_STAFF_WORDS: Record<RvStaffKey, MessageKey> = {
+  "mode.label": "works.rv.mode.label",
+  "mode.check": "works.rv.mode.check",
+  "mode.checkHint": "works.rv.mode.checkHint",
+  "mode.hold": "works.rv.mode.hold",
+  "mode.holdHint": "works.rv.mode.holdHint",
+  "mode.open": "works.rv.mode.open",
+  "mode.openHint": "works.rv.mode.openHint",
+  "mode.applies": "works.rv.mode.applies",
+  "note.title": "works.rv.note.title",
+  "note.body": "works.rv.note.body",
+  "note.switch": "works.rv.note.switch",
+  "note.keep": "works.rv.note.keep",
+  "held.held": "works.rv.held.held",
+  "held.advice": "works.rv.held.advice",
+  "held.siteOff": "works.rv.takenPrivate",
+  "held.notAllowed": "works.rv.held.notAllowed",
+  "held.abuse": "works.rv.held.abuse",
+  "held.webAddress": "works.rv.held.webAddress",
+  "held.phone": "works.rv.held.phone",
+  "held.copied": "works.rv.held.copied",
+  "held.shouting": "works.rv.held.shouting",
+  "held.nameAbuse": "works.rv.held.nameAbuse",
+  "delete.open": "works.rv.del.open",
+  "delete.title": "works.rv.del.title",
+  "delete.why": "works.rv.del.why",
+  "delete.cantUndo": "works.rv.del.cantUndo",
+  "delete.err": "works.rv.del.err",
+  "delete.confirm": "works.rv.del.confirm",
+  "delete.cancel": "works.rv.cancel",
+  "reason.abusive": "works.rv.reason.abusive",
+  "reason.namesSomeone": "works.rv.reason.namesSomeone",
+  "reason.notAboutUs": "works.rv.reason.notAboutUs",
+  "reason.looksFake": "works.rv.reason.looksFake",
+  "reason.authorAsked": "works.rv.reason.authorAsked",
+};
+
+/** The staff parts drawn with the works' own classes. */
+const PARTS: RvParts = {
+  button: "wk-btn wk-btn--small",
+  primary: "wk-btn--primary",
+  danger: "wk-btn--danger",
+  note: "wk-note wk-rv-part",
+  warn: "wk-note wk-rv-part wk-rv-part--warn",
+  hint: "wk-muted",
+  title: "wk-rv-part-title",
+  strong: "wk-rv-part-strong",
+  fieldset: "wk-rv-hide",
+  check: "wk-rv-hide-reason",
+  error: "wk-error",
+  buttons: "wk-rv-moves",
+};
+
+function useStaffWords(): RvStaffWords {
+  const t = useT();
+  return useCallback<RvStaffWords>((key, vars, count) => t(RV_STAFF_WORDS[key], vars as Record<string, string | number> | undefined, count), [t]);
+}
 
 type Tab = "waiting" | "published" | "hidden";
 const TABS: { key: Tab; label: MessageKey }[] = [
@@ -51,11 +117,14 @@ export function reviewsShown(door: WorksDoor, data: WorksData | null, who: Perso
 }
 
 /**
- * Whether a review may be published: the shop shows reviews, and it was sent after they last went on (an empty
- * stamp: on since the install). The safe side: a review from an earlier "on" spell loses Publish too.
+ * Whether a review may be published: the shop shows reviews, and the review was not taken private. Adminium marks one
+ * taken while the shop showed none as it is taken (`hold`); a review from before it kept such marks has none, and for
+ * it the old rule stands: it was sent after reviews last went on (an empty stamp: on since the install), the safe side
+ * being that a review from an earlier "on" spell loses Publish too.
  */
-export function mayPublish(settings: Row | null, review: Row): boolean {
+export function mayPublish(settings: Row | null, review: Row, hold?: RvHold): boolean {
   if (settings === null || settings["reviews_public"] === false) return false;
+  if (hold !== undefined) return !keptPrivate(hold);
   const since = text(settings["reviews_public_since"]);
   if (since === null) return true;
   const at = text(review["submitted_at"]);
@@ -81,12 +150,17 @@ function Switch({ id, on, label, hint, busy, set }: { id: string; on: boolean; l
   );
 }
 
-/** The two switches, the Q9 warning while reviews are hidden, and the read-out for an order made on the dashboard. */
+/**
+ * The two switches, how new reviews go out (on an install that has the setting), and the read-out for an order made
+ * on the dashboard. Choosing a way answers the one-time note too.
+ */
 function SettingsCard({ settings }: { settings: Row }) {
   const t = useT();
+  const say = useStaffWords();
   const { busy, run } = useRun();
   const on = settings["reviews_on"] === true;
   const shown = settings["reviews_public"] !== false;
+  const hasMode = "reviews_publish" in settings;
   const save = (values: Record<string, unknown>) =>
     void run(async (door) => {
       await door.updateSettings(settings, values);
@@ -99,11 +173,10 @@ function SettingsCard({ settings }: { settings: Row }) {
       </h2>
       <Switch id="wk-rv-on" on={on} label={t("works.rv.set.reviewsOn")} hint={t("works.rv.set.reviewsOnHint")} busy={busy} set={(v) => save({ reviews_on: v })} />
       <Switch id="wk-rv-public" on={shown} label={t("works.rv.set.reviewsPublic")} hint={t("works.rv.set.reviewsPublicHint")} busy={busy} set={(v) => save({ reviews_public: v })} />
-      {!shown && (
-        <p className="wk-note wk-rv-note" role="note">
-          <TriangleAlert size={15} aria-hidden="true" />
-          <span>{t("works.rv.set.reviewsPublicOff")}</span>
-        </p>
+      {hasMode && (
+        <div className="wk-rv-mode">
+          <RvModeChoice value={modeOf(settings["reviews_publish"])} name="wk-rv-mode" say={say} parts={PARTS} disabled={busy} onChange={(mode) => save({ reviews_publish: mode, reviews_publish_noted: true })} />
+        </div>
       )}
       <div className="wk-rv-told">
         <strong>{t("works.rv.told.title")}</strong>
@@ -138,6 +211,7 @@ export function ReviewsScreen() {
           </span>
         </p>
       )}
+      {settings !== null && "reviews_publish" in settings && modeOf(settings["reviews_publish"]) === "check" && settings["reviews_publish_noted"] !== true && <ModeNote settings={settings} />}
       {settings !== null && <SettingsCard settings={settings} />}
       {settings !== null && settings["reviews_public"] === false && (
         <p className="wk-note wk-rv-note" role="note">
@@ -169,13 +243,38 @@ export function ReviewsScreen() {
   );
 }
 
+/** The one-time note offering "publish at once, hold flagged ones", until the owner answers it either way. */
+function ModeNote({ settings }: { settings: Row }) {
+  const t = useT();
+  const say = useStaffWords();
+  const { busy, run } = useRun();
+  return (
+    <RvModeNote
+      say={say}
+      parts={PARTS}
+      busy={busy}
+      onChoose={(mode) =>
+        void run(async (door) => {
+          await door.updateSettings(settings, { reviews_publish: mode, reviews_publish_noted: true });
+          return t("works.rv.toastSaved");
+        })
+      }
+    />
+  );
+}
+
 function ReviewCard({ review }: { review: Row }) {
   const t = useT();
+  const { locale } = useI18n();
+  const say = useStaffWords();
+  const { door } = useEnv();
   const fmt = useFmt();
   const data = useData();
   const { busy, run } = useRun();
   const [replying, setReplying] = useState(false);
   const [hiding, setHiding] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const deleteButton = useRef<HTMLButtonElement>(null);
   const [reason, setReason] = useState<string | null>(null);
   const [draft, setDraft] = useState(text(review["reply"]) ?? "");
   const [error, setError] = useState(false);
@@ -189,9 +288,11 @@ function ReviewCard({ review }: { review: Row }) {
   const id = String(review.id);
   const at = text(review["submitted_at"]);
   const hidden = text(review["hide_reason"]);
-  const publishable = mayPublish(data.settings, review);
-  // Sent while the shop showed no reviews: promised to stay with the works (LEG-3).
-  const keptPrivate = data.settings !== null && data.settings["reviews_public"] !== false && !publishable;
+  const hold = data.reviewHolds?.get(id);
+  const publishable = mayPublish(data.settings, review, hold);
+  // Sent while the shop showed no reviews, from before Adminium marked it so: promised to stay with the works.
+  const sentPrivate = hold === undefined && data.settings !== null && data.settings["reviews_public"] !== false && !publishable;
+  const mayDelete = data.mayDeleteReviews === true && door.deleteReview !== undefined;
   const works = text(data.settings?.["works_name"]) ?? "";
   const closeReply = () => {
     setReplying(false);
@@ -244,7 +345,8 @@ function ReviewCard({ review }: { review: Row }) {
           <span>{t("works.rv.hiddenWhy", { reason: t(HIDE_REASONS[hidden] ?? "works.rv.reason.abusive") })}</span>
         </p>
       )}
-      {keptPrivate && state !== "published" && (
+      {state !== "published" && <RvHeldNote hold={hold} say={say} locale={locale} parts={PARTS} />}
+      {sentPrivate && state !== "published" && (
         <p className="wk-note wk-rv-note">
           <Info size={15} aria-hidden="true" />
           <span>{t("works.rv.takenPrivate")}</span>
@@ -349,7 +451,34 @@ function ReviewCard({ review }: { review: Row }) {
             {t("works.rv.reply")}
           </button>
         )}
+        {mayDelete && !deleting && (
+          <button ref={deleteButton} type="button" className="wk-btn wk-btn--small wk-btn--danger-outline" disabled={busy} onClick={() => setDeleting(true)}>
+            <Trash2 size={15} aria-hidden="true" />
+            {say("delete.open")}
+          </button>
+        )}
       </div>
+      {deleting && (
+        <section className="wk-rv-delete" aria-labelledby={`wk-rv-${id}-del`}>
+          <RvDeleteForm
+            say={say}
+            parts={PARTS}
+            busy={busy}
+            heading="h3"
+            headingId={`wk-rv-${id}-del`}
+            onCancel={() => {
+              setDeleting(false);
+              deleteButton.current?.focus();
+            }}
+            onDelete={(reason) =>
+              void run(async (d) => {
+                await d.deleteReview!(review, reason);
+                return t("works.rv.toastDeleted");
+              })
+            }
+          />
+        </section>
+      )}
     </article>
   );
 }

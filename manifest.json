@@ -1885,6 +1885,77 @@
             }
           },
           {
+            "ref": "reviews_publish",
+            "type": "enum",
+            "enum": [
+              "check",
+              "hold",
+              "open"
+            ],
+            "label": {
+              "en-US": "How new reviews go out",
+              "de-DE": "Wie neue Bewertungen erscheinen",
+              "fr-FR": "Publication des nouveaux avis",
+              "da-DK": "Sådan udgives nye anmeldelser",
+              "cs-CZ": "Jak se zveřejňují nové recenze",
+              "ar-EG": "كيف تُنشر التقييمات الجديدة",
+              "zh-CN": "新评价的发布方式",
+              "zh-TW": "新評價的發布方式"
+            },
+            "default": "check",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "check": {
+                    "en-US": "Check each first",
+                    "de-DE": "Jede zuerst prüfen",
+                    "fr-FR": "Vérifier chacun d’abord",
+                    "da-DK": "Tjek hver enkelt først",
+                    "cs-CZ": "Nejdřív každou zkontrolovat",
+                    "ar-EG": "مراجعة كل تقييم أولًا",
+                    "zh-CN": "逐条先审核",
+                    "zh-TW": "逐則先審核"
+                  },
+                  "hold": {
+                    "en-US": "Publish at once, hold flagged ones",
+                    "de-DE": "Sofort veröffentlichen, markierte zurückhalten",
+                    "fr-FR": "Publier aussitôt, retenir les avis signalés",
+                    "da-DK": "Udgiv med det samme, hold markerede tilbage",
+                    "cs-CZ": "Zveřejnit hned, označené podržet",
+                    "ar-EG": "النشر فورًا مع حجز ما يُعلَّم منها",
+                    "zh-CN": "立即发布，暂扣被标记的",
+                    "zh-TW": "立即發布，暫扣被標記的"
+                  },
+                  "open": {
+                    "en-US": "Publish at once, no filter",
+                    "de-DE": "Sofort veröffentlichen, ohne Filter",
+                    "fr-FR": "Publier aussitôt, sans filtre",
+                    "da-DK": "Udgiv med det samme, uden filter",
+                    "cs-CZ": "Zveřejnit hned, bez filtru",
+                    "ar-EG": "النشر فورًا دون فلتر",
+                    "zh-CN": "立即发布，不筛选",
+                    "zh-TW": "立即發布，不篩選"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "reviews_publish_noted",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Answered the note on how reviews go out",
+              "de-DE": "Hinweis zur Veröffentlichung beantwortet",
+              "fr-FR": "Note sur la publication des avis traitée",
+              "da-DK": "Har svaret på beskeden om udgivelse",
+              "cs-CZ": "Upozornění na zveřejňování zodpovězeno",
+              "ar-EG": "تم الرد على ملاحظة طريقة النشر",
+              "zh-CN": "已回应发布方式提示",
+              "zh-TW": "已回應發布方式提示"
+            }
+          },
+          {
             "ref": "reviews_public",
             "type": "bool",
             "default": true,
@@ -8755,7 +8826,17 @@
           "shownName": {
             "full": "name"
           },
-          "stamp": "reviewed_at"
+          "stamp": "reviewed_at",
+          "publish": {
+            "mode": {
+              "table": "settings",
+              "column": "reviews_publish"
+            },
+            "site": {
+              "table": "settings",
+              "column": "reviews_public"
+            }
+          }
         },
         "columns": [
           {
@@ -21948,7 +22029,16 @@
                 {
                   "column": "told_reviews",
                   "control": "toggle-row",
-                  "help": "Read it out: “After this we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.” Tick only once you have said it."
+                  "help": {
+                    "en-US": "Read it out: “After this we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.” Tick only once you have said it.",
+                    "de-DE": "Vorlesen: „Danach bitten wir Sie per E-Mail um eine Bewertung, mit einer Erinnerung. Sie können jederzeit ohne Kosten Nein sagen: per Link in der E-Mail oder Nachricht an uns.“ Erst dann ankreuzen.",
+                    "fr-FR": "À lire : « Ensuite, nous vous demanderons un avis par e-mail, avec un rappel. Vous pouvez refuser à tout moment, sans frais : par le lien de l'e-mail ou en nous écrivant. » Cochez après l'avoir dit.",
+                    "da-DK": "Læs op: ”Bagefter beder vi om en anmeldelse på e-mail, med én påmindelse. Du kan altid sige nej, uden omkostninger: via linket i e-mailen eller ved at skrive til os.” Sæt flueben, når det er sagt.",
+                    "cs-CZ": "Přečtěte nahlas: „Potom vás e-mailem požádáme o recenzi a jednou to připomeneme. Kdykoli to můžete bez poplatku odmítnout: odkazem v tom e-mailu nebo napsáním nám.“ Zaškrtněte, až to řeknete.",
+                    "ar-EG": "اقرأها بصوت عالٍ: «بعد ذلك سنراسلك لنطلب تقييمك، مع تذكير واحد. يمكنك الرفض في أي وقت دون أي تكلفة: عبر الرابط في تلك الرسالة أو بالكتابة إلينا.» لا تحدد المربع إلا بعد أن تقولها.",
+                    "zh-CN": "请念出：“之后我们会发邮件请您评价，并提醒一次。您可随时拒绝，不收取任何费用：使用该邮件中的链接，或写信给我们。”说完后再勾选。",
+                    "zh-TW": "請唸出：「之後我們會寄郵件請您評價，並提醒一次。您可隨時拒絕，不收取任何費用：使用該郵件中的連結，或寫信給我們。」說完後再勾選。"
+                  }
                 },
                 {
                   "column": "no_review_request",
@@ -23999,6 +24089,10 @@
                 {
                   "column": "reviews_public",
                   "control": "toggle-row"
+                },
+                {
+                  "column": "reviews_publish",
+                  "control": "select"
                 },
                 {
                   "column": "reviews_public_since",
@@ -26658,6 +26752,7 @@
         "reviews_on",
         "reviews_public",
         "review_link",
+        "reviews_publish",
         "eu_on",
         "legal_notice",
         "terms",
