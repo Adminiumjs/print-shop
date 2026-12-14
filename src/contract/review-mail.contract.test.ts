@@ -267,16 +267,19 @@ describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skip
       }, 300_000);
 
       it("sends the request at its hour; through the shop's door its link names the product and takes one review, waiting", async () => {
-        await server.setClock(tenAfter(String(asked["collected_at"]), 1) + 60_000);
-        // A day on: the staff session has run out, as a person's would; signed in again.
-        await staff.signIn(ADMIN.email, ADMIN.password);
-        const dearest = await row("jobs", asked["line_id"]);
-        const subject = subjectOf(MANIFEST_TEXT, "review-request", { "line.product_name": String(dearest["product_name"]) });
         // Adminium sends a review mail only with a stop link, and makes one only on a public https address, as a live
-        // works' is; the stand's own address comes back once the request is out.
+        // works' is. Set before the clock moves: the sender may run at once, and a mail it skips stays skipped. The
+        // stand's own address comes back once the request is out.
         ok(await staff.put("/api/v1/settings/email", { publicOrigin: PUBLIC_ORIGIN }));
         let sent: Awaited<ReturnType<typeof sinkMail>>[number];
+        let subject: RegExp;
+        let dearest: Record<string, unknown>;
         try {
+          await server.setClock(tenAfter(String(asked["collected_at"]), 1) + 60_000);
+          // A day on: the staff session has run out, as a person's would; signed in again.
+          await staff.signIn(ADMIN.email, ADMIN.password);
+          dearest = await row("jobs", asked["line_id"]);
+          subject = subjectOf(MANIFEST_TEXT, "review-request", { "line.product_name": String(dearest["product_name"]) });
           sent = await until(async () => (await sinkMail(server.sink)).find((m) => m.to.includes(who.email) && subject.test(m.subject)), "the review request in the sink", 180_000);
         } finally {
           ok(await staff.put("/api/v1/settings/email", { publicOrigin: server.base }));
@@ -351,12 +354,20 @@ describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skip
       }, 120_000);
 
       it("never sends the reminder once the job is reviewed", async () => {
-        await server.setClock(tenAfter(String(asked["collected_at"]), 5) + 60_000);
-        await staff.signIn(ADMIN.email, ADMIN.password);
-        const reminder = await until(async () => {
-          const found = (await reviewMails(asked)).find((m) => m["kind"] === "review-reminder");
-          return found !== undefined && found["status"] !== "queued" ? found : undefined;
-        }, "the reminder to leave the queue", 180_000);
+        // On the public https address, as the request was: a reminder left unsent there is the review's doing, not a
+        // mail Adminium could not give a stop link.
+        ok(await staff.put("/api/v1/settings/email", { publicOrigin: PUBLIC_ORIGIN }));
+        let reminder: Record<string, unknown>;
+        try {
+          await server.setClock(tenAfter(String(asked["collected_at"]), 5) + 60_000);
+          await staff.signIn(ADMIN.email, ADMIN.password);
+          reminder = await until(async () => {
+            const found = (await reviewMails(asked)).find((m) => m["kind"] === "review-reminder");
+            return found !== undefined && found["status"] !== "queued" ? found : undefined;
+          }, "the reminder to leave the queue", 180_000);
+        } finally {
+          ok(await staff.put("/api/v1/settings/email", { publicOrigin: server.base }));
+        }
         expect(reminder["status"], JSON.stringify(reminder)).not.toBe("sent");
         const subject = subjectOf(MANIFEST_TEXT, "review-reminder", { "line.product_name": String((await row("jobs", asked["line_id"]))["product_name"]) });
         expect((await sinkMail(server.sink)).filter((m) => m.to.includes(who.email) && subject.test(m.subject))).toEqual([]);
