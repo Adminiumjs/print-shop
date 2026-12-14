@@ -13,8 +13,9 @@
  *   - a dispatched order queues them at 10:00 a week after it was sent, and four days after that;
  *   - an order whose box said "Don't ask me to review this order" queues none;
  *   - an order made on the dashboard queues none unless the owner ticked "Told about the review e-mail" (LEG-6);
- *   - at the request's hour the e-mail goes out to the customer with its five stars and its review link; on this
- *     stand (http://127.0.0.1) Adminium makes no stop link, so the e-mail gives the works' address to write to;
+ *   - at the request's hour the e-mail goes out to the customer with its five stars, its review link and Adminium's
+ *     stop link (made only on a public https address, which the works is given while the request goes out: with
+ *     none, Adminium sends no review mail at all);
  *   - through the shop's door the link names the product and the business's name as Adminium cuts it, takes one
  *     review into Forms & surveys, waiting, stamps the job, and refuses a second;
  *   - the works' own door (`AdminiumWorks`, as Works › Reviews reads it) reads the new yes/no columns as yes/no and
@@ -54,8 +55,10 @@ const DAY = 86_400_000;
 /** 10:00 in Marlow in August (UTC+1) on the day `days` after a moment's day there. */
 const tenAfter = (at: string, days: number) => Date.parse(`${new Date(Date.parse(at) + 3_600_000).toISOString().slice(0, 10)}T09:00:00Z`) + days * DAY;
 const num = (value: unknown) => Number(value ?? 0);
-/** The works' own address, which the e-mail names when there is no stop link. */
+/** The works' own address. */
 const WORKS = "orders@marlow-press.dev";
+/** A live works' public https address: the only kind Adminium makes a review mail's stop link on. */
+const PUBLIC_ORIGIN = "https://marlowpress.example";
 /** A one-page PDF: the proof as the works' prepress exports it. */
 const PDF = Buffer.from("%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 258 173] >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n", "latin1");
 
@@ -269,15 +272,24 @@ describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skip
         await staff.signIn(ADMIN.email, ADMIN.password);
         const dearest = await row("jobs", asked["line_id"]);
         const subject = subjectOf(MANIFEST_TEXT, "review-request", { "line.product_name": String(dearest["product_name"]) });
-        const sent = await until(async () => (await sinkMail(server.sink)).find((m) => m.to.includes(who.email) && subject.test(m.subject)), "the review request in the sink", 180_000);
+        // Adminium sends a review mail only with a stop link, and makes one only on a public https address, as a live
+        // works' is; the stand's own address comes back once the request is out.
+        ok(await staff.put("/api/v1/settings/email", { publicOrigin: PUBLIC_ORIGIN }));
+        let sent: Awaited<ReturnType<typeof sinkMail>>[number];
+        try {
+          sent = await until(async () => (await sinkMail(server.sink)).find((m) => m.to.includes(who.email) && subject.test(m.subject)), "the review request in the sink", 180_000);
+        } finally {
+          ok(await staff.put("/api/v1/settings/email", { publicOrigin: server.base }));
+        }
         expect(sent.text).toContain(String(dearest["product_name"]));
         expect(sent.text).toContain(String(asked["number"]));
         // The five stars each open the page with theirs chosen.
         for (const n of [1, 2, 3, 4, 5]) expect(sent.html).toMatch(new RegExp(`/review#[A-Za-z0-9_.-]{20,}(&amp;|&)star=${String(n)}`));
         // "Good and bad alike": the works asks and the shop shows its reviews.
         expect(sent.text).toContain("we show good and bad ones alike");
-        // No stop link on a stand served over http://127.0.0.1: the works' address instead.
-        expect(sent.text).toContain(`Don't want these? Write to ${WORKS} and we won't ask again.`);
+        // The stop link, and never the line to write instead: a mail that could carry none is not sent at all.
+        expect(sent.text).toContain("Stop review requests");
+        expect(sent.text).not.toContain("Don't want these?");
         const token = /\/review#([A-Za-z0-9_.-]{20,})/.exec(sent.html)?.[1];
         expect(token, sent.html.slice(0, 2000)).toBeDefined();
         const reviews = door.reviews();

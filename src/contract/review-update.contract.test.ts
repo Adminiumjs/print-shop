@@ -47,6 +47,8 @@ const DAY = 86_400_000;
 /** 10:00 in Marlow in August (UTC+1) on the day `days` after a moment's day there. */
 const tenAfter = (at: string, days: number) => Date.parse(`${new Date(Date.parse(at) + 3_600_000).toISOString().slice(0, 10)}T09:00:00Z`) + days * DAY;
 const WORKS = "orders@marlow-press.dev";
+/** A live works' public https address: Adminium sends a review mail only with a stop link, and makes one only on such an address. */
+const PUBLIC_ORIGIN = "https://marlowpress.example";
 const newPassword = (): string => `${randomBytes(18).toString("base64url")}Aa1!`;
 const PDF = Buffer.from("%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 258 173] >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n", "latin1");
 /**
@@ -139,6 +141,18 @@ describe.skipIf(why !== null)(`0.2.15 updated to say how reviews go out${why ===
         });
         return new AdminiumWorks(transport, cfg, { fetchImpl: caller.fetchAs() });
       };
+      /** The clock moved to when the requests go out, on a public https address, each named customer's link read; then the stand's own address again. */
+      const requestsAt = async (at: number, who: readonly string[]): Promise<void> => {
+        ok(await staff.put("/api/v1/settings/email", { publicOrigin: PUBLIC_ORIGIN }));
+        try {
+          await server.setClock(at);
+          await staff.signIn(ADMIN.email, ADMIN.password);
+          for (const one of who) tokens[one] = await tokenFor(one);
+        } finally {
+          ok(await staff.put("/api/v1/settings/email", { publicOrigin: server.base }));
+        }
+      };
+      const tokens: Record<string, string> = {};
       const reviewOf = async (order: Row): Promise<Row> => until(async () => (await rows("forms_reviews")).find((r) => String(r["subject_key"]) === String(order["line_id"])), "the review in Forms", 30_000);
 
       let reviewsBefore: Row[];
@@ -184,9 +198,8 @@ describe.skipIf(why !== null)(`0.2.15 updated to say how reviews go out${why ===
 
         // On 0.2.15: Ada's order collected, her request sent the day after, her review taken through its link.
         const ada = await collected("Ada");
-        await server.setClock(tenAfter(String(ada["collected_at"]), 1) + 60_000);
-        await staff.signIn(ADMIN.email, ADMIN.password);
-        await door.reviews().sendLink(await tokenFor("Ada"), { stars: 4, title: "Good cards", body: "Crisp print, a day late." });
+        await requestsAt(tenAfter(String(ada["collected_at"]), 1) + 60_000, ["Ada"]);
+        await door.reviews().sendLink(tokens["Ada"]!, { stars: 4, title: "Good cards", body: "Crisp print, a day late." });
         await reviewOf(ada);
         reviewsBefore = await rows("forms_reviews");
         ordersBefore = await rows("orders");
@@ -210,8 +223,7 @@ describe.skipIf(why !== null)(`0.2.15 updated to say how reviews go out${why ===
 
         // After it, three orders collected on the same day; their requests go out the day after.
         for (const who of ["Bo", "Cy", "Di"]) after[who] = await collected(who);
-        await server.setClock(tenAfter(String(after["Bo"]!["collected_at"]), 1) + 60_000);
-        await staff.signIn(ADMIN.email, ADMIN.password);
+        await requestsAt(tenAfter(String(after["Bo"]!["collected_at"]), 1) + 60_000, ["Bo", "Cy", "Di"]);
       }, 1_200_000);
 
       afterAll(async () => {
@@ -237,17 +249,17 @@ describe.skipIf(why !== null)(`0.2.15 updated to say how reviews go out${why ===
       });
 
       it("keeps a review sent now waiting, and the reply to the send says so", async () => {
-        const taken = await door.reviews().sendLink(await tokenFor("Bo"), { stars: 5, title: "Lovely", body: "Thick card, sharp print." });
+        const taken = await door.reviews().sendLink(tokens["Bo"]!, { stars: 5, title: "Lovely", body: "Thick card, sharp print." });
         expect(taken.state).toBe("waiting");
         expect((await reviewOf(after["Bo"]!))["state"]).toBe("waiting");
       }, 300_000);
 
       it("publishes at once once the owner says so, holding one the check flags, and the works reads why", async () => {
         await patch("settings", (await settings())["id"], { reviews_publish: "hold", reviews_publish_noted: true });
-        const plain = await door.reviews().sendLink(await tokenFor("Cy"), { stars: 5, title: "On time", body: "Ready when they said." });
+        const plain = await door.reviews().sendLink(tokens["Cy"]!, { stars: 5, title: "On time", body: "Ready when they said." });
         expect(plain.state).toBe("published");
         expect((await reviewOf(after["Cy"]!))["state"]).toBe("published");
-        const phone = await door.reviews().sendLink(await tokenFor("Di"), { stars: 5, title: "Great", body: "Ring me on 07700 900123 about more." });
+        const phone = await door.reviews().sendLink(tokens["Di"]!, { stars: 5, title: "Great", body: "Ring me on 07700 900123 about more." });
         expect(phone.state).toBe("waiting");
         const held = await reviewOf(after["Di"]!);
         expect(held["state"]).toBe("waiting");
