@@ -285,7 +285,7 @@ npm run dev        # the demo: the shop and the works on Marlow Press's sample, 
 | `npm run build:demo` | Build the website's demo, at base `/demo/print-shop/app/`, with its `demo.json`. |
 | `npm run build:surface` | Write `manifest.json` and build the two sides Adminium serves (`dist-surface/printing/`). |
 | `npm run manifest` | Write `manifest.json` from `src/manifest/`. A test fails when the two disagree. |
-| `npm run manifest:check` | Validate `manifest.json` with the vendored validator. |
+| `npm run manifest:check` | Validate `manifest.json` with the published validator, `@adminiumjs/manifest`, pinned to the app's floor. |
 | `npm run words` | File each key of `translations/` in the part its screens name; `-- --check` only compares. |
 | `npm run sample` | Write the sample bundle (`seeds/`) from `src/sample/`. |
 | `npm run templates` | Write the templates' PDFs (`public/templates/`) from the products' sizes. |

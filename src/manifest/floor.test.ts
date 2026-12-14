@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { validateManifest } from "../testing/manifest/index.ts";
+import { validateManifest } from "@adminiumjs/manifest";
 import { buildManifest, MIN_ADMINIUM, PANELS_AND_COPIES } from "./build.ts";
 import { ROLE_PANELS } from "./roles.ts";
 

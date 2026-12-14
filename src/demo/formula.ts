@@ -1,12 +1,13 @@
 /*
- * COPIED VERBATIM from the evaluating half of `src/testing/manifest/formula.ts`
- * (itself Adminium's `packages/manifest/src/formula.ts`): the exact
+ * COPIED VERBATIM from the evaluating half of Adminium's
+ * `packages/manifest/src/formula.ts` (the validator this app checks its
+ * manifest with, `@adminiumjs/manifest`, pinned to the floor): the exact
  * arithmetic Adminium works a formula, a join, a condition and a total out
  * with, and nothing of the schemas (`zod` stays a devDependency). The demo's
  * Adminium (`rules.ts`) prices Marlow Press's work by the manifest's own
  * rules with these, so the demo's figures are Adminium's to the penny.
- * `formula.test.ts` holds every declaration here to its source, byte for
- * byte: re-copy them after `sync-manifest-validator.mjs` changes the source.
+ * `formula.test.ts` holds every declaration here to the floor's source, byte
+ * for byte: re-copy them when a raised floor moves the source.
  *
  * DEMO BUILD ONLY — nothing in a real build imports it.
  */

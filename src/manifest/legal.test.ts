@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
 import { EU_SWITCH_FLOOR, MODEL_FORM, NO_WITHDRAWAL, WITHDRAW_FIELDS } from "@adminiumjs/legal-kit";
 import { RECEIPT_DAILY_CAP } from "@adminiumjs/legal-kit/manifest";
 
-import { evaluateFormula, type FormulaExpr } from "../testing/manifest/formula.ts";
+import { evaluateFormula, type FormulaExpr } from "@adminiumjs/manifest";
 import { buildManifest, LEGAL, MIN_ADMINIUM } from "./build.ts";
 import { emailTemplates, templateOf } from "./emails.ts";
 import { MUST_CARRY } from "./emails-legal.ts";

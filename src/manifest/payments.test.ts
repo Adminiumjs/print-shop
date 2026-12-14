@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 
 import { evaluateFormula, type FormulaExpr } from "../demo/formula.ts";
-import { validateManifest } from "../testing/manifest/index.ts";
+import { validateManifest } from "@adminiumjs/manifest";
 import { buildManifest } from "./build.ts";
 import { ONLINE_ONLY } from "./roles.ts";
 

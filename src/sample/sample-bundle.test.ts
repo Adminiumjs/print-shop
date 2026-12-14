@@ -19,8 +19,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { sampleText, sectionText } from "../../scripts/write-sample.ts";
-import { sampleBundleIssues, sampleBundleSchema, sampleSectionIssues } from "../testing/manifest/sample.ts";
-import type { AppManifest, Manifest } from "../testing/manifest/schema.ts";
+import { sampleBundleIssues, sampleBundleSchema, sampleSectionIssues } from "@adminiumjs/manifest";
+import type { AppManifest, Manifest } from "@adminiumjs/manifest";
 import CUSTOMISER_ROWS from "./customiser-rows.json" with { type: "json" };
 import { readyBy } from "./marlow-press.ts";
 

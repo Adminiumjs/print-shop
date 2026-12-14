@@ -19,7 +19,7 @@ import { untranslated } from "./labels.ts";
 import { VERSION_COPIES } from "./people.ts";
 import { DESIGN_POSTING } from "./postings.ts";
 import { CONFIG_SELECT, CONFIG_WRITABLE, JOB_SELECT, PUBLIC_REFS } from "./public.ts";
-import { evaluateFormula, type FormulaExpr } from "../testing/manifest/formula.ts";
+import { evaluateFormula, type FormulaExpr } from "@adminiumjs/manifest";
 import { DECIDING_RULES } from "./roles.ts";
 import { BREAKDOWN, PRICED } from "./tables.ts";
 import UNTRANSLATED from "./untranslated-labels.json" with { type: "json" };

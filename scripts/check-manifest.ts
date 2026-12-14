@@ -1,9 +1,10 @@
 /**
  * `npm run manifest:check`: the manifest the modules write, put through the
- * vendored validator, every issue and warning printed.
+ * published validator (`@adminiumjs/manifest`, pinned to the floor), every
+ * issue and warning printed.
  */
 import { buildManifest } from "../src/manifest/build.ts";
-import { manifestWarnings, validateManifest } from "../src/testing/manifest/validate.ts";
+import { manifestWarnings, validateManifest } from "@adminiumjs/manifest";
 
 const doc = buildManifest();
 const result = validateManifest(doc) as { ok: boolean; issues?: { path: unknown; message: string }[] };
