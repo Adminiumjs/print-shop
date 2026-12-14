@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { bundle, filesUnder, integrityOf, type Bundle } from "@adminiumjs/app-kit/testing";
+import { bundle, fetchablePorts, filesUnder, integrityOf, type Bundle } from "@adminiumjs/app-kit/testing";
 
 export { bundle, solve, until, type Bundle } from "@adminiumjs/app-kit/testing";
 
@@ -218,20 +218,9 @@ export interface BootOptions {
   env?: NodeJS.ProcessEnv;
 }
 
-/**
- * The ports Node's `fetch` refuses outright (the Fetch standard's bad ports): a
- * server booted on one answers nothing this harness can ask, and the run fails
- * far from the cause. Refused at boot, naming the port.
- */
-const FETCH_BAD_PORTS: ReadonlySet<number> = new Set([
-  1, 7, 9, 11, 13, 15, 17, 19, 20, 21, 22, 23, 25, 37, 42, 43, 53, 69, 77, 79, 87, 95, 101, 102, 103, 104, 109, 110, 111, 113, 115, 117, 119,
-  123, 135, 137, 139, 143, 161, 179, 389, 427, 465, 512, 513, 514, 515, 526, 530, 531, 532, 540, 548, 554, 556, 563, 587, 601, 636, 989, 990, 993,
-  995, 1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669, 6679, 6697, 10080,
-]);
-
 export async function boot(engine: Engine, port: number, now: number, options: BootOptions = {}): Promise<Server> {
-  const bad = [port, port + 1, port + 2].filter((p) => FETCH_BAD_PORTS.has(p));
-  if (bad.length > 0) throw new Error(`port ${bad.join(", ")} is one fetch refuses: move CONTRACT_PORT_BASE so ${String(port)}–${String(port + 2)} misses it`);
+  // The three ports a server takes, refused at boot when Node's `fetch` would refuse one (5060, 5061 and the rest).
+  fetchablePorts(port, 3, engine);
   const clockFile = join(tmpdir(), `printing-contract-clock-${String(port)}`);
   const checkout = options.adminium ?? ADMINIUM_REPO;
   const env: NodeJS.ProcessEnv = {
