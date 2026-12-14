@@ -60,9 +60,16 @@ export const RV_WORDS: Record<RvKey, MessageKey> = {
   loading: "shop.rv.loading",
 };
 
+/**
+ * The name a review shows is the customer's own words, in any script, set inside a sentence ("it shows as “Acme G.”"):
+ * isolated (U+2068 … U+2069), so a right-to-left sentence keeps the name's full stop and the quotes in their places.
+ */
+export const isolateName = (vars: Record<string, string | number> | undefined): Record<string, string | number> | undefined =>
+  vars === undefined || typeof vars["name"] !== "string" ? vars : { ...vars, name: `\u2068${vars["name"]}\u2069` };
+
 function useRvWords(): RvWords {
   const { t } = useI18n();
-  return useCallback<RvWords>((key, vars, count) => t(RV_WORDS[key], vars as Record<string, string | number> | undefined, count), [t]);
+  return useCallback<RvWords>((key, vars, count) => t(RV_WORDS[key], isolateName(vars as Record<string, string | number> | undefined), count), [t]);
 }
 
 /** A link inside the shop: its router takes the click (the block's "See all" opens the page on its product). */

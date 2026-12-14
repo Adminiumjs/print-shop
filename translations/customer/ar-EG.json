@@ -657,7 +657,7 @@
   "shop.rv.block.title": "التقييمات",
   "shop.rv.block.count": "{n} تقييم|{n} تقييم|{n} تقييمان|{n} تقييمات|{n} تقييمًا|{n} تقييم",
   "shop.rv.block.seeAll": "عرض التقييمات|عرض التقييم|عرض التقييمين|عرض كل التقييمات الـ{n}|عرض كل التقييمات الـ{n}|عرض كل التقييمات الـ{n}",
-  "shop.rv.stars.label": "{n} من 5 نجوم",
+  "shop.rv.stars.label": "{n} من ٥ نجوم",
   "shop.rv.stars.count": "{n} نجمة|{n} نجمة|{n} نجمتان|{n} نجوم|{n} نجمة|{n} نجمة",
   "shop.rv.page.title": "تقييمات العملاء",
   "shop.rv.page.stars": "النجوم",

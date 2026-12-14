@@ -116,6 +116,7 @@ function SettingsCard({ settings }: { settings: Row }) {
 
 export function ReviewsScreen() {
   const t = useT();
+  const fmt = useFmt();
   const data = useData();
   const [tab, setTab] = useState<Tab>("waiting");
   const settings = data.settings;
@@ -147,7 +148,7 @@ export function ReviewsScreen() {
       <div className="wk-filters" role="group" aria-label={t("works.rv.title")}>
         {TABS.map((b) => (
           <button key={b.key} type="button" className="wk-filter" aria-pressed={tab === b.key} onClick={() => setTab(b.key)}>
-            {t(b.label)} <span className="wk-rv-count">{all.filter((r) => reviewState(r) === b.key).length}</span>
+            {t(b.label)} <span className="wk-rv-count">{fmt.number(all.filter((r) => reviewState(r) === b.key).length)}</span>
           </button>
         ))}
       </div>

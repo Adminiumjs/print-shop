@@ -44794,19 +44794,19 @@
                     "url": "{{reviewLink}}&star=1"
                   },
                   {
-                    "label": "★★ 2 star",
+                    "label": "★★ 2 stars",
                     "url": "{{reviewLink}}&star=2"
                   },
                   {
-                    "label": "★★★ 3 star",
+                    "label": "★★★ 3 stars",
                     "url": "{{reviewLink}}&star=3"
                   },
                   {
-                    "label": "★★★★ 4 star",
+                    "label": "★★★★ 4 stars",
                     "url": "{{reviewLink}}&star=4"
                   },
                   {
-                    "label": "★★★★★ 5 star",
+                    "label": "★★★★★ 5 stars",
                     "url": "{{reviewLink}}&star=5"
                   }
                 ]
@@ -44876,7 +44876,7 @@
           "footer": "{{appName}} · {{legal.business.address|}}\n{{legal.business.phone|}} · {{legal.business.email|}}\n{{practice.hours}}\nYou're getting this because you ordered from {{appName}}. We ask once, with one reminder."
         },
         "de-DE": {
-          "subject": "Wie gefällt Ihnen {{line.product_name}}?",
+          "subject": "Was halten Sie von {{line.product_name}}?",
           "preheader": "Tippen Sie auf einen Stern und erzählen Sie uns, wie es war.",
           "blocks": [
             {
@@ -44890,7 +44890,7 @@
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "Wie gefällt Ihnen {{line.product_name}}?"
+                "text": "Was halten Sie von {{line.product_name}}?"
               }
             },
             {
@@ -44912,19 +44912,19 @@
                     "url": "{{reviewLink}}&star=1"
                   },
                   {
-                    "label": "★★ 2 Stern",
+                    "label": "★★ 2 Sterne",
                     "url": "{{reviewLink}}&star=2"
                   },
                   {
-                    "label": "★★★ 3 Stern",
+                    "label": "★★★ 3 Sterne",
                     "url": "{{reviewLink}}&star=3"
                   },
                   {
-                    "label": "★★★★ 4 Stern",
+                    "label": "★★★★ 4 Sterne",
                     "url": "{{reviewLink}}&star=4"
                   },
                   {
-                    "label": "★★★★★ 5 Stern",
+                    "label": "★★★★★ 5 Sterne",
                     "url": "{{reviewLink}}&star=5"
                   }
                 ]
@@ -45030,19 +45030,19 @@
                     "url": "{{reviewLink}}&star=1"
                   },
                   {
-                    "label": "★★ 2 étoile",
+                    "label": "★★ 2 étoiles",
                     "url": "{{reviewLink}}&star=2"
                   },
                   {
-                    "label": "★★★ 3 étoile",
+                    "label": "★★★ 3 étoiles",
                     "url": "{{reviewLink}}&star=3"
                   },
                   {
-                    "label": "★★★★ 4 étoile",
+                    "label": "★★★★ 4 étoiles",
                     "url": "{{reviewLink}}&star=4"
                   },
                   {
-                    "label": "★★★★★ 5 étoile",
+                    "label": "★★★★★ 5 étoiles",
                     "url": "{{reviewLink}}&star=5"
                   }
                 ]
@@ -45148,19 +45148,19 @@
                     "url": "{{reviewLink}}&star=1"
                   },
                   {
-                    "label": "★★ 2 stjerne",
+                    "label": "★★ 2 stjerner",
                     "url": "{{reviewLink}}&star=2"
                   },
                   {
-                    "label": "★★★ 3 stjerne",
+                    "label": "★★★ 3 stjerner",
                     "url": "{{reviewLink}}&star=3"
                   },
                   {
-                    "label": "★★★★ 4 stjerne",
+                    "label": "★★★★ 4 stjerner",
                     "url": "{{reviewLink}}&star=4"
                   },
                   {
-                    "label": "★★★★★ 5 stjerne",
+                    "label": "★★★★★ 5 stjerner",
                     "url": "{{reviewLink}}&star=5"
                   }
                 ]
@@ -45266,19 +45266,19 @@
                     "url": "{{reviewLink}}&star=1"
                   },
                   {
-                    "label": "★★ 2 hvězdička",
+                    "label": "★★ 2 hvězdičky",
                     "url": "{{reviewLink}}&star=2"
                   },
                   {
-                    "label": "★★★ 3 hvězdička",
+                    "label": "★★★ 3 hvězdičky",
                     "url": "{{reviewLink}}&star=3"
                   },
                   {
-                    "label": "★★★★ 4 hvězdička",
+                    "label": "★★★★ 4 hvězdičky",
                     "url": "{{reviewLink}}&star=4"
                   },
                   {
-                    "label": "★★★★★ 5 hvězdička",
+                    "label": "★★★★★ 5 hvězdiček",
                     "url": "{{reviewLink}}&star=5"
                   }
                 ]
@@ -45384,19 +45384,19 @@
                     "url": "{{reviewLink}}&star=1"
                   },
                   {
-                    "label": "★★ 2 نجمة",
+                    "label": "★★ 2 نجمتان",
                     "url": "{{reviewLink}}&star=2"
                   },
                   {
-                    "label": "★★★ 3 نجمة",
+                    "label": "★★★ 3 نجوم",
                     "url": "{{reviewLink}}&star=3"
                   },
                   {
-                    "label": "★★★★ 4 نجمة",
+                    "label": "★★★★ 4 نجوم",
                     "url": "{{reviewLink}}&star=4"
                   },
                   {
-                    "label": "★★★★★ 5 نجمة",
+                    "label": "★★★★★ 5 نجوم",
                     "url": "{{reviewLink}}&star=5"
                   }
                 ]
@@ -45762,19 +45762,19 @@
                     "url": "{{reviewLink}}&star=1"
                   },
                   {
-                    "label": "★★ 2 star",
+                    "label": "★★ 2 stars",
                     "url": "{{reviewLink}}&star=2"
                   },
                   {
-                    "label": "★★★ 3 star",
+                    "label": "★★★ 3 stars",
                     "url": "{{reviewLink}}&star=3"
                   },
                   {
-                    "label": "★★★★ 4 star",
+                    "label": "★★★★ 4 stars",
                     "url": "{{reviewLink}}&star=4"
                   },
                   {
-                    "label": "★★★★★ 5 star",
+                    "label": "★★★★★ 5 stars",
                     "url": "{{reviewLink}}&star=5"
                   }
                 ]
@@ -45858,7 +45858,7 @@
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "Wie gefällt Ihnen {{line.product_name}}?"
+                "text": "Was halten Sie von {{line.product_name}}?"
               }
             },
             {
@@ -45880,19 +45880,19 @@
                     "url": "{{reviewLink}}&star=1"
                   },
                   {
-                    "label": "★★ 2 Stern",
+                    "label": "★★ 2 Sterne",
                     "url": "{{reviewLink}}&star=2"
                   },
                   {
-                    "label": "★★★ 3 Stern",
+                    "label": "★★★ 3 Sterne",
                     "url": "{{reviewLink}}&star=3"
                   },
                   {
-                    "label": "★★★★ 4 Stern",
+                    "label": "★★★★ 4 Sterne",
                     "url": "{{reviewLink}}&star=4"
                   },
                   {
-                    "label": "★★★★★ 5 Stern",
+                    "label": "★★★★★ 5 Sterne",
                     "url": "{{reviewLink}}&star=5"
                   }
                 ]
@@ -45998,19 +45998,19 @@
                     "url": "{{reviewLink}}&star=1"
                   },
                   {
-                    "label": "★★ 2 étoile",
+                    "label": "★★ 2 étoiles",
                     "url": "{{reviewLink}}&star=2"
                   },
                   {
-                    "label": "★★★ 3 étoile",
+                    "label": "★★★ 3 étoiles",
                     "url": "{{reviewLink}}&star=3"
                   },
                   {
-                    "label": "★★★★ 4 étoile",
+                    "label": "★★★★ 4 étoiles",
                     "url": "{{reviewLink}}&star=4"
                   },
                   {
-                    "label": "★★★★★ 5 étoile",
+                    "label": "★★★★★ 5 étoiles",
                     "url": "{{reviewLink}}&star=5"
                   }
                 ]
@@ -46116,19 +46116,19 @@
                     "url": "{{reviewLink}}&star=1"
                   },
                   {
-                    "label": "★★ 2 stjerne",
+                    "label": "★★ 2 stjerner",
                     "url": "{{reviewLink}}&star=2"
                   },
                   {
-                    "label": "★★★ 3 stjerne",
+                    "label": "★★★ 3 stjerner",
                     "url": "{{reviewLink}}&star=3"
                   },
                   {
-                    "label": "★★★★ 4 stjerne",
+                    "label": "★★★★ 4 stjerner",
                     "url": "{{reviewLink}}&star=4"
                   },
                   {
-                    "label": "★★★★★ 5 stjerne",
+                    "label": "★★★★★ 5 stjerner",
                     "url": "{{reviewLink}}&star=5"
                   }
                 ]
@@ -46234,19 +46234,19 @@
                     "url": "{{reviewLink}}&star=1"
                   },
                   {
-                    "label": "★★ 2 hvězdička",
+                    "label": "★★ 2 hvězdičky",
                     "url": "{{reviewLink}}&star=2"
                   },
                   {
-                    "label": "★★★ 3 hvězdička",
+                    "label": "★★★ 3 hvězdičky",
                     "url": "{{reviewLink}}&star=3"
                   },
                   {
-                    "label": "★★★★ 4 hvězdička",
+                    "label": "★★★★ 4 hvězdičky",
                     "url": "{{reviewLink}}&star=4"
                   },
                   {
-                    "label": "★★★★★ 5 hvězdička",
+                    "label": "★★★★★ 5 hvězdiček",
                     "url": "{{reviewLink}}&star=5"
                   }
                 ]
@@ -46352,19 +46352,19 @@
                     "url": "{{reviewLink}}&star=1"
                   },
                   {
-                    "label": "★★ 2 نجمة",
+                    "label": "★★ 2 نجمتان",
                     "url": "{{reviewLink}}&star=2"
                   },
                   {
-                    "label": "★★★ 3 نجمة",
+                    "label": "★★★ 3 نجوم",
                     "url": "{{reviewLink}}&star=3"
                   },
                   {
-                    "label": "★★★★ 4 نجمة",
+                    "label": "★★★★ 4 نجوم",
                     "url": "{{reviewLink}}&star=4"
                   },
                   {
-                    "label": "★★★★★ 5 نجمة",
+                    "label": "★★★★★ 5 نجوم",
                     "url": "{{reviewLink}}&star=5"
                   }
                 ]

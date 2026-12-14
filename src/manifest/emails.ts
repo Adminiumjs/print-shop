@@ -119,8 +119,8 @@ export type EmailWords = Record<OwnKind, Words> & {
   reviewNoStop: string;
   /** Said only while the shop shows the works' reviews (`practice.reviews_shown`). */
   reviewPublic: string;
-  /** A star link's word: "1 star" … "5 star" beside its figure. */
-  star: string;
+  /** Each star link's words, 1 to 5, its figure in them ("1 star", "2 stars"): each language's own plural. */
+  stars: readonly [string, string, string, string, string];
   /** Why a review e-mail came, at its foot under the works' address (LEG-15). */
   footReview: string;
 };
@@ -166,7 +166,7 @@ export const EMAIL_EN: EmailWords = {
   reviewStopNote: "One click. You don't need to sign in.",
   reviewNoStop: "Don't want these? Write to {{practice.email}} and we won't ask again.",
   reviewPublic: "We read every review first, and we show good and bad ones alike.",
-  star: "star",
+  stars: ["1 star", "2 stars", "3 stars", "4 stars", "5 stars"],
   footReview: "You're getting this because you ordered from {{appName}}. We ask once, with one reminder.",
   "order-received": {
     name: "Order received",
@@ -464,7 +464,7 @@ export const REVIEW_MAILS: ReadonlySet<Kind> = new Set(["review-request", "revie
  * and the way to say no: Adminium's stop link where it could make one, else the works' address (LEG-4).
  */
 const reviewAsk = (w: EmailWords): Block[] => [
-  { block: "email.social", id: "stars", data: { links: [1, 2, 3, 4, 5].map((n) => ({ label: `${"★".repeat(n)} ${String(n)} ${w.star}`, url: `{{reviewLink}}&star=${String(n)}` })) } },
+  { block: "email.social", id: "stars", data: { links: [1, 2, 3, 4, 5].map((n) => ({ label: `${"★".repeat(n)} ${w.stars[n - 1]!}`, url: `{{reviewLink}}&star=${String(n)}` })) } },
   text("hint", [w.starsHint]),
   button("write", w.reviewButton, "{{reviewLink}}"),
   { block: "email.text", id: "public", data: { paras: [w.reviewPublic], onlyWith: "practice.reviews_shown" } },

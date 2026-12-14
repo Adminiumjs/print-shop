@@ -49,7 +49,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStopNote: "Ein Klick. Sie müssen sich nicht anmelden.",
     reviewNoStop: "Sie möchten diese E-Mails nicht? Schreiben Sie an {{practice.email}}, dann fragen wir nicht mehr.",
     reviewPublic: "Wir lesen jede Bewertung zuerst und zeigen gute wie schlechte gleichermaßen.",
-    star: "Stern",
+    stars: ["1 Stern", "2 Sterne", "3 Sterne", "4 Sterne", "5 Sterne"],
     footReview: "Sie erhalten diese E-Mail, weil Sie bei {{appName}} bestellt haben. Wir fragen einmal und erinnern einmal.",
     "order-received": {
       name: "Bestellung eingegangen",
@@ -171,10 +171,10 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     },
     "review-request": {
       name: "Bewertungsanfrage",
-      subject: "Wie gefällt Ihnen {{line.product_name}}?",
+      subject: "Was halten Sie von {{line.product_name}}?",
       preheader: "Tippen Sie auf einen Stern und erzählen Sie uns, wie es war.",
       eyebrow: "Ihre Bewertung",
-      heading: "Wie gefällt Ihnen {{line.product_name}}?",
+      heading: "Was halten Sie von {{line.product_name}}?",
       paras: ["Aus Ihrer Bestellung {{order.number}}. Erzählen Sie anderen Kunden, was Sie davon halten: Es dauert nur eine Minute."],
     },
     "review-reminder": {
@@ -182,7 +182,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
       subject: "Eine letzte Frage zu {{line.product_name}}",
       preheader: "Nur noch dieses eine Mal, dann fragen wir zu dieser Bestellung nicht mehr.",
       eyebrow: "Ihre Bewertung",
-      heading: "Wie gefällt Ihnen {{line.product_name}}?",
+      heading: "Was halten Sie von {{line.product_name}}?",
       paras: ["Nur noch dieses eine Mal, dann fragen wir zu dieser Bestellung nicht mehr."],
     },
     "warnings-accepted": {
@@ -236,7 +236,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStopNote: "Un clic. Inutile de vous connecter.",
     reviewNoStop: "Vous n’en voulez pas ? Écrivez à {{practice.email}} et nous ne vous demanderons plus rien.",
     reviewPublic: "Nous lisons chaque avis d’abord, et nous montrons les bons comme les mauvais.",
-    star: "étoile",
+    stars: ["1 étoile", "2 étoiles", "3 étoiles", "4 étoiles", "5 étoiles"],
     footReview: "Vous recevez cet e-mail car vous avez commandé chez {{appName}}. Nous demandons une fois, avec un seul rappel.",
     "order-received": {
       name: "Commande reçue",
@@ -423,7 +423,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStopNote: "Ét klik. Du behøver ikke logge ind.",
     reviewNoStop: "Vil du ikke have dem? Skriv til {{practice.email}}, så spørger vi ikke igen.",
     reviewPublic: "Vi læser hver anmeldelse først, og vi viser både gode og dårlige.",
-    star: "stjerne",
+    stars: ["1 stjerne", "2 stjerner", "3 stjerner", "4 stjerner", "5 stjerner"],
     footReview: "Du får denne e-mail, fordi du har bestilt hos {{appName}}. Vi spørger én gang og minder dig om det én gang.",
     "order-received": {
       name: "Bestilling modtaget",
@@ -610,7 +610,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStopNote: "Jedno kliknutí. Nemusíte se přihlašovat.",
     reviewNoStop: "Nechcete je dostávat? Napište na {{practice.email}} a už se ptát nebudeme.",
     reviewPublic: "Každou recenzi nejdřív přečteme a ukazujeme dobré i špatné stejně.",
-    star: "hvězdička",
+    stars: ["1 hvězdička", "2 hvězdičky", "3 hvězdičky", "4 hvězdičky", "5 hvězdiček"],
     footReview: "Tento e-mail dostáváte, protože jste objednali u {{appName}}. Ptáme se jednou a jednou připomeneme.",
     "order-received": {
       name: "Objednávka přijata",
@@ -797,7 +797,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStopNote: "نقرة واحدة. لا حاجة لتسجيل الدخول.",
     reviewNoStop: "لا تريد هذه الرسائل؟ اكتب إلى {{practice.email}} ولن نسألك مرة أخرى.",
     reviewPublic: "نقرأ كل تقييم أولًا، ونعرض التقييمات الجيدة والسيئة على حد سواء.",
-    star: "نجمة",
+    stars: ["1 نجمة", "2 نجمتان", "3 نجوم", "4 نجوم", "5 نجوم"],
     footReview: "تصلك هذه الرسالة لأنك طلبت من {{appName}}. نسأل مرة واحدة مع تذكير واحد.",
     "order-received": {
       name: "استُلم الطلب",
@@ -984,7 +984,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStopNote: "点一下即可，无需登录。",
     reviewNoStop: "不想收到这类邮件？写信至 {{practice.email}}，我们就不会再问。",
     reviewPublic: "每条评价我们都会先阅读，好评差评一视同仁地展示。",
-    star: "星",
+    stars: ["1 星", "2 星", "3 星", "4 星", "5 星"],
     footReview: "您收到这封邮件，是因为您在{{appName}}下过订单。我们只问一次，并提醒一次。",
     "order-received": {
       name: "已收到订单",
@@ -1171,7 +1171,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStopNote: "點一下即可，無需登入。",
     reviewNoStop: "不想收到這類郵件？寫信至 {{practice.email}}，我們就不會再問。",
     reviewPublic: "每則評價我們都會先閱讀，好評負評一視同仁地展示。",
-    star: "星",
+    stars: ["1 星", "2 星", "3 星", "4 星", "5 星"],
     footReview: "您收到這封郵件，是因為您在{{appName}}下過訂單。我們只問一次，並提醒一次。",
     "order-received": {
       name: "已收到訂單",

@@ -227,7 +227,8 @@ describe("the review mail's page", () => {
     expect($('[role="radio"][aria-checked="true"]')?.getAttribute("data-star")).toBe("4");
     await clean("the review e-mail's page");
     // A company's name, cut as Adminium cuts any name: step 1 takes it, staff read it before publishing.
-    expect(text()).toContain("If it goes on our site, it shows as “Acme G.”.");
+    // The name isolated, so an Arabic sentence keeps its full stop and quotes where they belong.
+    expect(text()).toContain("If it goes on our site, it shows as “\u2068Acme G.\u2069”.");
     expect(text()).toContain("Want it taken down later? Write to hello@marlowpress.example.");
     await act(async () => $<HTMLFormElement>(".rv-form")!.requestSubmit());
     await settle();
