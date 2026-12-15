@@ -27,7 +27,8 @@ import { EU_COUNTRIES, TABLES } from "./tables.ts";
 const table = (ref: string) => TABLES.find((t) => t.ref === ref)!;
 const column = (t: string, ref: string) => table(t).columns.find((c) => c.ref === ref)!;
 /** A release as numbers, to compare. */
-const release = (v: string) => v.split(".").map(Number).reduce((n, part) => n * 1000 + part, 0);
+// A release candidate counts as its release here ("0.4.0-rc.8" reads 0.4.0): a floor below it is below the rc too.
+const release = (v: string) => v.split("-")[0]!.split(".").map(Number).reduce((n, part) => n * 1000 + part, 0);
 const formulaOf = (t: string, ref: string) => (column(t, ref).rules as { formula: FormulaExpr }).formula;
 type Block = { block: string; id: string; data: Record<string, unknown>; showWhen?: { var: string } };
 const blocks = (kind: Parameters<typeof templateOf>[0], tag: Parameters<typeof templateOf>[1] = "en-US") => templateOf(kind, tag).blocks as Block[];

@@ -144,10 +144,10 @@ describe("the review e-mails", () => {
 });
 
 describe("Forms & surveys and the floor", () => {
-  it("is suggested and ticked at 1.0.34, with a reviews feature that needs it, and the floor stays 0.3.99", () => {
+  it("is suggested and ticked at 1.0.34, with a reviews feature that needs it, on the floor that reads how reviews go out", () => {
     expect((ADD_ONS.suggests as Any[]).find((s) => s.key === "forms")).toMatchObject({ range: "^1.0.34", checked: true });
     expect((ADD_ONS.features as Any[]).find((f) => f.id === "reviews")).toMatchObject({ requires: ["forms"] });
-    expect(MIN_ADMINIUM).toBe("0.3.99");
+    expect(MIN_ADMINIUM).toBe("0.4.0-rc.8");
   });
 
   it("lets the owner read and moderate the works' reviews, and nothing more of them", () => {

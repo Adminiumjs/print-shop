@@ -116,9 +116,17 @@ export const SKIN_CONTRACT = "1.5";
  * `_words/<part>/<tag>.json`), offers the server's own languages on both sides
  * (the config's `languages`), and the legal kit's words written there in a
  * language the kit does not ship (`_words/legal`, read through the kit's
- * `kitSetIn`; the kit is bundled, so its version is no floor).
+ * `kitSetIn`; the kit is bundled, so its version is no floor). 0.4.0-rc.5
+ * reads how the works' reviews go out (the review word's `publish`: checked
+ * first, published at once with flagged ones held, or published at once),
+ * keeps why a review waits for the Reviews screen, deletes a review for good
+ * with a reason, and holds the shop's switch on the public read; an older
+ * server refuses the word. 0.4.0-rc.7 asks to allow the app's public access
+ * when the operator presses Connect on its page, so an updated install's shop
+ * shows its published reviews; 0.4.0-rc.8 finds the reviews table by the name
+ * the works' screens know it by, so why a review waits and Delete answer.
  */
-export const MIN_ADMINIUM = "0.3.99";
+export const MIN_ADMINIUM = "0.4.0-rc.8";
 
 /**
  * Where a carrier reads an order. The number and carrier of a bought label go
