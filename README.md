@@ -21,7 +21,7 @@ the two o'clock cut-off — and the works prints Monday to Friday.
 
 ## What it needs
 
-- Adminium **0.3.99** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.0-rc.8** or later, on SQLite, Postgres or MySQL.
 - The **Customiser** add-on (1.0.26 or later): it is where a customer fills in a
   ready-made design or starts from blank, and the job names the design they
   made. Adminium installs it with the app.
@@ -180,6 +180,37 @@ the wider reads and the owner's new right before the update and updates only
 once you allow it (**Update** in the dashboard). Payments stay off until you
 switch them on.
 
+**Updating to 0.2.16?** It needs Adminium 0.4.0-rc.8 or later: update
+Adminium first. It updates a 0.2.15 install in place and keeps every row:
+orders, jobs, the reviews already taken and the owner's settings stay as they
+were. What it adds:
+
+- **How new reviews go out**, a new setting on the works' **Reviews** screen:
+  each checked first (every new review waits until the owner publishes it),
+  published at once with the ones Adminium's check flags held (abuse, a phone
+  number, a web address, another review's words, shouting), or published at
+  once. A review with a web or e-mail address is refused in every way. A change
+  applies to reviews sent after it; one already waiting stays waiting. After
+  the update, and on a new install, the works checks each first; a one-time
+  note on the Reviews screen offers the second way until the owner answers it.
+- **Why a review waits**: each waiting review says what the check found.
+- **Delete for good**, for the server's Super Admin and Admin only, with a
+  reason from the same list as hiding. It can't be undone; Adminium's audit log
+  keeps who, when and why.
+- **The customer is told** on the review page whether the review goes up now
+  or is checked first, and the thanks say which happened.
+- The sentence staff read out before ticking "Told about the review e-mail" on
+  an order made on the dashboard is now in each of the app's eight languages.
+
+The update asks for one wider read and updates only once you allow it
+(**Update** in the dashboard lists it; through the API `"publicWider": true`;
+without it the update is refused, `PUBLIC_WIDER`, and nothing changes): the
+shop's settings read shows `reviews_publish`, so the review page can say what
+happens to a review.
+
+If Forms & surveys was already on this server for another app, press
+**Connect** on this app's page (Studio › Apps › Print Shop).
+
 **Updating to 0.2.15?** It needs Adminium 0.3.99 or later, as 0.2.14 did. It
 updates a 0.2.14 install in place and keeps every row. Print Shop can now ask a
 customer for a review the day after an order is collected, or a week after it
@@ -284,9 +315,9 @@ first: an older one never names a change, and the app's own words stand.
   `src/i18n/translations-folder.test.ts` runs a copy of the server's reader
   over it.
 
-The scripts in `scripts/words/` are generic: `config.mjs` says where this
-app's words were kept before the folder and which source files are the shop's
-and which the works'.
+The words scripts come from `@adminiumjs/app-kit` (`npm run words`):
+`scripts/words/config.mjs` says where this app's words were kept before the
+folder and which source files are the shop's and which the works'.
 
 ## Local development
 

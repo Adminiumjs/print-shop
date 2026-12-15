@@ -1,5 +1,37 @@
 # Print Shop releases
 
+## 0.2.16 (December 2026)
+
+Needs Adminium **0.4.0-rc.8** or later. The add-ons stay at **1.0.26** or
+later; the reviews need Forms & surveys **1.0.34** or later. It updates an
+install on 0.2.15 in place and keeps every row: orders, jobs, the reviews
+already taken and the owner's settings stay as they were.
+
+- **Say how new reviews go out.** The works' Reviews screen gains a setting:
+  check each first, publish at once and hold the ones Adminium's check flags,
+  or publish at once. A review with a web or e-mail address is refused in every
+  way. A change applies to reviews sent after it. An updated install and a new
+  one check each first, and a one-time note offers the second way.
+- **Why a review waits.** Each waiting review says what the check found in it.
+- **Delete a review for good**, for the server's Super Admin and Admin only,
+  with a reason from the fixed list. It can't be undone; the audit log keeps
+  who, when and why.
+- **The customer is told what happens.** The review page says whether the
+  review goes up now or is checked first, and the thanks say which happened.
+- **The read-out in eight languages.** The sentence staff read out before they
+  tick "Told about the review e-mail" on an order made on the dashboard is in
+  each of the app's languages.
+- **The update asks for one wider read**, listed before it runs: the shop's
+  settings read shows how reviews go out (`PUBLIC_WIDER`). **Update** in the
+  dashboard allows it; without it the update is refused and nothing changes.
+- **If Forms & surveys was already on this server for another app**, press
+  **Connect** on this app's page (Studio › Apps › Print Shop).
+- A shop served on its own now bakes in its saved-quote link key
+  (`VITE_ADMINIUM_QUOTE_KEY`), beside the order's.
+- The app's shared plumbing (the staff session, the address sync, the embed
+  bridge, the build and release scripts) now comes from `@adminiumjs/app-kit`.
+  Nothing changes for an install.
+
 ## 0.2.15 (December 2026)
 
 Needs Adminium **0.3.99** or later, as before. The add-ons stay at **1.0.26**
