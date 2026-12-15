@@ -632,7 +632,7 @@ const STATES: State[] = [
     at: "#wk-rv-settings",
     also: [DARK, ARABIC],
   },
-  { id: "works-reviews-held", path: "./", drive: worksReviews, proof: ".wk-rv-card .rv-st-held", at: ".wk-rv-list", also: [DARK, ARABIC] },
+  { id: "works-reviews-held", path: "./", drive: worksReviews, proof: ".wk-rv-card .rv-st-held", at: ".wk-rv-screen .wk-filters", also: [DARK, ARABIC] },
   {
     id: "works-reviews-delete",
     path: "./",

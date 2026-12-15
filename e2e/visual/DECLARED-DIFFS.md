@@ -261,23 +261,18 @@ the hide reasons' legend is the card's 13 px bold; the tab counts are written in
 `review-link*` and the skins' `*-reviews` drop the "Shown as" line (the name choice now says it), and the form's
 inputs take a control's edge (`--border-control`); `works-reviews*` lose the "the shop shows no reviews" note
 (the one-time mode note and the held notes replace it), and their mode radios take the accent (`accent-color`).
+The shop's `/reviews` page (`reviews`, all 8) moves with the same copy of the module.
 
 **Every one passes axe** with `color-contrast` and `target-size` on; `ALLOWED` is still empty. `works-reviews-held`
-is framed at the list (`.wk-rv-list`): framed at the screen's top, the mode radios sit partly under the sticky
-header, and axe's `target-size` counts the covered part.
+is framed at the tabs (`.wk-rv-screen .wk-filters`): framed at the list or the held card, the page scrolls to its
+end at 1280 and the mode radio "Check each first" sits half under the sticky header, which axe's `target-size`
+counts.
 
-**Baselines still to make.** The PC's queue timed out twice (an hour each) while other lanes held it, so this commit
-adds the states without their PNGs, and the old review baselines are not remade yet. To make them in the Playwright
-image: `npx playwright test -c e2e/visual/playwright.config.ts --update-snapshots=changed -g review`, then the whole
-run. The last run that reached the PC (with the module one copy back) found these, and no other state moved:
+**Baselines made** in the Playwright image on the PC (`--update-snapshots=changed -g review`, then the whole run:
+264 passed): 13 new, `works-reviews-mode`, `works-reviews-held`, `works-reviews-delete`, `review-link-sent` (light
+1280, dark 1280, ar-EG 390 each) and `checkout-reviews` dark 1280; 25 moved, `reviews` (all 8), `review-link` (light
+1280, dark 1280, light 390, ar-EG 390), `works-reviews` (light 1280, dark 1280, light 390, dark 390, ar-EG 390),
+`works-reviews-hide` (light 1280, ar-EG 390), and the skins' `editorial-reviews`, `letterpress-reviews`,
+`poster-reviews` (light 1280, dark 390 each). No other state moved.
 
-- new, 13: `works-reviews-mode`, `works-reviews-held`, `works-reviews-delete`, `review-link-sent` (light 1280, dark
-  1280, ar-EG 390 each) and `checkout-reviews` dark 1280;
-- moved, 25: `reviews` (all 8), `review-link` (light 1280, dark 1280, light 390, ar-EG 390), `works-reviews` (light
-  1280, dark 1280, light 390, dark 390, ar-EG 390), `works-reviews-hide` (light 1280, ar-EG 390), and the skins'
-  `editorial-reviews`, `letterpress-reviews`, `poster-reviews` (light 1280, dark 390 each).
-
-The module's latest copy keeps a promised name on one line (no-break spaces), which may move `review-link` and
-`review-link-sent` again; the remake covers it.
-
-**Baselines:** `__screenshots__/linux/` stays at **251 PNGs** until the remake, which brings it to **264**.
+**Baselines:** `__screenshots__/linux/` **264 PNGs** (was 251).
