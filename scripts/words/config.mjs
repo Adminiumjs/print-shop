@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * THIS APP'S WORDS: WHICH FILES ARE WHICH SIDE'S.
  *

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * Preloaded into the contract's Adminium (`node --import`) only when
  * `CONTRACT_ENGINE_RELEASE` names the release a checkout becomes: a checkout

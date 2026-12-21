@@ -369,9 +369,7 @@ vendor/        the Customiser's editor, as its release ships it
 
 ## License
 
-[AGPL-3.0](LICENSE) © 2026 Print Shop. An example app for Adminium.
-Skins that use only the published skin contract may be under any licence (an additional permission under AGPL section 7,
-in [LICENSE-EXCEPTION](LICENSE-EXCEPTION)); each built-in skin's token, face-list and word files are MIT.
+[MIT](LICENSE) © 2026 Print Shop. An example app for Adminium.
 
 ## Building on this app with a coding agent
 

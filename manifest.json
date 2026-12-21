@@ -9,7 +9,7 @@
     "name": "Adminium",
     "url": "https://adminium.dev"
   },
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
   "description": {
     "key": "mft.printing.desc",
     "fallback": "A print works, front and back. Customers choose a product, its stock, size, sides and finishes, fill in a ready-made design or send their own artwork, and see the price and the day it will be ready; the works proofs every job, prints it and hands it over — every price and date decided by your own database."

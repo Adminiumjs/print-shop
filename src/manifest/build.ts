@@ -239,7 +239,7 @@ export function buildManifest(options: { floor?: string } = {}): Record<string, 
     name: "Print Shop",
     version: VERSION,
     publisher: { id: "adminium", name: "Adminium", url: "https://adminium.dev" },
-    license: "AGPL-3.0-only",
+    license: "MIT",
     description: {
       key: "mft.printing.desc",
       fallback:
