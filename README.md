@@ -180,6 +180,11 @@ the wider reads and the owner's new right before the update and updates only
 once you allow it (**Update** in the dashboard). Payments stay off until you
 switch them on.
 
+**Updating to 0.2.17?** It needs Adminium 0.4.0-rc.8 or later, as 0.2.16
+did. It updates a 0.2.16 install in place, changes no table and keeps every
+row. It is the first version licensed under MIT (earlier versions stay
+AGPL-3.0).
+
 **Updating to 0.2.16?** It needs Adminium 0.4.0-rc.8 or later: update
 Adminium first. It updates a 0.2.15 install in place and keeps every row:
 orders, jobs, the reviews already taken and the owner's settings stay as they

@@ -1,5 +1,13 @@
 # Print Shop releases
 
+## 0.2.17 (December 2026)
+
+Needs Adminium **0.4.0-rc.8** or later, as 0.2.16 did. It updates a 0.2.16
+install in place, changes no table and keeps every row.
+
+- Licensed under MIT from this version (earlier versions stay AGPL-3.0); built
+  on Adminium's MIT packages 0.4.4.
+
 ## 0.2.16 (December 2026)
 
 Needs Adminium **0.4.0-rc.8** or later. The add-ons stay at **1.0.26** or
