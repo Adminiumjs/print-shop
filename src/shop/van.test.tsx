@@ -281,7 +281,9 @@ describe("the van on the customer's own order page", () => {
     const pays = { pays_driver: 1, driver_takes: "cash", due: "42.00" };
     expect(line(pays)).toContain("Please have £42.00 ready for the driver, in cash.");
     expect(line({ ...pays, driver_takes: "cash_card" })).toContain("You pay the driver £42.00, in cash or by card.");
-    for (const more of [{ pays_driver: null }, { due: "0.00" }, { ...ENDED, delivery_stage: 4, delivery_how: 1 }]) expect(line({ ...pays, ...more })).not.toContain("driver");
+    for (const more of [{ pays_driver: null }, { due: "0.00" }, { ...ENDED, delivery_stage: 4, delivery_how: 1 }, { ...ENDED, delivery_stage: 5, delivery_how: null }]) expect(line({ ...pays, ...more })).not.toContain("driver");
+    // It comes again: then there is money to have ready again.
+    expect(line({ ...pays, ...ENDED, delivery_stage: 5, delivery_how: 5, again_on: "2026-08-21" })).toContain("Please have £42.00 ready");
   });
 });
 

@@ -39,6 +39,8 @@ export function VanLine({ order }: { order: Row }) {
     dayOf === null ? null : dayOf === now ? (window === "" ? t("van.today") : rich(t, "van.todayAt", { window: <Mono>{window}</Mono> })) : rich(t, "van.setFor", { when: <Mono>{when}</Mono> });
   const how = howOf(order);
   const likely = vanDay(order);
+  // After a try that failed: the day the van comes again, while it is still to come.
+  const again = order["again_on"] === null || order["again_on"] === undefined || String(order["again_on"]).slice(0, 10) < now ? null : order["again_on"];
 
   // Marked dispatched by hand with nothing (or a stop taken back) heard: it is with its customer, and nobody noted how.
   const byHand = order["status"] === "dispatched" && [null, STAGES.stopped].includes(stageOf(order) as never);
@@ -93,20 +95,18 @@ export function VanLine({ order }: { order: Row }) {
       icon = <Check size={17} />;
       head = rich(t, "van.handed", { day: <Mono>{day(order["dispatched_at"])}</Mono> });
       break;
-    case "failed": {
-      const again = order["again_on"] === null || order["again_on"] === undefined || String(order["again_on"]).slice(0, 10) < now ? null : order["again_on"];
+    case "failed":
       icon = <X size={17} />;
       head = how === HOW.nobody ? rich(t, "van.missed", { time: <Mono>{time(order["delivered_at"])}</Mono> }) : t("van.failed");
       sub = again === null ? t("van.failed.sub") : rich(t, "van.again", { day: <Mono>{day(again)}</Mono> });
       break;
-    }
     default:
       icon = <Undo2 size={17} />;
       head = t("van.stopped");
       sub = t("van.stopped.sub");
   }
   // To pay when the driver comes: what is open then, a payment made meanwhile taken off.
-  const toPay = paysDriver(order) && !["delivered", "hand", "stopped"].includes(state) && Number(order["due"] ?? 0) > 0;
+  const toPay = paysDriver(order) && !["delivered", "hand", "stopped"].includes(state) && (state !== "failed" || again !== null) && Number(order["due"] ?? 0) > 0;
   return (
     <section aria-label={t("van.label")} className="mp-card" data-testid="van-line">
       <h2 className="mp-card-title">{t("van.label")}</h2>
