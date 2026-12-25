@@ -21,22 +21,29 @@ the two o'clock cut-off — and the works prints Monday to Friday.
 
 ## What it needs
 
-- Adminium **0.4.0-rc.8** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.15** or later, on SQLite, Postgres or MySQL.
 - The **Customiser** add-on (1.0.26 or later): it is where a customer fills in a
   ready-made design or starts from blank, and the job names the design they
   made. Adminium installs it with the app.
-- Nothing else. Four add-ons are offered at install, and the app is whole without
+- Nothing else. Seven add-ons are offered at install, and the app is whole without
   any of them:
   - **DHL shipping** — book a collection for a delivery, with the service the
     customer chose already picked, print its label, and send the customer the
     tracking number. Without it, the "on its way" e-mail says the works' own
     courier took it and has no tracking number.
+  - **Shipping labels** — labels for a delivery from the other carriers, bought
+    where the works sends its orders.
   - **Inventory** — the sheet stocks and rolls kept as stock, with what each job
     takes and spoils.
   - **Invoices & Receipts** — an invoice with each delivery, printed at the
     counter.
   - **Holiday calendars** — the coming bank holidays of England and Wales on the
     works' price list, each added as a closure in a tap, so no job is due on one.
+  - **Forms & surveys** — keeps the reviews customers leave.
+  - **Deliveries** — the works' own van: rounds for whoever plans them, a phone
+    for the driver, a page for the customer (see "The works' own van" below). It
+    may ask for a later Adminium than Print Shop does; without it, orders are sent
+    or collected as before.
   - **Landing pages** (attach it yourself; not offered at install) — pages of
     your own inside the shop, at `/pages/<address>`.
 
@@ -180,6 +187,13 @@ the wider reads and the owner's new right before the update and updates only
 once you allow it (**Update** in the dashboard). Payments stay off until you
 switch them on.
 
+**Updating to the next version (from 0.2.17)?** Update Adminium to 0.4.15 or
+later first, then Print Shop in place; every row stays, and orders on the floor,
+ready or on their way go on as they were. The update asks you to allow what the
+shop's public pages newly show and take: the areas the van goes to, which of
+them an order chose, its day and how far it is, and whether the customer pays
+the driver. Allow it, or keep 0.2.17. Deliveries is suggested, never needed.
+
 **Updating to 0.2.17?** It needs Adminium 0.4.0-rc.8 or later, as 0.2.16
 did. It updates a 0.2.16 install in place, changes no table and keeps every
 row. It is the first version licensed under MIT (earlier versions stay
@@ -274,6 +288,42 @@ and the Design studio and Import from Canva add-ons in place of the Customiser.
    `printing_…`, so the old `jobs`, `quotes`, `customers` and the rest stay
    exactly as they are, row for row, and nothing is carried over from them.
    Drop them yourself once you no longer need them.
+
+## The works' own van
+
+With **Deliveries** installed and connected, the owner sets the van up on the
+works' price list: each area with its name, the postcodes it goes to (`SL7`, or
+`37`; none is everywhere at home), its price and, if there is one, the heaviest
+order it takes. The checkout then offers the van to a customer whose postcode is
+in one of them, with the day it is likely to come. The days it drives are the
+app's setting "Our own van's days".
+
+- **An order goes to Deliveries when its last job is ready**, with its address
+  and what each parcel is. Jobs ready earlier wait for the rest; an order whose
+  proof still waits for an answer goes nowhere, and no day is named for it.
+- **A job printed again brings the order back**, and it is a new stop when it is
+  ready again. Until the driver has heard, the first may still be handed over;
+  the works says so, and shows it if it happened.
+- **A corrected address reaches the driver** until they have set off for the
+  door, and again after a failed try. The price stays as bought.
+- **The order turns to Dispatched by itself** when the driver sets off for the
+  door, or when it was handed over or could not be; its jobs follow within
+  minutes. The works' own "on its way" e-mail stays unsent for these orders,
+  because Deliveries writes to the customer.
+- **A delivery that failed decides nothing.** Today and the job ticket say what
+  happened and whether the van comes again; the works sends it again or gives
+  the money back.
+- **Paying the driver** (off until the owner switches it on, and only once
+  Payments is on): cash, or cash or card. A customer who chooses it is charged
+  nothing at the checkout, and the driver is shown what is still open. Back at
+  the works, whoever may record a payment counts what the driver brought and
+  records it once on the order. With less than all of it the rest stays open and
+  the order says so; a delivery that failed collects nothing. A customer who
+  pays by invoice is never asked at the door.
+- **Deliveries switched off or removed**, the van is not offered, and an order
+  under way is dispatched from the works like any other.
+
+A works without Deliveries sees none of this.
 
 ## This app's words
 

@@ -19,9 +19,10 @@
 #                  sign-in link for another surface sent there) on a
 #                  domain of each surface's own, two installs on one
 #                  server, one on the last release and one on this build,
-#                  the review e-mails with Forms & surveys, and the last
-#                  release (0.2.15, its package, already taking reviews)
-#                  updated in place to this build. It skips without the checkouts; here
+#                  the review e-mails with Forms & surveys, the works' own van with
+#                  Deliveries, and two earlier releases (0.2.15, already
+#                  taking reviews, and 0.2.17; their packages) updated in
+#                  place to this build. It skips without the checkouts; here
 #                  `ADMINIUM_REQUIRE_CONTRACT=1` makes a skip a failure, so it
 #                  cannot go quietly green.
 #   the ledger     the deferred-translation ledger, which fails when it no
@@ -42,8 +43,8 @@ on:
 
 env:
   # The Adminium release the contract runs on, and the add-ons release the app asks for.
-  ADMINIUM_REF: v0.4.0-rc.8
-  ADD_ONS_REF: v1.0.45
+  ADMINIUM_REF: v0.4.15
+  ADD_ONS_REF: v1.0.57
 
 jobs:
   contract:
@@ -111,20 +112,22 @@ jobs:
       # The add-ons the contract installs: the Customiser, which the app requires, DHL, whose
       # booking the counter's dispatch screen draws, Landing pages, whose live pages the
       # shop shows at /pages/ (the pages contract attaches it), and Forms & surveys, which
-      # keeps the reviews (plan 91).
-      - name: Build the Customiser, DHL, Landing pages and Forms
+      # keeps the reviews; and Deliveries, once the release named above has it (`van.contract.test.ts`).
+      - name: Build the add-ons the contract installs
         run: |
           cd .add-ons
           npm ci
-          npm run build -w packages/customiser
-          npm run build -w packages/shipping-dhl
-          npm run build -w packages/pages
-          npm run build -w packages/forms
+          for key in customiser shipping-dhl pages forms deliveries; do
+            if [ -d "packages/$key" ]; then npm run build -w "packages/$key"; elif [ "$key" != deliveries ]; then exit 1; fi
+          done
 
-      # The last release, as an operator has it installed: the review update contract installs these bytes, checked
-      # against RELEASES.json, and updates them in place to this build.
-      - name: The last release's package
-        run: curl -fsSL https://downloads.adminium.dev/apps/printing/printing-0.2.15.tgz -o "$RUNNER_TEMP/printing-0.2.15.tgz"
+      # Two earlier releases, as an operator has them installed: the update contracts install these bytes, checked
+      # against RELEASES.json, and update them in place to this build.
+      - name: The earlier releases' packages
+        run: |
+          for version in 0.2.15 0.2.17; do
+            curl -fsSL "https://downloads.adminium.dev/apps/printing/printing-$version.tgz" -o "$RUNNER_TEMP/printing-$version.tgz"
+          done
 
       - name: Move the checkouts out of the workspace
         run: |
@@ -152,6 +155,7 @@ jobs:
           ADD_ONS_REPO: ${{ runner.temp }}/add-ons
           ADMINIUM_REQUIRE_CONTRACT: "1"
           CONTRACT_FROM_0215: ${{ runner.temp }}/printing-0.2.15.tgz
+          CONTRACT_FROM_0217: ${{ runner.temp }}/printing-0.2.17.tgz
           TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
           TEST_MYSQL_URL: mysql://root@127.0.0.1:3306
         # One file at a time: each boots a server on every engine.
