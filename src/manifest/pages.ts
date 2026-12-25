@@ -133,6 +133,11 @@ const SPECS: PageSpec[] = [
       [money("paid"), money("due"), when("last_paid_at")],
       [f("dhl_service"), money("delivery_quote"), f("delivery_quote_state", { control: "segmented" }), when("delivery_quote_sent_at"), when("delivery_quote_accepted_at")],
       [when("ready_at"), when("collected_at"), when("dispatched_at"), f("handed_over_by"), f("carrier"), f("tracking"), f("label_carrier"), f("label_tracking"), when("cancelled_at"), wide("cancel_reason", "text")],
+      // The works' own van, and what Deliveries last said of it: shown for an order that goes with it.
+      [
+        ref("van_area_id"),
+        ...[toggle("pay_driver"), f("van_day", { control: "date" }), f("delivery_state", { control: "segmented" }), f("delivery_day", { control: "date" }), when("window_from"), when("window_to"), when("delivered_at"), f("delivery_note"), f("again_on", { control: "date" }), money("driver_amount"), when("driver_counted_at")].map((field) => ({ ...field, showWhen: { field: "by_van", in: [1] } })),
+      ],
       [ref("customer_id"), number("warnings_accepted"), when("link_expires"), toggle("link_stopped")],
       // Plan 91: how it was made, and its review request. An order made here is asked only when staff tell the buyer,
       // and the sentence to read out sits under the tick (LEG-6). The tick is said when the order is made, never after.
@@ -318,11 +323,20 @@ const SPECS: PageSpec[] = [
     config: form([title("name"), f("code"), number("tube"), number("min_kg"), number("max_kg"), money("price"), f("position", { control: "stepper" })]),
   },
   {
+    ref: "printing-van-areas",
+    title: "Van areas",
+    group: "rates",
+    icon: "map-pin",
+    order: 9,
+    table: "van_areas",
+    config: form([title("name"), wide("postcodes", "text"), money("price"), number("max_kg"), toggle("active"), f("position", { control: "stepper" })]),
+  },
+  {
     ref: "printing-rules",
     title: "Option rules",
     group: "rates",
     icon: "ban",
-    order: 9,
+    order: 10,
     table: "option_rules",
     config: form([f("finish_group", { control: "select" }), f("test", { control: "select" }), number("gsm"), wide("reason", "text"), toggle("active"), f("position", { control: "stepper" })]),
   },

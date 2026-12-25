@@ -214,11 +214,13 @@ describe("paying online from an e-mail", () => {
   it("says, with payments on, that paying online is there once the proofs are approved, beside the works' own way", () => {
     const own = blocks("order-received-online");
     expect(own.find((b) => b.id === "body")!.data).toEqual({ paras: ["Nothing is charged now. Once you approve the proofs, you can pay online or when you collect."], onlyWith: "order.collects" });
-    expect(own.find((b) => b.id === "body-delivered")!.data).toEqual({ paras: ["Nothing is charged now. Once you approve the proofs, you can pay online or by the invoice we send with your delivery."], onlyWithout: "order.collects" });
+    expect(own.find((b) => b.id === "body-delivered")!.data).toEqual({ paras: ["Nothing is charged now. Once you approve the proofs, you can pay online or by the invoice we send with your delivery."], onlyWith: "order.pays_invoice" });
+    expect(own.find((b) => b.id === "body-driver")!.data).toEqual({ paras: ["Nothing is charged now. Once you approve the proofs, you can pay online, or our driver when they bring it."], onlyWith: "order.pays_driver" });
     for (const kind of ["proof-approved-online", "delivery-quote-accepted"] as const) {
       const ways = blocks(kind);
       expect(ways.find((b) => b.id === "or-collect")!.data, kind).toEqual({ paras: ["Or pay when you collect."], onlyWith: "order.pay_collect" });
       expect(ways.find((b) => b.id === "or-invoice")!.data, kind).toEqual({ paras: ["Or pay by the invoice we send with your delivery."], onlyWith: "order.pay_invoice" });
+      expect(ways.find((b) => b.id === "or-driver")!.data, kind).toEqual({ paras: ["Or pay our driver when they bring it."], onlyWith: "order.pay_door" });
     }
     expect(templateOf("delivery-quote-accepted", "en-US").subject).toBe("Delivery quote accepted for {{order.number}}");
     expect(blocks("delivery-quote-accepted").find((b) => b.id === "heading")!.data).toEqual({ text: "Thanks — your delivery quote is accepted." });

@@ -11,6 +11,8 @@
  */
 export const WORKING_DAYS = "working_days";
 export const CUTOFF = "cutoff";
+/** The days the works' own van drives, the same list: what an order's van day is worked out from. */
+export const VAN_DAYS = "van_days";
 
 export const SETTINGS = [
   {
@@ -26,5 +28,12 @@ export const SETTINGS = [
     default: "14:00",
     label: { key: "mft.printing.setting.cutoff", fallback: "Orders start the same day before" },
     help: { key: "mft.printing.setting.cutoff.help", fallback: "A time on a 24-hour clock. An order placed after it starts on the next working day." },
+  },
+  {
+    key: VAN_DAYS,
+    type: "string",
+    default: "mon,tue,wed,thu,fri",
+    label: { key: "mft.printing.setting.vanDays", fallback: "Our own van's days" },
+    help: { key: "mft.printing.setting.vanDays.help", fallback: "The days your own van drives, as a comma list: tue,fri. The checkout names the next one after an order is ready. Used only where the van goes (Van areas)." },
   },
 ];

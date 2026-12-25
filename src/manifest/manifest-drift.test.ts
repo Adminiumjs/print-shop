@@ -18,6 +18,7 @@ import { buildManifest, CUSTOMER_ROUTES, manifestText } from "./build.ts";
 import { untranslated } from "./labels.ts";
 import { VERSION_COPIES } from "./people.ts";
 import { DESIGN_POSTING } from "./postings.ts";
+import { VAN_ON_JOBS } from "./van.ts";
 import { CONFIG_SELECT, CONFIG_WRITABLE, JOB_SELECT, PUBLIC_REFS } from "./public.ts";
 import { evaluateFormula, type FormulaExpr } from "@adminiumjs/manifest";
 import { DECIDING_RULES } from "./roles.ts";
@@ -51,7 +52,7 @@ describe("manifest.json is what src/manifest/ writes", () => {
     expect(manifest.requiredSchema.prefixed).toBe(true);
     expect(manifest["key"]).toBe("printing");
     expect(manifest["version"]).toBe("0.2.17");
-    expect((manifest["compatibility"] as Json)["minAdminiumVersion"]).toBe("0.4.0-rc.8");
+    expect((manifest["compatibility"] as Json)["minAdminiumVersion"]).toBe("0.4.15");
     // Both sides may be installed once per database.
     expect((manifest["frontends"] as Json[]).map((f) => [f["side"], f["instances"]])).toEqual([["staff", true], ["customer", true]]);
   });
@@ -73,6 +74,7 @@ describe("the tables of the rate card, the orders and the works", () => {
       "packaging",
       "delivery_bands",
       "delivery_countries",
+      "van_areas",
       "products",
       "options",
       "option_rules",
@@ -207,7 +209,7 @@ describe("every total, number and date is Adminium's", () => {
     expect((rules("jobs", "ready_by")["stamp"] as Json)["notEarlier"]).toBe(true);
     expect(rules("orders", "ready_by")["rollup"]).toEqual({ from: "jobs", via: "order_id", latest: { of: "ready_by", by: "ready_by" }, unlessSet: "cancelled_at" });
     const settings = manifest["settings"] as Json[];
-    expect(settings.map((s) => [s["key"], s["default"]])).toEqual([["working_days", "mon,tue,wed,thu,fri"], ["cutoff", "14:00"]]);
+    expect(settings.map((s) => [s["key"], s["default"]])).toEqual([["working_days", "mon,tue,wed,thu,fri"], ["cutoff", "14:00"], ["van_days", "mon,tue,wed,thu,fri"]]);
   });
 
   it("numbers orders MP- and saved quotes MQ- without gaps, each its own series", () => {
@@ -254,7 +256,7 @@ describe("the Customiser is bound as its README asks", () => {
   it("requires it at the release that carries it, suggests neither Design Studio nor the Canva import, and names the page its saved-design mail opens", () => {
     expect(manifest.addOns.requires).toEqual([expect.objectContaining({ key: "customiser", range: "^1.0.26" })]);
     // Forms & surveys keeps the works' reviews (plan 91).
-    expect(manifest.addOns.suggests.map((s) => s["key"])).toEqual(["shipping-dhl", "shipping-shippo", "inventory", "invoices", "forms", "holiday-calendars"]);
+    expect(manifest.addOns.suggests.map((s) => s["key"])).toEqual(["shipping-dhl", "shipping-shippo", "inventory", "invoices", "forms", "holiday-calendars", "deliveries"]);
     expect(CUSTOMER_ROUTES.customiserDesign).toBe("/design");
   });
 
@@ -272,7 +274,7 @@ describe("the Customiser is bound as its README asks", () => {
 
   it("checks the design a job names against the features it pays for, and posts it when the job is made", () => {
     expect(table("jobs")["check"]).toEqual({ by: { addOn: "customiser" }, design: "design_id", paid: { table: "job_features", via: "job_id", feature: "feature" } });
-    expect(table("jobs")["postings"]).toEqual([DESIGN_POSTING]);
+    expect(table("jobs")["postings"]).toEqual([DESIGN_POSTING, ...VAN_ON_JOBS]);
   });
 
   it("names its feature options in the table the Customiser reads prices from, `printing:options`", () => {

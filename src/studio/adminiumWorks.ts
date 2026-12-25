@@ -24,7 +24,7 @@ import { deviceNow } from "./clock.ts";
 import { SessionPortError, withInstall, type SessionTransport } from "@adminiumjs/app-kit/staff";
 import type { StaffConfig } from "./transport/staffConnection.ts";
 import { momentOf } from "./time.ts";
-import type { Action, ActivityEntry, AddOnTable, CatalogEntry, InstalledAddOn, PanelDoor, PanelList, PanelOpen, PanelUploaded, PaymentDoor, PaymentPanel, Person, ProofFile, Table, WorksData, WorksDoor, WorksFacts, LegalNeed, WornPackage } from "./door.ts";
+import type { Action, ActivityEntry, AddOnTable, CatalogEntry, InstalledAddOn, PanelDoor, PanelList, PanelOpen, PanelUploaded, PaymentDoor, PaymentPanel, Person, ProofFile, Table, VanDoor, WorksData, WorksDoor, WorksFacts, LegalNeed, WornPackage } from "./door.ts";
 import { ApiError, text, type Id, type Row } from "./wire.ts";
 import { loadPanelModule } from "../add-ons/connected.ts";
 import { PANEL_HOST } from "./panels/host.tsx";
@@ -37,8 +37,8 @@ const PAGE = 200;
 /** The moments each table holds: SQLite hands them back without a zone. */
 export const MOMENTS: Readonly<Partial<Record<Table | AddOnTable, readonly string[]>>> = {
   settings: ["reviews_public_since"],
-  orders: ["delivery_quote_sent_at", "delivery_quote_accepted_at", "placed_at", "ready_at", "collected_at", "dispatched_at", "cancelled_at", "link_expires", "last_paid_at", "review_ask_from"],
-  jobs: ["artwork_checked_at", "printing_at", "finishing_at", "ready_at", "handed_over_at", "reviewed_at"],
+  orders: ["delivery_quote_sent_at", "delivery_quote_accepted_at", "placed_at", "ready_at", "collected_at", "dispatched_at", "cancelled_at", "link_expires", "last_paid_at", "review_ask_from", "delivered_at", "window_from", "window_to", "last_made_at", "van_left_at", "driver_counted_at"],
+  jobs: ["artwork_checked_at", "printing_at", "finishing_at", "ready_at", "handed_over_at", "reviewed_at", "van_left_at"],
   artwork: ["uploaded_at"],
   proofs: ["sent_at", "answered_at"],
   spoils: ["spoiled_at"],
@@ -73,7 +73,7 @@ export const YES_NO: Readonly<Partial<Record<Table, readonly string[]>>> = {
   options: ["coated", "framed", "preselected", "active"],
   closures: ["active"],
   machines: ["active"],
-  orders: ["link_stopped", "may_email", "told_reviews", "no_review_request", "customer_proved"],
+  orders: ["link_stopped", "may_email", "told_reviews", "no_review_request", "customer_proved", "pay_driver"],
   jobs: ["proof_by_post", "express", "artwork_checked", "framed"],
   artwork: ["accepted"],
   withdrawals: ["checked"],
@@ -380,12 +380,16 @@ export class AdminiumWorks implements WorksDoor {
   }
 
   facts(): WorksFacts {
-    const days = this.cfg.settings["working_days"];
+    const daysOf = (setting: string) => {
+      const days = this.cfg.settings[setting];
+      return (typeof days === "string" && days.trim() !== "" ? days : "mon,tue,wed,thu,fri").split(",").map((d) => d.trim().toLowerCase().slice(0, 3));
+    };
     const cutoff = this.cfg.settings["cutoff"];
     return {
       zone: this.cfg.timezone ?? this.cfg.serverTimezone ?? "UTC",
       currency: this.cfg.currency ?? "GBP",
-      workingDays: (typeof days === "string" && days.trim() !== "" ? days : "mon,tue,wed,thu,fri").split(",").map((d) => d.trim().toLowerCase().slice(0, 3)),
+      workingDays: daysOf("working_days"),
+      vanDays: daysOf("van_days"),
       cutoff: typeof cutoff === "string" && /^\d{1,2}:\d{2}$/.test(cutoff.trim()) ? cutoff.trim() : "14:00",
       addOns: Object.keys(this.cfg.addOns),
       carrier: this.carrier,
@@ -685,6 +689,32 @@ export class AdminiumWorks implements WorksDoor {
         if ((row["active"] === true || row["active"] === 1) !== on) await this.change("delivery_countries", row.id, { active: on });
       }
     });
+  }
+
+  /** Where the works' own van goes: each a row of the rate card, and none ever removed (an order names the one it was priced by). */
+  van(): VanDoor {
+    return {
+      areas: () =>
+        this.run(async () =>
+          (await this.list("van_areas", "position.asc,id.asc")).map((row) => ({
+            id: row.id,
+            name: String(row["name"] ?? ""),
+            postcodes: String(row["postcodes"] ?? ""),
+            price: String(row["price"] ?? ""),
+            maxKg: text(row["max_kg"]),
+            offered: yesNo(row["active"]) === true,
+          })),
+        ),
+      save: (area) =>
+        this.run(async () => {
+          const values = { name: area.name.trim(), postcodes: area.postcodes.trim() === "" ? null : area.postcodes.trim(), price: area.price, max_kg: area.maxKg, active: area.offered };
+          if (area.id !== null) await this.change("van_areas", area.id, values);
+          else {
+            const all = await this.list("van_areas");
+            await this.create("van_areas", { ...values, position: Math.max(0, ...all.map((row) => Number(row["position"] ?? 0))) + 1 });
+          }
+        }),
+    };
   }
 
   /** What the files route answers for the proofs' `file` column: the value the row stores. */

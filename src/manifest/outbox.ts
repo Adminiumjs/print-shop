@@ -99,20 +99,22 @@ const works = { setting: { table: "settings", column: "email" } };
 
 /** The review request's reminder: four days after the request, as Bookings (plan 91). */
 export const REVIEW_REMINDER_DAYS = 4;
-/** The request: the day after an order was collected; seven days after it was dispatched, since nobody knows when it arrives. */
-export const REVIEW_AFTER_DAYS = { collected: 1, dispatched: 7 } as const;
+/** The request: the day after an order was collected; seven days after it was dispatched, since nobody
+ * knows when it arrives; the day after the works' own van delivered it. */
+export const REVIEW_AFTER_DAYS = { collected: 1, dispatched: 7, delivered: 1 } as const;
 
 /**
  * Both review e-mails hear the order's move to collected (dated from the collection) or dispatched (dated from the
  * dispatch), only for an order the works may ask (`review_ask`), and only while the switch is on and Forms keeps
  * reviews. The reminder overtakes a request still waiting; one due after the job was reviewed is skipped as reviewed.
- * An order handed over is never moved back, so nothing undoes the move.
+ * An order handed over is never moved back, so nothing undoes the move. One the works' own van brings is heard when it
+ * is delivered, and asked about only from then on.
  */
-const reviewMail = (kind: "review-request" | "review-reminder", move: "collected" | "dispatched") => ({
+const reviewMail = (kind: "review-request" | "review-reminder", move: "collected" | "dispatched" | "delivered") => ({
   kind,
   link: "order_id",
   gate: { feature: "reviews", setting: { table: "settings", column: "reviews_on" } },
-  onChange: { table: "orders", column: "status", to: move, where: { column: "review_ask", eq: 1 } },
+  onChange: { table: "orders", column: move === "delivered" ? "delivery_state" : "status", to: move, where: { column: "review_ask", eq: 1 } },
   due: { date: `${move}_at`, days: REVIEW_AFTER_DAYS[move] + (kind === "review-request" ? 0 : REVIEW_REMINDER_DAYS), at: "10:00" },
   supersede: "review",
   dropWhen: [{ column: "review_ask", eq: 0, reason: "no-longer-needed" }],
@@ -169,7 +171,8 @@ export const OUTBOX = {
     { kind: "proof-approved", link: "order_id", onChange: { table: "proofs", via: "order_id", column: "state", to: "approved" }, repeat: true, payments: "off" },
     { kind: "proof-approved-online", link: "order_id", onChange: { table: "proofs", via: "order_id", column: "state", to: "approved" }, repeat: true, payments: "on" },
     { kind: "order-ready", link: "order_id", onChange: { table: "orders", column: "status", to: "ready", where: { column: "delivery_method", eq: "collect" } } },
-    { kind: "order-dispatched", link: "order_id", onChange: { table: "orders", column: "status", to: "dispatched" } },
+    // Not one the works' own van has: Deliveries tells its customer (`orders.van_tells`), so nobody is told twice.
+    { kind: "order-dispatched", link: "order_id", onChange: { table: "orders", column: "status", to: "dispatched", where: { column: "van_tells", isNull: true } } },
     // Sent only when staff press "Tell the customer": a carrier's new number never mails anyone by itself.
     { kind: "order-new-number", link: "order_id", onChange: { table: "orders", columns: ["number_told_at"], changed: true, where: { column: "number_told_at", isNull: false } }, repeat: true },
     { kind: "quote-saved", link: "quote_id", onCreate: { table: "saved_quotes" }, recipient: { column: "email", name: "name", language: "language" } },
@@ -183,6 +186,10 @@ export const OUTBOX = {
     reviewMail("review-reminder", "collected"),
     reviewMail("review-request", "dispatched"),
     reviewMail("review-reminder", "dispatched"),
+    // One the works' own van brought, the day after it was delivered. (Delivered before the order was dispatched, the
+    // move to dispatched sends them, as above: `review_ask` is 1 for one of the two.)
+    reviewMail("review-request", "delivered"),
+    reviewMail("review-reminder", "delivered"),
     // Each change asked, about its own proof: a second change on the next proof is told the works too.
     { kind: "change-asked", link: "proof_id", onChange: { table: "proofs", column: "state", to: "change_asked" }, recipient: works },
     { kind: "warnings-accepted", link: "order_id", onCreate: { table: "orders", where: { column: "has_warnings", eq: 1 } }, recipient: works },

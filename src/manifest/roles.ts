@@ -55,6 +55,7 @@ import { PAGE_REFS } from "./pages.ts";
 import { ROLE_PANELS } from "./panels.ts";
 import { CUSTOMISER, HOLIDAYS } from "./postings.ts";
 import { TABLE_REFS, TABLES } from "./tables.ts";
+import { DRIVER_AMOUNT, HEARD, VAN_ADDRESS } from "./van.ts";
 
 const grant = (table: string, ...actions: string[]) => actions.map((action) => `table:@${table}:${action}`);
 const view = (page: string) => `page:@${page}:view`;
@@ -210,6 +211,12 @@ export const REVIEW_DECIDED_ON_JOBS = ["reviewed_at"];
 /** Said by staff when they make an order, and only then: that they told the buyer about the review e-mail (MOD-6). */
 export const REVIEW_SAID_AT_SALE = ["told_reviews"];
 
+/**
+ * What Deliveries says of an order's stop, and the receipt it answers by; when the van set off with it and what its
+ * driver was told to collect, written by the rules that tell them; and what the driver took when the order was made.
+ */
+export const DELIVERIES_DECIDED = [...HEARD, "van_left_at", DRIVER_AMOUNT, "driver_takes"];
+
 /** The works' reviews, kept by Forms & surveys: read and moderated (publish, hide with a reason, reply), its own only. */
 const REVIEWS = [
   { addOn: "forms", table: "reviews", actions: ["read", "update"], limit: { writable: ["state", "hide_reason", "reply"] } },
@@ -227,7 +234,7 @@ export const ONLINE_ONLY = ["payment_ref", "provider", "currency", "refunded", "
 export const BY_HAND = ["card", "cash", "bank-transfer", "cheque", "other"];
 
 /** The rate card and the catalogue: every role reads them, the owner alone edits them. */
-const RATE_CARD = ["settings", "materials", "sizes", "finishes", "breaks", "packaging", "delivery_bands", "products", "options", "option_rules", "machines", "closures"];
+const RATE_CARD = ["settings", "materials", "sizes", "finishes", "breaks", "packaging", "delivery_bands", "van_areas", "products", "options", "option_rules", "machines", "closures"];
 const ORDER_READS = ["orders", "jobs", "job_features", "artwork", "proofs", "spoils"];
 
 /** What every role reads of Inventory, when it keeps the stock: which item a material is, and its stock. */
@@ -284,8 +291,8 @@ export const ROLES = [
       },
       // The review tick is said when the order is made ("Told about the review e-mail"), never changed after (MOD-6).
       orders: {
-        writable: typed("orders", ...CUSTOMERS_OWN, ...REVIEW_DECIDED_ON_ORDERS, ...REVIEW_SAID_AT_SALE),
-        creatable: typed("orders", ...CUSTOMERS_OWN, ...REVIEW_DECIDED_ON_ORDERS),
+        writable: typed("orders", ...CUSTOMERS_OWN, ...REVIEW_DECIDED_ON_ORDERS, ...DELIVERIES_DECIDED, ...REVIEW_SAID_AT_SALE),
+        creatable: typed("orders", ...CUSTOMERS_OWN, ...REVIEW_DECIDED_ON_ORDERS, ...DELIVERIES_DECIDED),
       },
       // A job's review stamp is Adminium's (plan 91).
       jobs: { writable: typed("jobs", ...REVIEW_DECIDED_ON_JOBS), creatable: typed("jobs", ...REVIEW_DECIDED_ON_JOBS) },
@@ -363,9 +370,10 @@ export const ROLES = [
     ],
     limits: {
       // Ready, then handed over; a delivery over the bands priced and its quote sent (fixed once the customer accepts it);
-      // a customer's phone number corrected for a parcel going abroad.
+      // a customer's phone number corrected for a parcel going abroad; an address put right, for the works' own van too;
+      // whether the customer pays its driver, and what the driver brought, counted.
       orders: {
-        writable: ["status", "tracking", "carrier", "number_told_at", "country", "phone", "dhl_service", "delivery_quote", "delivery_quote_state"],
+        writable: ["status", "tracking", "carrier", "number_told_at", "country", ...VAN_ADDRESS, "dhl_service", "delivery_quote", "delivery_quote_state", "pay_driver", "driver_counted_at"],
         writableValues: { status: ["ready", "collected", "dispatched"], delivery_quote_state: ["to_quote", "sent"] },
       },
       jobs: { writable: ["stage"], writableValues: { stage: ["collected", "dispatched"] }, writableFrom: { stage: ["ready"] } },

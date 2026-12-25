@@ -103,7 +103,7 @@ export function packedAddOnVersion(key = "customiser"): { version: string; rehea
 /** An add-on, packed as its release packs it: `files[]`, the name rewritten, no dev-only fields. */
 export function addOnBundle(key = "customiser"): Bundle & { key: string; version: string } {
   const dir = addOnDir(key);
-  const pkg = JSON.parse(read(join(dir, "package.json"))) as Record<string, unknown> & { name: string; version: string; files: string[] };
+  const pkg = JSON.parse(read(join(dir, "package.json"))) as Record<string, unknown> & { name: string; version: string; files?: string[] };
   const files: Record<string, Buffer> = {};
   const add = (path: string) => {
     const absolute = join(dir, path);
@@ -114,12 +114,16 @@ export function addOnBundle(key = "customiser"): Bundle & { key: string; version
     }
     files[relative(dir, absolute).split("\\").join("/")] = readFileSync(absolute);
   };
-  for (const entry of pkg.files) add(entry);
+  // One not released yet names no files: what every add-on ships.
+  for (const entry of pkg.files ?? ["dist", "translations", "LICENSE", "README.md", "TRADEMARKS.md"]) add(entry);
   const { version } = packedAddOnVersion(key);
   const { devDependencies: _dev, scripts: _scripts, ...shipped } = pkg;
   files["package.json"] = Buffer.from(JSON.stringify({ ...shipped, name: pkg.name.replace(/^@adminium\//, "@adminiumjs/"), version }));
-  const manifest = JSON.parse(read(join(dir, "manifest.json"))) as { key: string; version: string };
-  files["manifest.json"] = Buffer.from(JSON.stringify({ ...manifest, version }));
+  const manifest = JSON.parse(read(join(dir, "manifest.json"))) as { key: string; version: string; compatibility?: Record<string, unknown> };
+  // `CONTRACT_DELIVERIES_NEEDS=0.4.15` packs Deliveries for an Adminium older than the one it asks for, to try it there
+  // while that one is not out. Never set in CI.
+  const needs = key === "deliveries" ? process.env["CONTRACT_DELIVERIES_NEEDS"] : undefined;
+  files["manifest.json"] = Buffer.from(JSON.stringify({ ...manifest, version, ...(needs === undefined ? {} : { compatibility: { ...manifest.compatibility, minAdminiumVersion: needs } }) }));
   return { ...bundle(files), key: manifest.key, version };
 }
 
@@ -227,7 +231,7 @@ export async function boot(engine: Engine, port: number, now: number, options: B
     ...process.env,
     // An add-on packed from a checkout has no catalogue to vouch for its bytes:
     // a developer's server runs it by name. Ignored in production.
-    ADMINIUM_ADD_ON_DEV_TRUST: "customiser,holiday-calendars,shipping-dhl,shipping-shippo,pages,forms",
+    ADMINIUM_ADD_ON_DEV_TRUST: "customiser,holiday-calendars,shipping-dhl,shipping-shippo,pages,forms,deliveries",
     // Adminium reads that list only with NODE_ENV test or development, and refuses to boot with it otherwise.
     NODE_ENV: "test",
     E2E_ENGINE: engine,
@@ -351,6 +355,12 @@ export class Caller {
   async signIn(email: string, password: string): Promise<void> {
     ok(await this.post("/api/v1/auth/login", { email, password }));
     this.csrf = ok(await this.get<{ data: { csrfToken: string } }>("/api/v1/bootstrap")).data.csrfToken;
+  }
+
+  /** Sign in as someone whose role opens the app's own screens: the write token comes with the screens' own config. */
+  async signInToScreens(email: string, password: string, app = "printing"): Promise<void> {
+    ok(await this.post("/api/v1/auth/login", { email, password }));
+    this.csrf = ok(await this.get<{ csrfToken: string }>(`/apps/${app}/staff/surface-config.json`)).csrfToken;
   }
 
   /** The session this caller holds, for a screen that speaks to the same server through its own transport. */

@@ -8,7 +8,7 @@
  *
  * Tests only; nothing that ships imports it.
  */
-import type { ActivityEntry, CatalogEntry, HandPayment, InstalledAddOn, PanelDoor, PaymentDoor, PaymentPanel, Person, ProofFile, Table, WorksData, WorksDoor, WorksFacts } from "../door.ts";
+import type { ActivityEntry, CatalogEntry, HandPayment, InstalledAddOn, PanelDoor, PaymentDoor, PaymentPanel, Person, ProofFile, Table, VanArea, VanDoor, WorksData, WorksDoor, WorksFacts } from "../door.ts";
 import { JOB_MOVES } from "../roles.ts";
 import { ApiError, num, same, type Id, type Row } from "../wire.ts";
 import { FACTS, fixture, person, WEDNESDAY } from "./fixture.ts";
@@ -234,6 +234,19 @@ export class FakeDoor implements WorksDoor {
    * left). None until a test sets `paying` (an Adminium older than payments).
    */
   paying: { panel: (order: Row) => PaymentPanel | null; link: string; kit: boolean } | null = null;
+  /** Where the works' own van goes. */
+  areas: VanArea[] = [];
+  van(): VanDoor {
+    return {
+      areas: async () => this.areas.map((one) => ({ ...one })),
+      save: async (area) => {
+        this.record("saveVanArea", { ...area });
+        this.nextId += 1;
+        this.areas = area.id === null ? [...this.areas, { ...area, id: this.nextId }] : this.areas.map((one) => (same(one.id!, area.id!) ? { ...area } : one));
+      },
+    };
+  }
+
   payments(): PaymentDoor | null {
     const paying = this.paying;
     if (paying === null) return null;

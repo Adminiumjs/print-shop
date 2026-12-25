@@ -6,10 +6,11 @@
  * the one before it. Each step is Adminium's move, judged by the table's
  * states; a refusal stops the walk where it stands.
  */
-import type { Person, ProofFile, WorksData, WorksDoor } from "./door.ts";
+import type { HandPayment, Person, ProofFile, WorksData, WorksDoor } from "./door.ts";
 import { HeldByProof } from "./env.tsx";
 import { jobsOf, lockOf, orderOf, refOf, versionOf } from "./facts.ts";
 import { same, text, type Row } from "./wire.ts";
+import { driverBrings, isVan } from "../van.ts";
 
 /** The way forward along the floor, one declared move at a time. */
 const FORWARD: Readonly<Record<string, string>> = {
@@ -109,6 +110,39 @@ export async function dispatchOrder(door: WorksDoor, data: WorksData, order: Row
   if (input.service !== null) values["dhl_service"] = input.service;
   if (input.carrier !== null && input.carrier !== undefined) values["carrier"] = input.carrier;
   return door.moveOrder(at, "dispatched", values);
+}
+
+/**
+ * An order taken back to the floor that the van handed over all the same: its customer has it, so its jobs go the rest
+ * of the way and it is dispatched (Adminium allows that move only for one that was delivered). It is no second stop.
+ */
+export async function markHandedOver(door: WorksDoor, data: WorksData, order: Row): Promise<void> {
+  if (!isVan(order)) return;
+  for (const job of jobsOf(data, order)) {
+    let at = job;
+    for (const stage of forwardPath(String(job["stage"]), "ready") ?? []) at = await door.moveJob(at, stage);
+    if (at["stage"] === "ready") await door.moveJob(at, "dispatched");
+  }
+  await door.moveOrder(order, "dispatched");
+}
+
+/** The one key what a driver brought for an order is recorded by: pressed twice, or by two people, it is one payment. */
+export const driverKey = (order: Row): string => `driver-order-${String(order.id)}-${String(Date.parse(String(order["delivered_at"])) || 0)}`;
+
+/**
+ * What the driver brought for an order handed over, counted once: recorded as one payment of the order (never above
+ * what is due), then the order asked about no more. `brought` null: its customer paid nothing at the door. Less than
+ * was asked leaves the rest open, for the works to ask for. The payment first: a count that stops half way records the
+ * same payment again, which Adminium answers with the one it has.
+ */
+export async function countDriver(door: WorksDoor, order: Row, brought: Omit<HandPayment, "key"> | null): Promise<Row> {
+  if (!driverBrings(order)) return order;
+  const payments = door.payments();
+  if (brought !== null) {
+    if (payments === null) throw new Error("This works records no payments.");
+    await payments.record(order, { ...brought, key: driverKey(order) });
+  }
+  return door.updateOrder(order, { driver_counted_at: new Date(door.now()).toISOString() });
 }
 
 /** The customer told of a parcel's new number: the stamp is what sends the short e-mail. */

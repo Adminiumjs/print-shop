@@ -17,6 +17,7 @@
  */
 import { l } from "./labels.ts";
 import { CUSTOMISER } from "./postings.ts";
+import { VAN_FEATURE_ENTRY, VAN_SUGGESTION } from "./van.ts";
 
 /** The add-ons' release whose Customiser lets the owner's role change its settings and keeps each shop to its own rows. */
 export const ADD_ONS_RANGE = "^1.0.26";
@@ -36,6 +37,7 @@ export const ADD_ONS = {
     { key: "invoices", range: ADD_ONS_RANGE, checked: true, reason: l("Send an invoice with each delivery, and print one at the counter.") },
     { key: "forms", range: FORMS_RANGE, checked: true, reason: l("Take reviews from customers who ordered.") },
     { key: "holiday-calendars", range: ADD_ONS_RANGE, reason: l("Close the works for public holidays in a tap.") },
+    VAN_SUGGESTION,
   ],
   features: [
     { id: "tracking", label: l("Tracking numbers"), requires: ["shipping-shippo"] },
@@ -44,5 +46,7 @@ export const ADD_ONS = {
     { id: "holiday-closures", label: l("Public holidays as closures"), requires: ["holiday-calendars"] },
     // Plan 91: reviews of the products, kept by Forms & surveys; the review e-mails wait for it.
     { id: "reviews", label: l("Reviews"), requires: ["forms"] },
+    // Orders the works brings itself: rounds, the driver's phone and the customer's page are Deliveries'.
+    VAN_FEATURE_ENTRY,
   ],
 };

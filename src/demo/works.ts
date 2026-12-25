@@ -53,6 +53,11 @@ export class DemoWorks implements WorksDoor {
     return null;
   }
 
+  /** The demo has no Deliveries, so its works has no van to set up. */
+  van(): null {
+    return null;
+  }
+
   who(): Person {
     return DEMO_PERSON;
   }
@@ -62,6 +67,7 @@ export class DemoWorks implements WorksDoor {
       zone: this.world.zone,
       currency: this.world.currency,
       workingDays: [...WORKING_DAYS],
+      vanDays: [...WORKING_DAYS],
       cutoff: APP_SETTINGS.cutoff,
       addOns: [...this.world.addOns],
       // A carrier's own screens come from its add-on's bundle, which the demo has none of: no carrier is drawn.

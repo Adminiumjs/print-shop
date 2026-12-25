@@ -12,6 +12,7 @@
 import { euLegalSwitch } from "@adminiumjs/legal-kit";
 
 import { ADD_ONS } from "./add-ons.ts";
+import { AUTOMATIONS } from "./automations.ts";
 import { DOCUMENTS } from "./documents.ts";
 import { emailTemplates } from "./emails.ts";
 import { KINDS, OUTBOX } from "./outbox.ts";
@@ -125,8 +126,10 @@ export const SKIN_CONTRACT = "1.5";
  * when the operator presses Connect on its page, so an updated install's shop
  * shows its published reviews; 0.4.0-rc.8 finds the reviews table by the name
  * the works' screens know it by, so why a review waits and Delete answer.
+ * 0.4.15 lets an add-on answer the row that asked it (`hears` on a posting):
+ * how an order learns from Deliveries that the works' own van brought it.
  */
-export const MIN_ADMINIUM = "0.4.0-rc.8";
+export const MIN_ADMINIUM = "0.4.15";
 
 /**
  * Where a carrier reads an order. The number and carrier of a bought label go
@@ -266,6 +269,7 @@ export function buildManifest(options: { floor?: string } = {}): Record<string, 
     publicKeys: PUBLIC_KEYS,
     publicAccess: PUBLIC_ACCESS,
     outbox: OUTBOX,
+    automations: AUTOMATIONS,
     people: peopleFor(newer),
     emailTemplates: emailTemplates(KINDS),
     payments: PAYMENTS,

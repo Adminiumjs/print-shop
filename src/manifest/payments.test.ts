@@ -9,6 +9,7 @@ import { evaluateFormula, type FormulaExpr } from "../demo/formula.ts";
 import { validateManifest } from "@adminiumjs/manifest";
 import { buildManifest } from "./build.ts";
 import { ONLINE_ONLY } from "./roles.ts";
+import { VAN_FEATURE } from "./van.ts";
 
 type Json = Record<string, unknown>;
 type Column = { ref: string; type: string; unique?: boolean; nullable?: boolean; rules?: Json };
@@ -126,14 +127,14 @@ describe("an order paid online", () => {
     const people = (before["people"] as { copies: Json[] }[]).map((p) => ({ ...p, copies: p.copies.map(({ evenIfKept: _kept, ...copy }) => copy) }));
     // Adminium 0.3.86's words: the order's legal texts version, the blocks an edited e-mail keeps, the receipts' day cap.
     // Plan 91's review word (0.3.68, its `proved` 0.3.70) and the review e-mails' links (0.3.71) are left out too.
-    const tables = manifest.requiredSchema.tables.map(({ review: _review, ...t }: typeof manifest.requiredSchema.tables[number] & { review?: unknown }) => ({ ...t, columns: t.columns.map((c) => (c.rules?.["legalVersion"] === undefined ? c : { ...c, rules: {} })) }));
+    const tables = manifest.requiredSchema.tables.map(({ review: _review, ...t }: typeof manifest.requiredSchema.tables[number] & { review?: unknown; postings?: Json[] }) => ({ ...t, ...(t.postings === undefined ? {} : { postings: t.postings.filter((p) => p["needs"] !== VAN_FEATURE) }), columns: t.columns.map((c) => (c.rules?.["legalVersion"] === undefined ? c : { ...c, rules: {} })) }));
     const templates = (before["emailTemplates"] as Json[]).map(({ mustCarry: _carry, ...t }) => t);
     const { reviewLinks: _links, ...outbox } = before["outbox"] as { producers: Json[]; reviewLinks?: unknown };
     const producers = outbox.producers.map(({ dailyCap: _cap, ...p }) => p);
     // Adminium 0.3.98's word: a look at one product counted for the Visitors tab.
     const publicAccess = (before["publicAccess"] as Json[]).map(({ counted: _counted, ...entry }) => entry);
-    // Adminium 0.4.0-rc.5's: a form's help in each language, read in English alone before it.
-    const english = (field: Json): Json => (typeof field["help"] === "object" && field["help"] !== null ? { ...field, help: (field["help"] as Json)["en-US"] } : field);
+    // Adminium 0.4.0-rc.5's: a form's help in each language, read in English alone before it, and a field shown by another.
+    const english = ({ showWhen: _when, ...field }: Json): Json => (typeof field["help"] === "object" && field["help"] !== null ? { ...field, help: (field["help"] as Json)["en-US"] } : field);
     const pages = (before["pages"] as Json[]).map((page) => {
       const form = ((page["config"] as Json | undefined)?.["form"] as { sections: { fields: Json[] }[] } | undefined);
       return form === undefined ? page : { ...page, config: { ...(page["config"] as Json), form: { ...form, sections: form.sections.map((s) => ({ ...s, fields: s.fields.map(english) })) } } };

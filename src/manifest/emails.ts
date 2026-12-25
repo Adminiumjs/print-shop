@@ -110,6 +110,11 @@ export type EmailWords = Record<OwnKind, Words> & {
   /** The works' own ways, beside the pay button: collected, or delivered with its invoice. */
   orCollect: string;
   orInvoice: string;
+  /** Brought by the works' own van: the day, and paying its driver, beside the pay button and in place of the other ways. */
+  vanDay: string;
+  orDriver: string;
+  payDriver: string;
+  payDriverOnline: string;
   /** The review e-mails (plan 91): under the five stars, the button, the stop link and its note, the fallback line. */
   starsHint: string;
   reviewButton: string;
@@ -160,6 +165,10 @@ export const EMAIL_EN: EmailWords = {
   paidOnline: "{{order.paid.money}} online on {{order.last_paid_at.date}}",
   orCollect: "Or pay when you collect.",
   orInvoice: "Or pay by the invoice we send with your delivery.",
+  vanDay: "We'll bring it",
+  orDriver: "Or pay our driver when they bring it.",
+  payDriver: "You pay our driver when they bring it.",
+  payDriverOnline: "Nothing is charged now. Once you approve the proofs, you can pay online, or our driver when they bring it.",
   starsHint: "Tap a star to open the review page.",
   reviewButton: "Write a review",
   reviewStop: "Stop review requests",
@@ -453,6 +462,16 @@ const pay = (w: EmailWords): Block[] => [button("pay", w.payButton, "{{pay_url}}
 const ways = (w: EmailWords): Block[] => [
   { block: "email.text", id: "or-collect", data: { paras: [w.orCollect], onlyWith: "order.pay_collect" } },
   { block: "email.text", id: "or-invoice", data: { paras: [w.orInvoice], onlyWith: "order.pay_invoice" } },
+  { block: "email.text", id: "or-driver", data: { paras: [w.orDriver], onlyWith: "order.pay_door" } },
+];
+
+/** The day an order is to be ready, and the day the works' own van brings it, for one that goes with it. */
+const days = (w: EmailWords): Block[] => [facts("ready", [[w.readyBy, "{{order.ready_by}}"]]), facts("van-day", [[w.vanDay, "{{order.est_van_day}}"]], { onlyWith: "order.van_order" })];
+
+/** An e-mail's own words on paying, for everyone but a customer who pays the driver, and theirs. */
+const paying = (paras: string[], driver: string): Block[] => [
+  { block: "email.text", id: "body", data: { paras, onlyWithout: "order.pays_driver" } },
+  { block: "email.text", id: "body-driver", data: { paras: [driver], onlyWith: "order.pays_driver" } },
 ];
 
 /** The review e-mails (plan 91). */
@@ -488,7 +507,7 @@ function body(kind: OwnKind, w: AllWords, tag: Tag): Block[] {
   const follow = (label: string) => [button("follow", label, ORDER_URL), ownLink(w, ORDER_URL)];
   switch (kind) {
     case "order-received":
-      return [...head, jobs(true), ...orderMoney(w), facts("ready", [[w.readyBy, "{{order.ready_by}}"]]), ...paras, ...follow(own.button!)];
+      return [...head, jobs(true), ...orderMoney(w), ...days(w), ...paying(own.paras, w.payDriver), ...follow(own.button!)];
     case "proof-ready":
       return [
         ...head,
@@ -503,18 +522,19 @@ function body(kind: OwnKind, w: AllWords, tag: Tag): Block[] {
       ];
     case "proof-approved":
       // The jobs approved so far, never one still waiting on its proof.
-      return [...head, facts("ready", [[w.readyBy, "{{order.ready_by}}"]]), proofs("approved"), ...follow(own.button!)];
+      return [...head, ...days(w), proofs("approved"), ...follow(own.button!)];
     case "proof-approved-online":
       // The same, and once the approval makes the order payable, the pay button and the works' own way beside it.
-      return [...head, facts("ready", [[w.readyBy, "{{order.ready_by}}"]]), proofs("approved"), ...pay(w), ...ways(w), ...follow(own.button!)];
+      return [...head, ...days(w), proofs("approved"), ...pay(w), ...ways(w), ...follow(own.button!)];
     case "order-received-online":
       return [
         ...head,
         jobs(true),
         ...orderMoney(w),
-        facts("ready", [[w.readyBy, "{{order.ready_by}}"]]),
+        ...days(w),
         { block: "email.text", id: "body", data: { paras: [own.paras[0]!], onlyWith: "order.collects" } },
-        { block: "email.text", id: "body-delivered", data: { paras: [own.paras[1]!], onlyWithout: "order.collects" } },
+        { block: "email.text", id: "body-delivered", data: { paras: [own.paras[1]!], onlyWith: "order.pays_invoice" } },
+        { block: "email.text", id: "body-driver", data: { paras: [w.payDriverOnline], onlyWith: "order.pays_driver" } },
         ...follow(own.button!),
       ];
     case "delivery-quote-accepted":
@@ -552,7 +572,7 @@ function body(kind: OwnKind, w: AllWords, tag: Tag): Block[] {
           ],
           { onlyWithout: "order.tracking" },
         ),
-        ...paras,
+        ...paying(own.paras, w.payDriver),
         // Delivered with its invoice, and payable online until it is paid.
         ...pay(w),
         ...follow(own.button!),

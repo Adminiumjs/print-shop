@@ -71,16 +71,18 @@ describe("who may be asked (review_ask)", () => {
 
 describe("the review e-mails", () => {
   const producers = (OUTBOX.producers as Any[]).filter((p) => (REVIEW_KINDS as readonly string[]).includes(p.kind));
-  it("wait for the hand-over, at 10:00 the day after a collection or a week after a dispatch, and the reminder four days after, only for an order that may be asked", () => {
+  it("wait for the hand-over, at 10:00 the day after a collection or a week after a dispatch, the day after the works' own van delivered, and the reminder four days after, only for an order that may be asked", () => {
     expect(producers.map((p) => [p.kind, p.onChange.to])).toEqual([
       ["review-request", "collected"],
       ["review-reminder", "collected"],
       ["review-request", "dispatched"],
       ["review-reminder", "dispatched"],
+      ["review-request", "delivered"],
+      ["review-reminder", "delivered"],
     ]);
     for (const p of producers) {
       expect(p.gate).toEqual({ feature: "reviews", setting: { table: "settings", column: "reviews_on" } });
-      expect(p.onChange).toEqual({ table: "orders", column: "status", to: p.onChange.to, where: { column: "review_ask", eq: 1 } });
+      expect(p.onChange).toEqual({ table: "orders", column: p.onChange.to === "delivered" ? "delivery_state" : "status", to: p.onChange.to, where: { column: "review_ask", eq: 1 } });
       expect(p.link).toBe("order_id");
       expect(p.supersede).toBe("review");
       expect(p.dropWhen).toEqual([{ column: "review_ask", eq: 0, reason: "no-longer-needed" }]);
@@ -90,8 +92,10 @@ describe("the review e-mails", () => {
       { date: "collected_at", days: 1 + REVIEW_REMINDER_DAYS, at: "10:00" },
       { date: "dispatched_at", days: 7, at: "10:00" },
       { date: "dispatched_at", days: 7 + REVIEW_REMINDER_DAYS, at: "10:00" },
+      { date: "delivered_at", days: 1, at: "10:00" },
+      { date: "delivered_at", days: 1 + REVIEW_REMINDER_DAYS, at: "10:00" },
     ]);
-    expect([REVIEW_AFTER_DAYS, REVIEW_REMINDER_DAYS]).toEqual([{ collected: 1, dispatched: 7 }, 4]);
+    expect([REVIEW_AFTER_DAYS, REVIEW_REMINDER_DAYS]).toEqual([{ collected: 1, dispatched: 7, delivered: 1 }, 4]);
     // Both moves are stamped on the move itself (the reminder's clock is never empty, UPD-3).
     expect(column("orders", "collected_at").rules.stamp.on).toEqual({ column: "status", values: ["collected"] });
     expect(column("orders", "dispatched_at").rules.stamp.on).toEqual({ column: "status", values: ["dispatched"] });
@@ -147,7 +151,7 @@ describe("Forms & surveys and the floor", () => {
   it("is suggested and ticked at 1.0.34, with a reviews feature that needs it, on the floor that reads how reviews go out", () => {
     expect((ADD_ONS.suggests as Any[]).find((s) => s.key === "forms")).toMatchObject({ range: "^1.0.34", checked: true });
     expect((ADD_ONS.features as Any[]).find((f) => f.id === "reviews")).toMatchObject({ requires: ["forms"] });
-    expect(MIN_ADMINIUM).toBe("0.4.0-rc.8");
+    expect(MIN_ADMINIUM).toBe("0.4.15");
   });
 
   it("lets the owner read and moderate the works' reviews, and nothing more of them", () => {

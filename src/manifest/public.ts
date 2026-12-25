@@ -30,6 +30,9 @@ import { NEW_THEME_COLUMNS } from "../shop/theme.ts";
 import { NEWS_TICK } from "./people.ts";
 import { BREAKDOWN, BREAKDOWN_DETAIL, JOB_BREAKDOWN } from "./tables.ts";
 
+/** Where the works' own van is with an order, as its customer sees it. How it ended is told as a figure: a reason the works wrote for itself stays with the works. */
+export const DELIVERY_SELECT = ["delivery_stage", "delivery_how", "delivered_at", "window_from", "window_to", "delivery_day", "again_on", "driver_brings"];
+
 /** What a customer sees of an order: its progress, their details, what it costs. */
 export const ORDER_SELECT = [
   "id",
@@ -76,10 +79,17 @@ export const ORDER_SELECT = [
   "due",
   "last_paid_at",
   "pay_open",
+  // Our own van: its day, how far the delivery is, and whether the driver is paid at the door.
+  "by_van",
+  "est_van_day",
+  "van_day",
+  "pays_driver",
+  "driver_takes",
+  ...DELIVERY_SELECT,
 ];
 
 /** What placing an order answers: its figures, never the customer's own details back. */
-export const PLACED_SELECT = ORDER_SELECT.filter((column) => !["name", "email", "address_line1", "address_line2", "town", "postcode"].includes(column));
+export const PLACED_SELECT = ORDER_SELECT.filter((column) => !["name", "email", "address_line1", "address_line2", "town", "postcode", ...DELIVERY_SELECT].includes(column));
 
 /** A job's configuration, as the customer chose it and the rate card priced it. */
 export const CONFIG_SELECT = [
@@ -285,6 +295,8 @@ export const SETTINGS_SELECT = [
   "min_dpi",
   "taking_orders",
   "sample_packs",
+  // What the driver of the works' own van takes at the door: the checkout offers paying there by it.
+  "driver_takes",
   // Whether the rate card's prices include VAT: the shop says "incl. VAT" or "plus VAT" by it, never works it out.
   "vat_in_prices",
   // Plan 91: whether the works asks for reviews (the checkout's box and notice show with it), whether the shop shows
@@ -343,6 +355,8 @@ export const PUBLIC_ACCESS = [
   { table: "packaging", methods: ["GET"], select: ["id", "code", "name", "basis", "price", "product_kind", "position"], filters: [{ column: "active", op: "eq", value: true }] },
   { table: "delivery_bands", methods: ["GET"], select: ["id", "code", "name", "tube", "min_kg", "max_kg", "price", "position"] },
   { table: "delivery_countries", methods: ["GET"], select: ["id", "code", "price"], filters: [{ column: "active", op: "eq", value: true }] },
+  // Where the works' own van goes, at what price: the page on delivery draws it, on every customer surface.
+  { table: "van_areas", methods: ["GET"], select: ["id", "name", "postcodes", "price", "max_kg", "position"], filters: [{ column: "active", op: "eq", value: true }], everySurface: true },
   { table: "option_rules", methods: ["GET"], select: ["id", "finish_group", "test", "gsm", "reason", "position"], filters: [{ column: "active", op: "eq", value: true }] },
   {
     table: "closures",
@@ -367,7 +381,7 @@ export const PUBLIC_ACCESS = [
     // `legal_version`: the legal texts version the page showed (Adminium's `legalVersion`), sent only where the install's
     // own config says it takes one, so a build serving an install not yet updated sends none.
     // `no_review_request`: the box "Don't ask me to review this order" (plan 91, Q10), the customer's own for this order.
-    writable: ["name", "email", "address_line1", "address_line2", "town", "postcode", "delivery_country_id", "phone", "language", "delivery_method", "client_key", "may_email", "legal_version", "no_review_request"],
+    writable: ["name", "email", "address_line1", "address_line2", "town", "postcode", "delivery_country_id", "phone", "language", "delivery_method", "van_area_id", "pay_driver", "client_key", "may_email", "legal_version", "no_review_request"],
     requires: ["name", "email", "delivery_method"],
     requireSetting: [{ table: "settings", column: "taking_orders" }],
     claimedBy: { table: "customers", column: "customer_id", optional: true },
@@ -497,6 +511,7 @@ export const PUBLIC_REFS = {
   packaging: "printing_packaging",
   deliveryBands: "printing_delivery_bands",
   deliveryCountries: "printing_delivery_countries",
+  vanAreas: "printing_van_areas",
   optionRules: "printing_option_rules",
   closures: "printing_closures",
   settings: "printing_settings",

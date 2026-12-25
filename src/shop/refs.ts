@@ -20,6 +20,7 @@ export const SHOP_REFS = {
   packaging: ["packaging", ""],
   deliveryBands: ["delivery_bands", ""],
   deliveryCountries: ["delivery_countries", ""],
+  vanAreas: ["van_areas", ""],
   optionRules: ["option_rules", ""],
   settings: ["settings", ""],
   placeOrder: ["orders", "_verified_2"],

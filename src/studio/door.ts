@@ -26,6 +26,7 @@ export type Table =
   | "packaging"
   | "delivery_bands"
   | "delivery_countries"
+  | "van_areas"
   | "machines"
   | "closures"
   | "customers"
@@ -122,6 +123,8 @@ export interface WorksFacts {
   currency: string;
   /** The works' days, Monday first: `mon,tue,wed,thu,fri`. */
   workingDays: string[];
+  /** The days the works' own van drives, as `workingDays`. */
+  vanDays: string[];
   /** An order before this time of day starts that day: `14:00`. */
   cutoff: string;
   /** The add-ons attached to the app and switched on, by key. */
@@ -181,7 +184,7 @@ export interface PaymentPanel {
 
 /** A payment taken over the counter, as the person types it: card on the works' terminal, or cash. */
 export interface HandPayment {
-  /** What is due, as Adminium said it: the counter takes it all. */
+  /** What is due, as Adminium said it: the counter takes it all. (What the van's driver brought may be less.) */
   amount: string;
   way: "card" | "cash";
   approvalCode: string | null;
@@ -311,6 +314,25 @@ export interface PanelDoor {
   access(addOn: string, table: string): readonly Action[] | null;
 }
 
+/** One of the places the works' own van goes to, as its set-up keeps it. */
+export interface VanArea {
+  id: Id | null;
+  name: string;
+  /** Beginnings of postcodes, "37, BS3". Empty, everywhere at home. */
+  postcodes: string;
+  /** Exact decimals, as stored: the price, and the heaviest order it takes (null: any weight). */
+  price: string;
+  maxKg: string | null;
+  offered: boolean;
+}
+
+/** Where the works' own van goes, for someone who keeps the rate card. */
+export interface VanDoor {
+  areas(): Promise<VanArea[]>;
+  /** Writes one, or adds it when it has no id. */
+  save(area: VanArea): Promise<void>;
+}
+
 /** The works' own skin package the shop wears: its name, and whether the server's admin chose it for every shop. */
 export interface WornPackage {
   name: string;
@@ -323,6 +345,8 @@ export interface WorksDoor {
   panels(): PanelDoor | null;
   /** The works' payments through Adminium; null where none answers (an older Adminium, or the demo's stand-in). */
   payments(): PaymentDoor | null;
+  /** Where the works' own van goes; null where no Adminium keeps it (the demo's stand-in). */
+  van(): VanDoor | null;
   facts(): WorksFacts;
   /** The server's clock, as epoch ms. */
   now(): number;
@@ -334,7 +358,7 @@ export interface WorksDoor {
   updateJob(job: Row, values: Record<string, unknown>): Promise<Row>;
   /** An order along its states, from the one the screen saw. */
   moveOrder(order: Row, to: string, values?: Record<string, unknown>): Promise<Row>;
-  /** An order's own columns that are not its state (a delivery quote sent). */
+  /** An order's own columns that are not its state (a delivery quote sent, an address put right). */
   updateOrder(order: Row, values: Record<string, unknown>): Promise<Row>;
   /** The works' one settings row. */
   updateSettings(settings: Row, values: Record<string, unknown>): Promise<Row>;
