@@ -160,6 +160,7 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
     const surface = surfaceOf(doc["surface"]);
     // A preview or throwaway server's built-in skin (plan 86 K2): one of the shop's own ids, or nothing.
     const look = isSkinId(doc["look"]) ? doc["look"] : null;
+    const addOns = doc["addOns"];
     const rehearsalToken = typeof rehearsal?.["csrfToken"] === "string" && rehearsal["csrfToken"] !== "" ? rehearsal["csrfToken"] : null;
     return {
       baseUrl: typeof served === "string" && served !== "" ? served : (opts.origin ?? window.location.origin),
@@ -175,6 +176,7 @@ export async function readShop(opts: ResolveOptions = {}): Promise<ShopServed | 
       ...(legalVersion === null ? {} : { legalVersion }),
       ...(pages === null ? {} : { pages }),
       ...(surface === null ? {} : { surface }),
+      ...(addOns !== null && typeof addOns === "object" && !Array.isArray(addOns) ? { addOns: addOns as Record<string, { present?: boolean }> } : {}),
     };
   } catch {
     // No answer, or the page's own HTML answered for the document: not configured.

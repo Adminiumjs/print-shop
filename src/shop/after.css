@@ -580,6 +580,19 @@
   color: var(--fg-muted);
   font-size: calc(var(--text-sm) + 0.5px);
 }
+/* The works' own van: its lines one under another beside the icon. */
+.ma-van {
+  align-items: flex-start;
+}
+.ma-van-lines {
+  display: grid;
+  gap: 3px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.ma-van-lines strong {
+  color: var(--fg);
+}
 .ma-dispatch-icon {
   inline-size: 34px;
   block-size: 34px;

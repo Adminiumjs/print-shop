@@ -199,6 +199,8 @@ export interface Works {
    * behind has none of them.
    */
   look?: Readonly<Record<string, unknown>>;
+  /** What the van's driver takes at the door; absent (an older install): nothing. */
+  driverTakes?: DriverTakes;
   /**
    * Adminium's legal texts for this install (0.3.86, `legal-texts.ts`): the version shown (null while none is
    * published, and the settings texts above are shown) and the business named on them. Absent before it is read.
@@ -214,6 +216,20 @@ export interface LegalIdentity {
   phone: string | null;
 }
 
+/** One area the works' own van goes to, with its one price for an order. */
+export interface VanArea {
+  id: Id;
+  name: string;
+  /** How its postcodes begin, as the works wrote them; null: everywhere at home. */
+  postcodes: string | null;
+  price: string;
+  /** The heaviest order it takes, in kilograms; null: any. */
+  maxKg: string | null;
+}
+
+/** What the van's driver takes at the door from a customer who chose to pay them. */
+export type DriverTakes = "none" | "cash" | "cash_card";
+
 export interface Catalogue {
   products: Product[];
   options: Option[];
@@ -226,6 +242,8 @@ export interface Catalogue {
   rules: Rule[];
   /** The countries the owner listed beyond the works' own: none until they add one, and the checkout is then as it always was. */
   countries: DeliveryCountry[];
+  /** Where the works' own van goes, cheapest first; none while Deliveries is not there to plan its rounds. */
+  van: VanArea[];
   works: Works;
 }
 

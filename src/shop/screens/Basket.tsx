@@ -10,17 +10,18 @@
  * artwork, held to the total shown; a total that moved is refused, nothing
  * is kept, and the new figures are shown before the next press.
  */
-import { CalendarCheck, CircleAlert, Globe, Info, Mail, PackageOpen, Palette, Paperclip, Pencil, ReceiptText, TrendingUp, TriangleAlert } from "lucide-react";
+import { CalendarCheck, CircleAlert, Globe, Info, Mail, PackageOpen, Palette, Paperclip, Pencil, ReceiptText, TrendingUp, TriangleAlert, Truck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useI18n } from "../../i18n/index.tsx";
 import { optionById, optionsOf, sidesOf, trimOf } from "../config.ts";
 import { deliveryOf, figure, topBand } from "../figures.ts";
-import { dayFull, decimal, money } from "../format.ts";
+import { dayFull, dayShort, decimal, money } from "../format.ts";
 import { ProductIcon, rich, tintOf } from "../parts.tsx";
 import { usePay } from "../pay.ts";
 import type { Catalogue, Id } from "../port.ts";
-import { abroadCountry, chooseCountry, chooseDelivery, editLine, editLineDesign, firstBadField, formErrors, goView, openArtwork, placeOrder, productById, removeLine, setDetails, useShop, type BasketLine, type Field } from "../store.ts";
+import { areasSaid } from "../../van.ts";
+import { abroadCountry, chooseCountry, chooseDelivery, choosePayDriver, chosenVan, editLine, editLineDesign, firstBadField, formErrors, goView, openArtwork, paysAtDoor, placeOrder, productById, removeLine, setDetails, useShop, vanArea, vanAreas, type BasketLine, type Field } from "../store.ts";
 import { BeforeOrder, CheckoutStartLines, ContractButton, TermsMoved } from "./CheckoutLegal.tsx";
 
 type T = ReturnType<typeof useI18n>["t"];
@@ -163,11 +164,43 @@ function Line({ line, index }: { line: BasketLine; index: number }) {
   );
 }
 
+/**
+ * The works' own van, where it could bring this order: the postcodes it goes to, its one price for the order and its
+ * likely day. Before a postcode is typed the cheapest area stands for them all.
+ */
+function VanWay() {
+  const { t, locale } = useI18n();
+  const s = useShop();
+  const areas = vanAreas(s);
+  if (areas.length === 0) return null;
+  const chosen = chosenVan(s);
+  const area = vanArea(s);
+  const from = area !== null && s.details.postcode.trim() === "" && areas.some((one) => Number(one.price) !== Number(area.price));
+  const price = area === null ? null : money(area.price, s.config.currency, locale);
+  const day = (chosen !== null ? s.basketQuote : s.vanQuote)?.figures?.order["est_van_day"];
+  const everywhere = areas.some((one) => one.postcodes === null);
+  const codes = [...new Set((area !== null && s.details.postcode.trim() !== "" ? [area] : areas).map((one) => areasSaid(one.postcodes)))].join(", ");
+  return (
+    <button type="button" role="radio" aria-checked={chosen !== null} className="mp-radio" onClick={() => chooseDelivery("deliver", true)} data-testid="van-way">
+      <span className="mp-radio-ring" aria-hidden="true" />
+      <span className="mp-radio-text">
+        <span className="mp-radio-label">{t("van.label")}</span>
+        {/* Its postcodes, or, once one is typed that it does not reach, that it does not. */}
+        <span className="mp-radio-sub">{area === null ? t("shop.checkout.err.outside") : everywhere ? t("van.home") : t("van.areas", { areas: codes })}</span>
+        {area !== null && typeof day === "string" && day !== "" && <span className="mp-radio-sub">{rich(t, "van.likely", { day: <span className="mp-mono">{dayShort(day, locale)}</span> })}</span>}
+      </span>
+      <span className="mp-radio-price">{price === null ? "" : from ? t("van.from", { price }) : price}</span>
+    </button>
+  );
+}
+
 function Getting() {
   const { t, locale } = useI18n();
   const catalogue = useShop((s) => s.catalogue)!;
   const currency = useShop((s) => s.config.currency);
   const delivery = useShop((s) => s.delivery);
+  const van = useShop((s) => chosenVan(s) !== null);
+  const vanGone = useShop((s) => s.vanGone);
   const order = useShop((s) => s.basketQuote?.figures?.order ?? null);
   const m = (v: unknown) => money(v, currency, locale);
   const band = deliveryOf(order, catalogue.bands);
@@ -193,7 +226,7 @@ function Getting() {
         {t("shop.config.getting")}
       </h2>
       <div className="mp-radios" role="radiogroup" aria-labelledby="mp-getting-title">
-        <button type="button" role="radio" aria-checked={delivery === "deliver"} className="mp-radio" onClick={() => chooseDelivery("deliver")}>
+        <button type="button" role="radio" aria-checked={delivery === "deliver" && !van} className="mp-radio" onClick={() => chooseDelivery("deliver")}>
           <span className="mp-radio-ring" aria-hidden="true" />
           <span className="mp-radio-text">
             <span className="mp-radio-label">{deliverLabel}</span>
@@ -201,6 +234,7 @@ function Getting() {
           </span>
           <span className="mp-radio-price">{band.toQuote ? t("shop.toQuote") : offered === null ? "" : m(offered)}</span>
         </button>
+        <VanWay />
         <button type="button" role="radio" aria-checked={delivery === "collect"} className="mp-radio" onClick={() => chooseDelivery("collect")}>
           <span className="mp-radio-ring" aria-hidden="true" />
           <span className="mp-radio-text">
@@ -210,6 +244,12 @@ function Getting() {
           <span className="mp-radio-price">{m("0.00")}</span>
         </button>
       </div>
+      {vanGone && (
+        <p className="mp-line-refusal" role="alert">
+          <CircleAlert size={13} aria-hidden="true" />
+          {t("van.gone")}
+        </p>
+      )}
     </section>
   );
 }
@@ -221,8 +261,9 @@ function Input({ field, label, auto, type = "text", hint }: { field: Field | "li
   const tried = useShop((s) => s.tried);
   const refused = useShop((s) => s.refusedFields);
   const abroad = useShop((s) => abroadCountry(s) !== null);
+  const van = useShop((s) => chosenVan(s));
   const key = field === "line2" ? null : field;
-  const error = key === null ? undefined : (refused[key] ?? (tried ? formErrors(details, delivery, abroad)[key] : undefined));
+  const error = key === null ? undefined : (refused[key] ?? (tried ? formErrors(details, delivery, abroad, van)[key] : undefined));
   const value = details[field];
   const id = `mp-d-${field}`;
   const described = [error === undefined ? null : `${id}-err`, hint === undefined ? null : `${id}-hint`].filter((x) => x !== null).join(" ");
@@ -350,6 +391,7 @@ function Details({ onNotListed }: { onNotListed: () => void }) {
   const reviewsOn = useShop((s) => s.catalogue?.works.reviewsOn === true);
   const noReview = useShop((s) => s.details.noReview === true);
   const reviewEmail = useShop((s) => s.catalogue?.works.email ?? s.catalogue?.works.name ?? "");
+  const van = useShop((s) => chosenVan(s) !== null);
   return (
     <section className="mp-card" aria-labelledby="mp-details-title">
       <h2 id="mp-details-title" className="mp-card-title">
@@ -365,6 +407,7 @@ function Details({ onNotListed }: { onNotListed: () => void }) {
           <Input field="line2" label={t("shop.checkout.line2")} auto="address-line2" />
           <Input field="town" label={t("shop.checkout.town")} auto="address-level2" />
           <Input field="postcode" label={t("shop.checkout.postcode")} auto="postal-code" />
+          {van && <Input field="phone" label={t("van.phone")} auto="tel" type="tel" hint={t("van.phoneWhy")} />}
           <CountryChoice onNotListed={onNotListed} />
         </div>
       )}
@@ -403,6 +446,7 @@ function Summary() {
   const failure = useShop((s) => s.failure);
   const basket = useShop((s) => s.basket);
   const termsMoved = useShop((s) => s.termsMoved);
+  const van = useShop((s) => chosenVan(s) !== null);
   const m = (v: unknown) => money(v, currency, locale);
   const order = quote?.figures?.order ?? null;
   const band = deliveryOf(order, catalogue.bands);
@@ -424,11 +468,11 @@ function Summary() {
       <dl className="mp-sums">
         <dt>{t(vatInside ? "legal.vat.goods" : "shop.basket.goods")}</dt>
         <dd>{m(order?.["goods_total"])}</dd>
-        {delivery === "deliver" && band.toQuote ? (
+        {delivery === "deliver" && band.toQuote && !van ? (
           <dt className="mp-sums-wide">{t("shop.basket.deliveryQuote")}</dt>
         ) : (
           <>
-            <dt>{delivery === "collect" ? t("shop.basket.collection") : t("shop.basket.delivery")}</dt>
+            <dt>{delivery === "collect" ? t("shop.basket.collection") : van ? t("van.label") : t("shop.basket.delivery")}</dt>
             <dd>{m(order?.["delivery"])}</dd>
           </>
         )}
@@ -453,6 +497,12 @@ function Summary() {
         <div className="mp-ready">
           <CalendarCheck size={16} aria-hidden="true" />
           <strong>{rich(t, "shop.quote.ready", { day: <span className="mp-mono">{dayFull(ready, locale)}</span> })}</strong>
+        </div>
+      )}
+      {van && typeof order?.["est_van_day"] === "string" && order["est_van_day"] !== "" && (
+        <div className="mp-ready">
+          <Truck size={16} aria-hidden="true" />
+          <span>{rich(t, "van.dayLine", { day: <span className="mp-mono">{dayShort(order["est_van_day"], locale)}</span> })}</span>
         </div>
       )}
       {missing !== undefined && (
@@ -485,7 +535,10 @@ export function BasketScreen() {
   const delivery = useShop((s) => s.delivery);
   // Paying online only once the proofs are approved; the works' own way said beside it. With payments off, as before.
   const online = usePay((s) => s.offer?.online === true);
-  const payingLine = !online ? t("shop.checkout.payingBody") : delivery === "deliver" ? t("pay.checkout.onDelivery") : t("pay.checkout.on");
+  const takes = catalogue?.works.driverTakes ?? "none";
+  const van = useShop((s) => chosenVan(s) !== null);
+  const atDoor = useShop((s) => paysAtDoor(s));
+  const payingLine = atDoor ? t(takes === "cash" ? "van.pay.cash" : "van.pay.cashCard") : !online ? t("shop.checkout.payingBody") : delivery === "deliver" ? t("pay.checkout.onDelivery") : t("pay.checkout.on");
   const alert = useRef<HTMLDivElement>(null);
   const [notServed, setNotServed] = useState(false);
   const refocus = useRef(false);
@@ -554,6 +607,12 @@ export function BasketScreen() {
                 <ReceiptText size={18} aria-hidden="true" />
                 <p>{payingLine}</p>
               </div>
+              {van && takes !== "none" && (
+                <label className="mp-consent">
+                  <input type="checkbox" checked={atDoor} onChange={(e) => choosePayDriver(e.target.checked)} />
+                  <span>{t("van.pay.choose")}</span>
+                </label>
+              )}
             </section>
           </div>
           <Summary />

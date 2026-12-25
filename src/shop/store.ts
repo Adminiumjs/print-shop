@@ -28,7 +28,8 @@ import { freshClientKey } from "./door.ts";
 import { withLegal } from "./legal-texts.ts";
 import { loadOffer } from "./pay.ts";
 import type { Elsewhere, OWN_VIEWS } from "./route.ts";
-import { isShopError, type PageEntry, type ShopSurface, type SurfaceGate, type ArtworkValues, type Catalogue, type DeliveryCountry, type Figures, type Id, type JobNode, type OrderBody, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPort, type StoredChecks, type Uploaded, type Works } from "./port.ts";
+import { isShopError, type PageEntry, type ShopSurface, type SurfaceGate, type ArtworkValues, type Catalogue, type DeliveryCountry, type Figures, type Id, type JobNode, type OrderBody, type Placed, type Product, type Refused, type Row, type ShopConfig, type ShopPort, type StoredChecks, type Uploaded, type VanArea, type Works } from "./port.ts";
+import { vanGoesTo } from "../van.ts";
 
 export type ShopView = (typeof OWN_VIEWS)[number] | Elsewhere;
 
@@ -82,7 +83,7 @@ export interface Details {
   line2: string;
   town: string;
   postcode: string;
-  /** For the carrier, on a parcel going abroad. */
+  /** For the carrier, on a parcel going abroad; the works' own van may be given one for its driver. */
   phone: string;
   news: boolean;
   /** Plan 91: "Don't ask me to review this order", the customer's own, shown while the works asks for reviews. */
@@ -99,6 +100,7 @@ export type ShopMessage =
   | "shop.checkout.err.line1"
   | "shop.checkout.err.town"
   | "shop.checkout.err.postcode"
+  | "shop.checkout.err.outside"
   | "shop.checkout.err.phone"
   | "shop.checkout.err.phoneShape"
   | "shop.checkout.err.refused"
@@ -175,6 +177,14 @@ export interface ShopState {
   delivery: Delivery;
   /** The country listed beyond the works' own that the customer chose, by its code; null is the works' own. */
   destination: string | null;
+  /** The works' own van brings it: a delivery at home, while Deliveries is there to plan the van's rounds. */
+  van: boolean;
+  /** The customer pays the van's driver, where the works lets them. */
+  payDriver: boolean;
+  /** The order as the van would bring it, while another way is chosen: its likely day is shown beside the choice. */
+  vanQuote: Quoted | null;
+  /** The van was chosen and does not take this order any more: said once, until the customer chooses again. */
+  vanGone: boolean;
   details: Details;
   tried: boolean;
   refusedFields: FieldErrors;
@@ -228,7 +238,7 @@ function writeSlot(slot: string, value: unknown): void {
 const NO_DETAILS: Details = { name: "", email: "", line1: "", line2: "", town: "", postcode: "", phone: "", news: false };
 
 function initial(): Omit<ShopState, "port"> {
-  const kept = readSlot<{ lines: BasketLine[]; clientKey: string | null; delivery: Delivery | null; destination?: string | null }>(browserKey(KEYS.basket), { lines: [], clientKey: null, delivery: null });
+  const kept = readSlot<{ lines: BasketLine[]; clientKey: string | null; delivery: Delivery | null; destination?: string | null; van?: boolean; payDriver?: boolean }>(browserKey(KEYS.basket), { lines: [], clientKey: null, delivery: null });
   return {
     surface: null,
     gate: null,
@@ -252,6 +262,10 @@ function initial(): Omit<ShopState, "port"> {
     basketQuote: null,
     delivery: kept.delivery === "collect" ? "collect" : "deliver",
     destination: typeof kept.destination === "string" ? kept.destination : null,
+    van: kept.van === true && kept.delivery !== "collect",
+    payDriver: kept.payDriver === true,
+    vanQuote: null,
+    vanGone: false,
     details: NO_DETAILS,
     tried: false,
     refusedFields: {},
@@ -276,7 +290,7 @@ const set = (patch: Partial<ShopState>) => useShop.setState(patch);
 
 function keepBasket(): void {
   const s = get();
-  writeSlot(browserKey(KEYS.basket), { lines: s.basket, clientKey: s.clientKey, delivery: s.delivery, destination: s.destination });
+  writeSlot(browserKey(KEYS.basket), { lines: s.basket, clientKey: s.clientKey, delivery: s.delivery, destination: s.destination, van: s.van, payDriver: s.payDriver });
 }
 
 const uploads = new Map<string, AbortController>();
@@ -290,7 +304,7 @@ export function resetShop(port: ShopPort | null): void {
   delete pendingProduct.steps;
   for (const controller of uploads.values()) controller.abort();
   uploads.clear();
-  useShop.setState({ port, ...initial(), basket: [], held: [], delivery: "deliver", destination: null, clientKey: freshClientKey() }, true);
+  useShop.setState({ port, ...initial(), basket: [], held: [], delivery: "deliver", destination: null, van: false, payDriver: false, clientKey: freshClientKey() }, true);
 }
 
 // ── reading the catalogue ─────────────────────────────────────────────────
@@ -359,7 +373,9 @@ export async function loadShop(): Promise<void> {
     // A country chosen on an earlier visit and no longer listed is not kept: the checkout says where it now goes.
     const chosen = get().destination;
     const stillListed = chosen === null || catalogue.countries.some((c) => c.code === chosen);
-    set({ config, catalogue, loading: "ok", ...(stillListed ? {} : { destination: null, countryGone: chosen }) });
+    // Nor is the van, once the works no longer offers it.
+    const vanGone = get().van && catalogue.van.length === 0;
+    set({ config, catalogue, loading: "ok", ...(stillListed ? {} : { destination: null, countryGone: chosen }), ...(vanGone ? { van: false, vanGone } : {}) });
     // Whether the works takes payments online now: asked once, and the pages read as before until it says so.
     void loadOffer(port.after());
     const view = get().view;
@@ -547,8 +563,41 @@ const pricedDestination = (s: Pick<ShopState, "catalogue" | "delivery" | "destin
   return Object.keys(values).length === 0 ? values : { ...values, phone: PRICING_PHONE };
 };
 
-/** The customer's own values, only those typed, trimmed; an address only for a delivery, a phone only for one going abroad. */
-export function detailValues(details: Details, delivery: Delivery, abroad = false): Row {
+const cheapest = (areas: readonly VanArea[]): VanArea | null => areas[0] ?? null;
+
+/** Where the works' own van could bring this basket: a delivery at home, by the areas that take its weight. Cheapest first; none is no van to offer. */
+export function vanAreas(s: Pick<ShopState, "catalogue" | "destination" | "basketQuote"> = get()): VanArea[] {
+  if (s.catalogue === null || s.catalogue.countries.some((c) => c.code === s.destination)) return [];
+  const kg = Number(s.basketQuote?.figures?.order["weight_kg"] ?? 0);
+  return s.catalogue.van.filter((area) => area.maxKg === null || kg <= Number(area.maxKg));
+}
+
+type VanChoice = Pick<ShopState, "catalogue" | "destination" | "basketQuote" | "details">;
+
+/** The area the van comes to the customer's postcode by, the cheapest that reaches it; before one is typed, the cheapest of all. Null: it does not come there. */
+export function vanArea(s: VanChoice = get()): VanArea | null {
+  const areas = vanAreas(s);
+  const postcode = s.details.postcode.trim();
+  return cheapest(postcode === "" ? areas : areas.filter((area) => vanGoesTo(area.postcodes, postcode)));
+}
+
+/** Whether the van is chosen, and comes to the postcode typed; null while another way is. */
+export function chosenVan(s: VanChoice & Pick<ShopState, "van" | "delivery"> = get()): "comes" | "outside" | null {
+  if (!s.van || s.delivery !== "deliver" || vanAreas(s).length === 0) return null;
+  return vanArea(s) === null ? "outside" : "comes";
+}
+
+/** The area an order with the van is priced by; one it does not reach is refused at its postcode before it is placed. */
+const vanValues = (s: VanChoice): Row => {
+  const area = vanArea(s) ?? cheapest(vanAreas(s));
+  return area === null ? {} : { van_area_id: area.id };
+};
+
+/** Whether the customer may pay the van's driver, and chose to. */
+export const paysAtDoor = (s: VanChoice & Pick<ShopState, "van" | "delivery" | "payDriver"> = get()): boolean => s.payDriver && chosenVan(s) !== null && (s.catalogue?.works.driverTakes ?? "none") !== "none";
+
+/** The customer's own values, only those typed, trimmed; an address only for a delivery, a phone only for one going abroad or with the van. */
+export function detailValues(details: Details, delivery: Delivery, phone = false): Row {
   const out: Row = {};
   const put = (column: string, value: string) => {
     if (value.trim() !== "") out[column] = value.trim();
@@ -560,7 +609,7 @@ export function detailValues(details: Details, delivery: Delivery, abroad = fals
     put("address_line2", details.line2);
     put("town", details.town);
     put("postcode", details.postcode);
-    if (abroad) put("phone", details.phone);
+    if (phone) put("phone", details.phone);
   }
   out["may_email"] = details.news;
   // Plan 91 (Q10): sent only when ticked, so an order is as it was for everyone else.
@@ -705,9 +754,14 @@ export function requoteBasket(): void {
     set({ basketQuote: null });
     return;
   }
-  const body = orderBody({ delivery_method: s.delivery, ...pricedDestination(s), language: language() }, s.basket);
+  const van = chosenVan(s) !== null;
+  const body = orderBody({ delivery_method: s.delivery, ...pricedDestination(s), ...(van ? vanValues(s) : {}), language: language() }, s.basket);
   const key = JSON.stringify(body);
-  if (s.basketQuote?.key === key && s.basketQuote.state !== "failed") return;
+  requoteVan();
+  if (s.basketQuote?.key === key && s.basketQuote.state !== "failed") {
+    if (s.basketQuote.state === "ok") vanTooSmall();
+    return;
+  }
   set({ basketQuote: { key, state: "busy", figures: s.basketQuote?.figures ?? null } });
   debounce("basket", DEBOUNCE_MS, () => {
     void runQuote(
@@ -717,10 +771,33 @@ export function requoteBasket(): void {
         set({ basketQuote: quoted });
         // The total the save is held to, until the customer is told of another.
         if (quoted.state === "ok" && get().priceMoves === null) set({ shownTotal: String(quoted.figures?.order["total"] ?? "") });
+        if (!vanTooSmall()) requoteVan();
       },
       () => get().basketQuote?.key,
     );
   });
+}
+
+/** An order heavier than the van takes goes another way, and the page says so. */
+function vanTooSmall(): boolean {
+  const s = get();
+  if (!s.van || s.delivery !== "deliver" || vanAreas(s).length > 0) return false;
+  set({ van: false, vanGone: true });
+  keepBasket();
+  return true;
+}
+
+/** The same order as the works' own van would bring it, for the likely day beside the choice; not asked once the van is chosen, whose day the order's own answer tells. */
+function requoteVan(): void {
+  const s = get();
+  if (s.port === null || s.catalogue === null) return;
+  const area = vanArea(s);
+  if (s.basket.length === 0 || area === null || chosenVan(s) !== null) return;
+  const body = orderBody({ delivery_method: "deliver", van_area_id: area.id, language: language() }, s.basket);
+  const key = JSON.stringify(body);
+  if (s.vanQuote?.key === key && s.vanQuote.state !== "failed") return;
+  set({ vanQuote: { key, state: "busy", figures: null } });
+  debounce("van", DEBOUNCE_MS, () => void runQuote(body, key, (quoted) => set({ vanQuote: quoted }), () => get().vanQuote?.key));
 }
 
 let toastSeq = 0;
@@ -837,18 +914,25 @@ export function removeLine(id: string): void {
   toast("shop.toast.removed", undefined, "info");
 }
 
-export function chooseDelivery(delivery: Delivery): void {
-  set({ delivery, refusedFields: {} });
+/** How the customer gets it: by the usual carrier, by the works' own van (`van`), or collected. */
+export function chooseDelivery(delivery: Delivery, van = false): void {
+  set({ delivery, van: van && delivery === "deliver", vanGone: false, refusedFields: {}, failure: null });
   keepBasket();
   requoteBasket();
   if (withProduct(get().view)) requoteProduct();
 }
 
-/** The country the order goes to: one the works listed, or null for the works' own. Priced again at once. */
+/** Whether they pay the van's driver. */
+export function choosePayDriver(payDriver: boolean): void {
+  set({ payDriver });
+  keepBasket();
+}
+
+/** The country the order goes to: one the works listed, or null for the works' own. Priced again at once. The works' own van stays at home. */
 export function chooseCountry(code: string | null): void {
   const refused = { ...get().refusedFields };
   delete refused.phone;
-  set({ destination: code, countryGone: null, refusedFields: refused, failure: null });
+  set({ destination: code, countryGone: null, ...(code === null ? {} : { van: false }), refusedFields: refused, failure: null });
   keepBasket();
   requoteBasket();
   if (withProduct(get().view)) requoteProduct();
@@ -962,7 +1046,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE = /^\+?\(?[0-9][0-9\s().-]{4,}$/;
 
 /** What the page itself can say of the form before anything is sent. */
-export function formErrors(details: Details, delivery: Delivery, abroad = false): FieldErrors {
+export function formErrors(details: Details, delivery: Delivery, abroad = false, van: "comes" | "outside" | null = null): FieldErrors {
   const e: FieldErrors = {};
   if (details.name.trim() === "") e.name = "shop.checkout.err.name";
   if (details.email.trim() === "") e.email = "shop.checkout.err.email";
@@ -971,10 +1055,11 @@ export function formErrors(details: Details, delivery: Delivery, abroad = false)
     if (details.line1.trim() === "") e.line1 = "shop.checkout.err.line1";
     if (details.town.trim() === "") e.town = "shop.checkout.err.town";
     if (details.postcode.trim() === "") e.postcode = "shop.checkout.err.postcode";
-    if (abroad) {
-      if (details.phone.trim() === "") e.phone = "shop.checkout.err.phone";
-      else if (!PHONE.test(details.phone.trim()) || details.phone.trim().length > 32) e.phone = "shop.checkout.err.phoneShape";
-    }
+    else if (van === "outside") e.postcode = "shop.checkout.err.outside";
+    const phone = details.phone.trim();
+    // A carrier abroad needs one; the van's driver may be given one.
+    if (abroad && phone === "") e.phone = "shop.checkout.err.phone";
+    else if ((abroad || van !== null) && phone !== "" && (!PHONE.test(phone) || phone.length > 32)) e.phone = "shop.checkout.err.phoneShape";
   }
   return e;
 }
@@ -983,6 +1068,8 @@ export function setDetails(patch: Partial<Details>): void {
   const refused = { ...get().refusedFields };
   for (const key of Object.keys(patch)) delete refused[key as Field];
   set({ details: { ...get().details, ...patch }, refusedFields: refused, failure: null });
+  // Another postcode may be in another area of the van's, at another price.
+  if (patch.postcode !== undefined && (get().catalogue?.van.length ?? 0) > 0) requoteBasket();
 }
 
 /** The column Adminium names, as the field it is typed into. */
@@ -993,6 +1080,17 @@ function placeRefusal(refused: Refused): void {
   // The country came off the works' list after it was chosen: nothing is placed, and the list is read again.
   if (refused.child === null && refused.column === "delivery_country_id") {
     set({ destination: null, countryGone: get().destination, failure: null });
+    keepBasket();
+    void get().port?.catalogue().then((catalogue) => {
+      set({ catalogue });
+      requoteBasket();
+    });
+    requoteBasket();
+    return;
+  }
+  // The van stopped going there (or at all) after it was chosen: the same.
+  if (refused.child === null && refused.column === "van_area_id") {
+    set({ van: false, vanGone: true, failure: null });
     keepBasket();
     void get().port?.catalogue().then((catalogue) => {
       set({ catalogue });
@@ -1025,7 +1123,7 @@ function movesBetween(before: Figures | null, after: Figures): PriceMove[] {
 /** The first field with something to fix, for the page to move focus to. */
 export function firstBadField(): Field | null {
   const s = get();
-  const errors = { ...(s.tried ? formErrors(s.details, s.delivery, abroadCountry(s) !== null) : {}), ...s.refusedFields };
+  const errors = { ...(s.tried ? formErrors(s.details, s.delivery, abroadCountry(s) !== null, chosenVan(s)) : {}), ...s.refusedFields };
   return FIELDS.find((f) => errors[f] !== undefined) ?? null;
 }
 
@@ -1039,11 +1137,18 @@ export function firstBadField(): Field | null {
 export async function placeOrder(): Promise<"placed" | "fix" | "moved" | "terms" | "failed"> {
   const s = get();
   if (s.checking || s.port === null || s.basket.length === 0 || s.catalogue === null || s.shownTotal === null) return "failed";
-  set({ tried: true, refusedLine: null, failure: null, countryGone: null, termsMoved: false });
+  set({ tried: true, refusedLine: null, failure: null, countryGone: null, vanGone: false, termsMoved: false });
   const abroad = abroadCountry(s) !== null;
-  if (Object.keys(formErrors(s.details, s.delivery, abroad)).length > 0 || Object.keys(s.refusedFields).length > 0) return "fix";
+  const van = chosenVan(s);
+  if (Object.keys(formErrors(s.details, s.delivery, abroad, van)).length > 0 || Object.keys(s.refusedFields).length > 0) return "fix";
   set({ checking: true });
-  const values = { ...detailValues(s.details, s.delivery, abroad), ...destinationValues(s), delivery_method: s.delivery, language: language() };
+  const values = {
+    ...detailValues(s.details, s.delivery, abroad || van !== null),
+    ...destinationValues(s),
+    ...(van === null ? {} : { ...vanValues(s), ...(paysAtDoor(s) ? { pay_driver: true } : {}) }),
+    delivery_method: s.delivery,
+    language: language(),
+  };
   try {
     const quoted = await s.port.quote(orderBody(values, s.basket));
     const total = String(quoted.order["total"] ?? "");

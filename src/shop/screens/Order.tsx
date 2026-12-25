@@ -17,7 +17,9 @@ import { jobViews, leavingOf, type JobView, type ProofView, type StageKey } from
 import { dayFull, dayShort, decimal, money } from "../format.ts";
 import { tintOf } from "../parts.tsx";
 import { goView, useShop } from "../store.ts";
+import { driverBrings, isVan, paysDriver, STAGES, stageOf } from "../../van.ts";
 import { Gate, SessionBar } from "./Gate.tsx";
+import { VanLine } from "./VanLine.tsx";
 import { AcceptLine, ContractButton, MadeToDesign } from "./CheckoutLegal.tsx";
 import { ContractStepsFold } from "./ContractSteps.tsx";
 
@@ -215,7 +217,7 @@ function OrderPage() {
           <ArtworkCard key={job.id} job={job} several={jobs.length > 1} />
         ))}
 
-        <Dispatch />
+        {isVan(order) && order["status"] !== "cancelled" ? <VanLine order={order} /> : <Dispatch />}
       </div>
     </section>
   );
@@ -285,6 +287,13 @@ function PayBox({ order }: { order: Row }) {
         </div>
       </div>
     );
+  // The van's driver took money at the door, and the works has not counted it yet.
+  if (driverBrings(order))
+    return (
+      <p role="status" className="ma-pay-wait" data-testid="pay-counting">
+        {t("van.pay.counting")}
+      </p>
+    );
   if (offer?.online !== true) return null;
   const leaving = leavingOf(order);
   const due = Number(order["due"] ?? 0);
@@ -313,7 +322,7 @@ function PayBox({ order }: { order: Row }) {
         {taking ? t("pay.taking") : t("pay.now", { amount })}
       </button>
       <p className="ma-muted">{offer.standIn === true ? t("pay.demo") : t("pay.where")}</p>
-      <p className="ma-muted">{t(order["delivery_method"] === "deliver" ? "pay.orInvoice" : "pay.orCollect")}</p>
+      <p className="ma-muted">{t(paysDriver(order) ? (stageOf(order) === STAGES.delivered ? "van.pay.rest" : order["driver_takes"] === "cash_card" ? "van.pay.orCashCard" : "van.pay.orCash") : order["delivery_method"] === "deliver" ? "pay.orInvoice" : "pay.orCollect")}</p>
       {(phase === "failed" || returned === "failed" || returned === "expired") && (
         <p role="alert" className="mp-field-error" data-testid="pay-not-taken">
           <TriangleAlert size={13} aria-hidden="true" />

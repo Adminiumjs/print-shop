@@ -12,7 +12,7 @@ import type { CustomiserApi } from "../../vendor/customiser/index.js";
 import { demoReviewSource } from "../demo/reviews.ts";
 import type { RvOpen, RvSent } from "../reviews-module/index.ts";
 import { fakeAfter, type FakeAfter } from "./after-testing.ts";
-import { ShopError, type Catalogue, type Figures, type Id, type JobNode, type Option, type OrderBody, type Placed, type Product, type QuoteBody, type QuoteFigures, type Refused, type Row, type SavedQuote, type ShopConfig, type ShopPort, type ShopReviews, type Uploaded } from "./port.ts";
+import { ShopError, type Catalogue, type DriverTakes, type Figures, type Id, type JobNode, type Option, type OrderBody, type Placed, type Product, type QuoteBody, type QuoteFigures, type Refused, type Row, type SavedQuote, type ShopConfig, type ShopPort, type ShopReviews, type Uploaded, type VanArea } from "./port.ts";
 
 const product = (p: Partial<Product> & Pick<Product, "id" | "code" | "name" | "family" | "kind">): Product => ({
   line: null,
@@ -96,6 +96,7 @@ export function sampleCatalogue(): Catalogue {
       { id: 4, group: "corners", test: "over_gsm", gsm: 350, reason: "Round corners aren't offered above 350gsm." },
     ],
     countries: [],
+    van: [],
     works: {
       name: "Marlow Press",
       address: "3 Market Square, Marlow SL7 1AA",
@@ -125,6 +126,18 @@ export function sampleCatalogue(): Catalogue {
     },
   };
 }
+
+/** Two areas of the works' own van, cheapest first; the near one takes nothing over 5 kg. */
+export const VAN_AREAS: VanArea[] = [
+  { id: 71, name: "Marlow", postcodes: "SL7, SL8", price: "5.00", maxKg: "5.00" },
+  { id: 72, name: "Around Marlow", postcodes: "HP1, RG9", price: "9.00", maxKg: null },
+];
+
+/** The sample with the works' own van, whose driver takes cash. */
+export const vanCatalogue = (driverTakes: DriverTakes = "cash"): Catalogue => {
+  const base = sampleCatalogue();
+  return { ...base, van: VAN_AREAS, works: { ...base.works, driverTakes } };
+};
 
 const cents = (n: number) => Math.round(n * 100);
 const fixed = (c: number) => (c / 100).toFixed(2);
@@ -224,7 +237,8 @@ export function fakePort(catalogue: Catalogue = sampleCatalogue(), options: { va
     const weight = jobs.reduce((sum, j) => sum + Number(j["weight_kg"]), 0);
     const band = catalogue.bands.filter((b) => !b.tube).find((b) => weight <= Number(b.maxKg)) ?? null;
     const collect = body.values["delivery_method"] === "collect";
-    const delivery = collect || band === null ? 0 : cents(Number(band.price));
+    const area = collect ? undefined : catalogue.van.find((one) => String(one.id) === String(body.values["van_area_id"]));
+    const delivery = area !== undefined ? cents(Number(area.price)) : collect || band === null ? 0 : cents(Number(band.price));
     const subtotal = goods + delivery;
     const tax = options.vat === true ? Math.round((subtotal * 20) / 120) : Math.round(subtotal * 0.2);
     return {
@@ -235,7 +249,8 @@ export function fakePort(catalogue: Catalogue = sampleCatalogue(), options: { va
         weight_kg: weight.toFixed(2),
         delivery_band_id: band?.id ?? null,
         delivery: fixed(delivery),
-        delivery_to_quote: !collect && band === null ? 1 : 0,
+        delivery_to_quote: !collect && band === null && area === undefined ? 1 : 0,
+        ...(area === undefined ? {} : { by_van: 1, est_van_day: "2026-08-14", ...(body.values["pay_driver"] === true ? { pays_driver: 1, driver_takes: catalogue.works.driverTakes } : {}) }),
         subtotal: fixed(subtotal),
         tax_rate: "20.00",
         ...(options.vat === true ? { vat_in_prices: 1 } : {}),

@@ -4,10 +4,12 @@
  * e-mail carries the order's own link; this page holds a session on it
  * already, so "Follow this order" opens it with no code.
  */
-import { Check, Truck } from "lucide-react";
+import { Banknote, Check, Truck } from "lucide-react";
 
 import { useI18n } from "../../i18n/index.tsx";
+import { isVan, paysDriver, vanDay } from "../../van.ts";
 import { dayFull, money } from "../format.ts";
+import { rich } from "../parts.tsx";
 import { goView, useShop } from "../store.ts";
 
 export function ConfirmedScreen() {
@@ -18,6 +20,8 @@ export function ConfirmedScreen() {
   const order = confirmed.order;
   const ready = order["ready_by"];
   const toQuote = Number(order["delivery_to_quote"] ?? 0) === 1;
+  const van = isVan(order);
+  const comes = vanDay(order);
   const follow = () => {
     goView("order");
     if (confirmed.token !== null) window.location.hash = confirmed.token;
@@ -76,6 +80,18 @@ export function ConfirmedScreen() {
         <p className="mp-confirmed-quote">
           <Truck size={15} aria-hidden="true" />
           {t("shop.basket.deliveryQuote")}
+        </p>
+      )}
+      {van && (
+        <p className="mp-confirmed-quote">
+          <Truck size={15} aria-hidden="true" />
+          <span>{comes === null ? t("van.brings") : rich(t, "van.brings.likely", { day: <span className="mp-mono">{dayFull(comes, locale)}</span> })}</span>
+        </p>
+      )}
+      {paysDriver(order) && (
+        <p className="mp-confirmed-quote">
+          <Banknote size={15} aria-hidden="true" />
+          {t(order["driver_takes"] === "cash_card" ? "van.pay.cashCard" : "van.pay.cash")}
         </p>
       )}
       <p className="mp-confirmed-after">{t("shop.confirmed.after")}</p>

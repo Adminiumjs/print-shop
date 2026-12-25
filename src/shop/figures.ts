@@ -99,8 +99,8 @@ export function deliveryOf(
   const id = order?.["delivery_band_id"];
   const band = id === null || id === undefined ? null : (bands.find((b) => String(b.id) === String(id)) ?? null);
   const price = figure(order, "delivery");
-  // What delivering costs, picked or not: the order's own delivery once picked, else its band's price (a collected order's delivery is nothing).
-  const delivering = order?.["delivery_method"] === "deliver";
+  // What delivering costs, picked or not: the order's own delivery once picked, else its band's price (a collected order's delivery is nothing, and one the works' own van brings has the van's price).
+  const delivering = order?.["delivery_method"] === "deliver" && Number(order?.["by_van"] ?? 0) !== 1;
   const offered = delivering ? price : (band?.price ?? null);
   const weight = figure(order, "weight_kg");
   // Over the top band delivery is quoted by hand: Adminium says so of a delivered order, and a collected one has a weight but no band.

@@ -35,6 +35,8 @@
  */
 import { create } from "zustand";
 
+import { driverBrings } from "../van.ts";
+
 import { deviceNow } from "../studio/clock.ts";
 import { browserKey, KEYS } from "../browser-keys.ts";
 import type { PayOffer, PayStanding, Via } from "./after-port.ts";
@@ -117,7 +119,8 @@ export function setLeave(next: (url: string) => void): void {
 
 /** The order may be paid now: Adminium takes payments online, every proof is approved, no delivery price is open, and something is owed. */
 export function mayPay(order: Row, offer: PayOffer | null): boolean {
-  return offer?.online === true && Number(order["pay_open"] ?? 0) === 1 && Number(order["due"] ?? 0) > 0 && ["placed", "ready", "dispatched"].includes(String(order["status"]));
+  // What the van's driver took is being counted: nobody is asked for it again meanwhile.
+  return offer?.online === true && !driverBrings(order) && Number(order["pay_open"] ?? 0) === 1 && Number(order["due"] ?? 0) > 0 && ["placed", "ready", "dispatched"].includes(String(order["status"]));
 }
 
 /** Nothing is owed any more, and something was paid. */

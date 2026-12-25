@@ -10,6 +10,7 @@
  * retry key, and a save that would come to another total is refused with the
  * figures it came to. A retry of an order already made answers that order.
  */
+import { DELIVERIES } from "../manifest/van-key.ts";
 import { createPublicClient, newClientKey, pictureUrl, PublicApiError, type PublicClient, type PublicConfig } from "@adminiumjs/public-client";
 
 import { customiserApi, REFS as CUSTOMISER_REFS, type ClientLike, type CustomiserApi } from "../../vendor/customiser/index.js";
@@ -86,6 +87,8 @@ export interface ShopServed {
   pages?: { base: string; list: string };
   /** The customer surface the page is on, as the config names it (Adminium 0.3.83); absent: the one shop, open to all. */
   surface?: ShopSurface;
+  /** The add-ons the app names, as the config says each is there or not. */
+  addOns?: Record<string, { present?: boolean }>;
 }
 
 export interface ShopDoorOptions {
@@ -278,6 +281,7 @@ function works(row: Row, logo: (row: Row) => string | null = () => null): Works 
     homePage: yes(row["home_page"]),
     // The look's columns as they are: the skin, the home page and the owner's theme, read through `theme.ts`.
     look: lookOf(row),
+    ...(row["driver_takes"] === "cash" || row["driver_takes"] === "cash_card" ? { driverTakes: row["driver_takes"] } : {}),
   };
 }
 
@@ -295,6 +299,8 @@ export interface CatalogueRows {
   settings: Row[];
   /** The countries listed beyond the works' own. */
   countries?: Row[];
+  /** Where the works' own van goes: read only while Deliveries is there to plan its rounds. */
+  vanAreas?: Row[];
 }
 
 /** The catalogue the pages read, from its rows: the same reading whoever answers them. */
@@ -310,6 +316,9 @@ export function catalogueFrom(rows: CatalogueRows, photo: (row: Row) => string |
     bands: rows.bands.map(band),
     rules: rows.rules.map(rule),
     countries: (rows.countries ?? []).map((row) => ({ id: row["id"] as Id, code: String(row["code"] ?? ""), price: String(row["price"] ?? "") })).filter((c) => /^[A-Z]{2}$/.test(c.code) && c.price !== ""),
+    van: (rows.vanAreas ?? [])
+      .map((row) => ({ id: row["id"] as Id, name: String(row["name"] ?? ""), postcodes: text(row["postcodes"]), price: String(row["price"] ?? "0"), maxKg: text(row["max_kg"]) }))
+      .sort((a, b) => Number(a.price) - Number(b.price)),
     works: works(rows.settings[0] ?? {}, logo),
   };
 }
@@ -434,10 +443,12 @@ export class AdminiumShop implements ShopPort {
       );
       // Unreadable, the works delivers at home as it always did: a shop never fails to open over its list of countries.
       const countries = await this.list(r.deliveryCountries).catch((): Row[] => []);
+      // The works' own van is offered only where Deliveries plans its rounds.
+      const vanAreas = this.served.addOns?.[DELIVERIES]?.present === true ? await this.list(r.vanAreas).catch((): Row[] => []) : [];
       const config = await this.clientConfig();
       const photo = (row: Row) => pictureUrl(this.served.baseUrl, config, r.products, String(row["id"]), "photo", row["photo"]);
       const logo = (row: Row) => pictureUrl(this.served.baseUrl, config, r.settings, String(row["id"]), "logo", row["logo"]);
-      const catalogue = catalogueFrom({ products: products!, options: options!, materials: materials!, sizes: sizes!, finishes: finishes!, breaks: breaks!, packaging: packs!, bands: bands!, rules: rules!, settings: settings!, countries }, photo, logo);
+      const catalogue = catalogueFrom({ products: products!, options: options!, materials: materials!, sizes: sizes!, finishes: finishes!, breaks: breaks!, packaging: packs!, bands: bands!, rules: rules!, settings: settings!, countries, vanAreas }, photo, logo);
       return { ...catalogue, works: withLegal(catalogue.works, await legal) };
     });
   }

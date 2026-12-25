@@ -6,6 +6,7 @@
  * settings row) and Find us (the settings row). Every figure on them is a
  * row's; nothing is typed here that the works keeps.
  */
+import { areasSaid } from "../../van.ts";
 import { CalendarCheck, CircleCheck, Clock, Download, Image, MapPin, Palette, Phone, ScanLine, SquareDashed, Store, Truck, Type, type LucideIcon } from "lucide-react";
 
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
@@ -188,6 +189,18 @@ export function DeliveryScreen() {
               {BAND_NOTES[band.code] !== undefined && <span className="ma-faint ma-band-note">{t(BAND_NOTES[band.code]!)}</span>}
             </dt>
             <dd className="mp-mono ma-band-price">{money(band.price, currency, locale)}</dd>
+          </div>
+        ))}
+        {catalogue.van.map((area) => (
+          <div key={`van-${String(area.id)}`} className="ma-band">
+            <dt>
+              <span className="ma-strong">{t("van.band", { area: area.name })}</span>
+              <span className="ma-faint ma-band-note">
+                {area.postcodes === null ? t("van.home") : t("van.areas", { areas: areasSaid(area.postcodes) })}
+                {area.maxKg !== null && ` · ${t("van.upTo", { kg: decimal(area.maxKg, locale) })}`}
+              </span>
+            </dt>
+            <dd className="mp-mono ma-band-price">{money(area.price, currency, locale)}</dd>
           </div>
         ))}
         {top !== null && (

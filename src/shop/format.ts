@@ -58,6 +58,17 @@ export function dayFull(iso: unknown, locale: string): string {
   return dateLocale(locale) === "en-GB" ? written.replace(/^(\p{L}+), /u, "$1 ") : written;
 }
 
+/** A stored moment's time of day in the works' own zone, as the reader's clock writes it; "" for none. */
+export function timeIn(value: unknown, zone: string, locale: string): string {
+  const moment = value === null || value === undefined || value === "" ? null : new Date(String(value));
+  if (moment === null || Number.isNaN(moment.getTime())) return "";
+  try {
+    return new Intl.DateTimeFormat(dateLocale(locale), { hour: "numeric", minute: "2-digit", timeZone: zone }).format(moment);
+  } catch {
+    return "";
+  }
+}
+
 /** A file's size, in the reader's numerals: "4.2 MB", "320 KB". */
 export function fileSize(bytes: number, locale: string): string {
   const mb = bytes / 1048576;
