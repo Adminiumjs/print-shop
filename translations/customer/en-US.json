@@ -457,6 +457,7 @@
   "van.pay.orCash": "Or pay the driver when they come, in cash.",
   "van.pay.orCashCard": "Or pay the driver when they come, in cash or by card.",
   "van.pay.rest": "This is what is still open. You can also ask us how to pay it.",
+  "van.pay.stillOpen": "Still to pay: {amount}. Please ask us how to pay it.",
   "van.pay.counting": "We are still counting what our driver brought back. If you paid at the door, please don't pay again.",
   "after.proofs.lede": "Everything we've sent you to sign off. Approving a proof sends the job to press; asking for a change adds a working day and a fresh proof — and you'll see the ready-by date move to match.",
   "after.proofs.empty": "Nothing's waiting on you right now.",

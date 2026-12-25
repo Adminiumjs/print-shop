@@ -457,6 +457,7 @@
   "van.pay.orCash": "Oder bezahlen Sie beim Fahrer, wenn er kommt, in bar.",
   "van.pay.orCashCard": "Oder bezahlen Sie beim Fahrer, wenn er kommt, in bar oder mit Karte.",
   "van.pay.rest": "So viel ist noch offen. Sie können uns auch fragen, wie Sie es bezahlen.",
+  "van.pay.stillOpen": "Noch offen: {amount}. Bitte fragen Sie uns, wie Sie es bezahlen.",
   "van.pay.counting": "Wir zählen noch, was unser Fahrer mitgebracht hat. Wenn Sie an der Tür bezahlt haben, bezahlen Sie bitte nicht noch einmal.",
   "after.proofs.lede": "Alles, was wir Ihnen zur Freigabe geschickt haben. Geben Sie einen Andruck frei, geht der Druckjob in den Druck; fragen Sie eine Änderung an, kommen ein Werktag und ein neuer Andruck hinzu — und Sie sehen, wie sich der Fertigstellungstermin entsprechend verschiebt.",
   "after.proofs.empty": "Im Moment wartet nichts auf Sie.",

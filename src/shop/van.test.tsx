@@ -317,4 +317,17 @@ describe("paying online beside the driver", () => {
     await page({ status: "dispatched", delivery_stage: 4, delivery_how: 1, delivered_at: "2026-08-06T08:00:00Z", driver_brings: 0, due: "20.00" });
     expect(document.querySelector('[data-testid="pay-box"]')!.textContent).toContain("This is what is still open.");
   });
+  it("says what is left where nothing can be paid online, only once the driver's money was counted", async () => {
+    const brought = { status: "dispatched", delivery_stage: 4, delivery_how: 2, delivered_at: "2026-08-06T08:00:00Z", driver_brings: 0, due: "5.00", paid_in: "31.96", paid: "31.96" };
+    await page(brought);
+    act(() => usePay.setState({ offer: null }));
+    expect(document.querySelector('[data-testid="pay-still-open"]')!.textContent).toBe("Still to pay: £5.00. Please ask us how to pay it.");
+    for (const more of [{ due: "0.00" }, { pays_driver: null }, { driver_brings: 1 }, { delivery_stage: 3 }]) {
+      await act(async () => root!.unmount());
+      resetAfter(null);
+      await page({ ...brought, ...more });
+      act(() => usePay.setState({ offer: null }));
+      expect(document.querySelector('[data-testid="pay-still-open"]'), JSON.stringify(more)).toBeNull();
+    }
+  });
 });

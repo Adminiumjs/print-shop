@@ -457,6 +457,7 @@
   "van.pay.orCash": "Eller betal chaufføren ved døren, kontant.",
   "van.pay.orCashCard": "Eller betal chaufføren ved døren, kontant eller med kort.",
   "van.pay.rest": "Det er det, der stadig mangler. Du kan også spørge os, hvordan du betaler det.",
+  "van.pay.stillOpen": "Mangler stadig: {amount}. Spørg os, hvordan du betaler det.",
   "van.pay.counting": "Vi tæller stadig det, chaufføren har haft med hjem. Har du betalt ved døren, så betal venligst ikke igen.",
   "after.proofs.lede": "Alt, hvad vi har sendt dig til godkendelse. Godkender du en korrektur, går opgaven i trykken; beder du om en ændring, lægges der en arbejdsdag og en ny korrektur til — og du kan se klar-datoen flytte sig tilsvarende.",
   "after.proofs.empty": "Der venter ikke noget på dig lige nu.",

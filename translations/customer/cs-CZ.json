@@ -457,6 +457,7 @@
   "van.pay.orCash": "Nebo zaplaťte řidiči u dveří, v hotovosti.",
   "van.pay.orCashCard": "Nebo zaplaťte řidiči u dveří, v hotovosti nebo kartou.",
   "van.pay.rest": "Tolik ještě zbývá zaplatit. Můžete se nás také zeptat jak.",
+  "van.pay.stillOpen": "Zbývá zaplatit: {amount}. Zeptejte se nás, jak to můžete zaplatit.",
   "van.pay.counting": "Ještě počítáme, co řidič přivezl. Pokud jste zaplatili u dveří, prosím neplaťte znovu.",
   "after.proofs.lede": "Všechno, co jsme vám poslali ke schválení. Schválením náhledu jde zakázka do tisku; žádost o změnu přidá pracovní den a nový náhled — a uvidíte, jak se termín dokončení posune.",
   "after.proofs.empty": "Zrovna na vás nic nečeká.",

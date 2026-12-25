@@ -294,9 +294,15 @@ function PayBox({ order }: { order: Row }) {
         {t("van.pay.counting")}
       </p>
     );
-  if (offer?.online !== true) return null;
-  const leaving = leavingOf(order);
   const due = Number(order["due"] ?? 0);
+  // Counted, and the driver was not given all of it: said here where nothing can be paid online.
+  if (offer?.online !== true)
+    return paysDriver(order) && stageOf(order) === STAGES.delivered && due > 0 ? (
+      <p role="status" className="ma-pay-wait" data-testid="pay-still-open">
+        {t("van.pay.stillOpen", { amount: money(order["due"], currency, locale) })}
+      </p>
+    ) : null;
+  const leaving = leavingOf(order);
   if ((leaving === "toQuote" || leaving === "quoteSent") && due > 0)
     return (
       <p role="status" className="ma-pay-wait" data-testid="pay-quote-wait">

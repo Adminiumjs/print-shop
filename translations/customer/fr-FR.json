@@ -457,6 +457,7 @@
   "van.pay.orCash": "Ou payez à la livraison, en espèces.",
   "van.pay.orCashCard": "Ou payez à la livraison, en espèces ou par carte.",
   "van.pay.rest": "C’est ce qui reste à payer. Vous pouvez aussi nous demander comment le régler.",
+  "van.pay.stillOpen": "Reste à payer : {amount}. Demandez-nous comment le régler.",
   "van.pay.counting": "Nous comptons encore ce qui a été remis à la livraison. Si vous avez payé à la porte, merci de ne pas payer à nouveau.",
   "after.proofs.lede": "Tout ce que nous vous avons envoyé à valider. Valider une épreuve envoie le travail sous presse ; demander une modification ajoute un jour ouvré et une nouvelle épreuve — et vous verrez la date de fin se décaler en conséquence.",
   "after.proofs.empty": "Rien n'attend de votre côté pour l'instant.",
