@@ -511,9 +511,10 @@ const ADDRESS_OPEN = {
 const whileOpen = { changes: [{ while: { column: "address_open", in: [1] } }] };
 /**
  * What the driver is to collect at the door: what is still owed, of an order whose customer pays the driver, from when
- * it is ready; empty for every other (one paid online already, one paid by the invoice, one collected).
+ * it is ready; 0 for every other (one paid online already, one paid by the invoice, one collected). Never empty: the
+ * rule that tells the driver writes it into an amount, and a database takes no empty text for one.
  */
-const DRIVER_DUE = { if: [{ and: [{ eq: ["pays_driver", 1] }, { or: [{ eq: ["status", "ready"] }, { eq: ["status", "dispatched"] }] }, { gt: [{ coalesce: ["due", 0] }, 0] }] }, "due", NONE] };
+const DRIVER_DUE = { if: [{ and: [{ eq: ["pays_driver", 1] }, { or: [{ eq: ["status", "ready"] }, { eq: ["status", "dispatched"] }] }, { gt: [{ coalesce: ["due", 0] }, 0] }] }, "due", 0] };
 /**
  * The same in hundredths, and counted from the payments themselves: what a payment changes is told only of a figure
  * that reads a total of its own row.

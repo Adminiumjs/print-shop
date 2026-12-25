@@ -69,7 +69,8 @@ describe.skipIf(why !== null)(`Marlow Press's own van${why === null ? "" : ` —
       };
       const asked = async (order: Row): Promise<number | null> => {
         const amount = (await stops(order)).at(-1)?.["amount_open"];
-        return amount === null || amount === undefined ? null : num(amount);
+        // Nothing to collect is 0, or never said; the driver's page shows neither.
+        return num(amount) === 0 ? null : num(amount);
       };
       const payments = async (order: Row) => (await stand.rows("payments")).filter((p) => String(p["order_id"]) === String(order["id"]));
       const pay = async (order: Row, amount: number, key: string) => works.payments()!.record((await get(order)) as never, { amount: amount.toFixed(2), way: "cash", approvalCode: null, last4: null, paidOn: iso(stand.now()).slice(0, 10), key });

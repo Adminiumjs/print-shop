@@ -121,6 +121,8 @@ describe("money at the door", () => {
       expect(formula(ref), ref).toContain('{"or":[{"eq":["status","ready"]},{"eq":["status","dispatched"]}]}');
     }
     expect(column("driver_mark").rules!["announce"]).toBe(true);
+    // An amount, 0 when there is nothing to collect: an empty one would leave the driver with what stood there before.
+    expect((column("driver_due").rules!["formula"] as { if: unknown[] }).if.slice(1)).toEqual(["due", 0]);
     // Off until the owner says otherwise, on a new works and an updated one.
     expect(table("settings").columns.find((c) => c.ref === "driver_takes")!["default"]).toBe("none");
     expect(column("pay_driver")["default"]).toBe(false);
