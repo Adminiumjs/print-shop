@@ -84,7 +84,7 @@ async function worksOn(server: Server, engine: Engine, port: number, name: strin
   }
   const body = { key: app.key, version: app.version, connectionId };
   const plan = ok(await admin.post<{ plan: { checksum: string; installable: boolean } }>("/api/v1/apps/plan", { ...body, addOns: addOns.map((a) => a.key) })).plan;
-  if (!plan.installable) throw new Error(`not installable: ${JSON.stringify(plan).slice(0, 3000)}`);
+  if (!plan.installable) throw new Error(`not installable: ${JSON.stringify({ ...plan, create: undefined, references: undefined }).slice(0, 3000)}`);
   const installed = ok(await admin.post<{ rules: { skipped: unknown[] } }>("/api/v1/apps/install", { ...body, planChecksum: plan.checksum, shippingUnticked: [], addOns: addOns.map((a) => ({ key: a.key, version: a.version })) }));
   if (installed.rules.skipped.length > 0) throw new Error(`the install skipped rules: ${JSON.stringify(installed.rules.skipped).slice(0, 3000)}`);
   ok(await admin.patch(`/api/v1/connections/${connectionId}`, { timezone: "Europe/London", currency: "GBP" }));

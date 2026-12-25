@@ -23997,6 +23997,10 @@
                   "control": "reference"
                 },
                 {
+                  "column": "by_van",
+                  "control": "toggle-row"
+                },
+                {
                   "column": "pay_driver",
                   "control": "toggle-row",
                   "showWhen": {

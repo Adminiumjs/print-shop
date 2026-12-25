@@ -143,4 +143,11 @@ describe("money at the door", () => {
     expect(placing).toContain("pay_driver");
     expect(placing).not.toContain("driver_counted_at");
   });
+
+  it("shows a field of the orders' form by another field of the same form, or Adminium takes neither the app nor its update", () => {
+    for (const page of (shipped as unknown as { pages: unknown }).pages as unknown as { ref: string; config?: { form?: { sections: { fields: { column?: string; showWhen?: { field: string } }[] }[] } } }[]) {
+      const fields = (page.config?.form?.sections ?? []).flatMap((section) => section.fields);
+      for (const field of fields) if (field.showWhen !== undefined) expect(fields.map((f) => f.column), `${page.ref}: ${String(field.column)}`).toContain(field.showWhen.field);
+    }
+  });
 });

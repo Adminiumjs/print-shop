@@ -136,6 +136,7 @@ const SPECS: PageSpec[] = [
       // The works' own van, and what Deliveries last said of it: shown for an order that goes with it.
       [
         ref("van_area_id"),
+        toggle("by_van"),
         ...[toggle("pay_driver"), f("van_day", { control: "date" }), f("delivery_state", { control: "segmented" }), f("delivery_day", { control: "date" }), when("window_from"), when("window_to"), when("delivered_at"), f("delivery_note"), f("again_on", { control: "date" }), money("driver_amount"), when("driver_counted_at")].map((field) => ({ ...field, showWhen: { field: "by_van", in: [1] } })),
       ],
       [ref("customer_id"), number("warnings_accepted"), when("link_expires"), toggle("link_stopped")],

@@ -127,7 +127,9 @@ describe("an order paid online", () => {
     const people = (before["people"] as { copies: Json[] }[]).map((p) => ({ ...p, copies: p.copies.map(({ evenIfKept: _kept, ...copy }) => copy) }));
     // Adminium 0.3.86's words: the order's legal texts version, the blocks an edited e-mail keeps, the receipts' day cap.
     // Plan 91's review word (0.3.68, its `proved` 0.3.70) and the review e-mails' links (0.3.71) are left out too.
-    const tables = manifest.requiredSchema.tables.map(({ review: _review, ...t }: typeof manifest.requiredSchema.tables[number] & { review?: unknown; postings?: Json[] }) => ({ ...t, ...(t.postings === undefined ? {} : { postings: t.postings.filter((p) => p["needs"] !== VAN_FEATURE) }), columns: t.columns.map((c) => (c.rules?.["legalVersion"] === undefined ? c : { ...c, rules: {} })) }));
+    // Nor does it know what the works' own van hands to Deliveries.
+    const kept = (postings: Json[] = []) => ((left) => (left.length === 0 ? {} : { postings: left }))(postings.filter((p) => p["needs"] !== VAN_FEATURE));
+    const tables = manifest.requiredSchema.tables.map(({ review: _review, postings, ...t }: typeof manifest.requiredSchema.tables[number] & { review?: unknown; postings?: Json[] }) => ({ ...t, ...kept(postings), columns: t.columns.map((c) => (c.rules?.["legalVersion"] === undefined ? c : { ...c, rules: {} })) }));
     const templates = (before["emailTemplates"] as Json[]).map(({ mustCarry: _carry, ...t }) => t);
     const { reviewLinks: _links, ...outbox } = before["outbox"] as { producers: Json[]; reviewLinks?: unknown };
     const producers = outbox.producers.map(({ dailyCap: _cap, ...p }) => p);
@@ -141,7 +143,7 @@ describe("an order paid online", () => {
     });
     const older = { ...before, pages, requiredSchema: { ...manifest.requiredSchema, tables }, emailTemplates: templates, outbox: { ...outbox, producers }, publicAccess };
     const at = (floor: string) => validateManifest({ ...older, people, roles: unrighted, compatibility: { ...(before["compatibility"] as Json), minAdminiumVersion: floor } });
-    expect(at("0.3.62").ok).toBe(true);
+    expect(at("0.3.62")).toMatchObject({ ok: true });
     expect(at("0.3.61").ok).toBe(false);
     expect(at("0.3.59").ok).toBe(false);
   });
