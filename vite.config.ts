@@ -1,5 +1,5 @@
 import { adminiumApp } from "@adminiumjs/app-kit/vite";
-import { defineConfig, type UserConfig } from "vite";
+import { defineConfig, type Plugin, type UserConfig } from "vite";
 import type { InlineConfig } from "vitest/node";
 import react from "@vitejs/plugin-react";
 
@@ -15,6 +15,22 @@ import { APP_KEY, APP_LABEL_KEY, SURFACE_NAV } from "./src/surface-nav.ts";
  */
 const SHOP_FLAGS = ["VITE_ADMINIUM_ORDER_KEY", "VITE_ADMINIUM_DESIGN_KEY", "VITE_ADMINIUM_QUOTE_KEY"];
 
+/**
+ * The demo works its figures out by `manifest.json`'s own rules (`src/demo/rules.ts`), and reads nothing else of it. What
+ * the dashboard shows of a column (its names in eight languages, its choices and their colours) stays out of the build.
+ */
+const demoRulesOnly = (): Plugin => ({
+  name: "printing:demo-rules-only",
+  apply: "build",
+  enforce: "pre",
+  transform(code, id) {
+    if (!id.split("?")[0]!.endsWith("/manifest.json")) return null;
+    const { requiredSchema } = JSON.parse(code) as { requiredSchema: unknown };
+    const shown = new Set(["label", "enum", "enumLabels"]);
+    return { code: JSON.stringify({ requiredSchema }, (key, value: unknown) => (shown.has(key) ? undefined : value)), map: null };
+  },
+});
+
 // https://vite.dev/config/
 // `base` defaults to "/" (root deploy on Vercel / DigitalOcean). The
 // `build:demo` script overrides it with --base=/demo/print-shop/app/, where the
@@ -27,6 +43,7 @@ const SHOP_FLAGS = ["VITE_ADMINIUM_ORDER_KEY", "VITE_ADMINIUM_DESIGN_KEY", "VITE
 const config: UserConfig & { test: InlineConfig } = {
   plugins: [
     react(),
+    demoRulesOnly(),
     /*
      * The kit's plugin. Every build flag defined, always, even when unset, so
      * `SURFACE_SIDE` and the rest in `src/surface.ts` fold in every build: the

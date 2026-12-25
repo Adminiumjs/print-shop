@@ -31,8 +31,8 @@ the two o'clock cut-off — and the works prints Monday to Friday.
     customer chose already picked, print its label, and send the customer the
     tracking number. Without it, the "on its way" e-mail says the works' own
     courier took it and has no tracking number.
-  - **Shipping labels** — labels for a delivery from the other carriers, bought
-    where the works sends its orders.
+  - **Shipping labels** — labels bought on your own Shippo account, each tracking
+    number kept with its order.
   - **Inventory** — the sheet stocks and rolls kept as stock, with what each job
     takes and spoils.
   - **Invoices & Receipts** — an invoice with each delivery, printed at the
