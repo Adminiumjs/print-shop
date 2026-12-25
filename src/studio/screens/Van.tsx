@@ -314,7 +314,8 @@ export function VanCard({ order }: { order: Row }) {
   // Given at checkout, if they liked, for the driver.
   const phone = KEPT.includes(s) && keeps ? text(order["phone"]) : null;
   // What the driver is told to take, until they were at the door.
-  const collects = on && chip !== "delivered" && chip !== "part" && chip !== "takenBack" && KEPT.includes(s) && paysDriver(order) && (num(order["driver_due"]) ?? 0) > 0;
+  // Not after a failed try that nobody has given a new day: nothing is on its way to that door.
+  const collects = on && (chip !== "failed" || again !== null) && chip !== "delivered" && chip !== "part" && chip !== "takenBack" && KEPT.includes(s) && paysDriver(order) && (num(order["driver_due"]) ?? 0) > 0;
   return (
     <section className="wk-panel wk-van" aria-labelledby={id} data-van={chip ?? "none"} data-testid="van-card">
       <div className="wk-van-head">

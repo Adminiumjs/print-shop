@@ -56,6 +56,8 @@ describe("the card on an order with the works' own van", () => {
     expect(card()).toContain("Ready. It is waiting in Deliveries for its round.");
     expect($("[data-testid=van-day]")?.textContent).toContain("Aug 7");
     expect(button("Mark dispatched")).toBeUndefined();
+    // No panel of actions either: its heading would stand over nothing.
+    expect([...document.querySelectorAll(".wk-panel-head")].map((h) => h.textContent)).not.toContain("Actions");
     expect(text()).not.toContain("The rest of the order isn't ready yet");
     await sweep("van order");
   });
@@ -185,6 +187,13 @@ describe("the money its driver takes", () => {
     const waits = { ...HEARD, delivery_state: "waiting", delivery_stage: 1 };
     await ticket(door({ ...waits, pays_driver: 1, driver_due: "42.00", driver_takes: "cash" }));
     expect($("[data-testid=van-collects]")?.textContent).toBe("The driver collects £42.00 at the door.");
+    // A try that failed collected nothing; the driver asks again only once there is a day to come again.
+    const refused = { ...HEARD, status: "dispatched", delivery_state: "failed", delivery_stage: 5, delivery_note: "refused", pays_driver: 1, driver_due: "42.00", driver_takes: "cash" };
+    await ticket(door(refused));
+    expect(card()).toContain("Nothing was collected at the door.");
+    expect($("[data-testid=van-collects]")).toBeNull();
+    await ticket(door({ ...refused, again_on: "2099-01-05" }));
+    expect($("[data-testid=van-collects]")).not.toBeNull();
     await ticket(door({ ...waits, pays_driver: null, driver_due: null }));
     expect($("[data-testid=van-collects]")).toBeNull();
     expect(money()).toBeNull();

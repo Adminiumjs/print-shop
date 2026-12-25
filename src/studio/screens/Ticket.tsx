@@ -422,6 +422,8 @@ function Actions({ job, order }: { job: Row; order: Row | undefined }) {
       return t("works.ticket.dispatchedToast", { ref: text(order["number"]) ?? ref });
     });
 
+  // Ready, and the van takes it: the panel would be a heading over nothing.
+  if (byVan && whole && stage === "ready" && !live && design === undefined && moves.includes("dispatched")) return null;
   return (
     <div className="wk-panel">
       <h2 className="wk-panel-head wk-panel-head--small">{t("works.actions.title")}</h2>
