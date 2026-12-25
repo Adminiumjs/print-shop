@@ -468,7 +468,6 @@ describe.skipIf(why !== null)(`every e-mail, sent by a built Adminium${why === n
       }, 240_000);
 
       // What the job waits on, taken back on the dashboard (a proof by post asked, then not): the day said already stands.
-      // (A proof a change was asked of cannot be deleted to the same end: its e-mails name it.)
       it("keeps the day already said when the days the job waits on are taken back", async () => {
         await at("2026-08-10T10:00:00Z");
         const run = await across("rhea@quayside-print.dev");
@@ -479,7 +478,11 @@ describe.skipIf(why !== null)(`every e-mail, sent by a built Adminium${why === n
         expect(Number((await rows("jobs")).find((j) => String(j["id"]) === String(run.job["id"]))!["turnaround_days"])).toBe(3);
         expect(await run.readyBy()).toEqual(["2026-08-17", "2026-08-17"]);
         const first = await sendProof(run.job);
-        expect((await staff.send("DELETE", `/api/v1/data/${connectionId}/${table("proofs")}/${String(first["id"])}?confirm=true`)).status).not.toBe(200);
+        // A proof its e-mails name is deleted only by an administrator who says so again; the day still stands.
+        const row = `/api/v1/data/${connectionId}/${table("proofs")}/${String(first["id"])}`;
+        expect((await staff.send("DELETE", row)).status).toBe(409);
+        ok(await staff.send("DELETE", `${row}?confirm=true`));
+        expect(await run.readyBy()).toEqual(["2026-08-17", "2026-08-17"]);
       }, 240_000);
 
       // Two lots of the same cards in one order: each proof ready, and the works' copy of a change, says which proof, and so
