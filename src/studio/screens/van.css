@@ -101,6 +101,9 @@
 }
 .wk-van-link {
   align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
 .wk-van-rows {
   list-style: none;

@@ -696,7 +696,7 @@ export function VanPanel() {
       {data.vanAreas.map((row) => (
         <VanAreaForm
           key={`${String(row.id)}-${String(row["price"])}-${String(row["active"])}`}
-          area={{ id: row.id, name: text(row["name"]) ?? "", postcodes: text(row["postcodes"]) ?? "", price: plain(row["price"]), maxKg: num(row["max_kg"]) === null ? null : plain(row["max_kg"]), offered: row["active"] !== false }}
+          area={{ id: row.id, name: text(row["name"]) ?? "", postcodes: text(row["postcodes"]) ?? "", price: Number(row["price"]).toFixed(2), maxKg: num(row["max_kg"]) === null ? null : plain(row["max_kg"]), offered: row["active"] !== false }}
           van={van}
           onSaved={() => undefined}
         />
