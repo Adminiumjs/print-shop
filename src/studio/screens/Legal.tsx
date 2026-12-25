@@ -213,6 +213,7 @@ export function priceLines(data: WorksData, countries: Readonly<Record<string, s
   rows("finishes", data.finishes, (r) => text(r["name"]) ?? "");
   rows("packaging", data.packaging, (r) => text(r["name"]) ?? "");
   rows("delivery_bands", data.bands, (r) => text(r["name"]) ?? "");
+  rows("van_areas", data.vanAreas, (r) => text(r["name"]) ?? "");
   const productName = (id: unknown) => text(data.products.find((p) => String(p.id) === String(id))?.["name"]) ?? "";
   rows("options", data.options, (r) => t("works.vat.feature", { product: productName(r["product_id"]), name: text(r["name"]) ?? "" }), (r) => r["kind"] === "feature");
   for (const [code, amount] of Object.entries(countries).sort(([a], [b]) => a.localeCompare(b))) {

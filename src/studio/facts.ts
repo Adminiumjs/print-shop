@@ -8,6 +8,8 @@
 import type { WorksData } from "./door.ts";
 import { addDays, isStudioDay, studioDaysBetween, type Closure, type Day } from "./time.ts";
 import { dayOf, num, same, text, type Id, type Row } from "./wire.ts";
+import { DELIVERIES } from "../manifest/van-key.ts";
+import { driverBrings, isVan, partOf, stageOf, STAGES } from "../van.ts";
 
 /** The floor's four columns, in order. */
 export const FLOOR = ["prepress", "printing", "finishing", "ready"] as const;
@@ -160,15 +162,67 @@ export function stockOf(data: WorksData, material: Row): Row[] {
   return data.stock.filter((s) => same(s["item_id"], link["item_id"]));
 }
 
-/** A delivery order of the board that is ready to go and has not gone: what "Book a collection" is for. */
-export function readyToGo(data: WorksData, order: Row): boolean {
-  if (order["delivery_method"] !== "deliver" || order["status"] === "dispatched" || order["status"] === "collected" || order["status"] === "cancelled") return false;
+/** Whether every job of an order is ready and none of it has gone: it goes out in one. */
+export function allReady(data: WorksData, order: Row): boolean {
   const jobs = jobsOf(data, order).filter((j) => j["stage"] !== "cancelled");
   return jobs.length > 0 && jobs.every((j) => j["stage"] === "ready");
 }
 
+/** A delivery order of the board that is ready to go and has not gone: what "Book a collection" is for. Never one the works' own van takes. */
+export function readyToGo(data: WorksData, order: Row, addOns: readonly string[]): boolean {
+  if (order["delivery_method"] !== "deliver" || order["status"] === "dispatched" || order["status"] === "collected" || order["status"] === "cancelled") return false;
+  return !goesWithVan(order, addOns) && allReady(data, order);
+}
+
 /** The orders ready to go out with a carrier, oldest first. */
-export const dispatchQueue = (data: WorksData): Row[] => data.orders.filter((o) => readyToGo(data, o));
+export const dispatchQueue = (data: WorksData, addOns: readonly string[]): Row[] => data.orders.filter((o) => readyToGo(data, o, addOns));
+
+// ── the works' own van ──────────────────────────────────────────────────────
+
+/** Deliveries is attached and switched on: only then does anything go with the van. */
+export const vanRuns = (addOns: readonly string[]): boolean => addOns.includes(DELIVERIES);
+/** An order the works' own van takes. Without Deliveries, or once it was taken off its round there, it goes the way every other does. */
+export const goesWithVan = (order: Row, addOns: readonly string[]): boolean => isVan(order) && vanRuns(addOns) && stageOf(order) !== STAGES.stopped;
+/** Whether an order waits, ready, for its van: its cards say the van's day. */
+export const waitsForVan = (order: Row | undefined, addOns: readonly string[]): order is Row => order !== undefined && order["status"] === "ready" && goesWithVan(order, addOns);
+/** A job that left with the van while Adminium has not moved it on yet (it does within minutes): no longer on the floor. */
+export const leftWithVan = (order: Row | undefined): boolean => order !== undefined && isVan(order) && order["status"] === "dispatched";
+/** Taken back to the floor, but the van had handed it over already: its customer has it. */
+export const handedAnyway = (order: Row): boolean => isVan(order) && order["status"] === "placed" && stageOf(order) === STAGES.delivered;
+/** The area the order's price at the checkout came from. */
+export const vanAreaOf = (data: WorksData, order: Row): Row | undefined => byId(data.vanAreas, order["van_area_id"]);
+
+/** Ready for the van and not on it yet, the van's next day first, and how many are on it already. */
+export function vanRun(data: WorksData, addOns: readonly string[]): { rows: Row[]; onBoard: number } {
+  const all = data.orders.filter((o) => waitsForVan(o, addOns));
+  const dayFor = (o: Row) => String(dayOf(o["delivery_day"]) ?? dayOf(o["van_day"]) ?? "9");
+  const rows = all.filter((o) => (stageOf(o) ?? STAGES.waiting) <= STAGES.waiting).sort((a, b) => dayFor(a).localeCompare(dayFor(b)) || Number(a.id) - Number(b.id));
+  return { rows, onBoard: all.length - rows.length };
+}
+
+/** How long a delivery that did not work out is named on Today. */
+const DECIDE_DAYS = 30;
+
+/**
+ * What the van leaves to the works: a delivery that failed with no new day set, until its money is given back or a
+ * month went by, and an order handed over after it was taken back.
+ */
+export function vanToDecide(data: WorksData, now: number): Row[] {
+  return data.orders.filter((o) => {
+    if (handedAnyway(o)) return true;
+    if (!isVan(o) || !["ready", "dispatched"].includes(String(o["status"])) || stageOf(o) !== STAGES.failed || text(o["again_on"]) !== null) return false;
+    const [taken, refunded] = [num(o["paid_in"]) ?? 0, num(o["refunded"]) ?? 0];
+    if (taken > 0 && refunded >= taken) return false;
+    const ended = Date.parse(text(o["delivered_at"]) ?? "");
+    return Number.isNaN(ended) || now - ended <= DECIDE_DAYS * 86_400_000;
+  });
+}
+
+/** What the driver took at the doors, and nobody at the works has counted yet. */
+export const driverToCount = (data: WorksData): Row[] => data.orders.filter(driverBrings);
+
+/** How much of an order the van handed over, when it was not all of it: "3/6" is three of six. */
+export const handedInPart = (order: Row): { some: string; all: string } | null => (stageOf(order) === STAGES.delivered ? partOf(order["delivery_note"]) : null);
 
 /** A job of an order, by its key. */
 export const jobById = (data: WorksData, id: Id | null): Row | undefined => byId(data.jobs, id);

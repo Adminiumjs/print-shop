@@ -8,7 +8,8 @@
  * spoilage, hand it over (taking payment first, while the works takes
  * payments), book its collection, price a delivery over the bands. Beside
  * it, the order's money (`Payment.tsx`): paid or not, how, and what may be
- * done about it. A job made in the Customiser shows the design it was made from and
+ * done about it. An order the works' own van takes says where its delivery is
+ * (`Van.tsx`), and asks nothing of whoever hands work over. A job made in the Customiser shows the design it was made from and
  * the files the Customiser made of it; its panel on the job's own page makes
  * the proof and the print files.
  */
@@ -17,12 +18,14 @@ import { ArrowLeft, Calculator, CircleCheckBig, CircleX, Download, FileCheck, Ha
 import { collectJob, dispatchOrder, walkJob } from "../actions.ts";
 import { useData, useEnv, useRun } from "../env.tsx";
 import {
+  allReady,
   artworkOf,
   checksOf,
   closuresOf,
   dueOf,
   familyOf,
   fileSrc,
+  goesWithVan,
   isLive,
   jobById,
   materialOf,
@@ -38,6 +41,7 @@ import {
   stockOf,
   versionOf,
   isSheetWork,
+  waitsForVan,
 } from "../facts.ts";
 import { useFmt } from "../format.ts";
 import { mayHandOver, mayOpenPanel, movesFor } from "../roles.ts";
@@ -45,6 +49,7 @@ import { go, useWorks } from "../store.ts";
 import { DueChip, FamilyTile, Mono, Typed } from "../ui.tsx";
 import { num, same, text, type Id, type Row } from "../wire.ts";
 import { STAGE_LABEL, targetsFor } from "./Today.tsx";
+import { DriverMoney, VanCard, VanDayChip } from "./Van.tsx";
 import { PaymentCard, PaymentChip, useOrderPayment, usePanel } from "./Payment.tsx";
 import { BLEED_MM } from "../../shop/checks.ts";
 import { carrierClient, useOrderBookings } from "../shipping.ts";
@@ -112,7 +117,7 @@ function Ticket({ job }: { job: Row }) {
           </div>
         </div>
         <span className="wk-ticket-due">
-          <DueChip tone={due.tone} day={due.day} big />
+          {waitsForVan(order, facts.addOns) ? <VanDayChip order={order} /> : <DueChip tone={due.tone} day={due.day} big />}
         </span>
       </div>
       <div className="wk-ticket-grid">
@@ -124,6 +129,8 @@ function Ticket({ job }: { job: Row }) {
         </div>
         <div className="wk-ticket-side">
           <Shelf job={job} />
+          {order !== undefined && <VanCard order={order} />}
+          {order !== undefined && <DriverMoney key={`${String(order.id)}-${String(order["delivered_at"])}`} order={order} />}
           {order !== undefined && payment !== null && <PaymentCard order={order} payment={payment} panel={panel} />}
           <Actions job={job} order={order} />
         </div>
@@ -384,6 +391,9 @@ function Actions({ job, order }: { job: Row; order: Row | undefined }) {
   const moves = movesFor(who, stage);
   const live = isLive(job);
   const deliver = order?.["delivery_method"] === "deliver";
+  // The works' own van takes it by itself once it is ready: nothing to book, nothing to mark.
+  const byVan = order !== undefined && goesWithVan(order, door.facts().addOns);
+  const whole = order !== undefined && allReady(data, order);
   const carrier = door.facts().carrier !== null;
   const handOver = mayHandOver(who);
   const design = job["design_id"] === null || job["design_id"] === undefined ? undefined : data.designs.find((d) => same(d.id, job["design_id"]));
@@ -517,19 +527,19 @@ function Actions({ job, order }: { job: Row; order: Row | undefined }) {
         )}
         {stage === "ready" && deliver && order !== undefined && moves.includes("dispatched") && (
           <div className="wk-action-col">
-            {carrier && readyToGo(data, order) && (
+            {carrier && readyToGo(data, order, door.facts().addOns) && (
               <button type="button" className="wk-action" disabled={busy} onClick={() => go("dispatch", { orderId: order.id })}>
                 <Truck size={16} className="wk-ic-accent" aria-hidden="true" />
                 {t("works.board.book")}
               </button>
             )}
-            {!carrier && (
-              <button type="button" className="wk-action wk-action--pos" disabled={busy || !readyToGo(data, order)} onClick={() => void dispatch()}>
+            {!carrier && !byVan && (
+              <button type="button" className="wk-action wk-action--pos" disabled={busy || !whole} onClick={() => void dispatch()}>
                 <Truck size={16} aria-hidden="true" />
                 {t("works.actions.dispatched")}
               </button>
             )}
-            {!readyToGo(data, order) && <span className="wk-muted">{t("works.actions.waitForOthers")}</span>}
+            {!whole && <span className="wk-muted">{t("works.actions.waitForOthers")}</span>}
           </div>
         )}
         {stage === "collected" && (
@@ -541,12 +551,12 @@ function Actions({ job, order }: { job: Row; order: Row | undefined }) {
         {stage === "dispatched" && (
           <div className="wk-done">
             <CircleCheckBig size={17} aria-hidden="true" />
-            {text(order?.["tracking"]) === null ? t("works.actions.dispatchedDone") : t("works.actions.dispatchedTracking", { tracking: text(order?.["tracking"]) ?? "" })}
+            {order !== undefined && num(order["by_van"]) === 1 && text(order["delivery_stage"]) !== null ? t("works.van.sentBy") : text(order?.["tracking"]) === null ? t("works.actions.dispatchedDone") : t("works.actions.dispatchedTracking", { tracking: text(order?.["tracking"]) ?? "" })}
           </div>
         )}
         {stage === "ready" && !moves.includes("collected") && !moves.includes("dispatched") && <span className="wk-muted">{t("works.actions.counter")}</span>}
       </div>
-      {deliver && order !== undefined && <TicketShipment order={order} />}
+      {deliver && order !== undefined && !byVan && <TicketShipment order={order} />}
     </div>
   );
 }

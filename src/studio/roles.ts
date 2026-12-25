@@ -48,6 +48,9 @@ export function movesFor(who: Person, from: string): string[] {
 /** Whether this person hands work over at the counter: collected, dispatched, a delivery priced. */
 export const mayHandOver = (who: Person): boolean => isOwner(who) || who.roles.includes("counter") || who.roles.length === 0;
 
+/** Whether this person looks after the orders the works' own van takes: puts an address right, counts what its driver brought. */
+export const mayKeepVan = (who: Person): boolean => mayHandOver(who) && who.can("orders", "update");
+
 /** Whether this person edits the rate card. */
 export const mayEditRates = (who: Person): boolean => who.can("materials", "update") && who.can("settings", "update");
 

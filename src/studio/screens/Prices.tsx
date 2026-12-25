@@ -12,6 +12,8 @@
  * calendars is on, the bank holidays of England and Wales to come that are
  * not closures yet: the owner adds one as a closure (its day and its name,
  * linked to the holiday).
+ * Under those, for the owner, where the works' own van goes and what it costs
+ * (`Van.tsx`), once Deliveries is here.
  * The comp draws no closures here; this is the smallest place the owner
  * already edits the works' rate card and calendar from.
  */
@@ -22,6 +24,7 @@ import { HOLIDAY_SET, HOLIDAYS } from "../adminiumWorks.ts";
 import { useData, useEnv, useRun } from "../env.tsx";
 import { useFmt } from "../format.ts";
 import { mayEditRates } from "../roles.ts";
+import { VanPanel } from "./Van.tsx";
 import { Mono } from "../ui.tsx";
 import { num, text, type Row } from "../wire.ts";
 import type { Table, WorksData } from "../door.ts";
@@ -126,6 +129,7 @@ export function PricesScreen() {
         <BreaksChart data={data} />
         <ClosuresCard data={data} owner={owner} />
       </div>
+      <VanPanel />
       <p className="wk-price-note">
         <UserRoundCog size={14} aria-hidden="true" />
         {t(owner ? "works.prices.noteOwner" : "works.prices.noteOthers")}

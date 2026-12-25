@@ -5,9 +5,6 @@
  */
 export type VanRow = Record<string, unknown>;
 
-/** Whether a customer's removal at the works reaches the stop by itself. No Adminium in reach carries it yet, so the works' screen says what to do by hand. */
-export const REMOVAL_REACHES_DELIVERIES: boolean = false;
-
 /** How far a stop is, as Deliveries counts it. */
 export const STAGES = { stopped: 0, waiting: 1, onVan: 2, onWay: 3, delivered: 4, failed: 5 } as const;
 

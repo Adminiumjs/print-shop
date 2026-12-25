@@ -31,6 +31,7 @@ import { Mono, Typed } from "../ui.tsx";
 import { isApiError, num, text, type Row } from "../wire.ts";
 import type { PaymentPanel } from "../door.ts";
 import { close, Modal } from "./Modal.tsx";
+import { driverBrings } from "../../van.ts";
 import { useI18n, useT, type MessageKey } from "../../i18n/index.tsx";
 
 const WAY_KEY: Record<HandWay, MessageKey> = {
@@ -111,8 +112,8 @@ export function PaymentChip({ payment }: { payment: OrderPayment | null }) {
   );
 }
 
-/** Whether the ticket's order may be paid by its pay link now: the works takes payments, the order owes, and Adminium has a link for it. */
-const mayLink = (order: Row, payment: OrderPayment): boolean => payment.due > 0 && num(order["pay_open"]) === 1 && ["placed", "ready", "dispatched"].includes(String(order["status"]));
+/** Whether the ticket's order may be paid by its pay link now: the works takes payments, the order owes, Adminium has a link for it, and no driver may have the money already. */
+const mayLink = (order: Row, payment: OrderPayment): boolean => payment.due > 0 && !driverBrings(order) && num(order["pay_open"]) === 1 && ["placed", "ready", "dispatched"].includes(String(order["status"]));
 
 export function PaymentCard({ order, payment, panel }: { order: Row; payment: OrderPayment; panel: PaymentPanel | null }) {
   const t = useT();

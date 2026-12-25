@@ -21,6 +21,7 @@ import { close, Modal } from "./Modal.tsx";
 import { AddOnOverlays } from "./AddOns.tsx";
 import { PanelSheet } from "../panels/PanelSheet.tsx";
 import { RefundSheet, TakeSheet } from "./Payment.tsx";
+import { AddressDialog } from "./Van.tsx";
 import { useT } from "../../i18n/index.tsx";
 
 /** What the proofs table's `file` column takes: a PDF, up to 100 MB (`manifest/tables.ts`). */
@@ -45,6 +46,8 @@ export function Overlays() {
       const order = byId(data.orders, overlay.orderId);
       return order === undefined ? null : <QuoteSheet order={order} />;
     }
+    case "address":
+      return <AddressDialog orderId={overlay.orderId} />;
     case "take":
       return <TakeSheet jobId={overlay.jobId} />;
     case "refund":

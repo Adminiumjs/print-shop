@@ -153,6 +153,8 @@ async function worksOn(server: Server, engine: Engine, port: number, name: strin
         staff: { csrfToken: cfg.csrfToken, timezone: cfg.timezone, timezoneSource: cfg.timezoneSource, serverTimezone: cfg.serverTimezone, currency: cfg.currency },
         fetchImpl: caller.fetchAs(),
       });
+      // The screens read before they write: the session's write token comes with that.
+      await transport.port.config();
       const said = Date.parse(String(cfg.now));
       return new AdminiumWorks(transport, cfg, { fetchImpl: caller.fetchAs(), skew: Number.isNaN(said) ? 0 : said - Date.now() });
     },

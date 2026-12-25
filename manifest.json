@@ -28162,7 +28162,6 @@
             "dhl_service",
             "delivery_quote",
             "delivery_quote_state",
-            "pay_driver",
             "driver_counted_at"
           ],
           "writableValues": {

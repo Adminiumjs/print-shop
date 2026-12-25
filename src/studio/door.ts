@@ -66,6 +66,8 @@ export interface WorksData {
   breaks: Row[];
   packaging: Row[];
   bands: Row[];
+  /** Where the works' own van goes, and what it costs to each place. */
+  vanAreas: Row[];
   machines: Row[];
   closures: Row[];
   orders: Row[];
@@ -328,7 +330,6 @@ export interface VanArea {
 
 /** Where the works' own van goes, for someone who keeps the rate card. */
 export interface VanDoor {
-  areas(): Promise<VanArea[]>;
   /** Writes one, or adds it when it has no id. */
   save(area: VanArea): Promise<void>;
 }

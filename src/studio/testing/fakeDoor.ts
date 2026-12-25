@@ -29,6 +29,7 @@ const TABLE_OF: Partial<Record<Table, keyof WorksData>> = {
   finishes: "finishes",
   packaging: "packaging",
   delivery_bands: "bands",
+  van_areas: "vanAreas",
   breaks: "breaks",
   sizes: "sizes",
   options: "options",
@@ -166,7 +167,8 @@ export class FakeDoor implements WorksDoor {
 
   async updateOrder(order: Row, values: Record<string, unknown>): Promise<Row> {
     this.record("updateOrder", { id: order.id, values });
-    return this.update(this.data.orders, order.id, values);
+    // Adminium's figure: what the driver brought is counted once the works has said.
+    return this.update(this.data.orders, order.id, "driver_counted_at" in values ? { ...values, driver_brings: 0 } : values);
   }
 
   async sendProof(input: { job: Row; kind: "email" | "post"; file: ProofFile; designVersionId: Id | null; note: string | null }): Promise<Row> {
@@ -234,15 +236,13 @@ export class FakeDoor implements WorksDoor {
    * left). None until a test sets `paying` (an Adminium older than payments).
    */
   paying: { panel: (order: Row) => PaymentPanel | null; link: string; kit: boolean } | null = null;
-  /** Where the works' own van goes. */
-  areas: VanArea[] = [];
   van(): VanDoor {
     return {
-      areas: async () => this.areas.map((one) => ({ ...one })),
-      save: async (area) => {
+      save: async (area: VanArea) => {
         this.record("saveVanArea", { ...area });
         this.nextId += 1;
-        this.areas = area.id === null ? [...this.areas, { ...area, id: this.nextId }] : this.areas.map((one) => (same(one.id!, area.id!) ? { ...area } : one));
+        const row = { id: area.id ?? this.nextId, name: area.name, postcodes: area.postcodes, price: area.price, max_kg: area.maxKg, active: area.offered };
+        this.data = { ...this.data, vanAreas: area.id === null ? [...this.data.vanAreas, row] : this.data.vanAreas.map((one) => (same(one.id, area.id!) ? row : one)) };
       },
     };
   }

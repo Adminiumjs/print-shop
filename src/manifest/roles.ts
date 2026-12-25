@@ -371,9 +371,9 @@ export const ROLES = [
     limits: {
       // Ready, then handed over; a delivery over the bands priced and its quote sent (fixed once the customer accepts it);
       // a customer's phone number corrected for a parcel going abroad; an address put right, for the works' own van too;
-      // whether the customer pays its driver, and what the driver brought, counted.
+      // and what its driver brought, counted.
       orders: {
-        writable: ["status", "tracking", "carrier", "number_told_at", "country", ...VAN_ADDRESS, "dhl_service", "delivery_quote", "delivery_quote_state", "pay_driver", "driver_counted_at"],
+        writable: ["status", "tracking", "carrier", "number_told_at", "country", ...VAN_ADDRESS, "dhl_service", "delivery_quote", "delivery_quote_state", "driver_counted_at"],
         writableValues: { status: ["ready", "collected", "dispatched"], delivery_quote_state: ["to_quote", "sent"] },
       },
       jobs: { writable: ["stage"], writableValues: { stage: ["collected", "dispatched"] }, writableFrom: { stage: ["ready"] } },

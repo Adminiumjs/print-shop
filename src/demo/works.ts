@@ -97,6 +97,7 @@ export class DemoWorks implements WorksDoor {
       finishes: [...w.all("finishes")].sort(byNumber("position")),
       breaks: [...w.all("breaks")].sort(byNumber("min_qty")),
       packaging: [...w.all("packaging")].sort(byNumber("position")),
+      vanAreas: [],
       bands: [...w.all("delivery_bands")].sort(byNumber("position")),
       machines: [...w.all("machines")].sort(byNumber("position")),
       closures: w.all("closures"),

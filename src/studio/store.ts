@@ -17,6 +17,8 @@ export type Overlay =
   | { kind: "proof"; jobId: Id }
   | { kind: "spoil"; jobId: Id }
   | { kind: "quote"; orderId: Id }
+  /** Putting right where the works' own van takes an order. */
+  | { kind: "address"; orderId: Id }
   /** Taking payment for a job's order as it is handed over the counter. */
   | { kind: "take"; jobId: Id }
   /** Giving back an online payment of an order, in Adminium's own two steps. */

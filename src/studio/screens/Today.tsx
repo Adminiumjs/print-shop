@@ -13,13 +13,14 @@ import { ClipboardList, Ellipsis, FileText, Lock, PackageCheck, Printer, Scissor
 
 import { moveJobTo, forwardPath } from "../actions.ts";
 import { useData, useEnv, useRun } from "../env.tsx";
-import { closuresOf, dueOf, familyOf, FLOOR, floorFigures, lockOf, materialOf, orderOf, readyToGo, refOf, sizeMm, type FloorStage } from "../facts.ts";
+import { closuresOf, dueOf, familyOf, FLOOR, floorFigures, lockOf, materialOf, orderOf, leftWithVan, readyToGo, refOf, sizeMm, waitsForVan, type FloorStage } from "../facts.ts";
 import { useFmt } from "../format.ts";
 import { movesFor } from "../roles.ts";
 import { go, toast, useWorks } from "../store.ts";
 import { DueChip, FamilyDot, Mono, Typed, useDueLabel } from "../ui.tsx";
 import { same, text, type Row } from "../wire.ts";
 import type { Person } from "../door.ts";
+import { VanDayChip, VanNotes, VanRun } from "./Van.tsx";
 import { CancellationsCard, LegalWarnings, VatCard } from "./Legal.tsx";
 import { useT, type MessageKey } from "../../i18n/index.tsx";
 
@@ -94,6 +95,7 @@ export function TodayScreen() {
       </div>
       {/* A warning for each empty page the shop needs and the country (the owner's). Orders are never paused. */}
       <LegalWarnings />
+      <VanNotes />
       <VatCard />
       <ul className="wk-kpis" role="list">
         {kpis.map((k) => (
@@ -107,9 +109,10 @@ export function TodayScreen() {
       <CancellationsCard />
       <div className="wk-board" role="group" aria-label={t("works.board.label")}>
         {FLOOR.map((stage) => (
-          <Column key={stage} stage={stage} jobs={data.jobs.filter((j) => j["stage"] === stage)} today={today} />
+          <Column key={stage} stage={stage} jobs={data.jobs.filter((j) => j["stage"] === stage && !leftWithVan(orderOf(data, j)))} today={today} />
         ))}
       </div>
+      <VanRun />
       {menu !== null && <div className="wk-menu-scrim" onClick={() => useWorks.setState({ boardMenu: null })} aria-hidden="true" />}
     </section>
   );
@@ -191,7 +194,7 @@ function Card({ job, today, onMove }: { job: Row; today: string; onMove: (job: R
   const open = menu !== null && same(menu, job.id);
   const targets = targetsFor(job, who);
   const carrier = facts.carrier !== null;
-  const canDispatch = carrier && job["stage"] === "ready" && order !== undefined && readyToGo(data, order) && who.can("orders", "update");
+  const canDispatch = carrier && job["stage"] === "ready" && order !== undefined && readyToGo(data, order, facts.addOns) && who.can("orders", "update");
 
   const openTicket = () => go("ticket", { jobId: job.id });
   const aria = t(lock === null ? "works.card.aria" : "works.card.ariaLocked", { ref, product, qty, customer, due: dueLabel(due.tone, due.day) });
@@ -237,7 +240,7 @@ function Card({ job, today, onMove }: { job: Row; today: string; onMove: (job: R
           <User size={12} aria-hidden="true" />
           <Typed>{customer}</Typed>
         </span>
-        <DueChip tone={due.tone} day={due.day} />
+        {waitsForVan(order, facts.addOns) ? <VanDayChip order={order} /> : <DueChip tone={due.tone} day={due.day} />}
       </div>
       {canDispatch && (
         <button

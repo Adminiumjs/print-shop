@@ -62,9 +62,10 @@ function DispatchFill({ order }: { order: Row }) {
 export function DispatchScreen() {
   const t = useT();
   const data = useData();
+  const { door } = useEnv();
   const orderId = useWorks((s) => s.orderId);
   const order = byId(data.orders, orderId);
-  if (order === undefined || (!readyToGo(data, order) && order["status"] !== "dispatched")) {
+  if (order === undefined || (!readyToGo(data, order, door.facts().addOns) && order["status"] !== "dispatched")) {
     return (
       <section className="wk-screen wk-narrow">
         <div className="wk-empty">
@@ -180,7 +181,7 @@ function Dispatch({ order }: { order: Row }) {
   const held = HELD[state.kind];
   const [typed, setTyped] = useState(text(order["tracking"]) ?? text(booked?.["tracking"]) ?? "");
   const tracking = state.kind === "label" ? (state.tracking ?? "") : typed;
-  const queue = dispatchQueue(data).filter((o) => !same(o.id, order.id));
+  const queue = dispatchQueue(data, door.facts().addOns).filter((o) => !same(o.id, order.id));
   const dispatched = order["status"] === "dispatched";
 
   const handOver = () =>

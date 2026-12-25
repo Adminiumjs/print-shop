@@ -72,6 +72,7 @@ export const YES_NO: Readonly<Partial<Record<Table, readonly string[]>>> = {
   products: ["published"],
   options: ["coated", "framed", "preselected", "active"],
   closures: ["active"],
+  van_areas: ["active"],
   machines: ["active"],
   orders: ["link_stopped", "may_email", "told_reviews", "no_review_request", "customer_proved", "pay_driver"],
   jobs: ["proof_by_post", "express", "artwork_checked", "framed"],
@@ -407,7 +408,7 @@ export class AdminiumWorks implements WorksDoor {
     return this.run(async () => {
       // The session's write token comes with the first read.
       await this.t.port.config();
-      const [settings, products, options, materials, sizes, finishes, breaks, packaging, bands, machines, closures, orders, jobs, artwork, proofs, spoils, payments] = await Promise.all([
+      const [settings, products, options, materials, sizes, finishes, breaks, packaging, bands, vanAreas, machines, closures, orders, jobs, artwork, proofs, spoils, payments] = await Promise.all([
         this.list("settings"),
         this.list("products", "position.asc,id.asc"),
         this.list("options", "position.asc,id.asc"),
@@ -417,6 +418,7 @@ export class AdminiumWorks implements WorksDoor {
         this.list("breaks", "min_qty.asc"),
         this.list("packaging", "position.asc,id.asc"),
         this.list("delivery_bands", "position.asc,id.asc"),
+        this.list("van_areas", "position.asc,id.asc"),
         this.list("machines", "position.asc,id.asc"),
         this.list("closures"),
         this.list("orders", "id.asc"),
@@ -481,6 +483,7 @@ export class AdminiumWorks implements WorksDoor {
         breaks: breaks!,
         packaging: packaging!,
         bands: bands!,
+        vanAreas: vanAreas!,
         machines: machines!,
         closures: closures!,
         orders: orders!,
@@ -694,17 +697,6 @@ export class AdminiumWorks implements WorksDoor {
   /** Where the works' own van goes: each a row of the rate card, and none ever removed (an order names the one it was priced by). */
   van(): VanDoor {
     return {
-      areas: () =>
-        this.run(async () =>
-          (await this.list("van_areas", "position.asc,id.asc")).map((row) => ({
-            id: row.id,
-            name: String(row["name"] ?? ""),
-            postcodes: String(row["postcodes"] ?? ""),
-            price: String(row["price"] ?? ""),
-            maxKg: text(row["max_kg"]),
-            offered: yesNo(row["active"]) === true,
-          })),
-        ),
       save: (area) =>
         this.run(async () => {
           const values = { name: area.name.trim(), postcodes: area.postcodes.trim() === "" ? null : area.postcodes.trim(), price: area.price, max_kg: area.maxKg, active: area.offered };

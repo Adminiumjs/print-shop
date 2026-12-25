@@ -99,6 +99,7 @@ export function fixture(): WorksData {
       r({ id: 2, code: "shrink", name: "Shrink-wrapped", basis: "unit", price: "0.04", product_kind: "sheet", active: true }),
       r({ id: 3, code: "boxed", name: "Boxed", basis: "per_500", price: "4.50", product_kind: "sheet", active: true }),
     ],
+    vanAreas: [],
     bands: [
       r({ id: 1, code: "light", name: "Up to 2kg", tube: 0, min_kg: "0", max_kg: "2", price: "6.50" }),
       r({ id: 2, code: "mid", name: "Up to 10kg", tube: 0, min_kg: "2.01", max_kg: "10", price: "9.80" }),
