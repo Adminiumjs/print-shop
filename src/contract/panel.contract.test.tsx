@@ -511,6 +511,9 @@ describe.skipIf(why !== null)(`the Customiser's panels on the works' screens, ag
       it("adds a file to every starter font the install added, as the owner's set-up page does on the way in", async () => {
         const starters = ok(await admin.get<{ data: Row[] }>(`/api/v1/data/${connectionId}/customiser_fonts?limit=200`)).data.filter((f) => f["starter"] === true || f["starter"] === 1);
         expect(starters.length).toBeGreaterThan(0);
+        // The owner has opened every screen above within seconds, more than anyone does: the minute Adminium counts is let pass first.
+        const left = await callers["owner"]!.fetchAs()(`/api/v1/data/${connectionId}/customiser_fonts?limit=1`);
+        if (left.status === 429 || Number(left.headers.get("x-ratelimit-remaining")) < 100) await new Promise((done) => setTimeout(done, (Number(left.headers.get("x-ratelimit-reset") ?? 60) + 1) * 1000));
         for (const font of starters.filter((f) => fileIdOf(f["file"]) === null)) {
           const name = `${String(font["family"]).replace(/\s+/g, "")}.woff2`;
           const answer = await callers["owner"]!.fetchAs()(`/api/v1/add-ons/customiser/pages/customiser/files/fonts/${name}`);
