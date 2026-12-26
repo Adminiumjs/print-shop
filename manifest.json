@@ -28874,8 +28874,7 @@
           "op": "eq",
           "value": true
         }
-      ],
-      "everySurface": true
+      ]
     },
     {
       "table": "option_rules",

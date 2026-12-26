@@ -355,8 +355,8 @@ export const PUBLIC_ACCESS = [
   { table: "packaging", methods: ["GET"], select: ["id", "code", "name", "basis", "price", "product_kind", "position"], filters: [{ column: "active", op: "eq", value: true }] },
   { table: "delivery_bands", methods: ["GET"], select: ["id", "code", "name", "tube", "min_kg", "max_kg", "price", "position"] },
   { table: "delivery_countries", methods: ["GET"], select: ["id", "code", "price"], filters: [{ column: "active", op: "eq", value: true }] },
-  // Where the works' own van goes, at what price: the page on delivery draws it, on every customer surface.
-  { table: "van_areas", methods: ["GET"], select: ["id", "name", "postcodes", "price", "max_kg", "position"], filters: [{ column: "active", op: "eq", value: true }], everySurface: true },
+  // Where the works' own van goes, at what price: read with the rest of the rate card, so past a surface's door only.
+  { table: "van_areas", methods: ["GET"], select: ["id", "name", "postcodes", "price", "max_kg", "position"], filters: [{ column: "active", op: "eq", value: true }] },
   { table: "option_rules", methods: ["GET"], select: ["id", "finish_group", "test", "gsm", "reason", "position"], filters: [{ column: "active", op: "eq", value: true }] },
   {
     table: "closures",

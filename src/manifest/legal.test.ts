@@ -80,6 +80,8 @@ describe("'Cancel a contract', the public write", () => {
   it("the shop reads its legal texts, whether its EU parts show and whether its prices include VAT, on every surface; never the owner's own choices", () => {
     const settings = PUBLIC_ACCESS.find((e) => e.table === "settings") as Record<string, unknown>;
     expect(settings["everySurface"]).toBe(true);
+    // Nothing else is read before a surface's door opens: no price, no place the works delivers to.
+    expect(PUBLIC_ACCESS.filter((e) => (e as Record<string, unknown>)["everySurface"] === true).map((e) => e.table).sort()).toEqual(["settings", "withdrawals"]);
     expect(SETTINGS_SELECT).toEqual(expect.arrayContaining(["eu_on", "legal_notice", "withdrawal_info", "terms", "privacy", "vat_in_prices"]));
     for (const own of ["sells_eu", "tax_mode", "set_up_at", "vat_convert"]) expect(SETTINGS_SELECT).not.toContain(own);
     expect(ORDER_SELECT).toEqual(expect.arrayContaining(["vat_in_prices", "quote_tax", "quote_total"]));
