@@ -32,6 +32,7 @@ import { countDriver, markHandedOver } from "../studio/actions.ts";
 import { ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Caller, type Engine } from "../testing/contract-harness.ts";
 import { approve, day, finish, heard, iso, jobsOf, mailsOf, makeReady, num, office, placeOrder, staged, standUp, stopsOf, thisApp, WEDNESDAY, type Stand } from "../testing/van-stand.ts";
 import { MANIFEST_TEXT } from "./release.ts";
+import { stopNamesNobody } from "../studio/facts.ts";
 
 const ADD_ONS = ["customiser", "forms", DELIVERIES] as const;
 const base = missing() ?? ["customiser", "forms"].map((key) => missingAddOn(key)).find((reason) => reason !== null) ?? null;
@@ -395,6 +396,8 @@ describe.skipIf(why !== null)(`Marlow Press's own van${why === null ? "" : ` —
           // That it was handed over stays, and the works keeps the order the law asks it to keep.
           expect((await stops(order)).map((s) => s["state"]), way).toEqual(["delivered"]);
           expect((await get(order))["address_line1"], way).toBe(street);
+          // The order's card knows it: its stop names nobody, and the address is not offered to be corrected onto it.
+          expect(stopNamesNobody({ removed: (await stand.rows("customers")).filter((c) => c["forgotten_at"] !== null) } as never, (await get(order)) as never), way).toBe(true);
         }
       }, 600_000);
 

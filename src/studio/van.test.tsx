@@ -92,6 +92,24 @@ describe("the card on an order with the works' own van", () => {
     expect(button("Correct the address")).toBeUndefined();
   });
 
+  it("somebody who had their details removed: the stop names nobody, the driver is to be told, and no address is put back onto it", async () => {
+    const removed = (at: string, more: Record<string, unknown> = {}): FakeDoor => {
+      const d = door({ ...HEARD, customer_id: 77, last_made_at: "2026-08-04T10:00:00.000Z", delivery_state: "waiting", delivery_stage: 1, ...more });
+      d.data.removed = [{ id: 77, name: null, email: null, forgotten_at: at }];
+      return d;
+    };
+    await ticket(removed("2026-08-05T08:00:00.000Z"));
+    expect(card()).toContain("the stop in Deliveries names nobody any more");
+    expect(button("Correct the address")).toBeUndefined();
+    // Delivered: there is no driver to tell.
+    await ticket(removed("2026-08-05T08:00:00.000Z", { status: "dispatched", delivery_state: "delivered", delivery_stage: 4, delivery_how: 1, delivery_note: "door" }));
+    expect(card()).not.toContain("names nobody");
+    // Ready after the removal: the stop has the order's address.
+    await ticket(removed("2026-08-03T08:00:00.000Z"));
+    expect(card()).not.toContain("names nobody");
+    expect(button("Correct the address")).toBeDefined();
+  });
+
   it("being checked is neither delivered nor not delivered", async () => {
     await ticket(door({ ...HEARD, status: "dispatched", address_open: 0, delivery_state: "in_doubt", delivery_stage: 3 }));
     expect(chip()).toBe("Being checked");

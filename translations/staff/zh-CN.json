@@ -827,6 +827,7 @@
   "works.van.off": "此处未启用“配送”，没有货车会送。请像其他订单一样寄出。",
   "works.van.gone": "无法连接“配送”。",
   "works.van.goneNote": "这是最后收到的消息。“配送”恢复后可以更正地址。",
+  "works.van.nameless": "此人已删除资料，“配送”中的站点不再显示任何人。姓名和地址在这里的订单上：请告诉司机。",
   "works.van.address": "更正地址",
   "works.van.tile": "自有货车，由你们决定：",
   "works.van.goes": "由货车送出",

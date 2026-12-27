@@ -38,6 +38,7 @@ const PAGE = 200;
 export const MOMENTS: Readonly<Partial<Record<Table | AddOnTable, readonly string[]>>> = {
   settings: ["reviews_public_since"],
   orders: ["delivery_quote_sent_at", "delivery_quote_accepted_at", "placed_at", "ready_at", "collected_at", "dispatched_at", "cancelled_at", "link_expires", "last_paid_at", "review_ask_from", "delivered_at", "window_from", "window_to", "last_made_at", "van_left_at", "driver_counted_at"],
+  customers: ["forgotten_at"],
   jobs: ["artwork_checked_at", "printing_at", "finishing_at", "ready_at", "handed_over_at", "reviewed_at", "van_left_at"],
   artwork: ["uploaded_at"],
   proofs: ["sent_at", "answered_at"],
@@ -460,6 +461,8 @@ export class AdminiumWorks implements WorksDoor {
       const holidays = on.has(HOLIDAYS) && reads("holiday-calendars:holidays") ? await this.listAddOn(`${HOLIDAYS}:holidays`, { where: set, order: "day.asc" }) : [];
       // "Cancel a contract", for whoever reads it (the owner), and the receipts it sent (only those: "Receipt not delivered").
       // An install from before has no such table: none were ever sent.
+      // Who had their details removed, for whoever reads the customers: a stop of theirs names nobody any more.
+      const removed = who.can("customers", "read") && orders!.some((o) => o["van_receipt"] !== null && o["van_receipt"] !== undefined) ? await this.listReal("customers", this.real("customers"), { where: { column: "forgotten_at", op: "not_null" } }) : [];
       const [withdrawals, receipts] = await Promise.all([
         this.list("withdrawals", "id.desc").catch((error: unknown) => (closed(error) ? [] : Promise.reject(error))),
         who.can("messages", "read") && who.can("withdrawals", "read")
@@ -473,6 +476,7 @@ export class AdminiumWorks implements WorksDoor {
         ...reviews,
         withdrawals,
         receipts,
+        ...(removed.length === 0 ? {} : { removed }),
         ...(legalNeeds === null ? {} : { legalNeeds }),
         settings: settings![0] ?? null,
         products: products!,

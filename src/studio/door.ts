@@ -71,6 +71,8 @@ export interface WorksData {
   machines: Row[];
   closures: Row[];
   orders: Row[];
+  /** The customers who had their details removed, for whoever reads the customers (the owner). */
+  removed?: Row[];
   jobs: Row[];
   artwork: Row[];
   proofs: Row[];

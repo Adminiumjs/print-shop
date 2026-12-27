@@ -827,6 +827,7 @@
   "works.van.off": "Rozvoz tu není zapnutý, takže ji dodávka nevezme. Pošlete ji jako každou jinou objednávku.",
   "works.van.gone": "Rozvoz není dostupný.",
   "works.van.goneNote": "To je poslední zpráva. Adresu půjde opravit, až bude Rozvoz zpět.",
+  "works.van.nameless": "Tato osoba si nechala odstranit údaje, zastávka v Rozvozu už proto nikoho neuvádí. Jméno a adresa jsou zde u objednávky: řekněte je řidiči.",
   "works.van.address": "Opravit adresu",
   "works.van.tile": "Vlastní dodávka, rozhodnutí je na vás:",
   "works.van.goes": "Jede dodávkou",

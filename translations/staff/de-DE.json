@@ -827,6 +827,7 @@
   "works.van.off": "Lieferungen ist hier nicht eingeschaltet, also nimmt kein Wagen sie mit. Verschicken Sie sie wie jede andere Bestellung.",
   "works.van.gone": "Lieferungen ist nicht erreichbar.",
   "works.van.goneNote": "Das ist der letzte Stand. Die Adresse lässt sich ändern, wenn Lieferungen wieder da ist.",
+  "works.van.nameless": "Diese Person hat ihre Angaben entfernen lassen, der Stopp in Lieferungen nennt darum niemanden mehr. Name und Adresse stehen hier an der Bestellung: Bitte dem Fahrer sagen.",
   "works.van.address": "Adresse berichtigen",
   "works.van.tile": "Eigener Wagen, Sie entscheiden:",
   "works.van.goes": "Fährt mit dem Wagen",

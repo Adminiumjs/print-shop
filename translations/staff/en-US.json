@@ -827,6 +827,7 @@
   "works.van.off": "Deliveries is not switched on here, so no van takes it. Send it like any other order.",
   "works.van.gone": "Deliveries cannot be reached.",
   "works.van.goneNote": "This is the last we heard. The address can be corrected when Deliveries is back.",
+  "works.van.nameless": "This person had their details removed, so the stop in Deliveries names nobody any more. The name and address are here, on the order: tell the driver.",
   "works.van.address": "Correct the address",
   "works.van.tile": "Own van, you decide:",
   "works.van.goes": "Goes with the van",

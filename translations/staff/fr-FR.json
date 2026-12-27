@@ -827,6 +827,7 @@
   "works.van.off": "Livraisons n’est pas activé ici : aucune camionnette ne la prend. Expédiez-la comme une autre commande.",
   "works.van.gone": "Livraisons est injoignable.",
   "works.van.goneNote": "C’est la dernière information reçue. L’adresse pourra être corrigée au retour de Livraisons.",
+  "works.van.nameless": "Cette personne a fait supprimer ses données : l’arrêt dans Livraisons ne nomme plus personne. Le nom et l’adresse sont ici, sur la commande : dites-les au livreur.",
   "works.van.address": "Corriger l’adresse",
   "works.van.tile": "Notre camionnette, à vous de décider :",
   "works.van.goes": "Part avec la camionnette",
