@@ -6,7 +6,8 @@ Needs Adminium **0.4.17** or later (0.2.17 needed 0.4.0-rc.8): update Adminium
 first. It updates a 0.2.17 install in place and keeps every row. The update asks
 you to allow what the shop's public pages newly show and take: the areas the van
 goes to, which of them an order chose, its day and how far it is, and whether
-the customer pays the driver.
+the customer pays the driver. Leave the tick for the shop's public access on, too:
+without it the checkout waits for your yes.
 
 - **The works' own van**, with the add-on Deliveries (1.0.59 or later), offered
   at install and not ticked. Each area has its postcodes, its price and, if you
