@@ -828,6 +828,7 @@
   "works.van.gone": "Deliveries cannot be reached.",
   "works.van.goneNote": "This is the last we heard. The address can be corrected when Deliveries is back.",
   "works.van.nameless": "This person had their details removed, so the stop in Deliveries names nobody any more. The name and address are here, on the order: tell the driver.",
+  "works.van.removed": "This person had their details removed here. Deliveries still has the name and address: please use “Remove this person’s details” on the stop there.",
   "works.van.address": "Correct the address",
   "works.van.tile": "Own van, you decide:",
   "works.van.goes": "Goes with the van",

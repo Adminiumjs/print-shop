@@ -10,7 +10,7 @@
  * their hand. So it is counted here, once, and recorded as a payment of the order; less than was asked leaves the rest open.
  */
 import { useId, useState, type ReactNode } from "react";
-import { CalendarDays, Check, CircleHelp, CloudOff, HandCoins, Inbox, Lock, MapPin, Navigation, PackageCheck, Plus, TriangleAlert, Truck, Undo2, X } from "lucide-react";
+import { CalendarDays, Check, CircleHelp, CloudOff, HandCoins, Inbox, Lock, MapPin, Navigation, PackageCheck, Plus, TriangleAlert, Truck, Undo2, UserX, X } from "lucide-react";
 
 import "./van.css";
 
@@ -19,7 +19,7 @@ import { useI18n, useT, type MessageKey } from "../../i18n/index.tsx";
 import { countDriver, markHandedOver, typedAmount } from "../actions.ts";
 import type { Person, VanArea, VanDoor, WorksData } from "../door.ts";
 import { useData, useEnv, useRun } from "../env.tsx";
-import { byId, driverToCount, handedAnyway, handedInPart, jobsOf, vanAreaOf, stopNamesNobody, vanRun, vanRuns, vanToDecide } from "../facts.ts";
+import { byId, driverToCount, handedAnyway, handedInPart, jobsOf, vanAreaOf, removedLately, removedStillInVan, stopNamesNobody, vanRun, vanRuns, vanToDecide } from "../facts.ts";
 import { useFmt, weekdayName, type Fmt } from "../format.ts";
 import { isOwner, mayEditRates, mayKeepVan } from "../roles.ts";
 import { go, toast, useWorks } from "../store.ts";
@@ -343,6 +343,7 @@ export function VanCard({ order }: { order: Row }) {
         </p>
       )}
       {nameless && say("works.van.nameless")}
+      {on && removedStillInVan(data, order) && say("works.van.removed")}
       {outside && mark(<TriangleAlert size={16} />, "works.van.outside", "works.van.outsideNote")}
       {on && keeps && chip === "onWay" && mark(<Lock size={16} />, "works.van.locked", "works.van.lockedNote")}
       {mayCorrectAddress(data, order, who, addOns) && (
@@ -542,7 +543,7 @@ export function VanRun() {
   );
 }
 
-/** On Today, for whoever hands work over: the deliveries that did not work out and wait for a word, and the money a driver brought. */
+/** On Today, for whoever hands work over: the deliveries that did not work out and wait for a word, the money a driver brought, and a removed person's stop still named. */
 export function VanNotes() {
   const t = useT();
   const data = useData();
@@ -567,6 +568,7 @@ export function VanNotes() {
     <>
       {note("decide", <Truck size={16} aria-hidden="true" className="wk-flip" />, "works.van.tile", vanToDecide(data, door.now()))}
       {note("money", <HandCoins size={16} aria-hidden="true" />, "works.van.money.tile", driverToCount(data))}
+      {vanRuns(door.facts().addOns) && note("removed", <UserX size={16} aria-hidden="true" />, "works.van.removed", removedLately(data, door.now()))}
     </>
   );
 }

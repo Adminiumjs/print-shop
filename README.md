@@ -186,13 +186,14 @@ the wider reads and the owner's new right before the update and updates only
 once you allow it (**Update** in the dashboard). Payments stay off until you
 switch them on.
 
-**Updating to 0.2.18 (from 0.2.17)?** Update Adminium to 0.4.17 or
-later first, then Print Shop in place; every row stays, and orders on the floor,
-ready or on their way go on as they were. The update asks you to allow what the
-shop's public pages newly show and take: the areas the van goes to, which of
-them an order chose, its day and how far it is, and whether the customer pays
-the driver. Allow it, or keep 0.2.17. Deliveries (1.0.59 or
-later) is suggested, never needed.
+**Updating to 0.2.18 (from 0.2.17)?** Update Adminium to 0.4.17 or later first,
+then Print Shop in place; every row stays, and orders on the floor, ready or on
+their way go on as they were. The update asks you to allow what the shop's
+public pages newly show and take: the areas the van goes to, which of them an
+order chose, its day and how far it is, and whether the customer pays the
+driver. It also says that visitors could "delete more of what is kept about
+them", which is the removal below. Allow it, or keep 0.2.17. Deliveries (1.0.59
+or later) is suggested, never needed.
 
 **Updating to 0.2.17?** It needs Adminium 0.4.0-rc.8 or later, as 0.2.16
 did. It updates a 0.2.16 install in place, changes no table and keeps every
@@ -326,11 +327,14 @@ app's setting "Our own van's days".
   back.
 - **Handed over only in part**, the order says how much ("3 of 6"), and Today
   names it until money went back or a month has passed.
-- **Someone whose details are removed** (Adminium's Privacy page) is removed from
-  Deliveries too, while it is switched off as well: their name and address, who
-  took the parcel, and the photos. That it was delivered stays. A stop still to
-  be driven stays on its round without a name or an address. The owner
-  reads so on the order, where the address still is, and tells the driver.
+- **Someone whose details are removed** (Adminium's Privacy page) is removed
+  from Deliveries too, while it is switched off as well: their name and address,
+  who took the parcel, and the photos. That it was delivered stays. A stop still
+  to be driven stays on its round without a name or an address. The owner reads
+  so on the order, where the address still is, and tells the driver. An order
+  that is ready only after the removal is a new stop with the order's address:
+  once the van is done with it, the owner is reminded, on the order and on
+  Today, to remove it there.
 
 A works without Deliveries sees none of this.
 

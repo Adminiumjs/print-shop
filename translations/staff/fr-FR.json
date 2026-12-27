@@ -828,6 +828,7 @@
   "works.van.gone": "Livraisons est injoignable.",
   "works.van.goneNote": "C’est la dernière information reçue. L’adresse pourra être corrigée au retour de Livraisons.",
   "works.van.nameless": "Cette personne a fait supprimer ses données : l’arrêt dans Livraisons ne nomme plus personne. Le nom et l’adresse sont ici, sur la commande : dites-les au livreur.",
+  "works.van.removed": "Cette personne a fait supprimer ses données ici. Livraisons a encore le nom et l’adresse : choisissez « Supprimer les données de cette personne » sur l’arrêt.",
   "works.van.address": "Corriger l’adresse",
   "works.van.tile": "Notre camionnette, à vous de décider :",
   "works.van.goes": "Part avec la camionnette",

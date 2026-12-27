@@ -828,6 +828,7 @@
   "works.van.gone": "Leveringer kan ikke nås.",
   "works.van.goneNote": "Det er det sidste, vi har hørt. Adressen kan rettes, når Leveringer er tilbage.",
   "works.van.nameless": "Denne person har fået sine oplysninger fjernet, så stoppet i Leveringer nævner ingen længere. Navn og adresse står her på ordren: sig dem til chaufføren.",
+  "works.van.removed": "Denne person har fået sine oplysninger fjernet her. Leveringer har stadig navn og adresse: vælg “Fjern denne persons oplysninger” på stoppet dér.",
   "works.van.address": "Ret adressen",
   "works.van.tile": "Egen varevogn, I bestemmer:",
   "works.van.goes": "Kører med varevognen",

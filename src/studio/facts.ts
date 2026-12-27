@@ -223,17 +223,37 @@ export function vanToDecide(data: WorksData, now: number): Row[] {
 /** What the driver took at the doors, and nobody at the works has counted yet. */
 export const driverToCount = (data: WorksData): Row[] => data.orders.filter(driverBrings);
 
+/** When the customer of an order with a stop had their details removed; null while they have not. Known to whoever reads the customers (the owner). */
+function removedAt(data: WorksData, order: Row): number | null {
+  if (num(order["van_receipt"]) === null) return null;
+  const at = Date.parse(text((data.removed ?? []).find((c) => same(c.id, order["customer_id"]))?.["forgotten_at"]) ?? "");
+  return Number.isNaN(at) ? null : at;
+}
+const madeAfter = (order: Row, at: number): boolean => Date.parse(text(order["last_made_at"]) ?? "") > at;
+
 /**
  * Whether an order's stop names nobody any more: its customer had their details removed after the last job was ready, so
- * Deliveries emptied the stop, while the order keeps the address the law asks for. Made ready after that, its stop
- * has the order's address. Known to whoever reads the customers (the owner).
+ * Deliveries emptied the stop, while the order keeps the address the law asks for.
  */
 export function stopNamesNobody(data: WorksData, order: Row): boolean {
-  if (num(order["van_receipt"]) === null) return false;
-  const removed = Date.parse(text((data.removed ?? []).find((c) => same(c.id, order["customer_id"]))?.["forgotten_at"]) ?? "");
-  const made = Date.parse(text(order["last_made_at"]) ?? "");
-  return !Number.isNaN(removed) && !(made > removed);
+  const at = removedAt(data, order);
+  return at !== null && !madeAfter(order, at);
 }
+
+/**
+ * Whether an order's stop still names somebody who had their details removed: the order was ready only after that, so
+ * its stop was made with the address the order keeps. Said once the van is done with it, when nobody needs it there.
+ */
+export function removedStillInVan(data: WorksData, order: Row): boolean {
+  const at = removedAt(data, order);
+  if (at === null || !madeAfter(order, at)) return false;
+  const stage = stageOf(order);
+  return stage === STAGES.delivered || stage === STAGES.stopped || (stage === STAGES.failed && text(order["again_on"]) === null);
+}
+
+/** The orders the owner is reminded of on Today: such a stop, for a month after the removal or the delivery. */
+export const removedLately = (data: WorksData, now: number): Row[] =>
+  data.orders.filter((o) => removedStillInVan(data, o) && now - Math.max(removedAt(data, o)!, Date.parse(text(o["delivered_at"]) ?? "") || 0) <= DECIDE_DAYS * 86_400_000);
 
 /** How much of an order the van handed over, when it was not all of it: "3/6" is three of six. */
 export const handedInPart = (order: Row): { some: string; all: string } | null => (stageOf(order) === STAGES.delivered ? partOf(order["delivery_note"]) : null);
