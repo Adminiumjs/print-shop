@@ -150,7 +150,8 @@ describe.skipIf(why !== null)(`Print 0.2.9 updated to this checkout${why === nul
           ["owner", "forms", "reviews"],
           ["owner", "forms", "review_totals"],
         ]);
-        const reply = await staff.post<{ from: string; to: string }>("/api/v1/apps/printing/update", { planChecksum: plan.checksum, roleTables: true, publicWider: true });
+        // As the update window sends it: the shop's own access ticked, or the checkout's changed entry waits for a yes.
+        const reply = await staff.post<{ from: string; to: string }>("/api/v1/apps/printing/update", { planChecksum: plan.checksum, publicAccess: true, roleTables: true, publicWider: true });
         expect(reply.status, JSON.stringify(reply.body).slice(0, 1500)).toBe(200);
         expect([reply.body.from, reply.body.to]).toEqual(["0.2.9", THIS_VERSION]);
         served = ok(await new Caller(server.base).get<typeof served>("/apps/printing/customer/surface-config.json"));
