@@ -247,8 +247,9 @@ describe.skipIf(why !== null)(`Marlow Press's own van${why === null ? "" : ` —
         // Nothing is booked before somebody at the works counted it.
         expect(await payments(order)).toHaveLength(1);
         const brought = { amount: (due - 4).toFixed(2), way: "cash" as const, approvalCode: null, last4: null, paidOn: iso(stand.now()).slice(0, 10) };
-        await expect(countDriver(await stand.works(press), row as never, brought)).rejects.toBeDefined();
-        expect(num((await get(order))["driver_brings"])).toBe(1);
+        // The press has no part in it: its screens do not ask, and it cannot say that it was counted.
+        expect((await stand.change(press, "orders", order["id"], { driver_counted_at: iso(stand.now()) })).status).toBe(403);
+        expect([num((await get(order))["driver_brings"]), (await payments(order)).length]).toEqual([1, 1]);
         // The counter has only the works' own screens, and counts it there.
         const counted = await countDriver(desk, row as never, brought);
         // Pressed again from a screen that had not heard: one payment all the same.
