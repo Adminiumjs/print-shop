@@ -133,8 +133,11 @@ describe("an order paid online", () => {
     const templates = (before["emailTemplates"] as Json[]).map(({ mustCarry: _carry, ...t }) => t);
     const { reviewLinks: _links, ...outbox } = before["outbox"] as { producers: Json[]; reviewLinks?: unknown };
     const producers = outbox.producers.map(({ dailyCap: _cap, ...p }) => p);
-    // Adminium 0.3.98's word: a look at one product counted for the Visitors tab.
-    const publicAccess = (before["publicAccess"] as Json[]).map(({ counted: _counted, ...entry }) => entry);
+    // Adminium 0.3.98's word: a look at one product counted for the Visitors tab. 0.3.71's: copies emptied with the person's details.
+    const publicAccess = (before["publicAccess"] as Json[]).map(({ counted: _counted, forget, ...entry }) => {
+      const { copies: _copies, ...words } = (forget ?? {}) as Json;
+      return forget === undefined ? entry : { ...entry, forget: words };
+    });
     // Adminium 0.4.0-rc.5's: a form's help in each language, read in English alone before it, and a field shown by another.
     const english = ({ showWhen: _when, ...field }: Json): Json => (typeof field["help"] === "object" && field["help"] !== null ? { ...field, help: (field["help"] as Json)["en-US"] } : field);
     const pages = (before["pages"] as Json[]).map((page) => {
