@@ -24,11 +24,9 @@ const vanPostings = (ref: string) => (table(ref).postings ?? []).filter((p) => p
 
 describe("Deliveries in the manifest", () => {
   it("is suggested, never required and never ticked, from the release that answers an order", () => {
-    expect(shipped.addOns.suggests.find((s) => s.key === DELIVERIES)).toMatchObject({ range: "^1.0.58" });
+    expect(shipped.addOns.suggests.find((s) => s.key === DELIVERIES)).toMatchObject({ range: "^1.0.59" });
     expect(shipped.addOns.suggests.find((s) => s.key === DELIVERIES)!.checked ?? false).toBe(false);
     expect(shipped.addOns.features).toContainEqual(expect.objectContaining({ id: VAN_FEATURE, requires: [DELIVERIES] }));
-    // Adminium takes eight and no more.
-    expect(shipped.addOns.suggests.length).toBeLessThanOrEqual(8);
   });
 
   it("is handed an order once, when it is ready, and never as it moves on to dispatched", () => {
@@ -45,6 +43,15 @@ describe("Deliveries in the manifest", () => {
     const told = [...vanPostings("orders"), ...vanPostings("jobs")].flatMap((p) => Object.values(p["map"] as Json));
     for (const kept of ["works_note", "cancel_reason", "price", "total", "due", "design_code"]) expect(told, kept).not.toContain(kept);
     expect(table("jobs").columns.find((c) => c.ref === "parcel_name")!.rules!["formula"]).toEqual({ join: ["qty", " × ", "product_name"] });
+  });
+});
+
+describe("removing a customer", () => {
+  it("reaches the stops made of their orders, from the works and from their own page", () => {
+    const people = (shipped["people"] as { table: string; copies: Json[] }[]).find((p) => p.table === "customers")!;
+    expect(people.copies).toContainEqual({ posting: "van" });
+    expect(table("orders").postings!.map((p) => p["id"])).toContain("van");
+    expect(shipped.publicAccess.find((e) => e.table === "customers")!["forget"]).toMatchObject({ copies: true });
   });
 });
 

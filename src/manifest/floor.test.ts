@@ -18,7 +18,7 @@ const copiesOf = (m: Json) => ((m["people"] as Json[])[0]!["copies"] as Json[]).
 const panelsOf = (m: Json, key: string) => roleOf(m, key).permissions.filter((p) => p.startsWith("page:@customiser-"));
 
 /** Where a floor refuses the manifest, the works' own van left out: it waits for a later Adminium than any asked here. */
-const VAN_WORDS = /hears|onChange|showWhen/;
+const VAN_WORDS = /hears|onChange|showWhen|posting/;
 const refused = (result: ReturnType<typeof validateManifest>): string[] => (result.ok ? [] : result.issues.map((i) => JSON.stringify(i.path)).filter((path) => !VAN_WORDS.test(path)));
 
 /** The release before the panels' grants and the copies into the versions. */
@@ -27,8 +27,8 @@ const OLDER = "0.3.43";
 describe("the manifest at the floor it ships with", () => {
   const shipped = buildManifest();
 
-  it("ships at 0.4.15, which lets Deliveries answer an order, reads how reviews go out, serves the words people changed in Adminium and its own languages, counts what customers look at, reads skin contract 1.4 (kit 1.3) and serves the works' pages in the site format, offers the Skin row to who may change the skin, keeps the state a works' screen saw on a table with a before hook, keeps the legal texts per install and records the version an order was placed under, keeps the legal pages and 'Cancel a contract' open on every customer surface, reads where an order's goods are for customs, where a carrier finds an order, the panels' grants, the copies into the versions, a role's personal columns and deletes, the owner's erase, installs the app once per database, sends a proof's earlier one again, installs the Customiser whose set-up the owner opens, tells the counter which add-ons it has, keeps a ready-by from moving earlier, and lets an order be paid online", () => {
-    expect(MIN_ADMINIUM).toBe("0.4.15");
+  it("ships at 0.4.17, which removes a customer from Deliveries too, lets Deliveries answer an order, reads how reviews go out, serves the words people changed in Adminium and its own languages, counts what customers look at, reads skin contract 1.4 (kit 1.3) and serves the works' pages in the site format, offers the Skin row to who may change the skin, keeps the state a works' screen saw on a table with a before hook, keeps the legal texts per install and records the version an order was placed under, keeps the legal pages and 'Cancel a contract' open on every customer surface, reads where an order's goods are for customs, where a carrier finds an order, the panels' grants, the copies into the versions, a role's personal columns and deletes, the owner's erase, installs the app once per database, sends a proof's earlier one again, installs the Customiser whose set-up the owner opens, tells the counter which add-ons it has, keeps a ready-by from moving earlier, and lets an order be paid online", () => {
+    expect(MIN_ADMINIUM).toBe("0.4.17");
     expect(shipped["compatibility"]).toMatchObject({ minAdminiumVersion: MIN_ADMINIUM });
     const result = validateManifest(shipped);
     expect(result.ok ? [] : result.issues).toEqual([]);

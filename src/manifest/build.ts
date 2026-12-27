@@ -24,7 +24,7 @@ import { rolesFor } from "./roles.ts";
 import { SETTINGS } from "./settings.ts";
 import { TABLES } from "./tables.ts";
 
-export const VERSION = "0.2.17";
+export const VERSION = "0.2.18";
 
 /**
  * The works' legal texts, kept by Adminium for each install (Studio › Legal texts), numbered as versions: the shop reads
@@ -128,8 +128,13 @@ export const SKIN_CONTRACT = "1.5";
  * the works' screens know it by, so why a review waits and Delete answer.
  * 0.4.15 lets an add-on answer the row that asked it (`hears` on a posting):
  * how an order learns from Deliveries that the works' own van brought it.
+ * 0.4.17 removes a customer from the rows an add-on made of their orders
+ * (`people[].copies` naming a posting), lets somebody with only the works'
+ * screens record a payment (the counter), saves an order's correction while
+ * an add-on is switched off, and updates an install from 0.2.5 or older on
+ * MySQL 8, whose tables take 64 added columns at once.
  */
-export const MIN_ADMINIUM = "0.4.15";
+export const MIN_ADMINIUM = "0.4.17";
 
 /**
  * Where a carrier reads an order. The number and carrier of a bought label go

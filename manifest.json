@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "printing",
   "name": "Print Shop",
-  "version": "0.2.17",
+  "version": "0.2.18",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.15",
+    "minAdminiumVersion": "0.4.17",
     "engines": [
       "sqlite",
       "postgres",
@@ -247,7 +247,7 @@
       },
       {
         "key": "deliveries",
-        "range": "^1.0.58",
+        "range": "^1.0.59",
         "reason": {
           "en-US": "Bring orders to customers yourself: rounds for the works, a phone for the driver, a page for the customer.",
           "de-DE": "Bestellungen selbst ausfahren: Touren für die Druckerei, ein Telefon für den Fahrer, eine Seite für den Kunden.",
@@ -28276,7 +28276,8 @@
           "may_email"
         ],
         "stamp": "forgotten_at",
-        "links": true
+        "links": true,
+        "copies": true
       }
     },
     {
@@ -30775,6 +30776,9 @@
           "table": "withdrawals",
           "column": "email",
           "holds": "email"
+        },
+        {
+          "posting": "van"
         },
         {
           "addOn": "customiser",

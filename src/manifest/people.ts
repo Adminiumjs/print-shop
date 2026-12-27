@@ -24,6 +24,7 @@ import { withdrawalPeopleCopies } from "@adminiumjs/legal-kit/manifest";
 import { MESSAGES } from "../i18n/messages/index.ts";
 import { LOCALES } from "./labels.ts";
 import { CUSTOMISER } from "./postings.ts";
+import { VAN_POSTING } from "./van-key.ts";
 
 /** The sentence shown beside the tick at checkout, and its version. */
 export const NEWS_TICK = {
@@ -98,6 +99,9 @@ export const PEOPLE = [
       // A "Cancel a contract" declaration's name and address (legal-kit): found by the address, kept with the row the law
       // keeps for the contract's time, and said so on erase.
       ...withdrawalPeopleCopies(),
+      // An order the works' own van takes hands their name and address to Deliveries, which says what of its rows is
+      // theirs: the stop, who took it, the photos. Reached though the law keeps the order, and while it is switched off.
+      { posting: VAN_POSTING },
     ],
   },
 ];

@@ -124,7 +124,7 @@ describe("an order paid online", () => {
     const { shipping: _shipping, legal: _legal, ...before } = manifest as Json;
     const unrighted = (before["roles"] as { permissions: string[] }[]).map((r) => ({ ...r, permissions: r.permissions.filter((p) => !p.startsWith("shipping:@:") && !p.startsWith("legal:")) }));
     // The phone erased from a kept order is read from 0.3.74, as the shipping block is.
-    const people = (before["people"] as { copies: Json[] }[]).map((p) => ({ ...p, copies: p.copies.map(({ evenIfKept: _kept, ...copy }) => copy) }));
+    const people = (before["people"] as { copies: Json[] }[]).map((p) => ({ ...p, copies: p.copies.filter((copy) => copy["posting"] === undefined).map(({ evenIfKept: _kept, ...copy }) => copy) }));
     // Adminium 0.3.86's words: the order's legal texts version, the blocks an edited e-mail keeps, the receipts' day cap.
     // Plan 91's review word (0.3.68, its `proved` 0.3.70) and the review e-mails' links (0.3.71) are left out too.
     // Nor does it know what the works' own van hands to Deliveries.

@@ -336,8 +336,9 @@ export const PUBLIC_ACCESS = [
     select: ["name", "email"],
     claim: { verify: "email-link", email: "email" },
     humanCheck: true,
-    // "Delete my details" also stops every link their orders were e-mailed with, and takes back the newsletter.
-    forget: { columns: ["email", "name", "may_email"], stamp: "forgotten_at", links: true },
+    // "Delete my details" also stops every link their orders were e-mailed with, takes back the newsletter, and empties
+    // their copies the law does not keep, those on the van's stops among them (`people.ts`).
+    forget: { columns: ["email", "name", "may_email"], stamp: "forgotten_at", links: true, copies: true },
   },
   { table: "orders", methods: ["GET", "PATCH"], level: "verified", claimedBy: { table: "customers", column: "customer_id" }, select: ORDER_SELECT, ...DELIVERY_ANSWER },
   ...underOrder(),

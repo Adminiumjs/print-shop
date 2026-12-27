@@ -133,9 +133,13 @@ function Ended({ order }: { order: Row }) {
 
 const KEPT = ["placed", "ready", "dispatched"];
 
-/** Whether this person may put a van order's address right now: whoever hands work over, while the driver is not at the door. */
+/**
+ * Whether this person may put a van order's address right now: whoever hands work over, while the driver is not at the
+ * door. While Deliveries is switched off, only an order it has said nothing of: a stop would keep the old address, and
+ * Adminium refuses the change.
+ */
 export const mayCorrectAddress = (order: Row, who: Person, addOns: readonly string[]): boolean =>
-  isVan(order) && vanRuns(addOns) && mayKeepVan(who) && num(order["address_open"]) === 1 && KEPT.includes(String(order["status"])) && text(order["address_line1"]) !== null;
+  isVan(order) && (vanRuns(addOns) || stageOf(order) === null) && mayKeepVan(who) && num(order["address_open"]) === 1 && KEPT.includes(String(order["status"])) && text(order["address_line1"]) !== null;
 
 /** The card on an order that goes with the works' own van. */
 export function VanCard({ order }: { order: Row }) {
@@ -394,7 +398,7 @@ export function DriverMoney({ order }: { order: Row }) {
       try {
         await countDriver(d, now, brought ? { amount: typed!.toFixed(2), way, approvalCode: way === "card" ? approval.trim() : null, last4: way === "card" ? last4.trim() : null, paidOn } : null);
       } catch (error) {
-        const said: MessageKey | null = !isApiError(error) ? null : error.code === "APP_SCREENS_ONLY" ? "works.van.money.owner" : error.params["reason"] === "BALANCE_EXCEEDED" ? "works.take.tooMuch" : null;
+        const said: MessageKey | null = !isApiError(error) ? null : error.status === 403 || error.status === 404 ? "works.van.money.owner" : error.params["reason"] === "BALANCE_EXCEEDED" ? "works.take.tooMuch" : null;
         if (said === null) throw error;
         toast(t(said), "warn");
         return;

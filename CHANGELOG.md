@@ -1,30 +1,41 @@
 # Print Shop releases
 
-## Unreleased
+## 0.2.18 (December 2026)
 
-Needs Adminium **0.4.15** or later (0.2.17 needed 0.4.0-rc.8): update Adminium
+Needs Adminium **0.4.17** or later (0.2.17 needed 0.4.0-rc.8): update Adminium
 first. It updates a 0.2.17 install in place and keeps every row. The update asks
 you to allow what the shop's public pages newly show and take: the areas the van
 goes to, which of them an order chose, its day and how far it is, and whether
 the customer pays the driver.
 
-- **The works' own van**, with the add-on Deliveries. Each area has its
-  postcodes, its price and, if you like, the heaviest order it takes; the
-  checkout offers it to a customer who lives there, with the day it is likely to
-  come. An order goes to Deliveries when its last job is ready, comes back when a
-  job is printed again or the order is cancelled, and follows a corrected
-  address. The works reads on the job ticket, on the dispatch screen and on
-  Today how far it is, and the customer on the order's own page: the day and the
-  time, on its way, at the door, with a neighbour, or not delivered. An order the
-  van takes is dispatched by itself, and only one "on its way" e-mail is sent.
+- **The works' own van**, with the add-on Deliveries (1.0.59 or later), offered
+  at install and not ticked. Each area has its postcodes, its price and, if you
+  like, the heaviest order it takes; the checkout offers it to a customer who
+  lives there, with the day it is likely to come. An order goes to Deliveries
+  when its last job is ready, comes back when a job is printed again or the
+  order is cancelled, and follows a corrected address. The works reads on the
+  job ticket, on the dispatch screen and on Today how far it is, and the
+  customer on the order's own page: the day and the time, on its way, at the
+  door, with a neighbour, only a part of it, or not delivered. An order the van
+  takes is dispatched by itself, and only one "on its way" e-mail is sent.
 - **Paying the driver**, off until the owner switches it on: the driver is shown
-  what is still open, and the works records what they brought once on the order.
-  With less than all of it the rest stays open; a delivery that failed collects
-  nothing, and a customer who pays by invoice is never asked at the door.
+  what is still open, and the owner or the counter records what they brought
+  once on the order. With less than all of it the rest stays open; a delivery
+  that failed collects nothing, and a customer who pays by invoice is never
+  asked at the door.
+- **The counter can record a payment by hand** on Adminium 0.4.17; before, only
+  the owner could.
 - **The van is set up on the works' price list**. The days it drives are the
   app's setting "Our own van's days".
 - **The address of a van order can be corrected** until the driver has set off
   for it.
+- **Removing a customer reaches Deliveries too** (Adminium's Privacy page): the
+  name, the address, who took the parcel and the photos go, while Deliveries is
+  switched off as well. That it was delivered stays. A storefront of your own
+  that lets a customer delete their details does the same, and then also empties
+  their saved quotes, artwork and proofs.
+- **Deliveries switched off**: orders are made, sent and paid as ever, and the
+  works says which part waits for an add-on that is off.
 - A works without Deliveries works as before.
 
 ## 0.2.17 (December 2026)

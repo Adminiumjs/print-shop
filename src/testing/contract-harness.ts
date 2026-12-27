@@ -119,11 +119,8 @@ export function addOnBundle(key = "customiser"): Bundle & { key: string; version
   const { version } = packedAddOnVersion(key);
   const { devDependencies: _dev, scripts: _scripts, ...shipped } = pkg;
   files["package.json"] = Buffer.from(JSON.stringify({ ...shipped, name: pkg.name.replace(/^@adminium\//, "@adminiumjs/"), version }));
-  const manifest = JSON.parse(read(join(dir, "manifest.json"))) as { key: string; version: string; compatibility?: Record<string, unknown> };
-  // `CONTRACT_DELIVERIES_NEEDS=0.4.15` packs Deliveries for an Adminium older than the one it asks for, to try it there
-  // while that one is not out. Never set in CI.
-  const needs = key === "deliveries" ? process.env["CONTRACT_DELIVERIES_NEEDS"] : undefined;
-  files["manifest.json"] = Buffer.from(JSON.stringify({ ...manifest, version, ...(needs === undefined ? {} : { compatibility: { ...manifest.compatibility, minAdminiumVersion: needs } }) }));
+  const manifest = JSON.parse(read(join(dir, "manifest.json"))) as { key: string; version: string };
+  files["manifest.json"] = Buffer.from(JSON.stringify({ ...manifest, version }));
   return { ...bundle(files), key: manifest.key, version };
 }
 

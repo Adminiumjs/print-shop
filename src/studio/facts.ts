@@ -200,19 +200,21 @@ export function vanRun(data: WorksData, addOns: readonly string[]): { rows: Row[
   return { rows, onBoard: all.length - rows.length };
 }
 
-/** How long a delivery that did not work out is named on Today. */
+/** How long a delivery that did not work out, or only in part, is named on Today. */
 const DECIDE_DAYS = 30;
 
 /**
- * What the van leaves to the works: a delivery that failed with no new day set, until its money is given back or a
- * month went by, and an order handed over after it was taken back.
+ * What the van leaves to the works: a delivery that failed with no new day set, or one that was handed over only in
+ * part, each until its money went back or a month went by; and an order handed over after it was taken back.
  */
 export function vanToDecide(data: WorksData, now: number): Row[] {
   return data.orders.filter((o) => {
     if (handedAnyway(o)) return true;
-    if (!isVan(o) || !["ready", "dispatched"].includes(String(o["status"])) || stageOf(o) !== STAGES.failed || text(o["again_on"]) !== null) return false;
+    if (!isVan(o) || !["ready", "dispatched"].includes(String(o["status"]))) return false;
+    const part = handedInPart(o) !== null;
+    if (!part && (stageOf(o) !== STAGES.failed || text(o["again_on"]) !== null)) return false;
     const [taken, refunded] = [num(o["paid_in"]) ?? 0, num(o["refunded"]) ?? 0];
-    if (taken > 0 && refunded >= taken) return false;
+    if ((taken > 0 && refunded >= taken) || (part && refunded > 0)) return false;
     const ended = Date.parse(text(o["delivered_at"]) ?? "");
     return Number.isNaN(ended) || now - ended <= DECIDE_DAYS * 86_400_000;
   });

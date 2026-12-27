@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { PaymentsFacts } from "./door.ts";
+import { addOnWords } from "./env.tsx";
 import { dispatchQueue, driverToCount, vanRun, vanToDecide } from "./facts.ts";
 import { priceLines } from "./screens/Legal.tsx";
 import { FakeDoor } from "./testing/fakeDoor.ts";
@@ -255,7 +256,7 @@ describe("the money its driver takes", () => {
 
   it("an account Adminium does not let record is told who can, and nothing is marked as counted", async () => {
     const d = door(BROUGHT, { payments: ON, role: "counter" });
-    d.refuse("recordPayment", new ApiError(403, "APP_SCREENS_ONLY", "This account opens its app’s own screens, not the dashboard."));
+    d.refuse("recordPayment", new ApiError(404, "NOT_FOUND", "Not found."));
     await ticket(d);
     await click(field("record"));
     expect(toasts()).toEqual(["Your account cannot record a payment here. Please ask the owner to do it."]);
@@ -317,6 +318,12 @@ describe("the lists", () => {
     expect(ids({ paid_in: "41.95", refunded: "20.00" })).toEqual([4119]);
     expect(ids({ paid_in: "41.95", refunded: "41.95" })).toEqual([]);
     expect(ids({ delivered_at: "2026-07-01T14:20:00.000Z" })).toEqual([]);
+    // Handed over only in part: until some money went back, or a month passed.
+    const part = { delivery_state: "delivered", delivery_stage: 4, delivery_note: "2/3", delivery_how: 6 };
+    expect(ids(part)).toEqual([4119]);
+    expect(ids({ ...part, paid_in: "41.95", refunded: "9.00" })).toEqual([]);
+    expect(ids({ ...part, delivered_at: "2026-07-01T14:20:00.000Z" })).toEqual([]);
+    expect(ids({ ...part, delivery_note: "door", delivery_how: 1 })).toEqual([]);
   });
 });
 
@@ -327,7 +334,23 @@ describe("without Deliveries", () => {
     await ticket(d);
     expect(card()).toContain("no van takes it. Send it like any other order.");
     expect(button("Mark dispatched")).toBeDefined();
+    // Deliveries has no stop of it, so its address can still be put right.
+    expect(button("Correct the address")).toBeDefined();
+  });
+
+  it("an order Deliveries has a stop of keeps its address until Deliveries is back", async () => {
+    await ticket(door({ ...HEARD, delivery_stage: 1 }, { addOns: ["customiser"] }));
     expect(button("Correct the address")).toBeUndefined();
+  });
+
+  it("a refusal for an add-on that is switched off, or away, says which part waits", () => {
+    const t = ((key: string, vars?: Record<string, string>) => [key, vars?.["name"]].filter(Boolean).join(" ")) as never;
+    const said = (params: Record<string, unknown>) => addOnWords(t, new ApiError(409, "REFUSED", "", params));
+    expect(said({ reason: "add-on-off" })).toBe("works.addOn.off");
+    expect(said({ reason: "add-on-keeps" })).toBe("works.addOn.keeps");
+    expect(said({ reason: "add-on-holds", name: "Deliveries" })).toBe("works.addOn.holds Deliveries");
+    expect(said({ reason: "add-on-unavailable" })).toBe("works.addOn.away");
+    expect(said({ reason: "limit" })).toBeNull();
   });
 
   it("no screen says a word of a van", async () => {

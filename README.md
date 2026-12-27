@@ -21,7 +21,7 @@ the two o'clock cut-off — and the works prints Monday to Friday.
 
 ## What it needs
 
-- Adminium **0.4.15** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.17** or later, on SQLite, Postgres or MySQL.
 - The **Customiser** add-on (1.0.26 or later): it is where a customer fills in a
   ready-made design or starts from blank, and the job names the design they
   made. Adminium installs it with the app.
@@ -40,10 +40,9 @@ the two o'clock cut-off — and the works prints Monday to Friday.
   - **Holiday calendars** — the coming bank holidays of England and Wales on the
     works' price list, each added as a closure in a tap, so no job is due on one.
   - **Forms & surveys** — keeps the reviews customers leave.
-  - **Deliveries** — the works' own van: rounds for whoever plans them, a phone
-    for the driver, a page for the customer (see "The works' own van" below). It
-    may ask for a later Adminium than Print Shop does; without it, orders are sent
-    or collected as before.
+  - **Deliveries** (1.0.59 or later) — the works' own van: rounds for whoever
+    plans them, a phone for the driver, a page for the customer (see "The works'
+    own van" below). Without it, orders are sent or collected as before.
   - **Landing pages** (attach it yourself; not offered at install) — pages of
     your own inside the shop, at `/pages/<address>`.
 
@@ -187,12 +186,13 @@ the wider reads and the owner's new right before the update and updates only
 once you allow it (**Update** in the dashboard). Payments stay off until you
 switch them on.
 
-**Updating to the next version (from 0.2.17)?** Update Adminium to 0.4.15 or
+**Updating to 0.2.18 (from 0.2.17)?** Update Adminium to 0.4.17 or
 later first, then Print Shop in place; every row stays, and orders on the floor,
 ready or on their way go on as they were. The update asks you to allow what the
 shop's public pages newly show and take: the areas the van goes to, which of
 them an order chose, its day and how far it is, and whether the customer pays
-the driver. Allow it, or keep 0.2.17. Deliveries is suggested, never needed.
+the driver. Allow it, or keep 0.2.17. Deliveries (1.0.59 or
+later) is suggested, never needed.
 
 **Updating to 0.2.17?** It needs Adminium 0.4.0-rc.8 or later, as 0.2.16
 did. It updates a 0.2.16 install in place, changes no table and keeps every
@@ -316,12 +316,20 @@ app's setting "Our own van's days".
 - **Paying the driver** (off until the owner switches it on, and only once
   Payments is on): cash, or cash or card. A customer who chooses it is charged
   nothing at the checkout, and the driver is shown what is still open. Back at
-  the works, whoever may record a payment counts what the driver brought and
+  the works, the owner or the counter counts what the driver brought and
   records it once on the order. With less than all of it the rest stays open and
   the order says so; a delivery that failed collects nothing. A customer who
   pays by invoice is never asked at the door.
 - **Deliveries switched off or removed**, the van is not offered, and an order
-  under way is dispatched from the works like any other.
+  under way is dispatched from the works like any other. Its address can still be
+  corrected as long as Deliveries has no stop of it; otherwise once Deliveries is
+  back.
+- **Handed over only in part**, the order says how much ("3 of 6"), and Today
+  names it until money went back or a month has passed.
+- **Someone whose details are removed** (Adminium's Privacy page) is removed from
+  Deliveries too, while it is switched off as well: their name and address, who
+  took the parcel, and the photos. That it was delivered stays. A stop still to
+  be driven stays on its round without a name or an address.
 
 A works without Deliveries sees none of this.
 

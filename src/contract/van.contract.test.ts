@@ -16,6 +16,7 @@
  *     on the way taken off; what the driver brought is one payment of the order, less than all of it leaves the rest
  *     open, and a delivery that failed collects nothing;
  *   - what its customer reads, and what is kept from them; when they are asked for a review;
+ *   - REMOVING a customer, by themselves or by the works, empties their stops too, while Deliveries is off as well;
  *   - Deliveries SWITCHED OFF: every order is made ready as before, and the van's is caught up with later.
  *
  * It runs with `CONTRACT=1` where a built Adminium and the add-ons, Deliveries among them, are, and says why it skipped
@@ -23,6 +24,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { sinkMail } from "./mail.ts";
 import { VAN_DAYS, SETTINGS } from "../manifest/settings.ts";
 import { DELIVERIES } from "../manifest/van.ts";
 import type { Row } from "../shop/port.ts";
@@ -246,11 +248,9 @@ describe.skipIf(why !== null)(`Marlow Press's own van${why === null ? "" : ` —
         expect(await payments(order)).toHaveLength(1);
         const brought = { amount: (due - 4).toFixed(2), way: "cash" as const, approvalCode: null, last4: null, paidOn: iso(stand.now()).slice(0, 10) };
         await expect(countDriver(await stand.works(press), row as never, brought)).rejects.toBeDefined();
-        // Adminium does not yet let somebody with only the works' own screens record a payment, so the counter is told
-        // that the owner records it. The day it does, this fails: the counter counts it, and the words can go.
-        await expect(countDriver(desk, row as never, brought)).rejects.toMatchObject({ code: "APP_SCREENS_ONLY" });
         expect(num((await get(order))["driver_brings"])).toBe(1);
-        const counted = await countDriver(works, row as never, brought);
+        // The counter has only the works' own screens, and counts it there.
+        const counted = await countDriver(desk, row as never, brought);
         // Pressed again from a screen that had not heard: one payment all the same.
         await countDriver(works, row as never, brought).catch(() => undefined);
         const paid = await payments(order);
@@ -358,21 +358,67 @@ describe.skipIf(why !== null)(`Marlow Press's own van${why === null ? "" : ` —
         await van.home(run);
       }, 300_000);
 
+      it("removes a customer from Deliveries too: by themselves, by staff, and while it is switched off", async () => {
+        const toggle = async (enabled: boolean) => void ok(await stand.admin.patch(`/api/v1/add-ons/${DELIVERIES}`, { enabled, attachedTo: "printing" }));
+        const TABLES = ["deliveries_stops", "deliveries_stop_items", "deliveries_handovers", "deliveries_tries"];
+        /** Every word Deliveries still has of somebody, over the tables a stop writes to. */
+        const kept = async (words: string[]): Promise<string[]> => {
+          const all = JSON.stringify(await Promise.all(TABLES.map((table) => stand.rows(table))));
+          return words.filter((word) => all.includes(word));
+        };
+        for (const [way, who, street] of [["self", "Lea", "11 Birch Way"], ["staff", "Mara", "12 Birch Way"], ["off", "Nils", "13 Birch Way"]] as const) {
+          await stand.nextHour();
+          const { order, door } = await placeOrder(stand, who, { van_area_id: areaId, address_line1: street });
+          await makeReady(stand, press, order);
+          const words = [String(order["name"]), String(order["email"]), street];
+          await hears(order, "its stop", staged(1));
+          const [stop] = await stops(order);
+          const run = await van.letOut([stop!]);
+          await van.handOver(stop!, { kind: "door", to_name: String(order["name"]) });
+          await hears(order, "delivered", staged(4));
+          await van.home(run);
+          expect(await kept(words), way).toEqual(words);
+          if (way === "off") await toggle(false);
+          try {
+            if (way === "self") {
+              const email = String(order["email"]);
+              await door.after().requestCode(email, "en-US");
+              const code = await until(async () => (await sinkMail(stand.server.sink)).filter((m) => m.to.includes(email)).map((m) => /\b(\d{6})\b/.exec(m.text)?.[1]).filter((found) => found !== undefined).at(-1), "the code to sign in with", 60_000);
+              expect(await door.after().verifyCode(email, code)).toEqual({ ok: true });
+              await door.client.forgetMe();
+            } else ok(await stand.admin.post("/api/v1/privacy/erase", { address: order["email"], confirm: order["email"] }));
+          } finally {
+            if (way === "off") await toggle(true);
+          }
+          await until(async () => ((await kept(words)).length === 0 ? true : undefined), `${way}: nothing of them left in Deliveries`, 30_000);
+          // That it was handed over stays, and the works keeps the order the law asks it to keep.
+          expect((await stops(order)).map((s) => s["state"]), way).toEqual(["delivered"]);
+          expect((await get(order))["address_line1"], way).toBe(street);
+        }
+      }, 600_000);
+
       it("makes every order ready while Deliveries is switched off, and catches up when it is back", async () => {
         const toggle = async (enabled: boolean) => void ok(await stand.admin.patch(`/api/v1/add-ons/${DELIVERIES}`, { enabled, attachedTo: "printing" }));
         const [mine, post] = [await buy("Moe", { pay_driver: true }), (await placeOrder(stand, "Nan")).order];
+        const stands = await ready("Ola");
+        await hears(stands, "its stop", staged(1));
         await toggle(false);
         try {
           await makeReady(stand, press, post);
           await makeReady(stand, press, mine);
           expect(await stops(mine)).toEqual([]);
           expect((await get(mine))["delivery_stage"] ?? null).toBeNull();
+          // An address is put right where Deliveries has nothing of the order; a stop would leave the driver at the old door.
+          await desk.updateOrder((await get(mine)) as never, { address_line1: "9 Elm St" });
+          const held = await stand.change(owner, "orders", stands["id"], { address_line1: "9 Elm St" });
+          expect([held.status, held.body]).toMatchObject([409, { error: { details: { reason: "add-on-holds", name: "Deliveries" } } }]);
+          expect((await get(stands))["address_line1"]).toBe("12 Quay Street");
         } finally {
           await toggle(true);
         }
         ok(await stand.admin.post(`/api/v1/ledgers/${DELIVERIES}/stops/catch-up`, { connectionId: stand.connectionId }));
         await hears(mine, "the stop that was missed", staged(1));
-        expect((await stops(mine)).map((s) => s["line1"])).toEqual(["12 Quay Street"]);
+        expect((await stops(mine)).map((s) => s["line1"])).toEqual(["9 Elm St"]);
         expect(await stops(post)).toEqual([]);
       }, 300_000);
 
