@@ -21,8 +21,8 @@
 #                  server, one on the last release and one on this build,
 #                  the review e-mails with Forms & surveys, the works' own van with
 #                  Deliveries, an order's invoice with Invoices & Receipts, and
-#                  three earlier releases (0.2.15, already taking reviews,
-#                  0.2.17 and 0.2.18; their packages) updated in
+#                  four earlier releases (0.2.15, already taking reviews,
+#                  0.2.17, 0.2.18 and 0.2.19; their packages) updated in
 #                  place to this build. It skips without the checkouts; here
 #                  `ADMINIUM_REQUIRE_CONTRACT=1` makes a skip a failure, so it
 #                  cannot go quietly green.
@@ -44,14 +44,19 @@ on:
 
 env:
   # The Adminium release the contract runs on, and the add-ons release the app asks for.
-  ADMINIUM_REF: v0.4.33
+  ADMINIUM_REF: v0.4.34
   ADD_ONS_REF: v1.0.70
 
 jobs:
   contract:
-    name: three-engine contract & the builds
+    # In three parts side by side, each on all three engines: in one piece it came close to the time limit.
+    name: three-engine contract & the builds (${{ matrix.part }} of 3)
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
 
     services:
       postgres:
@@ -123,11 +128,11 @@ jobs:
             npm run build -w "packages/$key"
           done
 
-      # Three earlier releases, as an operator has them installed: the update contracts install these bytes, checked
+      # Four earlier releases, as an operator has them installed: the update contracts install these bytes, checked
       # against RELEASES.json, and update them in place to this build.
       - name: The earlier releases' packages
         run: |
-          for version in 0.2.15 0.2.17 0.2.18; do
+          for version in 0.2.15 0.2.17 0.2.18 0.2.19; do
             curl -fsSL "https://downloads.adminium.dev/apps/printing/printing-$version.tgz" -o "$RUNNER_TEMP/printing-$version.tgz"
           done
 
@@ -159,12 +164,14 @@ jobs:
           CONTRACT_FROM_0215: ${{ runner.temp }}/printing-0.2.15.tgz
           CONTRACT_FROM_0217: ${{ runner.temp }}/printing-0.2.17.tgz
           CONTRACT_FROM_0218: ${{ runner.temp }}/printing-0.2.18.tgz
+          CONTRACT_FROM_0219: ${{ runner.temp }}/printing-0.2.19.tgz
           TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
           TEST_MYSQL_URL: mysql://root@127.0.0.1:3306
         # One file at a time: each boots a server on every engine.
-        run: npx vitest run src/contract --no-file-parallelism
+        run: npx vitest run src/contract --no-file-parallelism --shard=${{ matrix.part }}/3
 
       - name: The website's demo
+        if: matrix.part == 1
         run: |
           npm run build:demo
           test -f dist/demo.json
