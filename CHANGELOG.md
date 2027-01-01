@@ -5,8 +5,9 @@
 Needs Adminium **0.4.34** or later (0.2.19 needed 0.4.17): update Adminium
 first. It updates a 0.2.19 install in place and keeps every row. It asks you to
 allow what the shop's public pages newly read and take: whether the checkout asks
-for a VAT ID, that number, and the currency of an order and a saved quote. Leave
-the tick on.
+for a VAT ID, that number, and the currency of an order and a saved quote. Tick
+it: without it the update does not run. **If you wrote your own version of an
+e-mail,** Adminium keeps yours: the README says which three sentences changed.
 
 - **Points to check.** Adminium lists, in Studio beside your legal texts, 32
   matters where the law or the tax office may ask something of a print works:
@@ -26,7 +27,8 @@ the tick on.
   its sign when you changed the currency in Adminium. Now an order's and a saved
   quote's amounts stay in the currency they were paid or made in, on the pages,
   in the e-mails, on the invoice and on the works' screens. An order that can
-  still be paid online follows Adminium's, because that is what would be taken.
+  still be paid online is the exception: it asks for the same figures in the new
+  currency, so let open orders be paid before you change it.
 - **Whoever accepts a delivery quote is e-mailed the new total**, also while you
   take no payments online. Until now nobody was told.
 - The "ready to collect" e-mail's first line no longer names a sum that the
