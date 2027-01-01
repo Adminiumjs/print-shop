@@ -1,5 +1,44 @@
 # Print Shop releases
 
+## Next version
+
+Needs Adminium **0.4.34** or later (0.2.19 needed 0.4.17): update Adminium
+first. It updates a 0.2.19 install in place and keeps every row. It asks you to
+allow what the shop's public pages newly read and take: whether the checkout asks
+for a VAT ID, that number, and the currency of an order and a saved quote. Leave
+the tick on.
+
+- **Points to check.** Adminium lists, in Studio beside your legal texts, 32
+  matters where the law or the tax office may ask something of a print works:
+  what the app does, why it can matter, and what we chose. Each says whether to
+  ask a lawyer or a tax adviser, and for which countries it is. In eight
+  languages.
+- **The EU's own notice on the legal guarantee.** While the EU parts are on, it
+  opens whole and in colour with one press: from every page, from a product's
+  page and above the order button. The order's e-mail has the link to it.
+- **A business customer's VAT ID.** Switch on "Ask for a VAT ID at checkout" in
+  the settings, and the number is printed on the order's invoice. Nobody checks
+  it, and it changes no price and no tax. Removing the customer's details leaves
+  it on the order, with the name and the address.
+- **An invoice says the country by its name**, "Germany" and no longer "DE". A
+  country you listed before gets its name when you save its price once more.
+- **An order keeps its currency.** Until now every order, old ones too, changed
+  its sign when you changed the currency in Adminium. Now an order's and a saved
+  quote's amounts stay in the currency they were paid or made in, on the pages,
+  in the e-mails, on the invoice and on the works' screens. An order that can
+  still be paid online follows Adminium's, because that is what would be taken.
+- **Whoever accepts a delivery quote is e-mailed the new total**, also while you
+  take no payments online. Until now nobody was told.
+- The "ready to collect" e-mail's first line no longer names a sum that the
+  e-mail itself may not ask for.
+- The e-mail that asks for a review no longer says that every review is read
+  first: that depends on what you chose under Reviews.
+- **The tick for news** waits for a click in an e-mail where the works is in the
+  EU or the EEA, as in the other apps. Whoever said yes before stays.
+- "The file has 1 page", no longer "1 pages".
+- On a wide page beside other content the shop follows the room it has, not the
+  width of the window.
+
 ## 0.2.19 (January 2027)
 
 Needs Adminium **0.4.17** or later, as 0.2.18 did. Invoices need the add-on

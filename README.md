@@ -21,7 +21,7 @@ the two o'clock cut-off — and the works prints Monday to Friday.
 
 ## What it needs
 
-- Adminium **0.4.17** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.34** or later, on SQLite, Postgres or MySQL.
 - The **Customiser** add-on (1.0.26 or later): it is where a customer fills in a
   ready-made design or starts from blank, and the job names the design they
   made. Adminium installs it with the app.
@@ -37,7 +37,8 @@ the two o'clock cut-off — and the works prints Monday to Friday.
     takes and spoils.
   - **Invoices & Receipts** (1.0.70 or later, with Adminium 0.4.33) — an
     order's invoice, made with "Make invoice" on its page in the dashboard, to
-    print or to send. Where your prices include VAT and nothing is delivered, its
+    print or to send. It has the order's number. There is no credit note, and
+    it is a PDF, not an e-invoice. Where your prices include VAT and nothing is delivered, its
     tax may differ from the order's by a few pence, at most half a penny a job.
   - **Holiday calendars** — the coming bank holidays of England and Wales on the
     works' price list, each added as a closure in a tap, so no job is due on one.
@@ -59,8 +60,9 @@ the two o'clock cut-off — and the works prints Monday to Friday.
   uploads a PDF, TIFF or JPEG and shows its five checks, a warning accepted kept
   with the file.
 - The basket and the checkout: one delivery for the whole order (by weight, a
-  delivery band; over the bands the works prices it and e-mails a quote), or
-  collection from the works. One write places the order, its jobs, their designs
+  delivery band; over the bands the works prices it and e-mails a quote, and the
+  customer who accepts it is e-mailed the new total), or collection from the
+  works. One write places the order, its jobs, their designs
   and artwork, checked against the total the customer saw.
 - An e-mail with the order's own link; the order's page with each job's stages
   and its proofs, each answered there ("Approve" or "Ask for a change"); finding
@@ -120,6 +122,20 @@ the app. The shop's legal pages and the order e-mails read them, each order
 records the version its customer saw, and Today warns while one the shop needs
 is missing. "Cancel a contract" sits in the band under the footer while the EU
 parts are on. Product research, not legal advice: the texts are your own.
+
+**The EU's notice on the legal guarantee** opens whole and in colour with one
+press while the EU parts are on: from every page, from a product's page and above
+the order button. The order's e-mail has the link to it.
+
+**Points to check.** Adminium lists, beside the legal texts, 32 matters where
+the law or the tax office may ask something of a print works: what the app does,
+why it can matter, what we chose, and whether to ask a lawyer or a tax adviser.
+
+**What the app leaves to you.** It sends no e-mail when you cancel an order or
+pay money back: write to the customer. It doesn't check a VAT ID and takes no tax
+off for one ("Ask for a VAT ID at checkout" in the settings, off at first). One
+tax rate holds for everything you print. It asks nobody about the rights to their
+artwork, and it deletes no file by itself.
 
 **Customer surfaces.** A shop on a domain of its own can be open to everyone,
 to customers who sign in, to invited customers only, or switched off; the
@@ -194,6 +210,21 @@ and gives the owner the refund of this app's online payments. Adminium lists
 the wider reads and the owner's new right before the update and updates only
 once you allow it (**Update** in the dashboard). Payments stay off until you
 switch them on.
+
+**Updating to the next version (from 0.2.19)?** Update Adminium to 0.4.34 or
+later first. The update keeps every row and asks you to allow what the shop's
+public pages newly read and take: whether the checkout asks for a VAT ID, that
+number, and the currency of an order and a saved quote. Leave the tick on, or the
+checkout waits for your yes. Then:
+
+- **Do you send abroad?** Save the price of each country once more, in the works'
+  delivery settings under "Countries", or type its "Name on invoices" in the
+  dashboard. The next order's invoice then says "Germany" where it said "DE".
+- **Do you sell to businesses?** Switch on "Ask for a VAT ID at checkout".
+- **Will you change Adminium's currency one day?** Let the open orders be paid
+  first. An order from before the update that was never paid online has no
+  currency of its own written down: it follows Adminium's.
+- **Look at the points to check** in Adminium's Studio, beside your legal texts.
 
 **Updating to 0.2.19 (from 0.2.18)?** It needs Adminium 0.4.17 or later, as
 0.2.18 did, keeps every row and asks you to allow nothing new. For the
