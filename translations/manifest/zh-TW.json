@@ -584,5 +584,12 @@
   "Can have an invoice": "可以開立發票",
   "Its order's prices include VAT": "所屬訂單價格含增值稅",
   "Its order's tax rate (%)": "所屬訂單稅率 (%)",
-  "Price before tax": "稅前價格"
+  "Price before tax": "稅前價格",
+  "Name on invoices": "發票上的名稱",
+  "Name of that country": "該國家的名稱",
+  "That country on the invoice": "發票上的該國家",
+  "Customer's VAT ID": "客戶的增值稅號",
+  "Ask for a VAT ID at checkout": "結帳時詢問增值稅號",
+  "Currency when it was placed": "下單時的幣別",
+  "Currency it was paid in": "付款幣別"
 }

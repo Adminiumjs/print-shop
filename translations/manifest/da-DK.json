@@ -584,5 +584,12 @@
   "Can have an invoice": "Kan få en faktura",
   "Its order's prices include VAT": "Bestillingens priser er inkl. moms",
   "Its order's tax rate (%)": "Bestillingens momssats (%)",
-  "Price before tax": "Pris ekskl. moms"
+  "Price before tax": "Pris ekskl. moms",
+  "Name on invoices": "Navn på fakturaer",
+  "Name of that country": "Navnet på det land",
+  "That country on the invoice": "Det land på fakturaen",
+  "Customer's VAT ID": "Kundens momsnummer",
+  "Ask for a VAT ID at checkout": "Spørg efter momsnummer ved kassen",
+  "Currency when it was placed": "Valuta ved bestillingen",
+  "Currency it was paid in": "Valuta for betalingen"
 }

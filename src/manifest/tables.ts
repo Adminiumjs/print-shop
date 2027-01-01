@@ -73,6 +73,8 @@ export interface Column {
   unique?: true;
   index?: true;
   scale?: number | "currency";
+  /** A figure the app works with, left out of Adminium's pages until somebody asks for it. */
+  hidden?: true;
   rules?: Record<string, unknown>;
   label?: Labels | Record<string, string>;
 }
@@ -476,6 +478,17 @@ const NONE = { div: [0, 0] };
 const mark = (when: unknown) => ({ if: [when, 1, NONE] });
 const COLLECTS = mark({ eq: ["delivery_method", "collect"] });
 const PAYABLE_NOW = [{ eq: ["pay_open", 1] }, { gt: [{ coalesce: ["due", 0] }, 0] }];
+/**
+ * What the order's amounts are in, kept when the works changes its currency: what it was paid in, else what it was
+ * placed in. One still to be paid names none, so its page, its e-mails and the payment page all ask for the works'
+ * currency of today; so does an unpaid order from before these columns.
+ */
+const ITS_CURRENCY = {
+  // (Joined of nothing, a text is empty: a formula has no empty text of its own.)
+  if: [{ isNull: "paid_currency" }, { if: [{ and: PAYABLE_NOW }, { join: ["paid_currency", "paid_currency"] }, "placed_currency"] }, "paid_currency"],
+};
+/** The country a parcel goes to as its invoice prints it: by its name, else by its code (one listed before it had a name). */
+const ABROAD_LABEL = { if: [{ isNull: "abroad_name" }, { join: ["abroad_code", " "] }, "abroad_name"] };
 const PAY_COLLECT = mark({ and: [{ eq: ["delivery_method", "collect"] }, ...PAYABLE_NOW] });
 /** Its customer pays the driver at the door: they said so at the checkout (or staff did for them), and the works lets its driver take money. */
 const PAYS_DRIVER = [WITH_VAN, { eq: ["pay_driver", true] }, { or: [{ eq: ["driver_takes", "cash"] }, { eq: ["driver_takes", "cash_card"] }] }];
@@ -907,6 +920,9 @@ const LEGAL_SETTINGS: Column[] = [
  * it is made: 1 or 0, worked out by Adminium.
  */
 const VAT_SETTINGS: Column[] = [
+  // The checkout asks a business customer for its VAT ID, to print on the invoice.
+  // (Not personal: Adminium reads a name holding "vat" as a person's VAT number.)
+  { ...bool("ask_vat_id", "Ask for a VAT ID at checkout", false), rules: { personal: false } },
   choice("tax_mode", "Prices and VAT", { included: "Prices include VAT", added: "Tax added on top" }, opt),
   at("set_up_at", "Set up", { ...opt, rules: stamp("now", onCreate) }),
   // While Today converts the rate card to prices with VAT: each price's key, what it was and what it becomes, so a
@@ -1195,6 +1211,8 @@ export const TABLES: Table[] = [
     columns: [
       id,
       text("code", 2, "Country code", { unique: true, rules: { personal: false } }),
+      // What an invoice calls it. The works' screen writes it with the price, in the language the works reads.
+      text("name", 60, "Name on invoices", { ...opt, rules: { personal: false } }),
       price("price", "Delivery price", { rules: { validation: { min: 0.01 } } }),
       bool("active", "Offered", true),
     ],
@@ -1367,7 +1385,7 @@ export const TABLES: Table[] = [
       // The address is held by a guard of its own (`address_open`): one that left with the works' van may still be put right.
       lock: {
         when: ["collected", "dispatched", "cancelled"],
-        except: ["link_stopped", "tracking", "carrier", "label_tracking", "label_carrier", "number_told_at", ...HEARD, ...VAN_ADDRESS, "driver_amount", "driver_counted_at"],
+        except: ["link_stopped", "tracking", "carrier", "label_tracking", "label_carrier", "number_told_at", "vat_id", ...HEARD, ...VAN_ADDRESS, "driver_amount", "driver_counted_at"],
       },
     },
     postings: VAN_ON_ORDERS,
@@ -1395,12 +1413,17 @@ export const TABLES: Table[] = [
       fk("delivery_country_id", "delivery_countries", "Delivering to", { ...opt, rules: { linkable: { where: [{ column: "active", eq: true }] } } }),
       money("country_price", "Delivery price to that country", always("delivery_country_id", "price")),
       figure("abroad", "int", "Going abroad", { formula: GOES_ABROAD }),
-      // The address as its invoice prints it, on two lines (the country, whose code is all the works keeps, only abroad).
+      // The address as its invoice prints it, on two lines (the country only abroad).
       // Each line is joined by itself: a join leaves out the text on both sides of an empty column.
       text("abroad_code", 2, "Code of that country", { ...opt, rules: { personal: false, ...always("delivery_country_id", "code") } }),
+      text("abroad_name", 60, "Name of that country", { ...opt, rules: { personal: false, ...always("delivery_country_id", "name") } }),
+      { ...text("abroad_label", 60, "That country on the invoice", { ...opt, rules: { personal: false, formula: ABROAD_LABEL } }), hidden: true },
       text("street_line", 242, "Street on the invoice", { ...opt, rules: { personal: true, formula: { join: ["address_line1", ", ", "address_line2"] } } }),
-      text("town_line", 101, "Town on the invoice", { ...opt, rules: { personal: true, formula: { join: ["postcode", " ", "town", ", ", "abroad_code"] } } }),
-      text("bill_address", 344, "Address on the invoice", { ...opt, rules: { personal: true, formula: { join: ["street_line", "\n", "town_line"] } } }),
+      text("town_line", 160, "Town on the invoice", { ...opt, rules: { personal: true, formula: { join: ["postcode", " ", "town", ", ", "abroad_label"] } } }),
+      text("bill_address", 404, "Address on the invoice", { ...opt, rules: { personal: true, formula: { join: ["street_line", "\n", "town_line"] } } }),
+      // A business customer's own VAT ID, for the invoice: asked at checkout only where the works switched that on, never
+      // checked, and it changes no tax.
+      text("vat_id", 20, "Customer's VAT ID", { ...opt, rules: { personal: true, normalize: "code" } }),
       // For the carrier, on a parcel leaving the country, or, if they like, for the driver of the works' own van: asked at
       // checkout and never shown on the customer's public pages.
       text("phone", 32, "Phone", { ...opt, rules: { personal: true, validation: { format: "phone" }, requiredWhen: { column: "abroad", in: [1] }, ...whileOpen } }),
@@ -1440,6 +1463,10 @@ export const TABLES: Table[] = [
       money("refunded", "Refunded", { rollup: { from: "payments", via: "order_id", sum: "refunded" } }),
       money("due", "To pay", { formula: DUE }),
       money("owing", "Still owed", { formula: OWING }),
+      // What its amounts are in, also after the works has changed its currency: e-mails and papers read it on the row.
+      { ...text("placed_currency", 3, "Currency when it was placed", { ...opt, rules: { personal: false, default: { from: "connection.currency" } } }), hidden: true },
+      { ...text("paid_currency", 3, "Currency it was paid in", { ...opt, rules: { personal: false, rollup: { from: "payments", via: "order_id", latest: { of: "currency", by: "paid_at" } } } }), hidden: true },
+      text("currency", 3, "Currency", { ...opt, rules: { personal: false, formula: ITS_CURRENCY } }),
       at("last_paid_at", "Last paid", { ...opt, rules: { rollup: { from: "payments", via: "order_id", latest: { of: "paid_at", by: "paid_at" } } } }),
       // How many of its jobs have their proof approved (a cancelled job left out), and whether a delivery price is still to agree.
       figure("proofs_approved", "int", "Proofs approved", { rollup: { from: "jobs", via: "order_id", sum: "proof_ok", unlessSet: "cancelled_at" } }),
@@ -1681,6 +1708,9 @@ export const TABLES: Table[] = [
       figure("order_vat", "int", "Its order's prices include VAT", { personal: false, copy: { via: "order_id", from: "vat_in_prices", mode: "always", follow: true } }),
       figure("order_tax_rate", "decimal", "Its order's tax rate (%)", { copy: { via: "order_id", from: "tax_rate", mode: "always", follow: true } }, 2),
       money("net_price", "Price before tax", { formula: NET_PRICE }),
+      // What its price is in: an e-mail prints it by the job's own row. (The order's own `currency` waits on its jobs, so a
+      // job cannot follow it: the day's it was placed.)
+      { ...text("currency", 3, "Currency", { ...opt, rules: { personal: false, ...always("order_id", "placed_currency") } }), hidden: true },
       // When its order left with the van: the job is dispatched then.
       at("van_left_at", "Left with our own van", { ...opt, rules: { personal: false, copy: { via: "order_id", from: "van_left_at", mode: "always", follow: true } } }),
     ],
@@ -1853,6 +1883,8 @@ export const TABLES: Table[] = [
       language("language"),
       fk("customer_id", "customers", "Customer", opt),
       ...basketMoney("quote_lines", "quote_id", QUOTE_DELIVERY),
+      // What its amounts are in: the works' currency the day it was saved.
+      text("currency", 3, "Currency", { ...opt, rules: { personal: false, default: { from: "connection.currency" } } }),
       at("created_at", "Saved", { ...opt, rules: stamp("now", onCreate) }),
       // The quote's own link, e-mailed to the customer.
       text("link_token", 16, "Link code", { ...opt, rules: { code: { length: 16, hiddenFromStaff: true } } }),
@@ -1871,6 +1903,7 @@ export const TABLES: Table[] = [
       fk("quote_id", "saved_quotes", "Quote", { index: true }),
       int("position", "Position", opt),
       ...configuration(false),
+      { ...text("currency", 3, "Currency", { ...opt, rules: { personal: false, copy: { via: "quote_id", from: "currency", mode: "always", follow: true } } }), hidden: true },
       // A design the customer made for it, kept so the quote orders again with it: found by its code, as a job's is.
       text("design_code", 40, "Design code", opt),
       link("design_id", "designs", "Design", { lookup: { from: "design_code", table: { addOn: CUSTOMISER, table: "designs" }, column: "code" } }),

@@ -4,6 +4,8 @@
  */
 import { describe, expect, it } from "vitest";
 
+import { MESSAGES } from "../i18n/messages/index.ts";
+import { pluralForm } from "../i18n/index.tsx";
 import { CUSTOMER_ROUTES } from "../manifest/build.ts";
 import { checkFile, needsAcceptance } from "./checks.ts";
 import { finishBlocked, firstChoice, jobValues, settle, sizeLimits, sizeProblems, stepsOf } from "./config.ts";
@@ -95,6 +97,9 @@ describe("the five artwork checks", () => {
   it("warn of no bleed, RGB, fonts not embedded and too few pages, and stop a picture too coarse to print", async () => {
     const rows = await checkFile(pdf(85, 55, 1, "/DeviceRGB << /Type /Font >> /Subtype /Image /Width 300 /Height 200"), JOB);
     expect(levels(rows)).toEqual({ bleed: "warn", dpi: "danger", colour: "warn", fonts: "warn", pages: "warn" });
+    // Counted, so a file of one page is told of "1 page".
+    const pages = rows.find((row) => row.check === "pages")!;
+    expect([pages.count, pluralForm(MESSAGES["en-US"]["shop.check.pages.wrong"]!, pages.count!, "en-US")]).toEqual([1, "The file has {count} page — we need {sides}, one per printed side."]);
     expect(rows.find((r) => r.check === "dpi")?.params).toMatchObject({ px: 300, py: 200, dpi: 83, min: 150 });
     expect(needsAcceptance(rows)).toBe(true);
   });

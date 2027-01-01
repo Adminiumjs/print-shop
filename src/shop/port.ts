@@ -173,6 +173,8 @@ export interface Works {
   withdrawalInfo?: string | null;
   /** Whether the rate card's prices include VAT (`vat_in_prices`): the pages say "incl. VAT", never work a figure out. */
   vatIncluded?: boolean;
+  /** Whether the checkout asks a business customer for its VAT ID, to print on the invoice. */
+  asksVatId?: boolean;
   /** Plan 91: whether the works e-mails a review request after an order (`reviews_on`): the checkout's box shows with it. */
   reviewsOn?: boolean;
   /** Plan 91: whether the shop shows the works' reviews (`reviews_public`); off, no block, no reviews page. */

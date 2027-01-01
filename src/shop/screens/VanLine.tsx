@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 import { useI18n } from "../../i18n/index.tsx";
 import { deviceNow } from "../../studio/clock.ts";
 import { HOW, howOf, paysDriver, roundDay, STAGES, stageOf, vanDay, vanState, type VanState } from "../../van.ts";
-import { dayShort, money, timeIn } from "../format.ts";
+import { currencyOf, dayShort, money, timeIn } from "../format.ts";
 import { rich } from "../parts.tsx";
 import type { Row } from "../port.ts";
 import { useShop } from "../store.ts";
@@ -21,7 +21,7 @@ const Mono = ({ children }: { children: ReactNode }) => <span className="mp-mono
 export function VanLine({ order }: { order: Row }) {
   const { t, locale } = useI18n();
   const zone = useShop((s) => s.config.timezone);
-  const currency = useShop((s) => s.config.currency);
+  const currency = currencyOf(order, useShop((s) => s.config.currency));
   const now = dayIn(new Date(deviceNow()), zone);
   const day = (value: unknown) => {
     if (value === null || value === undefined || value === "") return "";

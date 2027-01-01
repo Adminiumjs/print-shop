@@ -15,6 +15,7 @@ import { WaysIn } from "../../../vendor/customiser/index.js";
 import "../../../vendor/customiser/editor.css";
 import "../customiser-look.css";
 
+import { GuaranteeNotice } from "../GuaranteeNotice.tsx";
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
 import { finishBlocked, LARGE_MAX_QTY, nextStep, optionById, optionsOf, packagingFor, sizeLimits, sizeProblems, stepsOf, type Choice, type FinishKind } from "../config.ts";
 import { startSaveQuote, useAfter } from "../after.ts";
@@ -637,6 +638,7 @@ export function ConfigureScreen() {
         <div>
           <h1 id="mp-config-title">{product.name}</h1>
           {product.line !== null && <p>{product.line}</p>}
+          <GuaranteeNotice />
         </div>
       </div>
       {product.baseId !== null && (

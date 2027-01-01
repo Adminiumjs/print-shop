@@ -17,6 +17,8 @@ export interface CheckRow {
   level: CheckLevel;
   key: MessageKey;
   params?: Record<string, string | number>;
+  /** What the message's plural is counted by. */
+  count?: number;
 }
 
 /** The bleed every edge of a print file carries, in millimetres. */
@@ -66,7 +68,7 @@ function resolution(px: number, py: number, job: Job): CheckRow {
 }
 
 function pagesRow(pages: number, job: Job): CheckRow {
-  return pages === job.sides ? { check: "pages", level: "pos", key: "shop.check.pages.ok", params: { n: pages } } : { check: "pages", level: "warn", key: "shop.check.pages.wrong", params: { n: pages, sides: job.sides } };
+  return pages === job.sides ? { check: "pages", level: "pos", key: "shop.check.pages.ok", params: { n: pages } } : { check: "pages", level: "warn", key: "shop.check.pages.wrong", params: { n: pages, sides: job.sides }, count: pages };
 }
 
 const unread = (key: MessageKey): CheckRow[] => [{ check: "file", level: "warn", key }];

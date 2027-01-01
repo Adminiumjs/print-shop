@@ -26,10 +26,15 @@ import { LOCALES } from "./labels.ts";
 import { CUSTOMISER } from "./postings.ts";
 import { VAN_POSTING } from "./van-key.ts";
 
-/** The sentence shown beside the tick at checkout, and its version. */
+/**
+ * The sentence shown beside the tick at checkout, and its version. Where the works is in the EU or the EEA
+ * (`by-country`: the country its pay page names, else the database's time zone) a yes waits for a click in the mail
+ * Adminium sends: until then nothing is logged and `may_email` stays off. Elsewhere it counts at once.
+ */
 export const NEWS_TICK = {
   column: "may_email",
   purpose: "newsletter",
+  confirm: "by-country",
   wording: {
     version: 1,
     // The checkout's own words beside the tick, in each language it shows them.
@@ -75,6 +80,7 @@ export const PEOPLE = [
       { table: "orders", column: "address_line2", holds: "details", via: "customer_id" },
       { table: "orders", column: "town", holds: "details", via: "customer_id" },
       { table: "orders", column: "postcode", holds: "details", via: "customer_id" },
+      { table: "orders", column: "vat_id", holds: "details", via: "customer_id" },
       // Held only so a carrier can deliver the parcel: not part of the record of the sale, so it goes with them even though the order stays.
       { table: "orders", column: "phone", holds: "details", via: "customer_id", evenIfKept: true },
       { table: "saved_quotes", column: "name", holds: "name", via: "customer_id" },

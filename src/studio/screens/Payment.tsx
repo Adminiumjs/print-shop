@@ -90,7 +90,7 @@ export function useOrderPayment(order: Row | undefined, panel: PaymentPanel | nu
 }
 
 /** Paid · Online · Stripe, Paid, Not paid, Refunded: beside the reference. */
-export function PaymentChip({ payment }: { payment: OrderPayment | null }) {
+export function PaymentChip({ payment, order }: { payment: OrderPayment | null; order: Row | undefined }) {
   const t = useT();
   const fmt = useFmt();
   if (payment === null || !payment.shown) return null;
@@ -101,7 +101,7 @@ export function PaymentChip({ payment }: { payment: OrderPayment | null }) {
       : payment.chip === "refunded"
         ? t("works.pay.chip.refunded")
         : payment.chip === "partRefunded"
-          ? t("works.pay.refundedAmount", { amount: fmt.money(payment.refunded) })
+          ? t("works.pay.refundedAmount", { amount: fmt.money(payment.refunded, order) })
           : payment.service === null
             ? t("works.pay.chip.paid")
             : `${t("works.pay.chip.paid")} · ${t("works.pay.online", { service: payment.service })}`;
@@ -133,7 +133,7 @@ export function PaymentCard({ order, payment, panel }: { order: Row; payment: Or
       const link = await pay.link(order);
       try {
         await navigator.clipboard.writeText(link.url);
-        toast(t("works.pay.copied", { amount: fmt.money(payment.due) }), "pos");
+        toast(t("works.pay.copied", { amount: fmt.money(payment.due, order) }), "pos");
       } catch {
         toast(t("works.pay.copyBlocked", { url: link.url }), "info");
       }
@@ -160,7 +160,7 @@ export function PaymentCard({ order, payment, panel }: { order: Row; payment: Or
                     {t("works.pay.online", { service: line.service })}
                   </span>
                 )}
-                <Mono className="wk-pay-amount">{fmt.money(line.amount)}</Mono>
+                <Mono className="wk-pay-amount">{fmt.money(line.amount, order)}</Mono>
                 <span className="wk-pay-meta">{meta(line)}</span>
                 {mayRefund && line.attemptId !== null && line.refundable > 0 && (
                   <button type="button" className="wk-btn wk-btn--small wk-pay-refund" onClick={() => useWorks.setState({ overlay: { kind: "refund", orderId: order.id, attemptId: line.attemptId! } })}>
@@ -172,7 +172,7 @@ export function PaymentCard({ order, payment, panel }: { order: Row; payment: Or
             ) : (
               <li key={line.key} className="wk-pay-row wk-pay-row--refund">
                 <span className="wk-pay-label">{line.done ? t("works.pay.refunded") : t("works.pay.refundAsked")}</span>
-                <Mono className="wk-pay-amount">−{fmt.money(line.amount)}</Mono>
+                <Mono className="wk-pay-amount">−{fmt.money(line.amount, order)}</Mono>
                 <span className="wk-pay-meta">{refundMeta(line)}</span>
               </li>
             ),
@@ -181,11 +181,11 @@ export function PaymentCard({ order, payment, panel }: { order: Row; payment: Or
       )}
       <div className="wk-pay-sum">
         <span>{payment.due > 0 ? t("works.pay.sumOwed") : t("works.pay.sumPaid")}</span>
-        <Mono>{fmt.money(payment.due > 0 ? payment.due : payment.paid)}</Mono>
+        <Mono>{fmt.money(payment.due > 0 ? payment.due : payment.paid, order)}</Mono>
       </div>
       {copyable && (
         <div className="wk-pay-link">
-          <p className="wk-muted">{t("works.pay.linkHint", { amount: fmt.money(payment.due) })}</p>
+          <p className="wk-muted">{t("works.pay.linkHint", { amount: fmt.money(payment.due, order) })}</p>
           <button type="button" className="wk-action" disabled={busy} aria-busy={busy || undefined} onClick={() => void copy()} data-testid="copy-pay-link">
             <Link2 size={16} className="wk-ic-accent" aria-hidden="true" />
             {t("works.pay.copyLink")}
@@ -344,7 +344,7 @@ export function TakeSheet({ jobId }: { jobId: unknown }) {
       }
       await collectJob(d, fresh, jobById(fresh, job.id) ?? job, d.who());
       close();
-      return t("works.take.handed", { ref: text(order["number"]) ?? ref, amount: fmt.money(due), way: wayWord(way) });
+      return t("works.take.handed", { ref: text(order["number"]) ?? ref, amount: fmt.money(due, order), way: wayWord(way) });
     });
   };
 
@@ -397,7 +397,7 @@ export function TakeSheet({ jobId }: { jobId: unknown }) {
               {" · "}
             </>
           )}
-          <Mono>{text(order["number"]) ?? ref}</Mono> · <Mono>{fmt.money(settled ? payment.paid : due)}</Mono>
+          <Mono>{text(order["number"]) ?? ref}</Mono> · <Mono>{fmt.money(settled ? payment.paid : due, order)}</Mono>
         </p>
         {settled ? (
           <div className="wk-take-paid" data-testid="take-already">
@@ -410,10 +410,10 @@ export function TakeSheet({ jobId }: { jobId: unknown }) {
                   {onlinePaid[0]!.service !== null && <span className="wk-pay-chip wk-pay-chip--info">{t("works.pay.online", { service: onlinePaid[0]!.service })}</span>}
                 </>
               ) : (
-                <div className="wk-take-paid-title">{t("works.take.paidByHand", { amount: fmt.money(payment.paid), way: byHand[0]?.way === null || byHand[0] === undefined ? t("works.pay.way.other") : t(WAY_KEY[byHand[0].way]) })}</div>
+                <div className="wk-take-paid-title">{t("works.take.paidByHand", { amount: fmt.money(payment.paid, order), way: byHand[0]?.way === null || byHand[0] === undefined ? t("works.pay.way.other") : t(WAY_KEY[byHand[0].way]) })}</div>
               )}
             </div>
-            <Mono className="wk-pay-amount">{fmt.money(payment.paid)}</Mono>
+            <Mono className="wk-pay-amount">{fmt.money(payment.paid, order)}</Mono>
           </div>
         ) : (
           <>
@@ -422,7 +422,7 @@ export function TakeSheet({ jobId }: { jobId: unknown }) {
             </div>
             <div className="wk-radios" role="radiogroup" aria-labelledby={howId}>
               {radio("card", t("works.take.card"), t("works.take.cardSub"))}
-              {radio("cash", t("works.take.cash"), t("works.take.cashSub", { amount: fmt.money(due) }))}
+              {radio("cash", t("works.take.cash"), t("works.take.cashSub", { amount: fmt.money(due, order) }))}
               {online && pay !== null && num(order["pay_open"]) === 1 && radio("link", t("works.take.link"), t("works.take.linkSub"))}
             </div>
             {way === "card" && (
@@ -485,7 +485,7 @@ export function TakeSheet({ jobId }: { jobId: unknown }) {
                         className="wk-btn wk-btn--small"
                         onClick={() =>
                           void navigator.clipboard.writeText(link.url!).then(
-                            () => toast(t("works.pay.copied", { amount: fmt.money(due) }), "pos"),
+                            () => toast(t("works.pay.copied", { amount: fmt.money(due, order) }), "pos"),
                             () => toast(t("works.pay.copyBlocked", { url: link.url! }), "info"),
                           )
                         }

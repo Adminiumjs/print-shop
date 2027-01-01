@@ -8,6 +8,9 @@ import { formatTenantMoney } from "@adminiumjs/public-client";
 /** The shop's English reads its dates the British way, as the studio writes them ("Tue 11 Aug"). */
 const dateLocale = (locale: string) => (locale === "en-US" ? "en-GB" : locale);
 
+/** What an order's or a saved quote's amounts are in: its own once that is settled, else the works' of today. */
+export const currencyOf = (row: Readonly<Record<string, unknown>> | null | undefined, works: string | null): string | null => (typeof row?.["currency"] === "string" && row["currency"] !== "" ? row["currency"] : works);
+
 /** A decimal from the server ("34.00"), in the shop's currency. */
 export function money(value: unknown, currency: string | null, locale: string): string {
   if (value === null || value === undefined || value === "") return "";

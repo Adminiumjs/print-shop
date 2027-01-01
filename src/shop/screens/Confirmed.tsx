@@ -8,14 +8,14 @@ import { Banknote, Check, Truck } from "lucide-react";
 
 import { useI18n } from "../../i18n/index.tsx";
 import { isVan, paysDriver, vanDay } from "../../van.ts";
-import { dayFull, money } from "../format.ts";
+import { currencyOf, dayFull, money } from "../format.ts";
 import { rich } from "../parts.tsx";
 import { goView, useShop } from "../store.ts";
 
 export function ConfirmedScreen() {
   const { t, locale } = useI18n();
   const confirmed = useShop((s) => s.confirmed);
-  const currency = useShop((s) => s.config.currency);
+  const currency = currencyOf(confirmed?.order, useShop((s) => s.config.currency));
   if (confirmed === null) return null;
   const order = confirmed.order;
   const ready = order["ready_by"];

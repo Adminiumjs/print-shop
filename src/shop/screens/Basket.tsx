@@ -254,7 +254,7 @@ function Getting() {
   );
 }
 
-function Input({ field, label, auto, type = "text", hint }: { field: Field | "line2"; label: string; auto: string; type?: string; hint?: string }) {
+function Input({ field, label, auto, type = "text", hint }: { field: Field | "line2" | "vatId"; label: string; auto: string; type?: string; hint?: string }) {
   const { t } = useI18n();
   const details = useShop((s) => s.details);
   const delivery = useShop((s) => s.delivery);
@@ -262,9 +262,9 @@ function Input({ field, label, auto, type = "text", hint }: { field: Field | "li
   const refused = useShop((s) => s.refusedFields);
   const abroad = useShop((s) => abroadCountry(s) !== null);
   const van = useShop((s) => chosenVan(s));
-  const key = field === "line2" ? null : field;
+  const key = field === "line2" || field === "vatId" ? null : field;
   const error = key === null ? undefined : (refused[key] ?? (tried ? formErrors(details, delivery, abroad, van)[key] : undefined));
-  const value = details[field];
+  const value = details[field] ?? "";
   const id = `mp-d-${field}`;
   const described = [error === undefined ? null : `${id}-err`, hint === undefined ? null : `${id}-hint`].filter((x) => x !== null).join(" ");
   return (
@@ -392,6 +392,7 @@ function Details({ onNotListed }: { onNotListed: () => void }) {
   const noReview = useShop((s) => s.details.noReview === true);
   const reviewEmail = useShop((s) => s.catalogue?.works.email ?? s.catalogue?.works.name ?? "");
   const van = useShop((s) => chosenVan(s) !== null);
+  const asksVatId = useShop((s) => s.catalogue?.works.asksVatId === true);
   return (
     <section className="mp-card" aria-labelledby="mp-details-title">
       <h2 id="mp-details-title" className="mp-card-title">
@@ -400,6 +401,7 @@ function Details({ onNotListed }: { onNotListed: () => void }) {
       <div className="mp-details">
         <Input field="name" label={t("shop.checkout.name")} auto="organization" />
         <Input field="email" label={t("shop.checkout.email")} auto="email" type="email" hint={t("shop.checkout.emailHint")} />
+        {asksVatId && <Input field="vatId" label={t("shop.checkout.vatId")} auto="off" hint={t("shop.checkout.vatIdHint")} />}
       </div>
       {delivery === "deliver" && (
         <div className="mp-details mp-details--address">

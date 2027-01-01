@@ -584,5 +584,12 @@
   "Can have an invoice": "Peut être facturée",
   "Its order's prices include VAT": "Prix de sa commande TTC",
   "Its order's tax rate (%)": "Taux de taxe de sa commande (%)",
-  "Price before tax": "Prix HT"
+  "Price before tax": "Prix HT",
+  "Name on invoices": "Nom sur les factures",
+  "Name of that country": "Nom de ce pays",
+  "That country on the invoice": "Ce pays sur la facture",
+  "Customer's VAT ID": "N° de TVA du client",
+  "Ask for a VAT ID at checkout": "Demander le n° de TVA à la caisse",
+  "Currency when it was placed": "Devise à la commande",
+  "Currency it was paid in": "Devise du paiement"
 }

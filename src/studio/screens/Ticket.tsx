@@ -110,7 +110,7 @@ function Ticket({ job }: { job: Row }) {
               <span id="wk-ticket-ref">{ref}</span>
             </Mono>
             <span className={`wk-stage wk-stage--${stage}`}>{t(STAGE_LABEL[stage] ?? "works.stage.prepress")}</span>
-            <PaymentChip payment={payment} />
+            <PaymentChip payment={payment} order={order} />
           </div>
           <div className="wk-ticket-title">
             {t("works.card.title", { product: text(job["product_name"]) ?? "", qty: String(job["qty"] ?? "") })} · <Typed>{text(order?.["name"]) ?? ""}</Typed>
@@ -498,7 +498,7 @@ function Actions({ job, order }: { job: Row; order: Row | undefined }) {
           <div className="wk-quote-state">
             {quoteState === "sent" || quoteState === "accepted" ? (
               <span className={`wk-quote-chip wk-quote-chip--${quoteState}`}>
-                {t(quoteState === "sent" ? "works.quote.sent" : "works.quote.accepted", { price: fmt.money(order["delivery_quote"]) })}
+                {t(quoteState === "sent" ? "works.quote.sent" : "works.quote.accepted", { price: fmt.money(order["delivery_quote"], order) })}
               </span>
             ) : (
               handOver &&

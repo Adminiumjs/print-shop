@@ -18,7 +18,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.17",
+    "minAdminiumVersion": "0.4.34",
     "engines": [
       "sqlite",
       "postgres",
@@ -445,6 +445,9 @@
         },
         "customerEmail": {
           "column": "email"
+        },
+        "customerTaxNumber": {
+          "column": "vat_id"
         },
         "subtotal": {
           "column": "goods_net"
@@ -2513,6 +2516,24 @@
             }
           },
           {
+            "ref": "ask_vat_id",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Ask for a VAT ID at checkout",
+              "de-DE": "An der Kasse nach der USt-IdNr. fragen",
+              "fr-FR": "Demander le n° de TVA à la caisse",
+              "da-DK": "Spørg efter momsnummer ved kassen",
+              "cs-CZ": "Ptát se v pokladně na DIČ",
+              "ar-EG": "طلب رقم ضريبة القيمة المضافة عند الدفع",
+              "zh-CN": "结账时询问增值税号",
+              "zh-TW": "結帳時詢問增值稅號"
+            },
+            "rules": {
+              "personal": false
+            }
+          },
+          {
             "ref": "tax_mode",
             "type": "enum",
             "enum": [
@@ -3942,6 +3963,25 @@
               "zh-TW": "國家代碼"
             },
             "unique": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 60,
+            "label": {
+              "en-US": "Name on invoices",
+              "de-DE": "Name auf Rechnungen",
+              "fr-FR": "Nom sur les factures",
+              "da-DK": "Navn på fakturaer",
+              "cs-CZ": "Název na fakturách",
+              "ar-EG": "الاسم على الفواتير",
+              "zh-CN": "发票上的名称",
+              "zh-TW": "發票上的名稱"
+            },
+            "nullable": true,
             "rules": {
               "personal": false
             }
@@ -5923,6 +5963,7 @@
               "label_tracking",
               "label_carrier",
               "number_told_at",
+              "vat_id",
               "delivery_state",
               "delivery_stage",
               "delivered_at",
@@ -6520,6 +6561,64 @@
             }
           },
           {
+            "ref": "abroad_name",
+            "type": "text",
+            "maxLength": 60,
+            "label": {
+              "en-US": "Name of that country",
+              "de-DE": "Name dieses Landes",
+              "fr-FR": "Nom de ce pays",
+              "da-DK": "Navnet på det land",
+              "cs-CZ": "Název této země",
+              "ar-EG": "اسم تلك الدولة",
+              "zh-CN": "该国家的名称",
+              "zh-TW": "該國家的名稱"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "delivery_country_id",
+                "from": "name",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "abroad_label",
+            "type": "text",
+            "maxLength": 60,
+            "label": {
+              "en-US": "That country on the invoice",
+              "de-DE": "Dieses Land auf der Rechnung",
+              "fr-FR": "Ce pays sur la facture",
+              "da-DK": "Det land på fakturaen",
+              "cs-CZ": "Tato země na faktuře",
+              "ar-EG": "تلك الدولة على الفاتورة",
+              "zh-CN": "发票上的该国家",
+              "zh-TW": "發票上的該國家"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "abroad_name"
+                  },
+                  {
+                    "join": [
+                      "abroad_code",
+                      " "
+                    ]
+                  },
+                  "abroad_name"
+                ]
+              }
+            },
+            "hidden": true
+          },
+          {
             "ref": "street_line",
             "type": "text",
             "maxLength": 242,
@@ -6548,7 +6647,7 @@
           {
             "ref": "town_line",
             "type": "text",
-            "maxLength": 101,
+            "maxLength": 160,
             "label": {
               "en-US": "Town on the invoice",
               "de-DE": "Ort auf der Rechnung",
@@ -6568,7 +6667,7 @@
                   " ",
                   "town",
                   ", ",
-                  "abroad_code"
+                  "abroad_label"
                 ]
               }
             }
@@ -6576,7 +6675,7 @@
           {
             "ref": "bill_address",
             "type": "text",
-            "maxLength": 344,
+            "maxLength": 404,
             "label": {
               "en-US": "Address on the invoice",
               "de-DE": "Anschrift auf der Rechnung",
@@ -6597,6 +6696,26 @@
                   "town_line"
                 ]
               }
+            }
+          },
+          {
+            "ref": "vat_id",
+            "type": "text",
+            "maxLength": 20,
+            "label": {
+              "en-US": "Customer's VAT ID",
+              "de-DE": "USt-IdNr. des Kunden",
+              "fr-FR": "N° de TVA du client",
+              "da-DK": "Kundens momsnummer",
+              "cs-CZ": "DIČ zákazníka",
+              "ar-EG": "رقم ضريبة القيمة المضافة للعميل",
+              "zh-CN": "客户的增值税号",
+              "zh-TW": "客戶的增值稅號"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true,
+              "normalize": "code"
             }
           },
           {
@@ -8343,6 +8462,116 @@
                       0
                     ]
                   }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "placed_currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency when it was placed",
+              "de-DE": "Währung bei der Bestellung",
+              "fr-FR": "Devise à la commande",
+              "da-DK": "Valuta ved bestillingen",
+              "cs-CZ": "Měna při objednání",
+              "ar-EG": "العملة عند الطلب",
+              "zh-CN": "下单时的货币",
+              "zh-TW": "下單時的幣別"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": "connection.currency"
+              }
+            },
+            "hidden": true
+          },
+          {
+            "ref": "paid_currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency it was paid in",
+              "de-DE": "Währung der Zahlung",
+              "fr-FR": "Devise du paiement",
+              "da-DK": "Valuta for betalingen",
+              "cs-CZ": "Měna platby",
+              "ar-EG": "عملة الدفع",
+              "zh-CN": "付款货币",
+              "zh-TW": "付款幣別"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "rollup": {
+                "from": "payments",
+                "via": "order_id",
+                "latest": {
+                  "of": "currency",
+                  "by": "paid_at"
+                }
+              }
+            },
+            "hidden": true
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency",
+              "de-DE": "Währung",
+              "fr-FR": "Devise",
+              "da-DK": "Valuta",
+              "cs-CZ": "Měna",
+              "ar-EG": "العملة",
+              "zh-CN": "币种",
+              "zh-TW": "幣別"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "paid_currency"
+                  },
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "pay_open",
+                              1
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "coalesce": [
+                                  "due",
+                                  0
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "join": [
+                          "paid_currency",
+                          "paid_currency"
+                        ]
+                      },
+                      "placed_currency"
+                    ]
+                  },
+                  "paid_currency"
                 ]
               }
             }
@@ -16044,6 +16273,31 @@
             }
           },
           {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency",
+              "de-DE": "Währung",
+              "fr-FR": "Devise",
+              "da-DK": "Valuta",
+              "cs-CZ": "Měna",
+              "ar-EG": "العملة",
+              "zh-CN": "币种",
+              "zh-TW": "幣別"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "order_id",
+                "from": "placed_currency",
+                "mode": "always"
+              }
+            },
+            "hidden": true
+          },
+          {
             "ref": "van_left_at",
             "type": "timestamptz",
             "label": {
@@ -18732,6 +18986,28 @@
                   },
                   "subtotal"
                 ]
+              }
+            }
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency",
+              "de-DE": "Währung",
+              "fr-FR": "Devise",
+              "da-DK": "Valuta",
+              "cs-CZ": "Měna",
+              "ar-EG": "العملة",
+              "zh-CN": "币种",
+              "zh-TW": "幣別"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": "connection.currency"
               }
             }
           },
@@ -22606,6 +22882,32 @@
             }
           },
           {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency",
+              "de-DE": "Währung",
+              "fr-FR": "Devise",
+              "da-DK": "Valuta",
+              "cs-CZ": "Měna",
+              "ar-EG": "العملة",
+              "zh-CN": "币种",
+              "zh-TW": "幣別"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "quote_id",
+                "from": "currency",
+                "mode": "always",
+                "follow": true
+              }
+            },
+            "hidden": true
+          },
+          {
             "ref": "design_code",
             "type": "text",
             "maxLength": 40,
@@ -24222,6 +24524,9 @@
                 {
                   "column": "phone",
                   "control": "phone"
+                },
+                {
+                  "column": "vat_id"
                 },
                 {
                   "column": "language"
@@ -26956,6 +27261,7 @@
             "town",
             "postcode",
             "country",
+            "vat_id",
             "phone",
             "van_area_id",
             "language",
@@ -26966,6 +27272,7 @@
             "dhl_service",
             "delivery_quote",
             "delivery_quote_state",
+            "placed_currency",
             "tracking",
             "carrier",
             "label_tracking",
@@ -26985,6 +27292,7 @@
             "town",
             "postcode",
             "country",
+            "vat_id",
             "phone",
             "van_area_id",
             "language",
@@ -26995,6 +27303,7 @@
             "dhl_service",
             "delivery_quote",
             "delivery_quote_state",
+            "placed_currency",
             "tracking",
             "carrier",
             "label_tracking",
@@ -27102,6 +27411,7 @@
             "delivery_method",
             "tax_rate",
             "vat_in_prices",
+            "currency",
             "link_stopped"
           ],
           "creatable": [
@@ -27113,6 +27423,7 @@
             "delivery_method",
             "tax_rate",
             "vat_in_prices",
+            "currency",
             "link_stopped"
           ]
         }
@@ -28769,6 +29080,7 @@
         "due",
         "last_paid_at",
         "pay_open",
+        "currency",
         "by_van",
         "est_van_day",
         "van_day",
@@ -29007,6 +29319,7 @@
         "vat_in_prices",
         "tax",
         "total",
+        "currency",
         "created_at",
         "link_expires"
       ],
@@ -29395,6 +29708,7 @@
         "footer_contact",
         "footer_links",
         "tax_rate",
+        "ask_vat_id",
         "home_country",
         "setup",
         "standard_days",
@@ -29471,6 +29785,7 @@
         "due",
         "last_paid_at",
         "pay_open",
+        "currency",
         "by_van",
         "est_van_day",
         "van_day",
@@ -29486,6 +29801,7 @@
         "postcode",
         "delivery_country_id",
         "phone",
+        "vat_id",
         "language",
         "delivery_method",
         "van_area_id",
@@ -29523,6 +29839,7 @@
       "consent": {
         "column": "may_email",
         "purpose": "newsletter",
+        "confirm": "by-country",
         "wording": {
           "version": 1,
           "text": {
@@ -29740,6 +30057,7 @@
         "vat_in_prices",
         "tax",
         "total",
+        "currency",
         "created_at",
         "link_expires"
       ],
@@ -30053,6 +30371,7 @@
         "due",
         "last_paid_at",
         "pay_open",
+        "currency",
         "by_van",
         "est_van_day",
         "van_day",
@@ -30299,6 +30618,7 @@
         "vat_in_prices",
         "tax",
         "total",
+        "currency",
         "created_at",
         "link_expires"
       ],
@@ -30633,13 +30953,8 @@
         "onChange": {
           "table": "orders",
           "column": "delivery_quote_state",
-          "to": "accepted",
-          "where": {
-            "column": "pay_open",
-            "eq": 1
-          }
-        },
-        "payments": "on"
+          "to": "accepted"
+        }
       },
       {
         "kind": "review-request",
@@ -31112,6 +31427,12 @@
         },
         {
           "table": "orders",
+          "column": "vat_id",
+          "holds": "details",
+          "via": "customer_id"
+        },
+        {
+          "table": "orders",
           "column": "phone",
           "holds": "details",
           "via": "customer_id",
@@ -31308,6 +31629,7 @@
         "withdraw",
         "form-title",
         "form",
+        "guarantee-notice",
         "legal-older"
       ],
       "locales": {
@@ -31609,6 +31931,16 @@
                   "Signature of consumer(s) (only if this form is notified on paper),",
                   "Date",
                   "(*) Delete as appropriate."
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "The EU's notice on the legal guarantee: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -31933,6 +32265,16 @@
             },
             {
               "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "EU-Hinweis zur gesetzlichen Gewährleistung: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_de.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "legal-older",
               "data": {
                 "paras": [
@@ -32245,6 +32587,16 @@
                   "Signature du (des) consommateur(s) (uniquement en cas de notification du présent formulaire sur papier) :",
                   "Date :",
                   "(*) Rayez la mention inutile."
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "Avis de l’UE sur la garantie légale: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_fr.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -32569,6 +32921,16 @@
             },
             {
               "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "EU’s meddelelse om den retlige garanti: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_da.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "legal-older",
               "data": {
                 "paras": [
@@ -32881,6 +33243,16 @@
                   "Podpis spotřebitele/spotřebitelů (pouze pokud je tento formulář zasílán v listinné podobě)",
                   "Datum",
                   "(*) Nehodící se škrtněte nebo údaje doplňte."
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "Oznámení EU o zákonné záruce: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_cs.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -33205,6 +33577,16 @@
             },
             {
               "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "إشعار الاتحاد الأوروبي بشأن الضمان القانوني: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "legal-older",
               "data": {
                 "paras": [
@@ -33523,6 +33905,16 @@
             },
             {
               "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "欧盟关于法定保证的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "legal-older",
               "data": {
                 "paras": [
@@ -33835,6 +34227,16 @@
                   "消費者簽名（僅在以紙本方式寄送本表格時）",
                   "日期",
                   "（*）請刪去不適用者。"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "歐盟關於法定保固的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -35429,7 +35831,7 @@
       "locales": {
         "en-US": {
           "subject": "{{order.number}} is ready to collect",
-          "preheader": "You pay {{order.due.money}} when you collect.",
+          "preheader": "Where and when you can collect it.",
           "blocks": [
             {
               "block": "email.legal",
@@ -35568,7 +35970,7 @@
         },
         "de-DE": {
           "subject": "{{order.number}} ist abholbereit",
-          "preheader": "Sie zahlen {{order.due.money}} bei der Abholung.",
+          "preheader": "Wo und wann Sie sie abholen können.",
           "blocks": [
             {
               "block": "email.legal",
@@ -35707,7 +36109,7 @@
         },
         "fr-FR": {
           "subject": "Votre commande {{order.number}} est prête à retirer",
-          "preheader": "Vous payez {{order.due.money}} au retrait.",
+          "preheader": "Où et quand la retirer.",
           "blocks": [
             {
               "block": "email.legal",
@@ -35846,7 +36248,7 @@
         },
         "da-DK": {
           "subject": "{{order.number}} er klar til afhentning",
-          "preheader": "Du betaler {{order.due.money}} ved afhentning.",
+          "preheader": "Hvor og hvornår du kan hente den.",
           "blocks": [
             {
               "block": "email.legal",
@@ -35985,7 +36387,7 @@
         },
         "cs-CZ": {
           "subject": "Objednávka {{order.number}} je připravena k vyzvednutí",
-          "preheader": "Při vyzvednutí zaplatíte {{order.due.money}}.",
+          "preheader": "Kde a kdy si ji můžete vyzvednout.",
           "blocks": [
             {
               "block": "email.legal",
@@ -36124,7 +36526,7 @@
         },
         "ar-EG": {
           "subject": "طلبك {{order.number}} جاهز للاستلام",
-          "preheader": "تدفع {{order.due.money}} عند الاستلام.",
+          "preheader": "أين ومتى يمكنك استلامه.",
           "blocks": [
             {
               "block": "email.legal",
@@ -36263,7 +36665,7 @@
         },
         "zh-CN": {
           "subject": "订单 {{order.number}} 可以取件了",
-          "preheader": "取件时支付 {{order.due.money}}。",
+          "preheader": "取件地点和时间。",
           "blocks": [
             {
               "block": "email.legal",
@@ -36402,7 +36804,7 @@
         },
         "zh-TW": {
           "subject": "訂單 {{order.number}} 可以取件了",
-          "preheader": "取件時支付 {{order.due.money}}。",
+          "preheader": "取件地點和時間。",
           "blocks": [
             {
               "block": "email.legal",
@@ -42627,6 +43029,7 @@
         "withdraw",
         "form-title",
         "form",
+        "guarantee-notice",
         "legal-older"
       ],
       "locales": {
@@ -42938,6 +43341,16 @@
                   "Signature of consumer(s) (only if this form is notified on paper),",
                   "Date",
                   "(*) Delete as appropriate."
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "The EU's notice on the legal guarantee: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -43272,6 +43685,16 @@
             },
             {
               "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "EU-Hinweis zur gesetzlichen Gewährleistung: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_de.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "legal-older",
               "data": {
                 "paras": [
@@ -43594,6 +44017,16 @@
                   "Signature du (des) consommateur(s) (uniquement en cas de notification du présent formulaire sur papier) :",
                   "Date :",
                   "(*) Rayez la mention inutile."
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "Avis de l’UE sur la garantie légale: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_fr.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -43928,6 +44361,16 @@
             },
             {
               "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "EU’s meddelelse om den retlige garanti: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_da.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "legal-older",
               "data": {
                 "paras": [
@@ -44250,6 +44693,16 @@
                   "Podpis spotřebitele/spotřebitelů (pouze pokud je tento formulář zasílán v listinné podobě)",
                   "Datum",
                   "(*) Nehodící se škrtněte nebo údaje doplňte."
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "Oznámení EU o zákonné záruce: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_cs.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -44584,6 +45037,16 @@
             },
             {
               "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "إشعار الاتحاد الأوروبي بشأن الضمان القانوني: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "legal-older",
               "data": {
                 "paras": [
@@ -44912,6 +45375,16 @@
             },
             {
               "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "欧盟关于法定保证的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "legal-older",
               "data": {
                 "paras": [
@@ -45234,6 +45707,16 @@
                   "消費者簽名（僅在以紙本方式寄送本表格時）",
                   "日期",
                   "（*）請刪去不適用者。"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "歐盟關於法定保固的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -46416,6 +46899,7 @@
         "withdraw",
         "form-title",
         "form",
+        "guarantee-notice",
         "legal-older"
       ],
       "locales": {
@@ -46671,6 +47155,16 @@
                   "Signature of consumer(s) (only if this form is notified on paper),",
                   "Date",
                   "(*) Delete as appropriate."
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "The EU's notice on the legal guarantee: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -46949,6 +47443,16 @@
             },
             {
               "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "EU-Hinweis zur gesetzlichen Gewährleistung: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_de.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "legal-older",
               "data": {
                 "paras": [
@@ -47215,6 +47719,16 @@
                   "Signature du (des) consommateur(s) (uniquement en cas de notification du présent formulaire sur papier) :",
                   "Date :",
                   "(*) Rayez la mention inutile."
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "Avis de l’UE sur la garantie légale: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_fr.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -47493,6 +48007,16 @@
             },
             {
               "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "EU’s meddelelse om den retlige garanti: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_da.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "legal-older",
               "data": {
                 "paras": [
@@ -47759,6 +48283,16 @@
                   "Podpis spotřebitele/spotřebitelů (pouze pokud je tento formulář zasílán v listinné podobě)",
                   "Datum",
                   "(*) Nehodící se škrtněte nebo údaje doplňte."
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "Oznámení EU o zákonné záruce: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_cs.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -48037,6 +48571,16 @@
             },
             {
               "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "إشعار الاتحاد الأوروبي بشأن الضمان القانوني: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "legal-older",
               "data": {
                 "paras": [
@@ -48303,6 +48847,16 @@
                   "消费者签名（仅在以纸质方式发送本表格时）",
                   "日期",
                   "（*）请删去不适用者。"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "欧盟关于法定保证的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
                 ],
                 "onlyWith": "practice.eu_on"
               }
@@ -48581,6 +49135,16 @@
             },
             {
               "block": "email.text",
+              "id": "guarantee-notice",
+              "data": {
+                "paras": [
+                  "歐盟關於法定保固的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.eu_on"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "legal-older",
               "data": {
                 "paras": [
@@ -48697,7 +49261,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "We read every review first, and we show good and bad ones alike."
+                  "We show good and bad reviews alike."
                 ],
                 "onlyWith": "practice.reviews_shown"
               }
@@ -48815,7 +49379,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "Wir lesen jede Bewertung zuerst und zeigen gute wie schlechte gleichermaßen."
+                  "Gute wie schlechte Bewertungen zeigen wir gleichermaßen."
                 ],
                 "onlyWith": "practice.reviews_shown"
               }
@@ -48933,7 +49497,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "Nous lisons chaque avis d’abord, et nous montrons les bons comme les mauvais."
+                  "Nous montrons les bons avis comme les mauvais."
                 ],
                 "onlyWith": "practice.reviews_shown"
               }
@@ -49051,7 +49615,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "Vi læser hver anmeldelse først, og vi viser både gode og dårlige."
+                  "Vi viser både gode og dårlige anmeldelser."
                 ],
                 "onlyWith": "practice.reviews_shown"
               }
@@ -49169,7 +49733,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "Každou recenzi nejdřív přečteme a ukazujeme dobré i špatné stejně."
+                  "Ukazujeme dobré i špatné recenze stejně."
                 ],
                 "onlyWith": "practice.reviews_shown"
               }
@@ -49287,7 +49851,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "نقرأ كل تقييم أولًا، ونعرض التقييمات الجيدة والسيئة على حد سواء."
+                  "نعرض التقييمات الجيدة والسيئة على حد سواء."
                 ],
                 "onlyWith": "practice.reviews_shown"
               }
@@ -49405,7 +49969,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "每条评价我们都会先阅读，好评差评一视同仁地展示。"
+                  "好评差评，我们一视同仁地展示。"
                 ],
                 "onlyWith": "practice.reviews_shown"
               }
@@ -49523,7 +50087,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "每則評價我們都會先閱讀，好評負評一視同仁地展示。"
+                  "好評負評，我們一視同仁地展示。"
                 ],
                 "onlyWith": "practice.reviews_shown"
               }
@@ -49665,7 +50229,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "We read every review first, and we show good and bad ones alike."
+                  "We show good and bad reviews alike."
                 ],
                 "onlyWith": "practice.reviews_shown"
               }
@@ -49783,7 +50347,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "Wir lesen jede Bewertung zuerst und zeigen gute wie schlechte gleichermaßen."
+                  "Gute wie schlechte Bewertungen zeigen wir gleichermaßen."
                 ],
                 "onlyWith": "practice.reviews_shown"
               }
@@ -49901,7 +50465,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "Nous lisons chaque avis d’abord, et nous montrons les bons comme les mauvais."
+                  "Nous montrons les bons avis comme les mauvais."
                 ],
                 "onlyWith": "practice.reviews_shown"
               }
@@ -50019,7 +50583,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "Vi læser hver anmeldelse først, og vi viser både gode og dårlige."
+                  "Vi viser både gode og dårlige anmeldelser."
                 ],
                 "onlyWith": "practice.reviews_shown"
               }
@@ -50137,7 +50701,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "Každou recenzi nejdřív přečteme a ukazujeme dobré i špatné stejně."
+                  "Ukazujeme dobré i špatné recenze stejně."
                 ],
                 "onlyWith": "practice.reviews_shown"
               }
@@ -50255,7 +50819,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "نقرأ كل تقييم أولًا، ونعرض التقييمات الجيدة والسيئة على حد سواء."
+                  "نعرض التقييمات الجيدة والسيئة على حد سواء."
                 ],
                 "onlyWith": "practice.reviews_shown"
               }
@@ -50373,7 +50937,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "每条评价我们都会先阅读，好评差评一视同仁地展示。"
+                  "好评差评，我们一视同仁地展示。"
                 ],
                 "onlyWith": "practice.reviews_shown"
               }
@@ -50491,7 +51055,7 @@
               "id": "public",
               "data": {
                 "paras": [
-                  "每則評價我們都會先閱讀，好評負評一視同仁地展示。"
+                  "好評負評，我們一視同仁地展示。"
                 ],
                 "onlyWith": "practice.reviews_shown"
               }

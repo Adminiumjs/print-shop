@@ -132,9 +132,12 @@ export const SKIN_CONTRACT = "1.5";
  * (`people[].copies` naming a posting), lets somebody with only the works'
  * screens record a payment (the counter), saves an order's correction while
  * an add-on is switched off, and updates an install from 0.2.5 or older on
- * MySQL 8, whose tables take 64 added columns at once.
+ * MySQL 8, whose tables take 64 added columns at once. 0.4.34 lists the
+ * points to check for the owner in Studio (`points`), holds the legal kit's
+ * words this shop reads for the EU's guarantee notice, and answers the news
+ * tick by country (`confirm: "by-country"`); an older server refuses both.
  */
-export const MIN_ADMINIUM = "0.4.17";
+export const MIN_ADMINIUM = "0.4.34";
 
 /**
  * Where a carrier reads an order. The number and carrier of a bought label go

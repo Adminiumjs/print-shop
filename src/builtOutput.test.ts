@@ -324,7 +324,10 @@ describe('the vocabulary ban, over built output', () => {
      */
     const thirdParty = thirdPartyChunks();
     const offenders: string[] = [];
-    for (const file of built().filter((f) => !thirdParty.has(chunkName(f)))) {
+    // The EU's notice on the legal guarantee says "free repair" in 24 languages: the Commission's own words, which
+    // nobody may change (Implementing Regulation (EU) 2025/1960). The files are legal-kit's, as they are.
+    const euNotice = (file: string) => file.endsWith('.svg') && readFileSync(file, 'utf8').includes('europa.eu/youreurope');
+    for (const file of built().filter((f) => !thirdParty.has(chunkName(f)) && !euNotice(f))) {
       for (const hit of bundleOffences(readable(file))) {
         offenders.push(`${rel(file)} · "${hit.word}" in "${hit.token}" · …${hit.context}…`);
       }
@@ -502,6 +505,10 @@ describe('nothing in the artefact can reach a host we do not control', () => {
     {
       origin: 'https://www.openstreetmap.org',
       why: "the map search a site-format page's \"where we are\" links to, in the skin kit's page renderer: a link a visitor may follow, written only when a page names an address. The shop never fetches it",
+    },
+    {
+      origin: 'https://europa.eu',
+      why: "the EU's own page on the legal guarantee, which its notice's QR code leads to: the notice's files name it, and the shop links to it under the notice while its EU parts are on. A link a customer may follow, never a request",
     },
     {
       origin: 'https://react.dev',

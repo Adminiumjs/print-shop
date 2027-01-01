@@ -202,7 +202,8 @@ describe("paying online from an e-mail", () => {
     // Paid in full: online, when all of it came online; by hand, without the word, when some of it did not.
     expect(ready.find((b) => b.id === "paid-online")!.data).toEqual({ lines: [{ label: "Paid", amount: "{{order.paid.money}} online on {{order.last_paid_at.date}}" }], onlyWith: "order.paid_all_online" });
     expect(ready.find((b) => b.id === "paid")!.data).toEqual({ lines: [{ label: "Paid", amount: "{{order.paid.money}} on {{order.last_paid_at.date}}" }], onlyWith: "order.paid_by_hand" });
-    expect(templateOf("order-ready", "en-US").preheader).toBe("You pay {{order.due.money}} when you collect.");
+    // The line an inbox shows names no sum: the order may be paid already.
+    for (const tag of LOCALES) expect(templateOf("order-ready", tag).preheader, tag).not.toMatch(/\{\{/);
   });
 
   it("keeps the order received, the proof approved and the delivery quote as they were with payments off", () => {

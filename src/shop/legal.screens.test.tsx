@@ -19,14 +19,14 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { I18nProvider } from "../i18n/index.tsx";
-import { contractSteps, NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
+import { contractSteps, GUARANTEE_NOTICE, NO_WITHDRAWAL, noticeLink } from "@adminiumjs/legal-kit";
 import { LOCALES } from "../i18n/locales.ts";
 import ShopApp from "./ShopApp.tsx";
 import { catalogueFrom } from "./door.ts";
 import { ShopError } from "./port.ts";
 import { resetAfter } from "./after.ts";
 import { resetPay } from "./pay.ts";
-import { addLinesToBasket, chooseDelivery, goView, resetShop, setDetails, useShop } from "./store.ts";
+import { addLinesToBasket, chooseDelivery, detailValues, goView, openProduct, resetShop, setDetails, useShop } from "./store.ts";
 import { fakePort, sampleCatalogue, type FakePort } from "./testing.ts";
 import type { Catalogue, Works } from "./port.ts";
 
@@ -159,7 +159,7 @@ describe("the legal band", () => {
     resetShop(port);
     await mount("de-DE");
     // Privacy is not written yet: not linked (the works is told on Today). "Cancel a contract" is there whatever is written.
-    expect(bandLinks()).toEqual(["Impressum", "AGB", "Widerrufsbelehrung", "Vertrag widerrufen"]);
+    expect(bandLinks()).toEqual(["Impressum", "AGB", "Widerrufsbelehrung", GUARANTEE_NOTICE["de-DE"].open, "Vertrag widerrufen"]);
   });
 
   it("is not drawn at all while nothing is written and the EU parts are off: never an empty landmark", async () => {
@@ -267,6 +267,63 @@ describe("'Cancel a contract'", () => {
     await press(".lg-wd form button[type=submit]");
     expect(document.querySelector("#wd-order")!.getAttribute("aria-invalid")).toBe("true");
     expect(port.afterPort.calls.filter((c) => c.call === "withdraw")).toHaveLength(0);
+  });
+});
+
+describe("the EU's own notice on the legal guarantee", () => {
+  const openers = () => [...document.querySelectorAll<HTMLButtonElement>("[data-legal='guarantee-open']")];
+
+  it.each([
+    ["en-US", "en", false],
+    ["de-DE", "de", false],
+    ["ar-EG", "en", true],
+  ] as const)("opens whole in %s from a product's page and from the band, with its link, and Escape closes it", async (locale, file, translated) => {
+    port = fakePort(works(EU));
+    resetShop(port);
+    await mount(locale);
+    await act(async () => openProduct(useShop.getState().catalogue!.products[0]!.code));
+    await settle();
+    expect(openers().map((b) => b.textContent)).toEqual([GUARANTEE_NOTICE[locale].open, GUARANTEE_NOTICE[locale].open]);
+    for (const opener of openers()) {
+      opener.focus();
+      await press(opener);
+      const notice = document.querySelector("[data-legal='guarantee-notice']")!;
+      expect(notice.closest("[data-slot]")).toBeNull();
+      expect(notice.querySelector("img")!.getAttribute("src")).toContain(`/${file}`);
+      expect(notice.querySelector("img")!.alt.length).toBeGreaterThan(100);
+      expect(notice.querySelector("a")!.getAttribute("href")).toBe(noticeLink(file));
+      expect(notice.querySelector(".lg-notice-note") !== null).toBe(translated);
+      await act(async () => document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+      expect(document.querySelector("[data-legal='guarantee-notice']")).toBeNull();
+      expect(document.activeElement).toBe(opener);
+    }
+  });
+
+  it("stands with its picture above the order button, and nowhere while the EU parts are off", async () => {
+    port = fakePort(works(EU));
+    resetShop(port);
+    await mount();
+    await basketWithAJob();
+    expect(document.querySelector("[data-legal='guarantee'] [data-legal='guarantee-open'] img")!.getAttribute("src")).toContain("/en");
+    await act(async () => useShop.setState((s) => ({ catalogue: { ...s.catalogue!, works: { ...s.catalogue!.works, euOn: false } } })));
+    expect(openers()).toEqual([]);
+  });
+});
+
+describe("a business customer's VAT ID", () => {
+  it("is asked only where the works switched that on, and goes with the order as typed", async () => {
+    port = fakePort(works({ euOn: false }));
+    resetShop(port);
+    await mount();
+    await basketWithAJob();
+    await fillAndCollect();
+    expect(document.querySelector("#mp-d-vatId")).toBeNull();
+    await act(async () => useShop.setState((s) => ({ catalogue: { ...s.catalogue!, works: { ...s.catalogue!.works, asksVatId: true } } })));
+    await typeIn("#mp-d-vatId", " DE123456789 ");
+    expect(document.querySelector("#mp-d-vatId-hint")!.textContent).toBe("For a business: we print it on your invoice. The price stays the same.");
+    const { details, delivery } = useShop.getState();
+    expect(detailValues(details, delivery)["vat_id"]).toBe("DE123456789");
+    expect(detailValues({ ...details, vatId: "" }, delivery)).not.toHaveProperty("vat_id");
   });
 });
 

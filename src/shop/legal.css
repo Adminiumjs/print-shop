@@ -546,3 +546,103 @@
 .lg-steps-body ul {
   padding-inline-start: 22px;
 }
+
+/* ── the EU's own notice on the legal guarantee ── */
+.lg-notice-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  align-self: flex-start;
+  min-block-size: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lg-notice-small {
+  inline-size: 84px;
+  block-size: auto;
+  border: 1px solid var(--border);
+}
+.lg-notice-scrim {
+  z-index: 70;
+}
+.lg-notice {
+  inline-size: min(680px, 100%);
+  max-block-size: 92vh;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lg);
+}
+.lg-notice-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 14px;
+  padding-inline: 20px;
+  border-block-end: 1px solid var(--border);
+}
+.lg-notice-title {
+  margin: 0;
+  flex: 1;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+}
+.lg-notice-close {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--fg);
+}
+.lg-notice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-block: 18px;
+  padding-inline: 20px;
+}
+.lg-notice-note {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--fg-muted);
+}
+.lg-notice-img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.lg-notice-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-block-size: 24px;
+  font-weight: var(--weight-bold);
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* On a phone the notice takes the whole width, so its words are as large as they can be. */
+@media (max-width: 600px) {
+  .lg-notice-scrim {
+    padding: 8px;
+  }
+  .lg-notice-body {
+    padding-inline: 0;
+  }
+  .lg-notice-note,
+  .lg-notice-more {
+    margin-inline: 20px;
+  }
+}

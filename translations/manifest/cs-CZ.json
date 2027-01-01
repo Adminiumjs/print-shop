@@ -584,5 +584,12 @@
   "Can have an invoice": "Lze vystavit fakturu",
   "Its order's prices include VAT": "Ceny objednávky jsou včetně DPH",
   "Its order's tax rate (%)": "Sazba daně objednávky (%)",
-  "Price before tax": "Cena bez daně"
+  "Price before tax": "Cena bez daně",
+  "Name on invoices": "Název na fakturách",
+  "Name of that country": "Název této země",
+  "That country on the invoice": "Tato země na faktuře",
+  "Customer's VAT ID": "DIČ zákazníka",
+  "Ask for a VAT ID at checkout": "Ptát se v pokladně na DIČ",
+  "Currency when it was placed": "Měna při objednání",
+  "Currency it was paid in": "Měna platby"
 }

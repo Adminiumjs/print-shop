@@ -29,7 +29,7 @@
  * Product research, not legal advice. Drafts until a native speaker has read
  * them.
  */
-import type { Locale } from "@adminiumjs/legal-kit";
+import { GUARANTEE_NOTICE, noticeLanguageOf, noticeLink, type Locale } from "@adminiumjs/legal-kit";
 import { legalEmailIntro, legalEmailParts, receiptTemplate, versionSource, type EmailBlock, type IdentityVars } from "@adminiumjs/legal-kit/manifest";
 
 import type { Tag } from "./labels.ts";
@@ -59,7 +59,7 @@ export const OLDER_ORDER: Record<Tag, string> = {
 export const MADE_TO_DESIGN = "no-withdrawal-printedToDesign";
 
 /** The ids of the legal blocks every copy of an order's confirmation keeps, whoever edited it. */
-export const MUST_CARRY = ["keep-it", MADE_TO_DESIGN, "terms-title", "terms", "withdraw-title", "withdraw", "form-title", "form", "legal-older"];
+export const MUST_CARRY = ["keep-it", MADE_TO_DESIGN, "terms-title", "terms", "withdraw-title", "withdraw", "form-title", "form", "guarantee-notice", "legal-older"];
 
 /** Under the confirmation's heading while the EU parts are on: keep this e-mail. */
 export function legalIntro(tag: Tag): EmailBlock {
@@ -68,7 +68,7 @@ export function legalIntro(tag: Tag): EmailBlock {
 
 /**
  * Below the order: (EU) the made-to-design line; the terms of the order's version (left out while it has none); and
- * (EU) the withdrawal information of that version and the model withdrawal form. For an order with no version, one
+ * (EU) the withdrawal information of that version, the model withdrawal form and the EU's notice on the legal guarantee, by its link. For an order with no version, one
  * line in place of the texts. (Not legal-kit's `onlyVersioned`, which ties every block to the version: the
  * made-to-design line and the model form are the same for every version and stay on an older order's mail.)
  */
@@ -79,7 +79,9 @@ export function legalParts(tag: Tag): EmailBlock[] {
     ofTheVersion.has(block.id) ? { ...block, showWhen: { var: ORDER_VERSION } } : block,
   );
   const older = { block: "email.text", id: "legal-older", data: { paras: [OLDER_ORDER[tag]], onlyWithout: ORDER_VERSION }, showWhen: { var: "legal.version" } };
-  return [...parts, older];
+  // The Commission's guidelines want the EU's notice on the legal guarantee named in the confirmation too, by its link.
+  const notice = { block: "email.text", id: "guarantee-notice", data: { paras: [`${GUARANTEE_NOTICE[tag].name}: ${noticeLink(noticeLanguageOf(tag))}`], onlyWith: "practice.eu_on" } };
+  return [...parts, notice, older];
 }
 
 /** A template as legal-kit's receipt builder gives it. */

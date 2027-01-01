@@ -14,7 +14,7 @@ import { answerDelivery, answerProof, backFromPaying, followAnother, openCodes, 
 import { isPaid, mayPay, usePay, wentToPay } from "../pay.ts";
 import type { Row } from "../port.ts";
 import { jobViews, leavingOf, type JobView, type ProofView, type StageKey } from "../after-view.ts";
-import { dayFull, dayShort, decimal, money } from "../format.ts";
+import { currencyOf, dayFull, dayShort, decimal, money } from "../format.ts";
 import { tintOf } from "../parts.tsx";
 import { goView, useShop } from "../store.ts";
 import { driverBrings, isVan, paysDriver, STAGES, stageOf } from "../../van.ts";
@@ -232,7 +232,7 @@ function useShowsMoney(order: Row): boolean {
 /** The order's total, with a Paid chip once nothing is owed; the delivery's quote said in place of a total that leaves it out. */
 function TotalRow({ order }: { order: Row }) {
   const { t, locale } = useI18n();
-  const currency = useShop((s) => s.config.currency);
+  const currency = currencyOf(order, useShop((s) => s.config.currency));
   const shows = useShowsMoney(order);
   if (!shows || order["status"] === "cancelled") return null;
   const leaving = leavingOf(order);
@@ -255,7 +255,7 @@ function TotalRow({ order }: { order: Row }) {
  */
 function PayBox({ order }: { order: Row }) {
   const { t, locale } = useI18n();
-  const currency = useShop((s) => s.config.currency);
+  const currency = currencyOf(order, useShop((s) => s.config.currency));
   const offer = usePay((s) => s.offer);
   const phase = usePay((s) => s.phase);
   const paidOnReturn = usePay((s) => s.paidOnReturn);
@@ -549,7 +549,7 @@ function DeliveryQuote() {
   const euOn = useShop((s) => s.catalogue?.works.euOn === true);
   const order = useAfter((s) => s.opened?.read?.order ?? null);
   const answer = useAfter((s) => s.deliveryAnswer);
-  const currency = useShop((s) => s.config.currency);
+  const currency = currencyOf(order, useShop((s) => s.config.currency));
   if (order === null) return null;
   if (answer.done !== null)
     return (
@@ -652,7 +652,7 @@ function ArtworkCard({ job, several }: { job: JobView; several: boolean }) {
 function Dispatch() {
   const { t, locale } = useI18n();
   const order = useAfter((s) => s.opened?.read?.order ?? null);
-  const currency = useShop((s) => s.config.currency);
+  const currency = currencyOf(order, useShop((s) => s.config.currency));
   const day = useDay();
   if (order === null) return null;
   const leaving = leavingOf(order);

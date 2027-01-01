@@ -26,6 +26,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import "../legal.css";
 
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
+import { GuaranteeNotice } from "../GuaranteeNotice.tsx";
 import { guarantee, printedToDesign } from "../../i18n/kit.ts";
 import { dayFull, money } from "../format.ts";
 import { rich } from "../parts.tsx";
@@ -94,6 +95,8 @@ export function GuaranteeBox() {
         {g.paras.map((p, i) => (
           <p key={i}>{p}</p>
         ))}
+        {/* The EU's own notice, which the words above don't replace. */}
+        <GuaranteeNotice picture />
       </div>
     </div>
   );

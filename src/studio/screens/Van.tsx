@@ -334,7 +334,7 @@ export function VanCard({ order }: { order: Row }) {
       {collects && (
         <p className="wk-van-money" data-testid="van-collects">
           <HandCoins size={15} aria-hidden="true" />
-          <span>{t("works.van.money.collects", { amount: fmt.money(order["driver_due"]) })}</span>
+          <span>{t("works.van.money.collects", { amount: fmt.money(order["driver_due"], order) })}</span>
         </p>
       )}
       {phone !== null && (

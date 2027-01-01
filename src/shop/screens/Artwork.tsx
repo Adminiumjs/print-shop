@@ -26,7 +26,7 @@ function Row({ row, accepted }: { row: CheckRow; accepted: boolean }) {
   return (
     <li className={`mp-check mp-check--${row.level}${settled ? " mp-check--accepted" : ""}`}>
       <Icon size={16} aria-hidden="true" />
-      <span>{t(row.key, row.params)}</span>
+      <span>{t(row.key, row.params, row.count)}</span>
     </li>
   );
 }

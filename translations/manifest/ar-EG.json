@@ -584,5 +584,12 @@
   "Can have an invoice": "يمكن إصدار فاتورة له",
   "Its order's prices include VAT": "أسعار طلبه تشمل الضريبة",
   "Its order's tax rate (%)": "نسبة ضريبة طلبه (%)",
-  "Price before tax": "السعر قبل الضريبة"
+  "Price before tax": "السعر قبل الضريبة",
+  "Name on invoices": "الاسم على الفواتير",
+  "Name of that country": "اسم تلك الدولة",
+  "That country on the invoice": "تلك الدولة على الفاتورة",
+  "Customer's VAT ID": "رقم ضريبة القيمة المضافة للعميل",
+  "Ask for a VAT ID at checkout": "طلب رقم ضريبة القيمة المضافة عند الدفع",
+  "Currency when it was placed": "العملة عند الطلب",
+  "Currency it was paid in": "عملة الدفع"
 }

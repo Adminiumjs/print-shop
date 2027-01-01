@@ -266,6 +266,7 @@ function works(row: Row, logo: (row: Row) => string | null = () => null): Works 
     privacy: text(row["privacy"]),
     withdrawalInfo: text(row["withdrawal_info"]),
     vatIncluded: num(row["vat_in_prices"]) === 1,
+    asksVatId: yes(row["ask_vat_id"]),
     // Plan 91. A row a release behind has neither switch: no review request is sent, and no review is shown.
     reviewsOn: yes(row["reviews_on"]),
     reviewsPublic: row["reviews_public"] === undefined || row["reviews_public"] === null ? true : yes(row["reviews_public"]),

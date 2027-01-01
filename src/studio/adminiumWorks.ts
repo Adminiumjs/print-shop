@@ -29,6 +29,7 @@ import { ApiError, text, type Id, type Row } from "./wire.ts";
 import { loadPanelModule } from "../add-ons/connected.ts";
 import { PANEL_HOST } from "./panels/host.tsx";
 import { mayHandOver, mayReadAddOn } from "./roles.ts";
+import { countryName } from "./shipping.ts";
 import { deleteReview, readHolds, type RvHold, type RvReason } from "../reviews-module/index.ts";
 
 export const APP_KEY = "printing";
@@ -128,6 +129,9 @@ export interface WorksDoorOptions {
   /** How a checked panel's code is imported: the browser's `import()`, or a test's. */
   importBundle?: (url: string) => Promise<unknown>;
 }
+
+/** A country's name for the invoices it goes on, in the language the works is read in. */
+const nameOfCountry = (code: string): string => countryName(code, globalThis.document?.documentElement.lang || "en").slice(0, 60);
 
 /** The works' screens' own mount, `/apps/<key>[/<slug>]/staff/`: the shop is beside it at `…/customer/`. */
 const STAFF_MOUNT = new RegExp("^(/apps/[^/]+/(?:[^/]+/)?)staff/");
@@ -677,8 +681,10 @@ export class AdminiumWorks implements WorksDoor {
   saveCountryPrice(country: string, amount: string): Promise<void> {
     return this.run(async () => {
       const row = (await this.list("delivery_countries")).find((one) => one["code"] === country);
-      if (row === undefined) await this.create("delivery_countries", { code: country, price: amount, active: true });
-      else await this.change("delivery_countries", row.id, { price: amount, active: true });
+      const name = nameOfCountry(country);
+      if (row === undefined) await this.create("delivery_countries", { code: country, name, price: amount, active: true });
+      // A name somebody typed stays.
+      else await this.change("delivery_countries", row.id, { price: amount, active: true, ...(text(row["name"]) === null ? { name } : {}) });
     });
   }
 
@@ -693,7 +699,12 @@ export class AdminiumWorks implements WorksDoor {
     return this.run(async () => {
       for (const row of await this.list("delivery_countries")) {
         const on = listed.includes(String(row["code"]));
-        if ((row["active"] === true || row["active"] === 1) !== on) await this.change("delivery_countries", row.id, { active: on });
+        const change = {
+          ...((row["active"] === true || row["active"] === 1) !== on ? { active: on } : {}),
+          // One listed before a country had a name.
+          ...(on && text(row["name"]) === null ? { name: nameOfCountry(String(row["code"])) } : {}),
+        };
+        if (Object.keys(change).length > 0) await this.change("delivery_countries", row.id, change);
       }
     });
   }

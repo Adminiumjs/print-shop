@@ -12,7 +12,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { EU_SWITCH_FLOOR, MODEL_FORM, NO_WITHDRAWAL, WITHDRAW_FIELDS } from "@adminiumjs/legal-kit";
+import { EU_SWITCH_FLOOR, GUARANTEE_NOTICE, MODEL_FORM, NO_WITHDRAWAL, noticeLink, WITHDRAW_FIELDS } from "@adminiumjs/legal-kit";
 import { RECEIPT_DAILY_CAP } from "@adminiumjs/legal-kit/manifest";
 
 import { evaluateFormula, type FormulaExpr } from "@adminiumjs/manifest";
@@ -232,11 +232,12 @@ describe("the e-mails", () => {
 
   it.each(["order-received", "order-received-online", "delivery-quote-accepted"] as const)("%s carries the terms of the order's version, and while EU is on the made-to-design line, that version's withdrawal information and the model form", (kind) => {
     const b = blocks(kind);
-    expect(b.map((x) => x.id).slice(-8)).toEqual(["no-withdrawal-printedToDesign", "terms-title", "terms", "withdraw-title", "withdraw", "form-title", "form", "legal-older"]);
+    expect(b.map((x) => x.id).slice(-9)).toEqual(["no-withdrawal-printedToDesign", "terms-title", "terms", "withdraw-title", "withdraw", "form-title", "form", "guarantee-notice", "legal-older"]);
     const only = (id: string) => b.find((x) => x.id === id)!.data["onlyWith"];
     expect(only("terms")).toBe("order.legal.terms");
     expect(b.find((x) => x.id === "terms")!.data["paras"]).toEqual(["{{order.legal.terms}}"]);
-    for (const id of ["keep-it", "no-withdrawal-printedToDesign", "withdraw-title", "withdraw", "form-title", "form"]) expect(only(id), id).toBe("practice.eu_on");
+    for (const id of ["keep-it", "no-withdrawal-printedToDesign", "withdraw-title", "withdraw", "form-title", "form", "guarantee-notice"]) expect(only(id), id).toBe("practice.eu_on");
+    expect(b.find((x) => x.id === "guarantee-notice")!.data["paras"]).toEqual([`${GUARANTEE_NOTICE["en-US"].name}: ${noticeLink("en")}`]);
     expect(b.find((x) => x.id === "no-withdrawal-printedToDesign")!.data["paras"]).toEqual([NO_WITHDRAWAL["en-US"].printedToDesign]);
     expect(b.find((x) => x.id === "withdraw")!.data["paras"]).toEqual(["{{order.legal.withdrawal_info|This text has not been written yet.}}"]);
     // Never today's texts for an order with no version: its withdrawal information is left out, one line says where the terms are.

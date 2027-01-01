@@ -41,6 +41,8 @@ export const DOCUMENTS = [
       customerName: { column: "name" },
       customerLines: { column: "bill_address" },
       customerEmail: { column: "email" },
+      // A business customer's own, as they typed it; no row while there is none.
+      customerTaxNumber: { column: "vat_id" },
       // Before tax, whether the order's prices include VAT or not.
       subtotal: { column: "goods_net" },
       delivery: { column: "delivery_net" },

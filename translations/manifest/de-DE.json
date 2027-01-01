@@ -584,5 +584,12 @@
   "Can have an invoice": "Kann eine Rechnung bekommen",
   "Its order's prices include VAT": "Preise der Bestellung enthalten die MwSt.",
   "Its order's tax rate (%)": "Steuersatz der Bestellung (%)",
-  "Price before tax": "Preis ohne Steuer"
+  "Price before tax": "Preis ohne Steuer",
+  "Name on invoices": "Name auf Rechnungen",
+  "Name of that country": "Name dieses Landes",
+  "That country on the invoice": "Dieses Land auf der Rechnung",
+  "Customer's VAT ID": "USt-IdNr. des Kunden",
+  "Ask for a VAT ID at checkout": "An der Kasse nach der USt-IdNr. fragen",
+  "Currency when it was placed": "Währung bei der Bestellung",
+  "Currency it was paid in": "Währung der Zahlung"
 }

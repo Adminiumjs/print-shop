@@ -79,6 +79,8 @@ export const ORDER_SELECT = [
   "due",
   "last_paid_at",
   "pay_open",
+  // What its amounts are in, once that is settled.
+  "currency",
   // Our own van: its day, how far the delivery is, and whether the driver is paid at the door.
   "by_van",
   "est_van_day",
@@ -187,6 +189,8 @@ export const QUOTE_SELECT = [
   "vat_in_prices",
   "tax",
   "total",
+  // What its amounts are in.
+  "currency",
   "created_at",
   "link_expires",
 ];
@@ -278,6 +282,8 @@ export const SETTINGS_SELECT = [
   // shop reads a missing column as empty (V9).
   ...NEW_THEME_COLUMNS,
   "tax_rate",
+  // Whether the checkout asks a business customer for its VAT ID.
+  "ask_vat_id",
   // The works' own country: the checkout names it beside the countries listed.
   "home_country",
   "setup",
@@ -382,7 +388,7 @@ export const PUBLIC_ACCESS = [
     // `legal_version`: the legal texts version the page showed (Adminium's `legalVersion`), sent only where the install's
     // own config says it takes one, so a build serving an install not yet updated sends none.
     // `no_review_request`: the box "Don't ask me to review this order" (plan 91, Q10), the customer's own for this order.
-    writable: ["name", "email", "address_line1", "address_line2", "town", "postcode", "delivery_country_id", "phone", "language", "delivery_method", "van_area_id", "pay_driver", "client_key", "may_email", "legal_version", "no_review_request"],
+    writable: ["name", "email", "address_line1", "address_line2", "town", "postcode", "delivery_country_id", "phone", "vat_id", "language", "delivery_method", "van_area_id", "pay_driver", "client_key", "may_email", "legal_version", "no_review_request"],
     requires: ["name", "email", "delivery_method"],
     requireSetting: [{ table: "settings", column: "taking_orders" }],
     claimedBy: { table: "customers", column: "customer_id", optional: true },

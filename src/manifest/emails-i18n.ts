@@ -52,7 +52,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStop: "Keine Bewertungsanfragen mehr",
     reviewStopNote: "Ein Klick. Sie müssen sich nicht anmelden.",
     reviewNoStop: "Sie möchten diese E-Mails nicht? Schreiben Sie an {{practice.email}}, dann fragen wir nicht mehr.",
-    reviewPublic: "Wir lesen jede Bewertung zuerst und zeigen gute wie schlechte gleichermaßen.",
+    reviewPublic: "Gute wie schlechte Bewertungen zeigen wir gleichermaßen.",
     stars: ["1 Stern", "2 Sterne", "3 Sterne", "4 Sterne", "5 Sterne"],
     footReview: "Sie erhalten diese E-Mail, weil Sie bei {{appName}} bestellt haben. Wir fragen einmal und erinnern einmal.",
     "order-received": {
@@ -85,7 +85,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     "order-ready": {
       name: "Abholbereit",
       subject: "{{order.number}} ist abholbereit",
-      preheader: "Sie zahlen {{order.due.money}} bei der Abholung.",
+      preheader: "Wo und wann Sie sie abholen können.",
       eyebrow: "Fertig",
       heading: "Ihre Bestellung ist abholbereit",
       paras: ["Sie zahlen {{order.owing.money}} bei der Abholung, inklusive Mehrwertsteuer."],
@@ -243,7 +243,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStop: "Ne plus recevoir de demandes d’avis",
     reviewStopNote: "Un clic. Inutile de vous connecter.",
     reviewNoStop: "Vous n’en voulez pas ? Écrivez à {{practice.email}} et nous ne vous demanderons plus rien.",
-    reviewPublic: "Nous lisons chaque avis d’abord, et nous montrons les bons comme les mauvais.",
+    reviewPublic: "Nous montrons les bons avis comme les mauvais.",
     stars: ["1 étoile", "2 étoiles", "3 étoiles", "4 étoiles", "5 étoiles"],
     footReview: "Vous recevez cet e-mail car vous avez commandé chez {{appName}}. Nous demandons une fois, avec un seul rappel.",
     "order-received": {
@@ -276,7 +276,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     "order-ready": {
       name: "Prête à retirer",
       subject: "Votre commande {{order.number}} est prête à retirer",
-      preheader: "Vous payez {{order.due.money}} au retrait.",
+      preheader: "Où et quand la retirer.",
       eyebrow: "Prête",
       heading: "Votre commande est prête à retirer",
       paras: ["Vous payez {{order.owing.money}} au retrait, TVA comprise."],
@@ -434,7 +434,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStop: "Stop anmodninger om anmeldelser",
     reviewStopNote: "Ét klik. Du behøver ikke logge ind.",
     reviewNoStop: "Vil du ikke have dem? Skriv til {{practice.email}}, så spørger vi ikke igen.",
-    reviewPublic: "Vi læser hver anmeldelse først, og vi viser både gode og dårlige.",
+    reviewPublic: "Vi viser både gode og dårlige anmeldelser.",
     stars: ["1 stjerne", "2 stjerner", "3 stjerner", "4 stjerner", "5 stjerner"],
     footReview: "Du får denne e-mail, fordi du har bestilt hos {{appName}}. Vi spørger én gang og minder dig om det én gang.",
     "order-received": {
@@ -467,7 +467,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     "order-ready": {
       name: "Klar til afhentning",
       subject: "{{order.number}} er klar til afhentning",
-      preheader: "Du betaler {{order.due.money}} ved afhentning.",
+      preheader: "Hvor og hvornår du kan hente den.",
       eyebrow: "Klar",
       heading: "Din ordre er klar til afhentning",
       paras: ["Du betaler {{order.owing.money}} ved afhentning, inkl. moms."],
@@ -625,7 +625,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStop: "Zastavit žádosti o recenze",
     reviewStopNote: "Jedno kliknutí. Nemusíte se přihlašovat.",
     reviewNoStop: "Nechcete je dostávat? Napište na {{practice.email}} a už se ptát nebudeme.",
-    reviewPublic: "Každou recenzi nejdřív přečteme a ukazujeme dobré i špatné stejně.",
+    reviewPublic: "Ukazujeme dobré i špatné recenze stejně.",
     stars: ["1 hvězdička", "2 hvězdičky", "3 hvězdičky", "4 hvězdičky", "5 hvězdiček"],
     footReview: "Tento e-mail dostáváte, protože jste objednali u {{appName}}. Ptáme se jednou a jednou připomeneme.",
     "order-received": {
@@ -658,7 +658,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     "order-ready": {
       name: "Připraveno k vyzvednutí",
       subject: "Objednávka {{order.number}} je připravena k vyzvednutí",
-      preheader: "Při vyzvednutí zaplatíte {{order.due.money}}.",
+      preheader: "Kde a kdy si ji můžete vyzvednout.",
       eyebrow: "Hotovo",
       heading: "Vaše objednávka je připravena k vyzvednutí",
       paras: ["Při vyzvednutí zaplatíte {{order.owing.money}} včetně DPH."],
@@ -816,7 +816,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStop: "أوقف طلبات التقييم",
     reviewStopNote: "نقرة واحدة. لا حاجة لتسجيل الدخول.",
     reviewNoStop: "لا تريد هذه الرسائل؟ اكتب إلى {{practice.email}} ولن نسألك مرة أخرى.",
-    reviewPublic: "نقرأ كل تقييم أولًا، ونعرض التقييمات الجيدة والسيئة على حد سواء.",
+    reviewPublic: "نعرض التقييمات الجيدة والسيئة على حد سواء.",
     stars: ["١ نجمة", "٢ نجمتان", "٣ نجوم", "٤ نجوم", "٥ نجوم"],
     footReview: "تصلك هذه الرسالة لأنك طلبت من {{appName}}. نسأل مرة واحدة مع تذكير واحد.",
     "order-received": {
@@ -849,7 +849,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     "order-ready": {
       name: "جاهز للاستلام",
       subject: "طلبك {{order.number}} جاهز للاستلام",
-      preheader: "تدفع {{order.due.money}} عند الاستلام.",
+      preheader: "أين ومتى يمكنك استلامه.",
       eyebrow: "جاهز",
       heading: "طلبك جاهز للاستلام",
       paras: ["تدفع {{order.owing.money}} عند الاستلام، شاملًا الضريبة."],
@@ -1007,7 +1007,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStop: "不再接收评价请求",
     reviewStopNote: "点一下即可，无需登录。",
     reviewNoStop: "不想收到这类邮件？写信至 {{practice.email}}，我们就不会再问。",
-    reviewPublic: "每条评价我们都会先阅读，好评差评一视同仁地展示。",
+    reviewPublic: "好评差评，我们一视同仁地展示。",
     stars: ["1 星", "2 星", "3 星", "4 星", "5 星"],
     footReview: "您收到这封邮件，是因为您在{{appName}}下过订单。我们只问一次，并提醒一次。",
     "order-received": {
@@ -1040,7 +1040,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     "order-ready": {
       name: "可以取件",
       subject: "订单 {{order.number}} 可以取件了",
-      preheader: "取件时支付 {{order.due.money}}。",
+      preheader: "取件地点和时间。",
       eyebrow: "已完成",
       heading: "您的订单可以取件了",
       paras: ["取件时支付 {{order.owing.money}}，含税。"],
@@ -1198,7 +1198,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     reviewStop: "不再接收評價邀請",
     reviewStopNote: "點一下即可，無需登入。",
     reviewNoStop: "不想收到這類郵件？寫信至 {{practice.email}}，我們就不會再問。",
-    reviewPublic: "每則評價我們都會先閱讀，好評負評一視同仁地展示。",
+    reviewPublic: "好評負評，我們一視同仁地展示。",
     stars: ["1 星", "2 星", "3 星", "4 星", "5 星"],
     footReview: "您收到這封郵件，是因為您在{{appName}}下過訂單。我們只問一次，並提醒一次。",
     "order-received": {
@@ -1231,7 +1231,7 @@ export const EMAIL_TRANSLATIONS: Record<Exclude<Tag, "en-US">, EmailWords> = {
     "order-ready": {
       name: "可以取件",
       subject: "訂單 {{order.number}} 可以取件了",
-      preheader: "取件時支付 {{order.due.money}}。",
+      preheader: "取件地點和時間。",
       eyebrow: "已完成",
       heading: "您的訂單可以取件了",
       paras: ["取件時支付 {{order.owing.money}}，含稅。"],

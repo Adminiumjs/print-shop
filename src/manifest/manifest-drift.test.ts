@@ -52,7 +52,7 @@ describe("manifest.json is what src/manifest/ writes", () => {
     expect(manifest.requiredSchema.prefixed).toBe(true);
     expect(manifest["key"]).toBe("printing");
     expect(manifest["version"]).toBe("0.2.19");
-    expect((manifest["compatibility"] as Json)["minAdminiumVersion"]).toBe("0.4.17");
+    expect((manifest["compatibility"] as Json)["minAdminiumVersion"]).toBe("0.4.34");
     // Both sides may be installed once per database.
     expect((manifest["frontends"] as Json[]).map((f) => [f["side"], f["instances"]])).toEqual([["staff", true], ["customer", true]]);
   });
@@ -448,12 +448,10 @@ describe("the e-mails", () => {
     const of = (kind: string) => producers.filter((p) => p["kind"] === kind);
     expect(of("order-received")).toEqual([{ kind: "order-received", link: "order_id", onCreate: { table: "orders" }, payments: "off" }]);
     expect(of("order-received-online")).toEqual([{ kind: "order-received-online", link: "order_id", onCreate: { table: "orders" }, payments: "on" }]);
-    // Accepting a delivery quote sent nothing before, and still sends nothing with payments off.
-    expect(of("delivery-quote-accepted")).toEqual([
-      { kind: "delivery-quote-accepted", link: "order_id", onChange: { table: "orders", column: "delivery_quote_state", to: "accepted", where: { column: "pay_open", eq: 1 } }, payments: "on" },
-    ]);
+    // Accepting a delivery quote agrees a new total: the customer is always sent it, payments on or off, its proofs approved or not.
+    expect(of("delivery-quote-accepted")).toEqual([{ kind: "delivery-quote-accepted", link: "order_id", onChange: { table: "orders", column: "delivery_quote_state", to: "accepted" } }]);
     // Every other e-mail goes as it always did, payments on or off.
-    for (const p of producers.filter((one) => !["order-received", "order-received-online", "proof-approved", "proof-approved-online", "delivery-quote-accepted"].includes(String(one["kind"])))) {
+    for (const p of producers.filter((one) => !["order-received", "order-received-online", "proof-approved", "proof-approved-online"].includes(String(one["kind"])))) {
       expect(p["payments"], String(p["kind"])).toBeUndefined();
     }
   });

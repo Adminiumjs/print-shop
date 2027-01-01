@@ -18,6 +18,9 @@
  *   sample-pack-sent    the sample pack is in the post;
  *   delivery-quote      an order over the delivery bands: the price the works
  *                       set for its delivery, to accept or collect instead;
+ *   delivery-quote-accepted  the quote accepted: the order with its delivery,
+ *                       its total and the works' texts, with the pay button
+ *                       where accepting made it payable online;
  *   review-request      plan 91: at 10 the day after the order was collected,
  *                       or seven days after it was dispatched (nobody knows
  *                       when a parcel arrives), "how was it?", about the
@@ -28,14 +31,12 @@
  *                       stops them. Only for an order the works may ask
  *                       (`orders.review_ask`), while "Ask customers for a
  *                       review" is on and Forms & surveys keeps reviews.
- * While the works takes payments online (each producer's `payments`), three
+ * While the works takes payments online (each producer's `payments`), two
  * say so instead of the words above, each with its own template:
  *   order-received-online    paying online is there once the proofs are
  *                            approved, beside the works' own way;
  *   proof-approved-online    the pay button once the order can be paid, and
  *                            the works' own way beside it;
- *   delivery-quote-accepted  the quote accepted and the pay button, sent only
- *                            when accepting made the order payable.
  * To whoever used "Cancel a contract", at the address they typed:
  *   withdrawal-receipt  the receipt: what they sent, as they typed it, and
  *                       when it was received.
@@ -178,9 +179,9 @@ export const OUTBOX = {
     { kind: "quote-saved", link: "quote_id", onCreate: { table: "saved_quotes" }, recipient: { column: "email", name: "name", language: "language" } },
     { kind: "sample-pack-sent", link: "sample_id", onChange: { table: "sample_requests", column: "status", to: "posted" }, recipient: { column: "email", name: "name", language: "language" } },
     { kind: "delivery-quote", link: "order_id", onChange: { table: "orders", column: "delivery_quote_state", to: "sent" } },
-    // The delivery quote accepted and the order payable by it: only while the works takes payments online, with the pay
-    // button. With payments off accepting sends nothing, as it always did.
-    { kind: "delivery-quote-accepted", link: "order_id", onChange: { table: "orders", column: "delivery_quote_state", to: "accepted", where: { column: "pay_open", eq: 1 } }, payments: "on" },
+    // The delivery quote accepted: the customer agreed a new total, so they are sent it, however they pay. The pay button
+    // is in it only while the order can be paid online.
+    { kind: "delivery-quote-accepted", link: "order_id", onChange: { table: "orders", column: "delivery_quote_state", to: "accepted" } },
     // Plan 91: "How was it?", the day after it was collected or a week after it was dispatched, and one reminder.
     reviewMail("review-request", "collected"),
     reviewMail("review-reminder", "collected"),

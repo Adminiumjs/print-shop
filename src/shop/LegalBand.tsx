@@ -12,7 +12,8 @@
  * consumers in the EU (a stock item added later would carry the right), and the made-to-design line says so up front.
  * It is the shop's own and never a slot: no skin reaches it. "Visit
  * counting" sits beside the links wherever the server counts something here
- * (Adminium 0.3.98). Product research, not legal advice.
+ * (Adminium 0.3.98), and "Your legal guarantee rights" opens the EU's own
+ * notice (EU; `GuaranteeNotice`). Product research, not legal advice.
  */
 import { written } from "@adminiumjs/legal-kit";
 import { FileX } from "lucide-react";
@@ -20,6 +21,7 @@ import { FileX } from "lucide-react";
 import "./legal.css";
 
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
+import { GuaranteeNotice } from "./GuaranteeNotice.tsx";
 import type { Works } from "./port.ts";
 import { goView, useShop, worksOf, type ShopView } from "./store.ts";
 import { ShopVisitLink } from "./Visits.tsx";
@@ -55,6 +57,7 @@ export function LegalBand() {
             {t(l.label)}
           </button>
         ))}
+        <GuaranteeNotice className="lg-band-link" />
         {euOn && (
           <button type="button" className="lg-band-cancel" data-band-cancel="" aria-current={here === "withdraw" ? "page" : undefined} onClick={() => goView("withdraw")}>
             <FileX size={14} aria-hidden="true" />

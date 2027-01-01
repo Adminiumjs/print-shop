@@ -12,6 +12,8 @@ import { ONLINE_ONLY } from "./roles.ts";
 import { VAN_FEATURE } from "./van.ts";
 
 type Json = Record<string, unknown>;
+/** The columns an older Adminium can't work out. */
+const OWN_WORDING = new Set(["currency", "placed_currency", "paid_currency", "abroad_label"]);
 type Column = { ref: string; type: string; unique?: boolean; nullable?: boolean; rules?: Json };
 type Role = { key: string; permissions: string[]; limits?: Record<string, Json> };
 
@@ -121,7 +123,7 @@ describe("an order paid online", () => {
   });
 
   it("reads at 0.3.62 once shipping, its phone and Adminium's legal texts are left out, whose e-mails follow payments, and an older Adminium refuses it", () => {
-    const { shipping: _shipping, legal: _legal, ...before } = manifest as Json;
+    const { shipping: _shipping, legal: _legal, points: _points, ...before } = manifest as Json;
     const unrighted = (before["roles"] as { permissions: string[] }[]).map((r) => ({ ...r, permissions: r.permissions.filter((p) => !p.startsWith("shipping:@:") && !p.startsWith("legal:")) }));
     // The phone erased from a kept order is read from 0.3.74, as the shipping block is.
     const people = (before["people"] as { copies: Json[] }[]).map((p) => ({ ...p, copies: p.copies.filter((copy) => copy["posting"] === undefined).map(({ evenIfKept: _kept, ...copy }) => copy) }));
@@ -129,12 +131,16 @@ describe("an order paid online", () => {
     // Plan 91's review word (0.3.68, its `proved` 0.3.70) and the review e-mails' links (0.3.71) are left out too.
     // Nor does it know what the works' own van hands to Deliveries.
     const kept = (postings: Json[] = []) => ((left) => (left.length === 0 ? {} : { postings: left }))(postings.filter((p) => p["needs"] !== VAN_FEATURE));
-    const tables = manifest.requiredSchema.tables.map(({ review: _review, postings, ...t }: typeof manifest.requiredSchema.tables[number] & { review?: unknown; postings?: Json[] }) => ({ ...t, ...kept(postings), columns: t.columns.map((c) => (c.rules?.["legalVersion"] === undefined ? c : { ...c, rules: {} })) }));
+    const tables = manifest.requiredSchema.tables.map(({ review: _review, postings, ...t }: typeof manifest.requiredSchema.tables[number] & { review?: unknown; postings?: Json[] }) => ({ ...t, ...kept(postings), columns: t.columns.map((c) => (c.rules?.["legalVersion"] === undefined && !OWN_WORDING.has(c.ref) ? c : { ...c, rules: {} })) }));
+    // (An order's own currency and its country's name are worked out by words of Adminium 0.4.19 and later: `OWN_WORDING`.)
     const templates = (before["emailTemplates"] as Json[]).map(({ mustCarry: _carry, ...t }) => t);
     const { reviewLinks: _links, ...outbox } = before["outbox"] as { producers: Json[]; reviewLinks?: unknown };
     const producers = outbox.producers.map(({ dailyCap: _cap, ...p }) => p);
     // Adminium 0.3.98's word: a look at one product counted for the Visitors tab. 0.3.71's: copies emptied with the person's details.
-    const publicAccess = (before["publicAccess"] as Json[]).map(({ counted: _counted, forget, ...entry }) => {
+    const publicAccess = (before["publicAccess"] as Json[]).map(({ counted: _counted, forget, ...whole }) => {
+      // A newsletter yes that waits for a click (`consent.confirm`).
+      const { confirm: _confirm, ...consent } = (whole["consent"] ?? {}) as Json;
+      const entry = whole["consent"] === undefined ? whole : { ...whole, consent };
       const { copies: _copies, ...words } = (forget ?? {}) as Json;
       return forget === undefined ? entry : { ...entry, forget: words };
     });

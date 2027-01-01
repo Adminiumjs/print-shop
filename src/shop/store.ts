@@ -86,6 +86,8 @@ export interface Details {
   /** For the carrier, on a parcel going abroad; the works' own van may be given one for its driver. */
   phone: string;
   news: boolean;
+  /** A business customer's VAT ID, typed only where the works asks for one. */
+  vatId?: string;
   /** Plan 91: "Don't ask me to review this order", the customer's own, shown while the works asks for reviews. */
   noReview?: boolean;
 }
@@ -523,7 +525,7 @@ export function tellWords(t: TFunction): void {
 
 /** What the customer's checks said, in the words they were shown. */
 export function storedChecks(rows: readonly CheckRow[]): StoredChecks {
-  return { language: language(), rows: rows.map((r) => ({ check: r.check, level: r.level, text: shownT === null ? r.key : shownT(r.key, r.params) })) };
+  return { language: language(), rows: rows.map((r) => ({ check: r.check, level: r.level, text: shownT === null ? r.key : shownT(r.key, r.params, r.count) })) };
 }
 
 function artworkRows(files: readonly ArtFile[], sides: 1 | 2): { values: ArtworkValues }[] {
@@ -611,6 +613,8 @@ export function detailValues(details: Details, delivery: Delivery, phone = false
     put("postcode", details.postcode);
     if (phone) put("phone", details.phone);
   }
+  // Sent only when typed: an install that doesn't ask for one is sent none.
+  put("vat_id", details.vatId ?? "");
   out["may_email"] = details.news;
   // Plan 91 (Q10): sent only when ticked, so an order is as it was for everyone else.
   if (details.noReview === true) out["no_review_request"] = true;

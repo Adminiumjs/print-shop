@@ -584,5 +584,12 @@
   "Can have an invoice": "Can have an invoice",
   "Its order's prices include VAT": "Its order's prices include VAT",
   "Its order's tax rate (%)": "Its order's tax rate (%)",
-  "Price before tax": "Price before tax"
+  "Price before tax": "Price before tax",
+  "Name on invoices": "Name on invoices",
+  "Name of that country": "Name of that country",
+  "That country on the invoice": "That country on the invoice",
+  "Customer's VAT ID": "Customer's VAT ID",
+  "Ask for a VAT ID at checkout": "Ask for a VAT ID at checkout",
+  "Currency when it was placed": "Currency when it was placed",
+  "Currency it was paid in": "Currency it was paid in"
 }

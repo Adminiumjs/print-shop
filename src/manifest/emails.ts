@@ -174,7 +174,7 @@ export const EMAIL_EN: EmailWords = {
   reviewStop: "Stop review requests",
   reviewStopNote: "One click. You don't need to sign in.",
   reviewNoStop: "Don't want these? Write to {{practice.email}} and we won't ask again.",
-  reviewPublic: "We read every review first, and we show good and bad ones alike.",
+  reviewPublic: "We show good and bad reviews alike.",
   stars: ["1 star", "2 stars", "3 stars", "4 stars", "5 stars"],
   footReview: "You're getting this because you ordered from {{appName}}. We ask once, with one reminder.",
   "order-received": {
@@ -207,7 +207,7 @@ export const EMAIL_EN: EmailWords = {
   "order-ready": {
     name: "Ready to collect",
     subject: "{{order.number}} is ready to collect",
-    preheader: "You pay {{order.due.money}} when you collect.",
+    preheader: "Where and when you can collect it.",
     eyebrow: "Ready",
     heading: "Your order is ready to collect",
     paras: ["You pay {{order.owing.money}} when you collect, tax included."],
