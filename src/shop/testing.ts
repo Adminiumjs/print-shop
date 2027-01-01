@@ -345,7 +345,7 @@ export function fakePort(catalogue: Catalogue = sampleCatalogue(), options: { va
         quoteNumber += 1;
         afterPort.rows.quotes.push({ id: quoteNumber, number, label: null, email: body.values["email"], delivery_method: body.values["delivery_method"], total: made.quote["total"], created_at: "2026-08-05T09:20:00Z" });
         afterPort.rows.quoteLines.push(...body.children.quote_lines.map((line, i) => ({ id: quoteNumber * 10 + i, quote_id: quoteNumber, position: i + 1, ...line.values })));
-        return { quote: { ...made.quote, number }, lines: made.lines, replayed: false, link: { token: "QUOTECODE000000B", session: { token: "QS", expiresAt: Date.parse("2027-01-01") } } };
+        return { quote: { ...made.quote, number }, lines: made.lines, replayed: false, link: { token: "QUOTECODE000000B", session: { token: "QS", expiresAt: Date.parse("2099-01-01") } } };
       });
     },
     calls,

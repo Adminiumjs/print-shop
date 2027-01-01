@@ -222,7 +222,7 @@ export function fakeAfter(): FakeAfter {
     },
     async openQuoteLink(token): Promise<HeldQuote | "unknown" | "closed"> {
       record("openQuoteLink", token);
-      return token === fake.quoteToken ? { number: "MQ-2041", session: { token: "QSESSION", expiresAt: Date.parse("2027-01-01") } } : "unknown";
+      return token === fake.quoteToken ? { number: "MQ-2041", session: { token: "QSESSION", expiresAt: Date.parse("2099-01-01") } } : "unknown";
     },
     async readHeldQuote(held: HeldQuote): Promise<QuoteRead | null> {
       const quote = fake.rows.quotes.find((q) => q["number"] === held.number);
@@ -258,8 +258,8 @@ export function fakeAfter(): FakeAfter {
       return fake.standings.shift() ?? "none";
     },
     heldSession(via: Via) {
-      if (via === "mine") return fake.session === null ? null : { token: `SESSION:${fake.session}`, expiresAt: Date.parse("2027-01-01") };
-      return fake.linkOpen ? { token: "LINKSESSION", expiresAt: Date.parse("2027-01-01") } : null;
+      if (via === "mine") return fake.session === null ? null : { token: `SESSION:${fake.session}`, expiresAt: Date.parse("2099-01-01") };
+      return fake.linkOpen ? { token: "LINKSESSION", expiresAt: Date.parse("2099-01-01") } : null;
     },
     resumeSession(via: Via, session: { token: string; expiresAt: number }) {
       record("resumeSession", via, session.token);

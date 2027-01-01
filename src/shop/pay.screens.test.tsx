@@ -222,7 +222,7 @@ describe("the website's demo", () => {
 describe("back from the pay page", () => {
   beforeEach(() => {
     port.afterPort.paying = { online: true, test: false };
-    sessionStorage.setItem(payingKey(), JSON.stringify({ via: "link", orderId: "13", session: { token: "LINKSESSION", expiresAt: Date.parse("2027-01-01") }, at: Date.now() }));
+    sessionStorage.setItem(payingKey(), JSON.stringify({ via: "link", orderId: "13", session: { token: "LINKSESSION", expiresAt: Date.parse("2099-01-01") }, at: Date.now() }));
   });
 
   it("opens the order by the session it kept, and says it is paid", async () => {
@@ -268,7 +268,7 @@ describe("back from the pay page", () => {
       ["failed", "The payment didn't finish. Nothing was taken."],
       ["expired", "The payment page ran out of time. Nothing was taken."],
     ] as const) {
-      sessionStorage.setItem(payingKey(), JSON.stringify({ via: "link", orderId: "13", session: { token: "LINKSESSION", expiresAt: Date.parse("2027-01-01") }, at: Date.now() }));
+      sessionStorage.setItem(payingKey(), JSON.stringify({ via: "link", orderId: "13", session: { token: "LINKSESSION", expiresAt: Date.parse("2099-01-01") }, at: Date.now() }));
       payable();
       port.afterPort.standings = [standing];
       await mount("/order");
