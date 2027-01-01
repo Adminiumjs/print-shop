@@ -9,6 +9,7 @@
  * `manifest-drift.test.ts` fails when it and the modules disagree
  * (`npm run manifest` writes it again).
  */
+import { POINTS_TO_CHECK } from "../legal/points-to-check.ts";
 import { euLegalSwitch } from "@adminiumjs/legal-kit";
 
 import { ADD_ONS } from "./add-ons.ts";
@@ -282,6 +283,7 @@ export function buildManifest(options: { floor?: string } = {}): Record<string, 
     emailTemplates: emailTemplates(KINDS),
     payments: PAYMENTS,
     legal: LEGAL,
+    points: POINTS_TO_CHECK,
     sampleData: { file: "seeds/printing.sample.json", addOns: { customiser: { file: "seeds/printing.customiser.sample.json" } } },
   };
 }

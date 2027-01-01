@@ -51833,6 +51833,1636 @@
       }
     }
   },
+  "points": {
+    "repository": "https://github.com/Adminiumjs/print-shop",
+    "country": {
+      "table": "settings",
+      "column": "home_country"
+    },
+    "list": [
+      {
+        "key": "one-tax-rate",
+        "rev": 1,
+        "ask": "tax",
+        "countries": [
+          "EU",
+          "GB"
+        ],
+        "where": [
+          "setting:settings.tax_rate"
+        ],
+        "title": {
+          "en-US": "One tax rate for everything you print",
+          "de-DE": "Ein Steuersatz für alles, was Sie drucken",
+          "fr-FR": "Un seul taux de taxe pour tout ce que vous imprimez",
+          "da-DK": "Én momssats for alt, du trykker",
+          "cs-CZ": "Jedna sazba daně pro všechno, co tisknete",
+          "ar-EG": "نسبة ضريبة واحدة لكل ما تطبعه",
+          "zh-CN": "所有印刷品使用同一税率",
+          "zh-TW": "所有印刷品使用同一稅率"
+        },
+        "does": {
+          "en-US": "Every job and the delivery have the one rate you set. An order keeps the rate it was placed with.",
+          "de-DE": "Jeder Auftrag und die Lieferung haben den einen Satz, den Sie einstellen. Eine Bestellung behält den Satz, mit dem sie aufgegeben wurde.",
+          "fr-FR": "Chaque travail et la livraison ont le seul taux que vous réglez. Une commande garde le taux du jour où elle a été passée.",
+          "da-DK": "Hvert job og leveringen har den ene sats, du vælger. En bestilling beholder den sats, den blev afgivet med.",
+          "cs-CZ": "Každá zakázka i doručení mají jedinou sazbu, kterou nastavíte. Objednávka si nechává sazbu, se kterou vznikla.",
+          "ar-EG": "لكل عمل وللتوصيل النسبة الواحدة التي تحددها. ويحتفظ الطلب بالنسبة التي أُنشئ بها.",
+          "zh-CN": "每项印件和配送都使用您设置的同一税率。订单保留下单时的税率。",
+          "zh-TW": "每項印件和配送都使用您設定的同一稅率。訂單保留下單時的稅率。"
+        },
+        "why": {
+          "en-US": "Printed things often have different rates. In the United Kingdom many leaflets, brochures and books have a rate of zero, while business cards and posters have the usual one. In Germany books and brochures have a lower rate, but not those that mainly advertise.",
+          "de-DE": "Für Drucksachen gelten oft verschiedene Sätze. Im Vereinigten Königreich liegt er für viele Flyer, Broschüren und Bücher bei null, für Visitenkarten und Plakate gilt der übliche. In Deutschland haben Bücher und Broschüren einen ermäßigten Satz, aber nicht, wenn sie vor allem werben.",
+          "fr-FR": "Les imprimés ont souvent des taux différents. Au Royaume-Uni, beaucoup de dépliants, de brochures et de livres sont au taux zéro, alors que les cartes de visite et les affiches ont le taux normal. En Allemagne, livres et brochures ont un taux réduit, sauf s’ils servent surtout à la publicité.",
+          "da-DK": "Tryksager har ofte forskellige satser. I Storbritannien er satsen nul for mange foldere, brochurer og bøger, mens visitkort og plakater har den almindelige. I Tyskland har bøger og brochurer en lavere sats, men ikke dem, der mest er reklame.",
+          "cs-CZ": "Tiskoviny mívají různé sazby. Ve Spojeném království má mnoho letáků, brožur a knih sazbu nula, kdežto vizitky a plakáty běžnou. V Německu mají knihy a brožury nižší sazbu, ale ne ty, které slouží hlavně reklamě.",
+          "ar-EG": "للمطبوعات غالبًا نسب مختلفة. ففي المملكة المتحدة نسبة كثير من المنشورات والكتيبات والكتب صفر، أما بطاقات العمل والملصقات فلها النسبة المعتادة. وفي ألمانيا للكتب والكتيبات نسبة مخفضة، إلا ما كان غرضه الأساسي الإعلان.",
+          "zh-CN": "印刷品的税率往往不同。在英国，许多传单、宣传册和书籍税率为零，而名片和海报适用普通税率。在德国，书籍和小册子适用较低税率，但以广告为主的除外。",
+          "zh-TW": "印刷品的稅率往往不同。在英國，許多傳單、宣傳冊和書籍稅率為零，而名片和海報適用普通稅率。在德國，書籍和小冊子適用較低稅率，但以廣告為主的除外。"
+        },
+        "choice": {
+          "en-US": "One rate keeps the price list simple. Ask which rate each of your products has before you sell it. If you charge no VAT because your business is small, set the rate to 0.",
+          "de-DE": "Ein Satz hält die Preisliste einfach. Fragen Sie, welcher Satz für welches Ihrer Produkte gilt, bevor Sie es anbieten. Berechnen Sie als kleines Unternehmen keine Umsatzsteuer, stellen Sie den Satz auf 0.",
+          "fr-FR": "Un seul taux garde la liste de prix simple. Demandez quel taux vaut pour chacun de vos produits avant de le vendre. Si votre petite entreprise ne facture pas de TVA, mettez le taux à 0.",
+          "da-DK": "Én sats holder prislisten enkel. Spørg, hvilken sats hvert af dine produkter har, før du sælger det. Opkræver du ikke moms, fordi din virksomhed er lille, så sæt satsen til 0.",
+          "cs-CZ": "Jedna sazba udržuje ceník jednoduchý. Zeptejte se, jakou sazbu má každý váš výrobek, než ho začnete prodávat. Pokud jako malá firma DPH neúčtujete, nastavte sazbu na 0.",
+          "ar-EG": "نسبة واحدة تُبقي قائمة الأسعار بسيطة. اسأل عن نسبة كل منتج قبل أن تبيعه. وإن كنت لا تفرض الضريبة لصغر نشاطك فاجعل النسبة 0.",
+          "zh-CN": "单一税率让价目表保持简单。销售每种产品前，请先问清它适用哪种税率。如果您因规模小而不收增值税，请把税率设为 0。",
+          "zh-TW": "單一稅率讓價目表保持簡單。銷售每種產品前，請先問清它適用哪種稅率。如果您因規模小而不收增值稅，請把稅率設為 0。"
+        }
+      },
+      {
+        "key": "prices-before-tax",
+        "rev": 1,
+        "ask": "lawyer",
+        "countries": [
+          "EU",
+          "GB"
+        ],
+        "where": [
+          "setting:settings.tax_mode",
+          "words:customer:legal.vat.listNet",
+          "words:staff:works.vat.askTitle"
+        ],
+        "title": {
+          "en-US": "Prices with or without VAT",
+          "de-DE": "Preise mit oder ohne Mehrwertsteuer",
+          "fr-FR": "Les prix avec ou sans TVA",
+          "da-DK": "Priser med eller uden moms",
+          "cs-CZ": "Ceny s DPH, nebo bez ní",
+          "ar-EG": "الأسعار مع الضريبة أو بدونها",
+          "zh-CN": "价格含税还是不含税",
+          "zh-TW": "價格含稅還是不含稅"
+        },
+        "does": {
+          "en-US": "You choose under “Prices and VAT”. Until you do, a new works whose EU parts are on has the VAT inside its prices. Every other one shows prices before tax, says so beside them, and adds the tax before the order.",
+          "de-DE": "Sie wählen unter „Preise und MwSt.“ in den Einstellungen. Bis dahin enthalten die Preise einer neuen Druckerei mit eingeschalteten EU-Teilen die Mehrwertsteuer. Jede andere zeigt Preise vor Steuer, sagt das daneben und rechnet die Steuer vor der Bestellung dazu.",
+          "fr-FR": "Vous choisissez sous « Prix et TVA » dans les réglages. D’ici là, une nouvelle imprimerie dont les parties UE sont actives a la TVA dans ses prix. Toute autre affiche des prix avant taxe, le dit à côté et ajoute la taxe avant la commande.",
+          "da-DK": "Du vælger under “Priser og moms” i indstillingerne. Indtil da har et nyt trykkeri med EU-delene slået til momsen i sine priser. Alle andre viser priser før moms, siger det ved siden af og lægger momsen til før bestillingen.",
+          "cs-CZ": "Volíte v nastavení v poli „Ceny a DPH“. Do té doby má nová tiskárna se zapnutými částmi pro EU DPH v cenách. Každá jiná ukazuje ceny před daní, uvádí to vedle nich a daň přičte před objednáním.",
+          "ar-EG": "تختار ذلك في الإعدادات تحت «الأسعار وضريبة القيمة المضافة». وحتى تختار، تشمل أسعار المطبعة الجديدة الضريبةَ إذا كانت أجزاء الاتحاد الأوروبي مفعّلة. أما غيرها فتعرض الأسعار قبل الضريبة وتقول ذلك بجانبها وتضيف الضريبة قبل الطلب.",
+          "zh-CN": "您可在设置的“价格与增值税”中选择。在您选择之前，开启欧盟部分的新印刷厂价格已含增值税；其他情况则显示税前价格，并在旁边注明，下单前再加上税款。",
+          "zh-TW": "您可在設定的「價格與增值稅」中選擇。在您選擇之前，開啟歐盟部分的新印刷廠價格已含增值稅；其他情況則顯示稅前價格，並在旁邊註明，下單前再加上稅款。"
+        },
+        "why": {
+          "en-US": "Private buyers in the EU and the United Kingdom have to see the whole price with its VAT from the start. Prices before tax work only where you sell to businesses alone.",
+          "de-DE": "Private Kundschaft in der EU und im Vereinigten Königreich muss von Anfang an den ganzen Preis mit Mehrwertsteuer sehen. Preise vor Steuer gehen nur, wo Sie ausschließlich an Unternehmen verkaufen.",
+          "fr-FR": "Dans l’UE et au Royaume-Uni, les particuliers doivent voir dès le départ le prix entier, TVA comprise. Les prix avant taxe ne vont que si vous vendez uniquement à des entreprises.",
+          "da-DK": "Private købere i EU og Storbritannien skal se hele prisen med moms fra starten. Priser før moms går kun an, hvis du udelukkende sælger til virksomheder.",
+          "cs-CZ": "Soukromí zákazníci v EU a ve Spojeném království musí od začátku vidět celou cenu včetně DPH. Ceny před daní obstojí jen tam, kde prodáváte výhradně firmám.",
+          "ar-EG": "يجب أن يرى المشترون الأفراد في الاتحاد الأوروبي والمملكة المتحدة السعر كاملًا مع الضريبة من البداية. ولا تصلح الأسعار قبل الضريبة إلا إذا كنت تبيع للشركات وحدها.",
+          "zh-CN": "在欧盟和英国，个人买家必须从一开始就看到含增值税的完整价格。只有在您仅向企业销售时，才适合显示税前价格。",
+          "zh-TW": "在歐盟和英國，個人買家必須從一開始就看到含增值稅的完整價格。只有在您僅向企業銷售時，才適合顯示稅前價格。"
+        },
+        "choice": {
+          "en-US": "We don't change your prices by ourselves, because a wrong guess costs you or your customers the tax. Today asks you once. If private people order from you, choose “Prices include VAT”, and check every price after that.",
+          "de-DE": "Wir ändern Ihre Preise nicht von selbst, denn eine falsche Annahme kostet Sie oder Ihre Kundschaft die Steuer. „Heute“ fragt Sie einmal danach. Bestellen Privatleute bei Ihnen, wählen Sie „Preise enthalten die MwSt.“ und prüfen danach jeden Preis.",
+          "fr-FR": "Nous ne changeons pas vos prix de nous-mêmes, car une erreur ferait payer la taxe à vous ou à vos clients. « Aujourd’hui » vous le demande une fois. Si des particuliers commandent chez vous, choisissez « Prix TTC », puis vérifiez chaque prix.",
+          "da-DK": "Vi ændrer ikke dine priser af os selv, for et forkert gæt koster dig eller dine kunder momsen. “I dag” spørger dig én gang. Bestiller private hos dig, så vælg “Priserne er inkl. moms”, og tjek derefter hver pris.",
+          "cs-CZ": "Vaše ceny sami neměníme, protože špatný odhad by vás nebo vaše zákazníky stál daň. Obrazovka „Dnes“ se vás jednou zeptá. Objednávají-li u vás soukromé osoby, zvolte „Ceny jsou včetně DPH“ a potom každou cenu zkontrolujte.",
+          "ar-EG": "لا نغيّر أسعارك من تلقاء أنفسنا، لأن التخمين الخاطئ يحمّلك أو يحمّل عملاءك الضريبة. وتسألك شاشة «اليوم» مرة واحدة. إذا كان الأفراد يطلبون منك فاختر «الأسعار شاملة ضريبة القيمة المضافة»، ثم راجع كل سعر.",
+          "zh-CN": "我们不会自行更改您的价格，因为猜错会让您或客户多承担税款。“今天”页面会询问您一次。如果有个人向您下单，请选择“价格含增值税”，然后逐一检查价格。",
+          "zh-TW": "我們不會自行更改您的價格，因為猜錯會讓您或客戶多承擔稅款。「今天」頁面會詢問您一次。如果有個人向您下單，請選擇「價格含增值稅」，然後逐一檢查價格。"
+        }
+      },
+      {
+        "key": "vat-abroad",
+        "rev": 1,
+        "ask": "tax",
+        "countries": [
+          "EU"
+        ],
+        "where": [
+          "setting:settings.tax_rate",
+          "setting:delivery_countries.price"
+        ],
+        "title": {
+          "en-US": "VAT on orders to other EU countries",
+          "de-DE": "Umsatzsteuer bei Bestellungen in andere EU-Länder",
+          "fr-FR": "La TVA sur les commandes vers d’autres pays de l’UE",
+          "da-DK": "Moms på ordrer til andre EU-lande",
+          "cs-CZ": "DPH u objednávek do jiných zemí EU",
+          "ar-EG": "ضريبة القيمة المضافة على الطلبات إلى بلدان أخرى في الاتحاد الأوروبي",
+          "zh-CN": "发往其他欧盟国家订单的增值税",
+          "zh-TW": "寄往其他歐盟國家訂單的增值稅"
+        },
+        "does": {
+          "en-US": "An order has your one tax rate, whichever EU country it goes to.",
+          "de-DE": "Eine Bestellung hat Ihren einen Steuersatz, egal in welches EU-Land sie geht.",
+          "fr-FR": "Une commande a votre seul taux, quel que soit le pays de l’UE où elle part.",
+          "da-DK": "En bestilling har din ene momssats, uanset hvilket EU-land den går til.",
+          "cs-CZ": "Objednávka má vaši jedinou sazbu, ať jde do kterékoli země EU.",
+          "ar-EG": "للطلب نسبتك الواحدة أيًّا كان بلد الاتحاد الأوروبي الذي يذهب إليه.",
+          "zh-CN": "无论订单寄往哪个欧盟国家，都使用您的同一税率。",
+          "zh-TW": "無論訂單寄往哪個歐盟國家，都使用您的同一稅率。"
+        },
+        "why": {
+          "en-US": "Once your sales to private buyers in other EU countries pass 10,000 euros a year, you owe the VAT of each buyer's country, at its rate. You can declare it in one place, the One-Stop Shop (OSS).",
+          "de-DE": "Verkaufen Sie im Jahr für mehr als 10.000 Euro an Privatleute in anderen EU-Ländern, schulden Sie die Umsatzsteuer des jeweiligen Landes zu dessen Satz. Melden können Sie sie an einer Stelle, dem One-Stop-Shop (OSS).",
+          "fr-FR": "Dès que vos ventes à des particuliers d’autres pays de l’UE dépassent 10 000 euros par an, vous devez la TVA du pays de chaque acheteur, à son taux. Vous pouvez la déclarer à un seul endroit, le guichet unique (OSS).",
+          "da-DK": "Når dit salg til private i andre EU-lande overstiger 10.000 euro om året, skylder du moms i køberens land, med landets sats. Du kan indberette den ét sted, via One Stop Shop (OSS).",
+          "cs-CZ": "Jakmile prodeje soukromým kupujícím v jiných zemích EU přesáhnou 10 000 eur ročně, dlužíte DPH země kupujícího v její sazbě. Přiznat ji můžete na jednom místě, v režimu One Stop Shop (OSS).",
+          "ar-EG": "عندما تتجاوز مبيعاتك للأفراد في بلدان أخرى من الاتحاد الأوروبي 10,000 يورو سنويًا، تستحق عليك ضريبة بلد كل مشترٍ وبنسبته. ويمكنك التصريح بها في مكان واحد هو نظام OSS.",
+          "zh-CN": "一旦您每年向其他欧盟国家个人买家的销售额超过 10,000 欧元，就须按买家所在国的税率缴纳该国增值税。您可以通过一站式申报（OSS）统一申报。",
+          "zh-TW": "一旦您每年向其他歐盟國家個人買家的銷售額超過 10,000 歐元，就須按買家所在國的稅率繳納該國增值稅。您可以透過一站式申報（OSS）統一申報。"
+        },
+        "choice": {
+          "en-US": "One rate keeps your prices the same for everybody. The shop doesn't count towards the 10,000 euros, so ask before you get near them.",
+          "de-DE": "Mit einem Satz bleiben Ihre Preise für alle gleich. Der Shop zählt die 10.000 Euro nicht mit. Fragen Sie deshalb, bevor Sie in ihre Nähe kommen.",
+          "fr-FR": "Un seul taux garde les mêmes prix pour tous. La boutique ne surveille pas le seuil de 10 000 euros : renseignez-vous avant de vous en approcher.",
+          "da-DK": "Én sats holder dine priser ens for alle. Butikken tæller ikke op til de 10.000 euro, så spørg, før du nærmer dig dem.",
+          "cs-CZ": "S jednou sazbou jsou ceny pro všechny stejné. Obchod hranici 10 000 eur nehlídá, proto se zeptejte dřív, než se k ní přiblížíte.",
+          "ar-EG": "النسبة الواحدة تُبقي أسعارك متساوية للجميع. لا يحسب المتجر مبلغ 10,000 يورو، فاسأل قبل أن تقترب منه.",
+          "zh-CN": "统一税率让所有人看到相同的价格。商店不会统计 10,000 欧元的额度，请在接近之前先咨询。",
+          "zh-TW": "統一稅率讓所有人看到相同的價格。商店不會統計 10,000 歐元的額度，請在接近之前先諮詢。"
+        }
+      },
+      {
+        "key": "business-abroad",
+        "rev": 1,
+        "ask": "tax",
+        "countries": [
+          "EU"
+        ],
+        "where": [
+          "setting:settings.ask_vat_id",
+          "words:customer:shop.checkout.vatIdHint"
+        ],
+        "title": {
+          "en-US": "Businesses in other EU countries",
+          "de-DE": "Unternehmen in anderen EU-Ländern",
+          "fr-FR": "Les entreprises d’autres pays de l’UE",
+          "da-DK": "Virksomheder i andre EU-lande",
+          "cs-CZ": "Firmy v jiných zemích EU",
+          "ar-EG": "الشركات في بلدان أخرى من الاتحاد الأوروبي",
+          "zh-CN": "其他欧盟国家的企业客户",
+          "zh-TW": "其他歐盟國家的企業客戶"
+        },
+        "does": {
+          "en-US": "You can switch on a field for a VAT ID at the checkout. It is off at first. The number is printed on the invoice. The shop doesn't check it, and the price stays the same.",
+          "de-DE": "Sie können an der Kasse ein Feld für die USt-IdNr. einschalten. Am Anfang ist es aus. Die Nummer steht dann auf der Rechnung. Der Shop prüft sie nicht, und der Preis bleibt gleich.",
+          "fr-FR": "Vous pouvez activer un champ pour le numéro de TVA au moment de commander. Il est désactivé au départ. Le numéro figure sur la facture. La boutique ne le vérifie pas, et le prix reste le même.",
+          "da-DK": "Du kan slå et felt til momsnummeret til ved kassen. Det er slået fra i starten. Nummeret står på fakturaen. Butikken tjekker det ikke, og prisen er den samme.",
+          "cs-CZ": "V pokladně můžete zapnout pole pro DIČ. Zpočátku je vypnuté. Číslo se vytiskne na faktuře. Obchod ho neověřuje a cena zůstává stejná.",
+          "ar-EG": "يمكنك تفعيل خانة لرقم ضريبة القيمة المضافة عند الطلب، وهي متوقفة في البداية. يُطبع الرقم على الفاتورة، ولا يتحقق منه المتجر، ويبقى السعر كما هو.",
+          "zh-CN": "您可以在结账时启用增值税号一栏，默认关闭。该号码会印在发票上。商店不会核实，价格也不变。",
+          "zh-TW": "您可以在結帳時啟用增值稅號一欄，預設關閉。該號碼會印在發票上。商店不會核實，價格也不變。"
+        },
+        "why": {
+          "en-US": "Goods sent to a business in another EU country are often free of your VAT, if its VAT ID is valid and you can prove that the goods left. You also have to report such a sale.",
+          "de-DE": "Lieferungen an ein Unternehmen in einem anderen EU-Land sind oft von Ihrer Umsatzsteuer befreit, wenn dessen USt-IdNr. gültig ist und Sie die Lieferung dorthin nachweisen können. So einen Verkauf müssen Sie auch melden.",
+          "fr-FR": "Les biens envoyés à une entreprise d’un autre pays de l’UE sont souvent exonérés de votre TVA, si son numéro est valable et si vous pouvez prouver leur départ. Une telle vente doit aussi être déclarée.",
+          "da-DK": "Varer sendt til en virksomhed i et andet EU-land er ofte fri for din moms, hvis dens momsnummer er gyldigt, og du kan bevise, at varerne er sendt ud af landet. Sådan et salg skal også indberettes.",
+          "cs-CZ": "Zboží poslané firmě v jiné zemi EU je od vaší DPH často osvobozené, pokud je její DIČ platné a odeslání můžete doložit. Takový prodej se také hlásí.",
+          "ar-EG": "السلع المرسلة إلى شركة في بلد آخر من الاتحاد الأوروبي تُعفى غالبًا من ضريبتك إذا كان رقمها الضريبي صالحًا واستطعت إثبات خروج السلع. ويجب الإبلاغ عن مثل هذا البيع أيضًا.",
+          "zh-CN": "寄给其他欧盟国家企业的货物，如果其增值税号有效且您能证明货物已运出，通常可免除您的增值税。此类销售还需申报。",
+          "zh-TW": "寄給其他歐盟國家企業的貨物，如果其增值稅號有效且您能證明貨物已運出，通常可免除您的增值稅。此類銷售還需申報。"
+        },
+        "choice": {
+          "en-US": "We take no tax off by ourselves, because a wrong number would leave you owing it. Check the number in the EU's VIES service. For a sale without VAT, agree the price with the business and write the invoice outside the app.",
+          "de-DE": "Wir ziehen keine Steuer von selbst ab, denn bei einer falschen Nummer würden Sie sie schulden. Prüfen Sie die Nummer im EU-Dienst VIES. Für einen Verkauf ohne Umsatzsteuer vereinbaren Sie den Preis mit dem Unternehmen und schreiben die Rechnung außerhalb der App.",
+          "fr-FR": "Nous ne retirons aucune taxe de nous-mêmes, car avec un faux numéro c’est vous qui la devriez. Vérifiez le numéro dans le service VIES de l’UE. Pour une vente sans TVA, convenez du prix avec l’entreprise et faites la facture hors de l’application.",
+          "da-DK": "Vi trækker ikke moms fra af os selv, for med et forkert nummer ville du skylde den. Tjek nummeret i EU's tjeneste VIES. Til et salg uden moms aftaler du prisen med virksomheden og skriver fakturaen uden for appen.",
+          "cs-CZ": "Daň sami neodečítáme, protože při špatném čísle byste ji dlužili vy. Číslo ověřte ve službě EU VIES. U prodeje bez DPH se s firmou domluvte na ceně a fakturu vystavte mimo aplikaci.",
+          "ar-EG": "لا نخصم الضريبة من تلقاء أنفسنا، لأن رقمًا خاطئًا يجعلها مستحقة عليك. تحقق من الرقم في خدمة VIES التابعة للاتحاد الأوروبي. وللبيع دون ضريبة اتفق مع الشركة على السعر واكتب الفاتورة خارج التطبيق.",
+          "zh-CN": "我们不会自行减税，因为号码有误时税款将由您承担。请在欧盟的 VIES 服务中核实号码。如需免增值税销售，请与对方商定价格，并在应用之外开具发票。",
+          "zh-TW": "我們不會自行減稅，因為號碼有誤時稅款將由您承擔。請在歐盟的 VIES 服務中核實號碼。如需免增值稅銷售，請與對方商定價格，並在應用程式之外開立發票。"
+        }
+      },
+      {
+        "key": "sent-outside",
+        "rev": 1,
+        "ask": "tax",
+        "countries": [
+          "EU",
+          "GB"
+        ],
+        "where": [
+          "setting:delivery_countries.price",
+          "words:customer:shop.checkout.importCharges"
+        ],
+        "title": {
+          "en-US": "Orders sent out of your VAT area",
+          "de-DE": "Sendungen in Länder außerhalb Ihres Mehrwertsteuergebiets",
+          "fr-FR": "Les envois hors de votre zone de TVA",
+          "da-DK": "Ordrer, der sendes ud af dit momsområde",
+          "cs-CZ": "Zásilky mimo vaši oblast DPH",
+          "ar-EG": "الطلبات المرسلة خارج منطقة الضريبة لديك",
+          "zh-CN": "寄往增值税区以外的订单",
+          "zh-TW": "寄往增值稅區以外的訂單"
+        },
+        "does": {
+          "en-US": "An order to such a country has the same prices and the same tax as one at home. The checkout says for every country but your own that import charges may be due.",
+          "de-DE": "Eine Bestellung in ein solches Land hat dieselben Preise und dieselbe Steuer wie eine zu Hause. Die Kasse sagt bei jedem Land außer Ihrem eigenen, dass Einfuhrabgaben anfallen können.",
+          "fr-FR": "Une commande vers un tel pays a les mêmes prix et la même taxe que chez vous. Pour tout pays autre que le vôtre, la page de commande dit que des frais d’importation peuvent être dus.",
+          "da-DK": "En bestilling til sådan et land har samme priser og samme moms som en derhjemme. Kassen siger for alle andre lande end dit eget, at der kan komme importafgifter.",
+          "cs-CZ": "Objednávka do takové země má stejné ceny i stejnou daň jako doma. U každé jiné země než vaší pokladna uvádí, že může vzniknout dovozní poplatek.",
+          "ar-EG": "للطلب إلى بلد كهذا الأسعار نفسها والضريبة نفسها كما في بلدك. وتذكر صفحة الطلب لكل بلد غير بلدك أن رسوم استيراد قد تُستحق.",
+          "zh-CN": "寄往这类国家的订单，价格和税款与国内相同。对本国以外的所有国家，结账页面都会注明可能需缴纳进口费用。",
+          "zh-TW": "寄往這類國家的訂單，價格和稅款與國內相同。對本國以外的所有國家，結帳頁面都會註明可能需繳納進口費用。"
+        },
+        "why": {
+          "en-US": "Goods that leave your VAT area are often free of your VAT, if you keep proof that they left. The buyer may have to pay tax and duty when the parcel arrives.",
+          "de-DE": "Waren, die Ihr Mehrwertsteuergebiet verlassen, sind oft von Ihrer Umsatzsteuer befreit, wenn Sie die Ausfuhr nachweisen können. Dafür kann die Kundschaft bei der Ankunft Steuer und Zoll zahlen müssen.",
+          "fr-FR": "Les biens qui quittent votre zone de TVA en sont souvent exonérés, si vous gardez la preuve de leur départ. L’acheteur peut devoir payer des taxes et des droits à l’arrivée du colis.",
+          "da-DK": "Varer, der forlader dit momsområde, er ofte fri for din moms, hvis du gemmer bevis for, at de er sendt ud. Køberen kan komme til at betale afgift og told, når pakken kommer.",
+          "cs-CZ": "Zboží, které opustí vaši oblast DPH, je od vaší DPH často osvobozené, pokud uchováte důkaz o vývozu. Kupující může při doručení platit daň a clo.",
+          "ar-EG": "السلع التي تغادر منطقة الضريبة لديك تُعفى غالبًا من ضريبتك إذا احتفظت بما يثبت خروجها. وقد يدفع المشتري ضريبة ورسومًا جمركية عند وصول الطرد.",
+          "zh-CN": "离开您增值税区的商品，只要您保留出口证明，通常可免除您的增值税。包裹到达时，买家可能需要缴纳税款和关税。",
+          "zh-TW": "離開您增值稅區的商品，只要您保留出口證明，通常可免除您的增值稅。包裹到達時，買家可能需要繳納稅款和關稅。"
+        },
+        "choice": {
+          "en-US": "We kept one price for everybody. Before you open such a country, ask how to treat its VAT, and write into your terms who pays duty.",
+          "de-DE": "Wir sind bei einem Preis für alle geblieben. Bevor Sie ein solches Land öffnen, fragen Sie, wie Sie dort mit der Umsatzsteuer umgehen, und schreiben Sie in Ihre AGB, wer den Zoll zahlt.",
+          "fr-FR": "Nous avons gardé un même prix pour tous. Avant d’ouvrir un tel pays, demandez comment traiter la TVA et précisez dans vos conditions qui paie les droits.",
+          "da-DK": "Vi har holdt fast i én pris til alle. Før du åbner for sådan et land, så spørg, hvordan momsen skal håndteres, og skriv i dine betingelser, hvem der betaler told.",
+          "cs-CZ": "Zůstali jsme u jedné ceny pro všechny. Než takovou zemi otevřete, zeptejte se, jak v ní s DPH zacházet, a do obchodních podmínek napište, kdo platí clo.",
+          "ar-EG": "أبقينا سعرًا واحدًا للجميع. قبل أن تفتح بلدًا كهذا، اسأل كيف تعامل الضريبة فيه، واكتب في شروطك من يدفع الرسوم الجمركية.",
+          "zh-CN": "我们对所有人保持同一价格。在开通这类国家之前，请咨询如何处理增值税，并在条款中写明由谁支付关税。",
+          "zh-TW": "我們對所有人保持同一價格。在開通這類國家之前，請諮詢如何處理增值稅，並在條款中寫明由誰支付關稅。"
+        }
+      },
+      {
+        "key": "state-tax",
+        "rev": 1,
+        "ask": "tax",
+        "countries": [
+          "US"
+        ],
+        "where": [
+          "setting:settings.tax_rate"
+        ],
+        "title": {
+          "en-US": "Sales tax on your orders",
+          "de-DE": "Sales Tax auf Ihre Bestellungen",
+          "fr-FR": "La sales tax sur vos commandes",
+          "da-DK": "Sales tax på dine bestillinger",
+          "cs-CZ": "Daň z prodeje u vašich objednávek",
+          "ar-EG": "ضريبة المبيعات على طلباتك",
+          "zh-CN": "订单的销售税",
+          "zh-TW": "訂單的銷售稅"
+        },
+        "does": {
+          "en-US": "The shop adds the one rate you set to every order and to its delivery, wherever it goes. It starts at 20 percent until you change it. It knows no state, no local rate and no customer who is exempt.",
+          "de-DE": "Der Shop schlägt den einen Satz, den Sie einstellen, auf jede Bestellung und ihre Lieferung auf, egal wohin sie geht. Er steht auf 20 Prozent, bis Sie ihn ändern. Staaten, örtliche Sätze und befreite Kundschaft kennt der Shop nicht.",
+          "fr-FR": "La boutique ajoute le seul taux que vous réglez à chaque commande et à sa livraison, où qu’elle aille. Il est de 20 % tant que vous ne le changez pas. Elle ne connaît ni État, ni taux local, ni client exonéré.",
+          "da-DK": "Butikken lægger den ene sats, du vælger, til hver bestilling og dens levering, uanset hvor den skal hen. Den står på 20 procent, til du ændrer den. Den kender hverken delstater, lokale satser eller kunder, der er fritaget.",
+          "cs-CZ": "Obchod ke každé objednávce i k jejímu doručení přičte jedinou sazbu, kterou nastavíte, ať jde kamkoli. Dokud ji nezměníte, je to 20 procent. Státy, místní sazby ani osvobozené zákazníky nezná.",
+          "ar-EG": "يضيف المتجر النسبة الواحدة التي تحددها إلى كل طلب وإلى توصيله أينما ذهب. وهي 20 بالمئة حتى تغيّرها. ولا يعرف الولايات ولا النسب المحلية ولا العملاء المعفيين.",
+          "zh-CN": "商店会把您设置的同一税率加到每个订单及其配送费上，无论寄往何处。在您更改之前，税率为 20%。商店不区分州、地方税率或免税客户。",
+          "zh-TW": "商店會把您設定的同一稅率加到每個訂單及其配送費上，無論寄往何處。在您更改之前，稅率為 20%。商店不區分州、地方稅率或免稅客戶。"
+        },
+        "why": {
+          "en-US": "Most states tax goods sent to a buyer there, many places add local rates, and some states tax postage too. You may owe it in a state where you have no shop, once you sell enough there. Often that is 100,000 dollars a year.",
+          "de-DE": "Die meisten Staaten besteuern Waren, die dorthin geschickt werden. Vielerorts kommen örtliche Sätze dazu, und manche Staaten besteuern auch den Versand. Schulden können Sie die Steuer auch dort, wo Sie kein Geschäft haben, sobald Sie genug dorthin verkaufen, oft ab 100.000 Dollar im Jahr.",
+          "fr-FR": "La plupart des États taxent les biens envoyés chez eux, des taux locaux s’ajoutent souvent, et certains États taxent aussi l’envoi. Vous pouvez devoir la taxe dans un État où vous n’avez pas de magasin, dès que vous y vendez assez, souvent 100 000 dollars par an.",
+          "da-DK": "De fleste delstater beskatter varer, der sendes dertil, mange steder kommer lokale satser oveni, og nogle beskatter også fragten. Du kan skylde skatten i en delstat, hvor du ingen butik har, når du sælger nok dertil, ofte 100.000 dollars om året.",
+          "cs-CZ": "Většina států daní zboží, které tam posíláte, na mnoha místech se přidávají místní sazby a některé státy daní i poštovné. Daň můžete dlužit i ve státě, kde nemáte prodejnu, jakmile tam prodáte dost, často za 100 000 dolarů ročně.",
+          "ar-EG": "تفرض معظم الولايات ضريبة على السلع المرسلة إليها، وتضيف أماكن كثيرة نسبًا محلية، وتفرض بعض الولايات الضريبة على الإرسال أيضًا. وقد تستحق عليك في ولاية لا متجر لك فيها متى بلغت مبيعاتك إليها حدًا معينًا، غالبًا 100,000 دولار سنويًا.",
+          "zh-CN": "大多数州对寄往当地的商品征税，许多地方还会加收地方税，有些州也对邮费征税。即使您在某个州没有店铺，只要销售额达到一定数额（通常为每年 100,000 美元），也可能需要在当地缴税。",
+          "zh-TW": "大多數州對寄往當地的商品課稅，許多地方還會加收地方稅，有些州也對郵費課稅。即使您在某個州沒有店面，只要銷售額達到一定數額（通常為每年 100,000 美元），也可能需要在當地繳稅。"
+        },
+        "choice": {
+          "en-US": "One rate fits a works that hands its orders over at home. Set it to the rate of your place first. Ask where else you have to register, and how to treat customers who resell or are exempt.",
+          "de-DE": "Ein Satz passt zu einer Druckerei, die ihre Bestellungen am Ort übergibt. Stellen Sie zuerst den Satz Ihres Ortes ein. Fragen Sie, wo Sie sich sonst noch anmelden müssen und wie Sie mit Wiederverkäufern und Befreiten umgehen.",
+          "fr-FR": "Un seul taux convient à une imprimerie qui remet ses commandes sur place. Réglez d’abord celui de votre lieu. Demandez où vous devez encore vous inscrire et comment traiter les revendeurs et les clients exonérés.",
+          "da-DK": "Én sats passer til et trykkeri, der udleverer sine bestillinger på stedet. Sæt den først til satsen, hvor du holder til. Spørg, hvor du ellers skal registreres, og hvordan du behandler kunder, der sælger videre eller er fritaget.",
+          "cs-CZ": "Jedna sazba sedí tiskárně, která objednávky předává doma. Nejdřív nastavte sazbu svého místa. Zeptejte se, kde jinde se musíte registrovat a jak zacházet s těmi, kdo prodávají dál nebo jsou osvobození.",
+          "ar-EG": "نسبة واحدة تناسب مطبعة تسلّم طلباتها في مكانها. اضبطها أولًا على نسبة مكانك. واسأل أين يجب أن تسجّل أيضًا، وكيف تعامل من يعيدون البيع أو المعفيين.",
+          "zh-CN": "单一税率适合在本地交货的印刷厂。请先设为您所在地的税率。请咨询您还需在哪里登记，以及如何处理转售客户或免税客户。",
+          "zh-TW": "單一稅率適合在本地交貨的印刷廠。請先設為您所在地的稅率。請諮詢您還需在哪裡登記，以及如何處理轉售客戶或免稅客戶。"
+        }
+      },
+      {
+        "key": "invoice",
+        "rev": 1,
+        "ask": "tax",
+        "countries": [
+          "EU",
+          "GB"
+        ],
+        "where": [
+          "setting:orders.number",
+          "words:customer:pay.orInvoice"
+        ],
+        "title": {
+          "en-US": "An order's invoice",
+          "de-DE": "Die Rechnung zu einer Bestellung",
+          "fr-FR": "La facture d’une commande",
+          "da-DK": "Fakturaen til en bestilling",
+          "cs-CZ": "Faktura k objednávce",
+          "ar-EG": "فاتورة الطلب",
+          "zh-CN": "订单的发票",
+          "zh-TW": "訂單的發票"
+        },
+        "does": {
+          "en-US": "With Invoices & Receipts attached you make an invoice by hand. It has the order's number, and no number of its own. A cancelled order gets none, so its number is missing among your invoices. There is no credit note: money given back later doesn't appear on any paper.",
+          "de-DE": "Mit dem Add-on Invoices & Receipts machen Sie die Rechnung von Hand. Sie trägt die Nummer der Bestellung, keine eigene. Eine stornierte Bestellung bekommt keine, darum fehlt ihre Nummer unter Ihren Rechnungen. Eine Gutschrift gibt es nicht: Später zurückgezahltes Geld steht auf keinem Papier.",
+          "fr-FR": "Avec Invoices & Receipts, vous faites la facture à la main. Elle porte le numéro de la commande, sans numéro à elle. Une commande annulée n’en a pas : son numéro manque donc parmi vos factures. Il n’y a pas d’avoir : l’argent rendu plus tard ne figure sur aucun document.",
+          "da-DK": "Med Invoices & Receipts laver du fakturaen i hånden. Den har bestillingens nummer og ikke sit eget. En annulleret bestilling får ingen, så dens nummer mangler blandt dine fakturaer. Der er ingen kreditnota: penge, der senere gives tilbage, står ikke på noget papir.",
+          "cs-CZ": "S doplňkem Invoices & Receipts fakturu vytvoříte ručně. Nese číslo objednávky, vlastní nemá. Zrušená objednávka žádnou nedostane, takže její číslo mezi fakturami chybí. Dobropis tu není: peníze vrácené později na žádném dokladu nejsou.",
+          "ar-EG": "مع إضافة Invoices & Receipts تنشئ الفاتورة يدويًا. وهي تحمل رقم الطلب لا رقمًا خاصًا بها. والطلب الملغى لا فاتورة له، فينقص رقمه بين فواتيرك. ولا يوجد إشعار دائن: فالمال الذي يُعاد لاحقًا لا يظهر في أي مستند.",
+          "zh-CN": "连接 Invoices & Receipts 后，您可手动开具发票。发票使用订单号，没有单独的编号。已取消的订单没有发票，因此您的发票中会缺少该号码。系统没有贷项凭单：之后退还的款项不会出现在任何单据上。",
+          "zh-TW": "連接 Invoices & Receipts 後，您可手動開立發票。發票使用訂單編號，沒有單獨的編號。已取消的訂單沒有發票，因此您的發票中會缺少該號碼。系統沒有折讓單：之後退還的款項不會出現在任何單據上。"
+        },
+        "why": {
+          "en-US": "Invoices need numbers that follow a clear series, and an auditor may ask about a missing one. A business that got money back usually needs a corrected invoice, or it takes off too much VAT.",
+          "de-DE": "Rechnungen brauchen Nummern in einer klaren Reihe, und bei einer Prüfung kann nach einer fehlenden gefragt werden. Ein Unternehmen, das Geld zurückbekam, braucht meist eine berichtigte Rechnung, sonst zieht es zu viel Vorsteuer ab.",
+          "fr-FR": "Les factures ont besoin de numéros qui se suivent clairement, et un contrôleur peut demander où est celui qui manque. Une entreprise remboursée a en général besoin d’une facture rectifiée, sinon elle déduit trop de TVA.",
+          "da-DK": "Fakturaer skal have numre i en klar rækkefølge, og ved en kontrol kan der blive spurgt til et, der mangler. En virksomhed, der fik penge tilbage, skal som regel have en rettet faktura, ellers trækker den for meget moms fra.",
+          "cs-CZ": "Faktury potřebují čísla v jasné řadě a kontrola se může na chybějící zeptat. Firma, které jste peníze vrátili, obvykle potřebuje opravný doklad, jinak si odečte příliš DPH.",
+          "ar-EG": "تحتاج الفواتير إلى أرقام في تسلسل واضح، وقد يسأل المدقق عن رقم ناقص. والشركة التي استعادت مالًا تحتاج عادةً إلى فاتورة مصححة، وإلا خصمت ضريبة أكثر مما يحق لها.",
+          "zh-CN": "发票编号需要形成清晰的序列，审计人员可能会询问缺失的号码。收到退款的企业通常需要更正发票，否则会多抵扣增值税。",
+          "zh-TW": "發票編號需要形成清晰的序列，查核人員可能會詢問缺失的號碼。收到退款的企業通常需要更正發票，否則會多抵扣增值稅。"
+        },
+        "choice": {
+          "en-US": "The order's number ties the paper to the job, which is what most people look for. Keep the reason you wrote on each cancelled order. Ask how to correct an invoice, and write the credit note with the tool your bookkeeping uses.",
+          "de-DE": "Die Nummer der Bestellung verbindet das Papier mit dem Auftrag, und danach wird meistens gesucht. Halten Sie bei jeder stornierten Bestellung den Grund fest. Fragen Sie, wie Sie eine Rechnung berichtigen, und schreiben Sie die Korrektur mit dem Programm Ihrer Buchhaltung.",
+          "fr-FR": "Le numéro de commande relie le document au travail, et c’est lui qu’on cherche le plus souvent. Notez la raison sur chaque commande annulée. Demandez comment rectifier une facture, et faites l’avoir avec votre outil de comptabilité.",
+          "da-DK": "Bestillingens nummer binder papiret til jobbet, og det er som regel det, man leder efter. Skriv grunden på hver annulleret bestilling. Spørg, hvordan en faktura rettes, og lav kreditnotaen i dit regnskabsprogram.",
+          "cs-CZ": "Číslo objednávky spojuje doklad se zakázkou a podle něj se většinou hledá. U každé zrušené objednávky zapište důvod. Zeptejte se, jak fakturu opravit, a dobropis vystavte ve svém účetním programu.",
+          "ar-EG": "رقم الطلب يربط المستند بالعمل، وهو ما يبحث عنه معظم الناس. اكتب السبب على كل طلب ملغى. واسأل كيف تُصحَّح الفاتورة، واكتب الإشعار الدائن بأداة محاسبتك.",
+          "zh-CN": "订单号把单据与印件联系起来，这也是大多数人要查找的。请在每个已取消的订单上写明原因。请咨询如何更正发票，并用您的记账工具开具贷项凭单。",
+          "zh-TW": "訂單編號把單據與印件聯繫起來，這也是大多數人要查找的。請在每個已取消的訂單上寫明原因。請諮詢如何更正發票，並用您的記帳工具開立折讓單。"
+        }
+      },
+      {
+        "key": "e-invoices",
+        "rev": 1,
+        "ask": "tax",
+        "countries": [
+          "DE"
+        ],
+        "where": [
+          "setting:orders.vat_id"
+        ],
+        "title": {
+          "en-US": "E-invoices to businesses",
+          "de-DE": "E-Rechnungen an Unternehmen",
+          "fr-FR": "Factures électroniques aux entreprises",
+          "da-DK": "E-fakturaer til virksomheder",
+          "cs-CZ": "E-faktury firmám",
+          "ar-EG": "الفواتير الإلكترونية للشركات",
+          "zh-CN": "开给企业的电子发票",
+          "zh-TW": "開給企業的電子發票"
+        },
+        "does": {
+          "en-US": "An order's invoice is a PDF. The app doesn't hand Invoices & Receipts the customer's postcode, town and country one by one, so the invoice can't become an e-invoice.",
+          "de-DE": "Die Rechnung zu einer Bestellung ist ein PDF. Die App gibt dem Add-on Invoices & Receipts Postleitzahl, Ort und Land nicht einzeln, darum kann daraus keine E-Rechnung werden.",
+          "fr-FR": "La facture d’une commande est un PDF. L’application ne transmet pas séparément à Invoices & Receipts le code postal, la ville et le pays du client : elle ne peut donc pas devenir une facture électronique.",
+          "da-DK": "Fakturaen til en bestilling er en PDF. Appen giver ikke Invoices & Receipts kundens postnummer, by og land hver for sig, så den kan ikke blive en e-faktura.",
+          "cs-CZ": "Faktura k objednávce je PDF. Aplikace nepředává doplňku Invoices & Receipts PSČ, město a zemi zákazníka zvlášť, proto z ní nemůže vzniknout e-faktura.",
+          "ar-EG": "فاتورة الطلب ملف PDF. ولا يسلّم التطبيق إضافة Invoices & Receipts الرمز البريدي والمدينة والبلد كلًّا على حدة، لذلك لا يمكن أن تصبح فاتورة إلكترونية.",
+          "zh-CN": "订单的发票是 PDF。应用不会将客户的邮编、城市和国家分别传给 Invoices & Receipts，因此发票无法成为电子发票。",
+          "zh-TW": "訂單的發票是 PDF。應用程式不會將客戶的郵遞區號、城市和國家分別傳給 Invoices & Receipts，因此發票無法成為電子發票。"
+        },
+        "why": {
+          "en-US": "In Germany a business has to send another business there an e-invoice from 2027, or from 2028 with up to €800,000 of turnover a year. Small businesses (Kleinunternehmer) and small amounts are exceptions.",
+          "de-DE": "In Deutschland muss ein Unternehmen einem anderen dort ab 2027 eine E-Rechnung schicken, bei höchstens 800.000 € Jahresumsatz ab 2028. Ausgenommen sind Kleinunternehmer und kleine Beträge.",
+          "fr-FR": "En Allemagne, une entreprise doit envoyer à une autre entreprise du pays une facture électronique à partir de 2027, ou de 2028 jusqu'à 800 000 € de chiffre d'affaires annuel. Les petites entreprises (Kleinunternehmer) et les petits montants font exception.",
+          "da-DK": "I Tyskland skal en virksomhed sende en anden tysk virksomhed en e-faktura fra 2027, eller fra 2028 ved højst 800.000 € i årlig omsætning. Små virksomheder (Kleinunternehmer) og små beløb er undtaget.",
+          "cs-CZ": "V Německu musí firma jiné tamní firmě posílat e-fakturu od roku 2027, při ročním obratu do 800 000 € od roku 2028. Výjimkou jsou malí podnikatelé (Kleinunternehmer) a malé částky.",
+          "ar-EG": "في ألمانيا يجب على الشركة أن ترسل إلى شركة أخرى هناك فاتورة إلكترونية ابتداءً من 2027، أو من 2028 إذا لم يتجاوز رقم أعمالها السنوي 800,000 يورو. وتُستثنى المنشآت الصغيرة (Kleinunternehmer) والمبالغ الصغيرة.",
+          "zh-CN": "在德国，企业自 2027 年起须向当地其他企业开具电子发票；年营业额不超过 80 万欧元的自 2028 年起。小企业（Kleinunternehmer）和小额发票除外。",
+          "zh-TW": "在德國，企業自 2027 年起須向當地其他企業開立電子發票；年營業額不超過 80 萬歐元的自 2028 年起。小企業（Kleinunternehmer）和小額發票除外。"
+        },
+        "choice": {
+          "en-US": "Many print works sell to businesses, so this can touch you early. When one needs an e-invoice, write it with the tool your bookkeeping uses, and don't send the PDF as a second invoice.",
+          "de-DE": "Viele Druckereien verkaufen an Unternehmen, darum kann Sie das früh treffen. Braucht eines eine E-Rechnung, schreiben Sie sie mit dem Programm Ihrer Buchhaltung, und schicken Sie das PDF nicht als zweite Rechnung.",
+          "fr-FR": "Beaucoup d’imprimeries vendent à des entreprises : cela peut vous concerner tôt. Si l’une d’elles a besoin d’une facture électronique, établissez-la avec votre outil de comptabilité et n’envoyez pas le PDF comme seconde facture.",
+          "da-DK": "Mange trykkerier sælger til virksomheder, så det kan hurtigt gælde dig. Skal en af dem have en e-faktura, så lav den i dit regnskabsprogram, og send ikke PDF'en som en faktura mere.",
+          "cs-CZ": "Mnoho tiskáren prodává firmám, takže se vás to může týkat brzy. Potřebuje-li některá e-fakturu, vystavte ji ve svém účetním programu a PDF neposílejte jako druhou fakturu.",
+          "ar-EG": "كثير من المطابع يبيع للشركات، فقد يعنيك هذا مبكرًا. إذا احتاجت شركة إلى فاتورة إلكترونية فأصدرها بأداة محاسبتك، ولا ترسل ملف PDF فاتورةً ثانية.",
+          "zh-CN": "许多印刷厂向企业销售，因此您可能很快就会遇到。如果有企业需要电子发票，请用您的记账工具开具，不要再把 PDF 作为第二张发票寄出。",
+          "zh-TW": "許多印刷廠向企業銷售，因此您可能很快就會遇到。如果有企業需要電子發票，請用您的記帳工具開立，不要再把 PDF 當作第二張發票寄出。"
+        }
+      },
+      {
+        "key": "till-rules",
+        "rev": 1,
+        "ask": "tax",
+        "where": [
+          "setting:payments.method",
+          "setting:settings.driver_takes"
+        ],
+        "title": {
+          "en-US": "Your country's rules for tills",
+          "de-DE": "Die Kassenregeln Ihres Landes",
+          "fr-FR": "Les règles de votre pays sur les caisses",
+          "da-DK": "Dit lands regler for kasseapparater",
+          "cs-CZ": "Pravidla vaší země pro pokladny",
+          "ar-EG": "قواعد صناديق النقد في بلدك",
+          "zh-CN": "您所在国家的收银机规定",
+          "zh-TW": "您所在國家的收銀機規定"
+        },
+        "does": {
+          "en-US": "The app notes what was paid by card or cash at the counter, to your driver or by transfer, with the name of the person who noted it. It is not a certified till, it signs nothing, and it reports nothing to the tax office.",
+          "de-DE": "Die App hält fest, was am Tresen mit Karte oder bar, beim Fahrer oder per Überweisung bezahlt wurde, mit dem Namen der Person, die es einträgt. Sie ist keine zertifizierte Kasse, sie signiert nichts und meldet nichts ans Finanzamt.",
+          "fr-FR": "L’application note ce qui a été payé par carte ou en espèces au comptoir, au livreur ou par virement, avec le nom de la personne qui le saisit. Ce n’est pas une caisse certifiée, elle ne signe rien et ne déclare rien aux impôts.",
+          "da-DK": "Appen noterer, hvad der er betalt med kort eller kontant ved disken, til chaufføren eller ved overførsel, med navnet på den, der skrev det. Den er ikke en certificeret kasse, den signerer intet, og den indberetter intet til skattemyndighederne.",
+          "cs-CZ": "Aplikace zapisuje, co bylo zaplaceno kartou nebo hotově na přepážce, řidiči nebo převodem, se jménem toho, kdo to zapsal. Není to certifikovaná pokladna, nic nepodepisuje a nic nehlásí finančnímu úřadu.",
+          "ar-EG": "يدوّن التطبيق ما دُفع بالبطاقة أو نقدًا عند المنضدة أو للسائق أو بالتحويل، مع اسم من دوّنه. وهو ليس صندوق نقد معتمدًا، ولا يوقّع شيئًا، ولا يبلّغ مصلحة الضرائب بشيء.",
+          "zh-CN": "应用会记下在柜台刷卡或付现、付给司机或转账的款项，以及记录人的姓名。它不是经认证的收银机，不做任何签名，也不向税务机关申报。",
+          "zh-TW": "應用程式會記下在櫃檯刷卡或付現、付給司機或轉帳的款項，以及記錄人的姓名。它不是經認證的收銀機，不做任何簽章，也不向稅務機關申報。"
+        },
+        "why": {
+          "en-US": "Germany and Austria ask for a security device that signs each sale. Italy wants a till that reports its sales and is linked to the card terminal. France wants proof from a certifier or the maker of the till, and Denmark a digital sales system in cafés and restaurants.",
+          "de-DE": "Deutschland und Österreich verlangen eine Sicherheitseinrichtung, die jeden Verkauf signiert. Italien will eine Kasse, die ihre Umsätze meldet und mit dem Kartengerät verknüpft ist. Frankreich will einen Nachweis von einer Prüfstelle oder vom Hersteller, Dänemark ein digitales Kassensystem in Cafés und Restaurants.",
+          "fr-FR": "L’Allemagne et l’Autriche exigent un dispositif de sécurité qui signe chaque vente. L’Italie veut une caisse qui transmet ses ventes et qui est reliée au terminal de carte. La France demande un certificat ou une attestation de l’éditeur, et le Danemark un système numérique dans les cafés et restaurants.",
+          "da-DK": "Tyskland og Østrig kræver en sikkerhedsenhed, der signerer hvert salg. Italien vil have en kasse, der indberetter salget og er forbundet med kortterminalen. Frankrig vil have bevis fra et certificeringsorgan eller producenten, og Danmark kræver digital salgsregistrering på caféer og restauranter.",
+          "cs-CZ": "Německo a Rakousko vyžadují bezpečnostní zařízení, které každý prodej podepíše. Itálie chce pokladnu, která tržby hlásí a je propojená s platebním terminálem. Francie chce doklad od certifikačního orgánu nebo výrobce a Dánsko digitální evidenci prodeje v kavárnách a restauracích.",
+          "ar-EG": "تشترط ألمانيا والنمسا جهاز أمان يوقّع كل عملية بيع. وتريد إيطاليا صندوقًا يبلّغ عن مبيعاته ومرتبطًا بجهاز البطاقات. وتطلب فرنسا إثباتًا من جهة اعتماد أو من صانع البرنامج، وتطلب الدنمارك نظامًا رقميًا لتسجيل المبيعات في المقاهي والمطاعم.",
+          "zh-CN": "德国和奥地利要求使用为每笔销售签名的安全装置。意大利要求收银机上报销售额，并与刷卡终端关联。法国要求认证机构或软件开发者出具证明，丹麦则要求咖啡馆和餐厅使用数字销售登记系统。",
+          "zh-TW": "德國和奧地利要求使用為每筆銷售簽章的安全裝置。義大利要求收銀機申報銷售額，並與刷卡終端機連結。法國要求認證機構或軟體開發者出具證明，丹麥則要求咖啡館和餐廳使用數位銷售登記系統。"
+        },
+        "choice": {
+          "en-US": "We built no till, so take the money at yours, and give the receipt from there. Ask whether a note like this one has duties of its own where you are, and what your driver needs to take cash at the door.",
+          "de-DE": "Wir haben keine Kasse gebaut: Nehmen Sie das Geld an Ihrer eigenen ein, und geben Sie den Bon von dort. Fragen Sie nach, ob so eine Notiz bei Ihnen eigene Pflichten hat und was Ihr Fahrer braucht, um an der Tür Bargeld anzunehmen.",
+          "fr-FR": "Nous n’avons pas construit de caisse : encaissez à la vôtre et donnez le ticket qui en sort. Demandez si une telle note entraîne des obligations chez vous, et ce qu’il faut à votre livreur pour encaisser des espèces à la porte.",
+          "da-DK": "Vi har ikke bygget en kasse, så tag imod pengene ved din egen, og giv bonen derfra. Spørg, om sådan en note har sine egne pligter hos dig, og hvad din chauffør skal bruge for at tage imod kontanter ved døren.",
+          "cs-CZ": "Pokladnu jsme nepostavili, peníze přijímejte na té své a účtenku vydejte z ní. Zeptejte se, zda má taková poznámka u vás vlastní povinnosti a co potřebuje řidič, aby mohl u dveří přijmout hotovost.",
+          "ar-EG": "لم نبنِ صندوق نقد، فاستلم المال على صندوقك وأعطِ الإيصال منه. واسأل هل لمثل هذا التدوين التزامات خاصة في بلدك، وماذا يحتاج سائقك ليستلم النقد عند الباب.",
+          "zh-CN": "我们没有做收银机，请在您自己的收银机上收款并给出小票。请问清楚，这样的记录在您那里是否另有义务，以及司机上门收取现金需要什么。",
+          "zh-TW": "我們沒有做收銀機，請在您自己的收銀機上收款並給出收據。請問清楚，這樣的紀錄在您那裡是否另有義務，以及司機上門收取現金需要什麼。"
+        }
+      },
+      {
+        "key": "sales-records",
+        "rev": 1,
+        "ask": "tax",
+        "where": [
+          "legal:privacy"
+        ],
+        "title": {
+          "en-US": "How long sales are kept",
+          "de-DE": "Wie lange Verkäufe aufbewahrt werden",
+          "fr-FR": "Combien de temps les ventes sont conservées",
+          "da-DK": "Hvor længe salg gemmes",
+          "cs-CZ": "Jak dlouho se uchovávají prodeje",
+          "ar-EG": "مدة الاحتفاظ بالمبيعات",
+          "zh-CN": "销售记录保留多久",
+          "zh-TW": "銷售紀錄保留多久"
+        },
+        "does": {
+          "en-US": "The app deletes no order, job or payment by itself. Removing a customer's details leaves them too, with the name, the address and a VAT ID.",
+          "de-DE": "Die App löscht keine Bestellung, keinen Auftrag und keine Zahlung von selbst. Auch wenn Sie die Angaben einer Person entfernen, bleiben sie stehen, mit Namen, Adresse und USt-IdNr.",
+          "fr-FR": "L’application ne supprime d’elle-même aucune commande, aucun travail ni paiement. Ils restent aussi quand vous retirez les données d’un client, avec le nom, l’adresse et le numéro de TVA.",
+          "da-DK": "Appen sletter ingen bestilling, intet job og ingen betaling af sig selv. De bliver også, når du fjerner en kundes oplysninger, med navn, adresse og momsnummer.",
+          "cs-CZ": "Aplikace sama nesmaže žádnou objednávku, zakázku ani platbu. Zůstanou i po odstranění údajů zákazníka, se jménem, adresou a DIČ.",
+          "ar-EG": "لا يحذف التطبيق طلبًا ولا عملًا ولا دفعة من تلقاء نفسه. وتبقى أيضًا عند إزالة بيانات العميل، مع الاسم والعنوان والرقم الضريبي.",
+          "zh-CN": "应用不会自行删除任何订单、印件或付款。移除客户资料后，这些记录仍会保留姓名、地址和增值税号。",
+          "zh-TW": "應用程式不會自行刪除任何訂單、印件或付款。移除客戶資料後，這些紀錄仍會保留姓名、地址和增值稅號。"
+        },
+        "why": {
+          "en-US": "Each country has its own time. Germany asks for eight years for receipts and ten for books, the United Kingdom for six. Privacy law asks you not to keep a person's details longer than you need them.",
+          "de-DE": "Jedes Land hat seine eigene Frist. Deutschland verlangt acht Jahre für Belege und zehn für Bücher, das Vereinigte Königreich sechs. Der Datenschutz verlangt, Angaben zu Personen nicht länger aufzuheben als nötig.",
+          "fr-FR": "Chaque pays a sa durée. L’Allemagne demande huit ans pour les justificatifs et dix pour les livres, le Royaume-Uni six. La protection des données demande de ne pas garder les coordonnées d’une personne plus longtemps que nécessaire.",
+          "da-DK": "Hvert land har sin egen tid. Tyskland kræver otte år for bilag og ti for regnskabsbøger, Storbritannien seks. Databeskyttelsen kræver, at du ikke gemmer personoplysninger længere end nødvendigt.",
+          "cs-CZ": "Každá země má vlastní dobu. Německo žádá osm let u dokladů a deset u účetních knih, Spojené království šest. Ochrana údajů žádá, abyste osobní údaje neuchovávali déle, než je potřeba.",
+          "ar-EG": "لكل بلد مدته. تطلب ألمانيا ثماني سنوات للإيصالات وعشرًا للدفاتر، والمملكة المتحدة ستًا. وتطلب حماية البيانات ألا تحتفظ ببيانات الأشخاص أطول مما تحتاج.",
+          "zh-CN": "各国期限不同。德国要求凭证保存八年、账簿保存十年，英国要求六年。隐私法则要求，个人信息的保存时间不得超过需要。",
+          "zh-TW": "各國期限不同。德國要求憑證保存八年、帳簿保存十年，英國要求六年。隱私法則要求，個人資料的保存時間不得超過需要。"
+        },
+        "choice": {
+          "en-US": "Everything stays until you decide. Keep your books outside the shop, and name your country's time on your privacy page.",
+          "de-DE": "Alles bleibt, bis Sie entscheiden. Führen Sie Ihre Bücher außerhalb des Shops und nennen Sie die Frist Ihres Landes in Ihrer Datenschutzerklärung.",
+          "fr-FR": "Tout reste jusqu’à votre décision. Tenez vos livres hors de la boutique et indiquez la durée de votre pays sur votre page de confidentialité.",
+          "da-DK": "Alt bliver, til du bestemmer dig. Før dit regnskab uden for butikken, og skriv dit lands frist på din privatlivsside.",
+          "cs-CZ": "Vše zůstává, dokud nerozhodnete. Účetnictví veďte mimo obchod a lhůtu své země uveďte na stránce o ochraně údajů.",
+          "ar-EG": "يبقى كل شيء حتى تقرر. احتفظ بدفاترك خارج المتجر واذكر مدة بلدك في صفحة الخصوصية.",
+          "zh-CN": "在您决定之前，一切都会保留。请在商店之外记账，并在隐私页面上写明本国期限。",
+          "zh-TW": "在您決定之前，一切都會保留。請在商店之外記帳，並在隱私頁面上寫明本國期限。"
+        }
+      },
+      {
+        "key": "printed-to-order",
+        "rev": 1,
+        "ask": "lawyer",
+        "countries": [
+          "EU",
+          "GB"
+        ],
+        "where": [
+          "setting:settings.sells_eu",
+          "legal:withdrawal_info"
+        ],
+        "title": {
+          "en-US": "No right to cancel what you print to order",
+          "de-DE": "Kein Widerrufsrecht für Gedrucktes nach Kundenentwurf",
+          "fr-FR": "Pas de rétractation pour ce que vous imprimez sur commande",
+          "da-DK": "Ingen fortrydelsesret på det, du trykker efter kundens design",
+          "cs-CZ": "Tisk na zakázku bez práva odstoupit",
+          "ar-EG": "لا حق في إلغاء ما تطبعه حسب الطلب",
+          "zh-CN": "按客户设计印刷的产品没有撤销权",
+          "zh-TW": "按客戶設計印刷的產品沒有撤銷權"
+        },
+        "does": {
+          "en-US": "With the EU parts on, the shop says for every job that it is made to the customer's design and has no right of withdrawal: on the product's page, above the order button and in the confirmation. It says so for a ready-made design too.",
+          "de-DE": "Sind die EU-Teile an, sagt der Shop bei jedem Auftrag, dass er nach Kundenentwurf gefertigt wird und kein Widerrufsrecht hat: auf der Produktseite, über dem Bestellbutton und in der Bestätigung. Das gilt auch für eine fertige Vorlage.",
+          "fr-FR": "Avec les parties UE actives, la boutique dit pour chaque travail qu’il est fait selon le modèle du client, sans droit de rétractation : sur la page du produit, au-dessus du bouton de commande et dans la confirmation. Elle le dit aussi pour un modèle tout prêt.",
+          "da-DK": "Er EU-delene slået til, siger butikken for hvert job, at det laves efter kundens design og ikke har fortrydelsesret: på produktets side, over bestillingsknappen og i bekræftelsen. Det siger den også for et færdigt design.",
+          "cs-CZ": "Když jsou části pro EU zapnuté, uvádí obchod u každé zakázky, že vzniká podle návrhu zákazníka a právo odstoupit nemá: na stránce výrobku, nad tlačítkem objednávky i v potvrzení. Platí to i u hotové šablony.",
+          "ar-EG": "عند تفعيل أجزاء الاتحاد الأوروبي يذكر المتجر لكل عمل أنه مصنوع حسب تصميم العميل ولا حق في الانسحاب منه: في صفحة المنتج وفوق زر الطلب وفي التأكيد. ويقول ذلك للتصميم الجاهز أيضًا.",
+          "zh-CN": "开启欧盟部分后，商店会说明每项印件都按客户设计制作，没有撤销权：在产品页面、下单按钮上方和确认邮件中都会注明。使用现成模板时也是如此。",
+          "zh-TW": "開啟歐盟部分後，商店會說明每項印件都按客戶設計製作，沒有撤銷權：在產品頁面、下單按鈕上方和確認郵件中都會註明。使用現成範本時也是如此。"
+        },
+        "why": {
+          "en-US": "The law makes this exception for goods made to one person's wishes, and it holds even before you start. It may not hold for something you could sell to anybody else, such as a ready-made design that the customer left as it was.",
+          "de-DE": "Das Gesetz macht diese Ausnahme für Waren, die nach den Wünschen einer Person gefertigt sind, und sie gilt schon, bevor Sie anfangen. Für etwas, das Sie auch anderen verkaufen könnten, gilt sie vielleicht nicht, etwa für eine Vorlage, an der nichts geändert wurde.",
+          "fr-FR": "La loi prévoit cette exception pour les biens faits selon les souhaits d’une personne, et elle vaut même avant que vous commenciez. Elle peut ne pas valoir pour ce que vous pourriez vendre à n’importe qui, comme un modèle que le client a laissé tel quel.",
+          "da-DK": "Loven gør denne undtagelse for varer, der er lavet efter én persons ønsker, og den gælder, allerede før du går i gang. Den gælder måske ikke for noget, du kunne sælge til enhver, for eksempel et færdigt design, som kunden ikke ændrede.",
+          "cs-CZ": "Zákon tuto výjimku dává zboží vyrobenému podle přání jedné osoby a platí ještě před začátkem výroby. Nemusí platit u něčeho, co byste mohli prodat komukoli, třeba u šablony, kterou zákazník nezměnil.",
+          "ar-EG": "يضع القانون هذا الاستثناء للسلع المصنوعة حسب رغبات شخص بعينه، وهو سارٍ حتى قبل أن تبدأ. وقد لا يسري على ما يمكنك بيعه لأي شخص آخر، مثل تصميم جاهز تركه العميل كما هو.",
+          "zh-CN": "法律对按个人要求制作的商品设有这一例外，即使您尚未开始制作也适用。但对可以卖给其他任何人的东西，例如客户未作改动的现成模板，可能不适用。",
+          "zh-TW": "法律對按個人要求製作的商品設有這一例外，即使您尚未開始製作也適用。但對可以賣給其他任何人的東西，例如客戶未作改動的現成範本，可能不適用。"
+        },
+        "choice": {
+          "en-US": "A print works prints each job for one customer, so we say it for all of them. If you sell something that carries nothing of the customer's, ask first, and write into your withdrawal information that it can be sent back.",
+          "de-DE": "Eine Druckerei druckt jeden Auftrag für eine Person oder Firma, darum sagen wir es für alle. Verkaufen Sie etwas, das nichts von der Kundschaft trägt, fragen Sie vorher, und schreiben Sie in Ihre Widerrufsbelehrung, dass es zurückgegeben werden kann.",
+          "fr-FR": "Une imprimerie imprime chaque travail pour un client : nous le disons donc pour tous. Si vous vendez un article qui ne porte rien du client, renseignez-vous d’abord et écrivez dans votre information sur la rétractation qu’il peut être rendu.",
+          "da-DK": "Et trykkeri trykker hvert job til én kunde, så vi siger det om dem alle. Sælger du noget, der ikke bærer noget af kundens, så spørg først, og skriv i din tekst om fortrydelsesret, at det kan sendes tilbage.",
+          "cs-CZ": "Tiskárna tiskne každou zakázku pro jednoho zákazníka, proto to uvádíme u všech. Prodáváte-li něco, co od zákazníka nic nenese, nejdřív se zeptejte a do poučení o odstoupení napište, že to lze vrátit.",
+          "ar-EG": "تطبع المطبعة كل عمل لعميل واحد، لذلك نقول هذا عن الجميع. إذا كنت تبيع شيئًا لا يحمل شيئًا من العميل فاسأل أولًا، واكتب في معلومات الانسحاب أنه يمكن إرجاعه.",
+          "zh-CN": "印刷厂的每项印件都是为某一位客户印制，所以我们对全部印件这样说明。如果您销售不含客户任何内容的产品，请先咨询，并在撤销须知中写明可以退回。",
+          "zh-TW": "印刷廠的每項印件都是為某一位客戶印製，所以我們對全部印件這樣說明。如果您銷售不含客戶任何內容的產品，請先諮詢，並在撤銷須知中寫明可以退回。"
+        }
+      },
+      {
+        "key": "cancelling",
+        "rev": 1,
+        "ask": "lawyer",
+        "countries": [
+          "EU"
+        ],
+        "where": [
+          "legal:withdrawal_info",
+          "setting:settings.sells_eu"
+        ],
+        "title": {
+          "en-US": "“Cancel a contract”",
+          "de-DE": "„Vertrag widerrufen“",
+          "fr-FR": "« Se rétracter du contrat »",
+          "da-DK": "“Fortryd aftalen”",
+          "cs-CZ": "„Odstoupit od smlouvy“",
+          "ar-EG": "«إلغاء العقد»",
+          "zh-CN": "“撤销合同”",
+          "zh-TW": "「撤銷合約」"
+        },
+        "does": {
+          "en-US": "With the EU parts on, every page has this link, although the shop says that printed jobs have no such right. Whoever uses it gets a receipt by e-mail at once. Nothing is cancelled by itself: the message waits for you on Today.",
+          "de-DE": "Sind die EU-Teile an, steht dieser Link auf jeder Seite, obwohl der Shop sagt, dass Gedrucktes kein Widerrufsrecht hat. Wer ihn nutzt, bekommt sofort eine Bestätigung per E-Mail. Storniert wird dadurch nichts: Die Nachricht wartet unter „Heute“ auf Sie.",
+          "fr-FR": "Avec les parties UE actives, chaque page a ce lien, bien que la boutique dise que les imprimés n’ouvrent pas ce droit. Qui s’en sert reçoit aussitôt un accusé par e-mail. Rien n’est annulé tout seul : le message vous attend sous « Aujourd’hui ».",
+          "da-DK": "Er EU-delene slået til, har hver side dette link, selv om butikken siger, at tryksager ikke har den ret. Den, der bruger det, får straks en kvittering på mail. Intet annulleres af sig selv: beskeden venter på dig under “I dag”.",
+          "cs-CZ": "Když jsou části pro EU zapnuté, má tento odkaz každá stránka, i když obchod uvádí, že tiskoviny takové právo nemají. Kdo ho použije, hned dostane potvrzení e-mailem. Samo se nic nezruší: zpráva na vás čeká na obrazovce „Dnes“.",
+          "ar-EG": "عند تفعيل أجزاء الاتحاد الأوروبي يظهر هذا الرابط في كل صفحة، مع أن المتجر يقول إن المطبوعات لا تمنح هذا الحق. ومن يستخدمه يصله إشعار استلام بالبريد فورًا. ولا يُلغى شيء تلقائيًا: فالرسالة تنتظرك في شاشة «اليوم».",
+          "zh-CN": "开启欧盟部分后，每个页面都有此链接，尽管商店说明印刷品没有这项权利。使用者会立即收到回执邮件。系统不会自动取消任何订单：消息会在“今天”页面等您处理。",
+          "zh-TW": "開啟歐盟部分後，每個頁面都有此連結，儘管商店說明印刷品沒有這項權利。使用者會立即收到回執郵件。系統不會自動取消任何訂單：訊息會在「今天」頁面等您處理。"
+        },
+        "why": {
+          "en-US": "Online shops in the EU that sell things with a right to cancel have to offer such a button. If the information about this right is missing or wrong, the 14 days can grow by twelve months.",
+          "de-DE": "Online-Shops in der EU, die etwas mit Widerrufsrecht verkaufen, müssen so einen Button anbieten. Fehlt die Belehrung oder ist sie falsch, können aus den 14 Tagen zwölf Monate mehr werden.",
+          "fr-FR": "Dans l’UE, les boutiques en ligne qui vendent des biens ouvrant ce droit doivent proposer un tel bouton. Si l’information sur ce droit manque ou est fausse, les 14 jours peuvent s’allonger de douze mois.",
+          "da-DK": "Netbutikker i EU, der sælger noget med fortrydelsesret, skal have sådan en knap. Mangler oplysningerne om retten, eller er de forkerte, kan de 14 dage blive tolv måneder længere.",
+          "cs-CZ": "Internetové obchody v EU, které prodávají něco s právem odstoupit, musí takové tlačítko nabízet. Když poučení chybí nebo je špatné, může se 14 dní prodloužit o dvanáct měsíců.",
+          "ar-EG": "على المتاجر الإلكترونية في الاتحاد الأوروبي التي تبيع ما يمنح حق الانسحاب أن توفر زرًا كهذا. وإذا نقصت المعلومات عن هذا الحق أو كانت خاطئة، فقد تطول الأيام الأربعة عشر باثني عشر شهرًا.",
+          "zh-CN": "在欧盟，销售享有撤销权商品的网店必须提供这样的按钮。如果有关该权利的信息缺失或有误，14 天期限可能延长十二个月。",
+          "zh-TW": "在歐盟，銷售享有撤銷權商品的網店必須提供這樣的按鈕。如果有關該權利的資訊缺失或有誤，14 天期限可能延長十二個月。"
+        },
+        "choice": {
+          "en-US": "We show it in every works, so that a message about a real claim never gets lost. Answer each one, also when the answer is no, and say why. The app writes nobody when you cancel an order or pay money back.",
+          "de-DE": "Wir zeigen ihn in jeder Druckerei, damit keine Nachricht verloren geht, hinter der ein echter Anspruch steht. Antworten Sie auf jede, auch wenn die Antwort Nein ist, und sagen Sie, warum. Stornieren Sie eine Bestellung oder zahlen Geld zurück, schreibt die App niemandem.",
+          "fr-FR": "Nous l’affichons dans chaque imprimerie, pour qu’aucune demande fondée ne se perde. Répondez à chacune, même par un non, et dites pourquoi. L’application n’écrit à personne quand vous annulez une commande ou remboursez.",
+          "da-DK": "Vi viser det i alle trykkerier, så en besked med et rigtigt krav aldrig forsvinder. Svar på hver enkelt, også når svaret er nej, og sig hvorfor. Appen skriver ikke til nogen, når du annullerer en bestilling eller betaler penge tilbage.",
+          "cs-CZ": "Ukazujeme ho v každé tiskárně, aby se neztratila zpráva s oprávněným nárokem. Odpovězte na každou, i když odpověď zní ne, a uveďte proč. Když objednávku zrušíte nebo vrátíte peníze, aplikace nikomu nepíše.",
+          "ar-EG": "نعرضه في كل مطبعة حتى لا تضيع رسالة وراءها حق فعلي. أجب عن كل رسالة، حتى لو كان الجواب لا، واذكر السبب. ولا يكتب التطبيق إلى أحد عندما تلغي طلبًا أو تعيد مالًا.",
+          "zh-CN": "我们在每家印刷厂都显示它，以免遗漏有正当理由的消息。请逐一回复，即使答复是否定的，也请说明原因。您取消订单或退款时，应用不会通知任何人。",
+          "zh-TW": "我們在每家印刷廠都顯示它，以免遺漏有正當理由的訊息。請逐一回覆，即使答覆是否定的，也請說明原因。您取消訂單或退款時，應用程式不會通知任何人。"
+        }
+      },
+      {
+        "key": "delivery-price-later",
+        "rev": 1,
+        "ask": "lawyer",
+        "countries": [
+          "EU",
+          "GB"
+        ],
+        "where": [
+          "words:customer:legal.co.toQuote",
+          "email:printing-delivery-quote"
+        ],
+        "title": {
+          "en-US": "Heavy orders without a delivery price",
+          "de-DE": "Schwere Bestellungen ohne Lieferpreis",
+          "fr-FR": "Les commandes lourdes sans prix de livraison",
+          "da-DK": "Tunge bestillinger uden leveringspris",
+          "cs-CZ": "Těžké objednávky bez ceny doručení",
+          "ar-EG": "الطلبات الثقيلة دون سعر توصيل",
+          "zh-CN": "没有配送价格的重货订单",
+          "zh-TW": "沒有配送價格的重貨訂單"
+        },
+        "does": {
+          "en-US": "An order too heavy for your delivery bands is placed without a price for the delivery. The checkout says that a quote follows by e-mail. The customer then accepts it, or collects the order.",
+          "de-DE": "Ist eine Bestellung zu schwer für Ihre Lieferstaffeln, wird sie ohne Lieferpreis aufgegeben. Die Kasse sagt, dass ein Angebot per E-Mail folgt. Das nimmt die Kundschaft dann an, oder sie holt die Bestellung ab.",
+          "fr-FR": "Une commande trop lourde pour vos tranches de livraison est passée sans prix de livraison. La page de commande dit qu’un devis suit par e-mail. Le client l’accepte ensuite, ou retire sa commande.",
+          "da-DK": "En bestilling, der er for tung til dine leveringstrin, afgives uden en pris for leveringen. Kassen siger, at et tilbud følger på mail. Kunden tager så imod det eller henter selv bestillingen.",
+          "cs-CZ": "Objednávka příliš těžká pro vaše pásma dopravy se zadává bez ceny doručení. Pokladna uvádí, že nabídka přijde e-mailem. Zákazník ji pak přijme, nebo si objednávku vyzvedne.",
+          "ar-EG": "الطلب الأثقل من شرائح التوصيل لديك يُرسل دون سعر للتوصيل. وتذكر صفحة الطلب أن عرض سعر يتبع بالبريد. ثم يقبله العميل أو يستلم الطلب بنفسه.",
+          "zh-CN": "超出配送分档重量的订单，下单时没有配送价格。结账页面会说明报价随后以邮件发送。客户之后可接受报价，或自行取货。",
+          "zh-TW": "超出配送級距重量的訂單，下單時沒有配送價格。結帳頁面會說明報價隨後以郵件寄送。客戶之後可接受報價，或自行取貨。"
+        },
+        "why": {
+          "en-US": "Private buyers must know the whole price before they are bound. If it can't be worked out beforehand, you have to say so, and how it is worked out.",
+          "de-DE": "Private Kundschaft muss den ganzen Preis kennen, bevor sie gebunden ist. Lässt er sich vorher nicht ausrechnen, müssen Sie das sagen und auch, wie er sich ergibt.",
+          "fr-FR": "Un particulier doit connaître le prix entier avant d’être engagé. S’il ne peut pas être calculé d’avance, vous devez le dire et expliquer comment il l’est.",
+          "da-DK": "Private købere skal kende hele prisen, før de er bundet. Kan den ikke regnes ud på forhånd, skal du sige det, og også hvordan den regnes ud.",
+          "cs-CZ": "Soukromý zákazník musí znát celou cenu dřív, než je vázán. Nelze-li ji předem spočítat, musíte to říct i s tím, jak se počítá.",
+          "ar-EG": "يجب أن يعرف المشتري الفرد السعر كاملًا قبل أن يلتزم. وإذا تعذّر حسابه مسبقًا فعليك أن تقول ذلك وكيف يُحسب.",
+          "zh-CN": "个人买家在受合同约束之前必须知道完整价格。如果事先无法算出，您必须说明这一点以及计算方式。",
+          "zh-TW": "個人買家在受合約約束之前必須知道完整價格。如果事先無法算出，您必須說明這一點以及計算方式。"
+        },
+        "choice": {
+          "en-US": "The customer agrees to the new total with a button of its own, and nothing for the delivery is owed before that. Write into your terms that the order is firm only then, and add a band for weights you send often.",
+          "de-DE": "Dem neuen Gesamtpreis stimmt die Kundschaft mit einem eigenen Button zu, vorher schuldet sie nichts für die Lieferung. Schreiben Sie in Ihre AGB, dass die Bestellung erst dann fest ist, und legen Sie für häufige Gewichte eine Staffel an.",
+          "fr-FR": "Le client accepte le nouveau total avec un bouton à part, et ne doit rien pour la livraison avant cela. Écrivez dans vos conditions que la commande n’est ferme qu’à ce moment, et ajoutez une tranche pour les poids que vous envoyez souvent.",
+          "da-DK": "Kunden siger ja til den nye total med en knap for sig og skylder intet for leveringen før det. Skriv i dine betingelser, at bestillingen først er bindende dér, og lav et trin til vægte, du tit sender.",
+          "cs-CZ": "S novou celkovou cenou zákazník souhlasí zvláštním tlačítkem a do té doby za doručení nic nedluží. Do obchodních podmínek napište, že objednávka platí závazně až potom, a přidejte pásmo pro váhy, které posíláte často.",
+          "ar-EG": "يوافق العميل على الإجمالي الجديد بزر خاص، ولا يستحق عليه شيء للتوصيل قبل ذلك. اكتب في شروطك أن الطلب لا يصبح ملزمًا إلا عندئذ، وأضف شريحة للأوزان التي ترسلها كثيرًا.",
+          "zh-CN": "客户通过单独的按钮同意新的总价，在此之前无需承担配送费。请在条款中写明订单到那时才具约束力，并为经常寄送的重量增设分档。",
+          "zh-TW": "客戶透過單獨的按鈕同意新的總價，在此之前無需承擔配送費。請在條款中寫明訂單到那時才具約束力，並為經常寄送的重量增設級距。"
+        }
+      },
+      {
+        "key": "legal-guarantee",
+        "rev": 1,
+        "ask": "lawyer",
+        "countries": [
+          "EU"
+        ],
+        "where": [
+          "setting:settings.sells_eu"
+        ],
+        "title": {
+          "en-US": "The EU's notice about the legal guarantee",
+          "de-DE": "Der EU-Hinweis zur Gewährleistung",
+          "fr-FR": "L’avis de l’UE sur la garantie légale",
+          "da-DK": "EU's meddelelse om reklamationsretten",
+          "cs-CZ": "Oznámení EU o zákonné záruce",
+          "ar-EG": "إشعار الاتحاد الأوروبي عن الضمان القانوني",
+          "zh-CN": "欧盟的法定保证告知",
+          "zh-TW": "歐盟的法定保證告知"
+        },
+        "does": {
+          "en-US": "With the EU parts on, the EU's own notice opens with one press: from every page, from a product's page and above the order button. The confirmation e-mail has the link to it.",
+          "de-DE": "Mit eingeschalteten EU-Teilen öffnet sich der EU-Hinweis mit einem Klick: von jeder Seite, von der Produktseite und über dem Bestellbutton. Die Bestätigungs-E-Mail enthält den Link dazu.",
+          "fr-FR": "Quand les parties UE sont activées, l’avis de l’UE s’ouvre en un clic : depuis chaque page, depuis la page d’un produit et au-dessus du bouton de commande. L’e-mail de confirmation contient le lien.",
+          "da-DK": "Når EU-delene er slået til, åbner EU's meddelelse med ét klik: fra alle sider, fra et produkts side og over bestillingsknappen. Bekræftelsesmailen har linket til den.",
+          "cs-CZ": "Se zapnutými částmi pro EU se oznámení EU otevře jedním kliknutím: z každé stránky, ze stránky výrobku a nad tlačítkem objednávky. Potvrzovací e-mail obsahuje odkaz na něj.",
+          "ar-EG": "عند تفعيل أجزاء الاتحاد الأوروبي يُفتح إشعار الاتحاد بضغطة واحدة: من كل صفحة، ومن صفحة المنتج، وفوق زر الطلب. وتتضمن رسالة التأكيد رابطه.",
+          "zh-CN": "开启欧盟部分后，一次点击即可打开欧盟官方告知图：每个页面、商品页以及下单按钮上方都可以打开。确认邮件中附有链接。",
+          "zh-TW": "開啟歐盟部分後，點一下即可打開歐盟官方告知圖：每個頁面、商品頁以及下單按鈕上方都可以打開。確認郵件中附有連結。"
+        },
+        "why": {
+          "en-US": "Since 27 September 2026, shops that sell goods to consumers in the EU have to show the EU's own notice, whose words and look are fixed.",
+          "de-DE": "Seit dem 27. September 2026 müssen Shops, die Waren an Verbraucher in der EU verkaufen, den Hinweis der EU zeigen. Text und Aussehen sind vorgegeben.",
+          "fr-FR": "Depuis le 27 septembre 2026, les boutiques qui vendent des biens à des consommateurs dans l’UE doivent afficher l’avis de l’UE, dont le texte et l’aspect sont fixés.",
+          "da-DK": "Siden 27. september 2026 skal butikker, der sælger varer til forbrugere i EU, vise EU's egen meddelelse, hvor ordlyd og udseende ligger fast.",
+          "cs-CZ": "Od 27. září 2026 musí obchody, které prodávají zboží spotřebitelům v EU, ukazovat oznámení EU s pevně daným textem i vzhledem.",
+          "ar-EG": "منذ 27 سبتمبر 2026 يجب على المتاجر التي تبيع السلع للمستهلكين في الاتحاد الأوروبي عرض إشعار الاتحاد نفسه، بنص وشكل محددين.",
+          "zh-CN": "自 2026 年 9 月 27 日起，向欧盟消费者销售商品的商店必须展示欧盟统一的告知图，其文字和样式都是固定的。",
+          "zh-TW": "自 2026 年 9 月 27 日起，向歐盟消費者銷售商品的商店必須展示歐盟統一的告知圖，其文字和樣式都是固定的。"
+        },
+        "choice": {
+          "en-US": "We open the notice on a press, as the European Commission's guidelines show it. Two German trade bodies say a link alone is not enough, and no court has decided yet: ask whether you should show it open. If you also sell in a shop of your own, print it from the Commission's website and hang it up there.",
+          "de-DE": "Wir öffnen den Hinweis auf Klick, so wie es die Leitlinien der Europäischen Kommission zeigen. Zwei deutsche Verbände halten einen Link allein für zu wenig, entschieden hat das noch kein Gericht: Fragen Sie, ob Sie ihn offen zeigen sollen. Wenn Sie auch in einem eigenen Laden verkaufen, drucken Sie ihn von der Website der Kommission aus und hängen ihn dort auf.",
+          "fr-FR": "Nous ouvrons l’avis au clic, comme le montrent les lignes directrices de la Commission européenne. Deux organisations professionnelles allemandes jugent qu’un simple lien ne suffit pas, et aucun tribunal n’a encore tranché : demandez si vous devez l’afficher ouvert. Si vous vendez aussi dans votre propre magasin, imprimez-le depuis le site de la Commission et affichez-le sur place.",
+          "da-DK": "Vi åbner meddelelsen ved et klik, som Europa-Kommissionens retningslinjer viser det. To tyske brancheorganisationer mener, at et link alene ikke er nok, og ingen domstol har afgjort det endnu: spørg, om du bør vise den åben. Sælger du også i din egen butik, så print den fra Kommissionens hjemmeside, og hæng den op der.",
+          "cs-CZ": "Oznámení otevíráme kliknutím, jak to ukazují pokyny Evropské komise. Dvě německá sdružení říkají, že samotný odkaz nestačí, a žádný soud zatím nerozhodl: zeptejte se, zda ho máte zobrazovat otevřené. Pokud prodáváte i ve vlastní prodejně, vytiskněte ho z webu Komise a vyvěste ho tam.",
+          "ar-EG": "نفتح الإشعار بضغطة كما تبيّن إرشادات المفوضية الأوروبية. ترى هيئتان تجاريتان ألمانيتان أن الرابط وحده لا يكفي، ولم تفصل أي محكمة في ذلك بعد: اسأل إن كان عليك عرضه مفتوحًا. وإن كنت تبيع أيضًا في متجر خاص بك، فاطبعه من موقع المفوضية وعلّقه هناك.",
+          "zh-CN": "我们按欧盟委员会指南中的做法，点击后打开告知图。两家德国行业机构认为仅有链接不够，目前尚无法院作出裁定：请咨询您是否应直接展示它。如果您还有实体店，请从委员会网站打印并张贴在店内。",
+          "zh-TW": "我們依歐盟執委會指南中的做法，點擊後打開告知圖。兩家德國行業機構認為僅有連結不夠，目前尚無法院作出裁定：請諮詢您是否應直接展示它。如果您還有實體店，請從執委會網站列印並張貼在店內。"
+        }
+      },
+      {
+        "key": "uk-consumers",
+        "rev": 1,
+        "ask": "lawyer",
+        "countries": [
+          "GB"
+        ],
+        "where": [
+          "setting:settings.sells_eu",
+          "legal:terms"
+        ],
+        "title": {
+          "en-US": "Private buyers in the United Kingdom",
+          "de-DE": "Private Kundschaft im Vereinigten Königreich",
+          "fr-FR": "Les particuliers au Royaume-Uni",
+          "da-DK": "Private købere i Storbritannien",
+          "cs-CZ": "Soukromí zákazníci ve Spojeném království",
+          "ar-EG": "المشترون الأفراد في المملكة المتحدة",
+          "zh-CN": "英国的个人买家",
+          "zh-TW": "英國的個人買家"
+        },
+        "does": {
+          "en-US": "The line that a job is made to the customer's design and can't be cancelled, and the page to cancel, belong to the EU parts. In a works in the United Kingdom they are off until you switch on “Sells to consumers in the EU”.",
+          "de-DE": "Der Satz, dass ein Auftrag nach Kundenentwurf gefertigt wird und kein Widerrufsrecht hat, und die Seite zum Widerruf gehören zu den EU-Teilen. In einer Druckerei im Vereinigten Königreich sind sie aus, bis Sie „Verkauft an Verbraucher in der EU“ einschalten.",
+          "fr-FR": "La phrase disant qu’un travail est fait selon le modèle du client et n’ouvre pas de rétractation, et la page pour se rétracter, font partie des parties UE. Dans une imprimerie au Royaume-Uni, elles sont désactivées jusqu’à ce que vous activiez « Vend à des consommateurs dans l’UE ».",
+          "da-DK": "Sætningen om, at et job laves efter kundens design og ikke kan fortrydes, og siden til at fortryde hører til EU-delene. I et trykkeri i Storbritannien er de slået fra, til du slår “Sælger til forbrugere i EU” til.",
+          "cs-CZ": "Věta, že zakázka vzniká podle návrhu zákazníka a nelze od ní odstoupit, i stránka pro odstoupení patří k částem pro EU. V tiskárně ve Spojeném království jsou vypnuté, dokud nezapnete „Prodává spotřebitelům v EU“.",
+          "ar-EG": "الجملة التي تقول إن العمل مصنوع حسب تصميم العميل ولا يمكن إلغاؤه، وصفحة الإلغاء، من أجزاء الاتحاد الأوروبي. وفي مطبعة في المملكة المتحدة تكون متوقفة حتى تفعّل «يبيع للمستهلكين في الاتحاد الأوروبي».",
+          "zh-CN": "“印件按客户设计制作、不可撤销”的说明以及撤销页面都属于欧盟部分。对英国的印刷厂，它们默认关闭，直到您开启“向欧盟消费者销售”。",
+          "zh-TW": "「印件按客戶設計製作、不可撤銷」的說明以及撤銷頁面都屬於歐盟部分。對英國的印刷廠，它們預設關閉，直到您開啟「向歐盟消費者銷售」。"
+        },
+        "why": {
+          "en-US": "The law there has the same exception for things made to order. You have to tell private buyers before they order when they can't cancel.",
+          "de-DE": "Das Recht dort kennt dieselbe Ausnahme für Maßgefertigtes. Sie müssen privater Kundschaft vor der Bestellung sagen, wenn sie nicht widerrufen kann.",
+          "fr-FR": "Le droit y prévoit la même exception pour ce qui est fait sur commande. Vous devez dire aux particuliers, avant qu’ils commandent, quand ils ne peuvent pas se rétracter.",
+          "da-DK": "Loven dér har samme undtagelse for ting lavet på bestilling. Du skal sige til private købere, før de bestiller, når de ikke kan fortryde.",
+          "cs-CZ": "Tamní právo má stejnou výjimku u věcí na zakázku. Soukromým zákazníkům musíte před objednáním říct, kdy odstoupit nemohou.",
+          "ar-EG": "في القانون هناك الاستثناء نفسه لما يُصنع حسب الطلب. ويجب أن تخبر المشترين الأفراد قبل الطلب متى لا يمكنهم الإلغاء.",
+          "zh-CN": "当地法律对定制商品也有同样的例外。如果个人买家不能撤销，您必须在下单前告知。",
+          "zh-TW": "當地法律對訂製商品也有同樣的例外。如果個人買家不能撤銷，您必須在下單前告知。"
+        },
+        "choice": {
+          "en-US": "We don't switch it on by ourselves, because the same switch shows a box about the EU's guarantee. Switch it on, or write it into your terms and on your pages.",
+          "de-DE": "Wir schalten das nicht von selbst ein, weil derselbe Schalter auch einen Hinweis zur Gewährleistung der EU zeigt. Schalten Sie ihn ein, oder schreiben Sie es in Ihre AGB und auf Ihre Seiten.",
+          "fr-FR": "Nous ne l’activons pas de nous-mêmes, car le même réglage affiche un encadré sur la garantie de l’UE. Activez-le, ou écrivez-le dans vos conditions et sur vos pages.",
+          "da-DK": "Vi slår det ikke til af os selv, fordi den samme kontakt viser en boks om EU's garanti. Slå den til, eller skriv det i dine betingelser og på dine sider.",
+          "cs-CZ": "Sami to nezapínáme, protože stejný přepínač ukazuje i rámeček o záruce EU. Zapněte ho, nebo to napište do obchodních podmínek a na své stránky.",
+          "ar-EG": "لا نفعّله من تلقاء أنفسنا، لأن المفتاح نفسه يُظهر مربعًا عن ضمان الاتحاد الأوروبي. فعّله، أو اكتب ذلك في شروطك وعلى صفحاتك.",
+          "zh-CN": "我们不会自行开启，因为同一开关还会显示有关欧盟保障的说明框。请开启它，或写入您的条款和页面。",
+          "zh-TW": "我們不會自行開啟，因為同一開關還會顯示有關歐盟保障的說明框。請開啟它，或寫入您的條款和頁面。"
+        }
+      },
+      {
+        "key": "approved-proofs",
+        "rev": 1,
+        "ask": "lawyer",
+        "where": [
+          "words:customer:after.proof.body",
+          "email:printing-proof-ready",
+          "legal:terms"
+        ],
+        "title": {
+          "en-US": "Who answers for a mistake on the proof",
+          "de-DE": "Wer für einen Fehler im Proof einsteht",
+          "fr-FR": "Qui répond d’une erreur sur l’épreuve",
+          "da-DK": "Hvem der hæfter for en fejl på korrekturen",
+          "cs-CZ": "Kdo odpovídá za chybu v nátisku",
+          "ar-EG": "من يتحمل الخطأ في البروفة",
+          "zh-CN": "校样有误由谁负责",
+          "zh-TW": "打樣有誤由誰負責"
+        },
+        "does": {
+          "en-US": "Nothing goes to press before the customer approves the proof. The page asks them to check every word, colour and the trim. Who approved it isn't asked: whoever has the order's link can do it.",
+          "de-DE": "Nichts geht in den Druck, bevor die Kundschaft den Proof freigibt. Die Seite bittet, jedes Wort, die Farbe und den Beschnitt zu prüfen. Wer freigibt, wird nicht gefragt: Das kann jede Person mit dem Link zur Bestellung.",
+          "fr-FR": "Rien ne part à l’impression avant que le client valide l’épreuve. La page lui demande de vérifier chaque mot, la couleur et la coupe. Elle ne demande pas qui valide : toute personne qui a le lien de la commande peut le faire.",
+          "da-DK": "Intet går i trykken, før kunden godkender korrekturen. Siden beder om at tjekke hvert ord, farven og beskæringen. Den spørger ikke, hvem der godkender: det kan enhver med bestillingens link.",
+          "cs-CZ": "Nic nejde do tisku, dokud zákazník neschválí nátisk. Stránka ho žádá, aby zkontroloval každé slovo, barvu i ořez. Kdo schvaluje, se neptá: může to každý, kdo má odkaz na objednávku.",
+          "ar-EG": "لا يذهب شيء إلى الطباعة قبل أن يوافق العميل على البروفة. وتطلب منه الصفحة مراجعة كل كلمة واللون والقص. ولا تسأل من الذي يوافق: فكل من لديه رابط الطلب يستطيع ذلك.",
+          "zh-CN": "客户确认校样之前，任何印件都不会付印。页面会请客户检查每个字、颜色和裁切。页面不会询问确认者是谁：任何持有订单链接的人都可以确认。",
+          "zh-TW": "客戶確認打樣之前，任何印件都不會付印。頁面會請客戶檢查每個字、顏色和裁切。頁面不會詢問確認者是誰：任何持有訂單連結的人都可以確認。"
+        },
+        "why": {
+          "en-US": "An approval helps with a mistake the customer could see. It doesn't take away the rights of a private buyer when the print itself is faulty, and a term that says so may be invalid.",
+          "de-DE": "Eine Freigabe hilft bei einem Fehler, den die Kundschaft sehen konnte. Ist der Druck selbst mangelhaft, nimmt sie privater Kundschaft keine Rechte, und eine Klausel, die das sagt, kann unwirksam sein.",
+          "fr-FR": "Une validation aide pour une erreur que le client pouvait voir. Elle n’enlève pas ses droits à un particulier quand l’impression elle-même est défectueuse, et une clause qui le dit peut être nulle.",
+          "da-DK": "En godkendelse hjælper ved en fejl, kunden kunne se. Den fjerner ikke en privat købers rettigheder, når selve trykket er fejlbehæftet, og et vilkår om det kan være ugyldigt.",
+          "cs-CZ": "Schválení pomůže u chyby, kterou zákazník mohl vidět. Je-li vadný sám tisk, soukromému zákazníkovi práva nebere a ustanovení, které to tvrdí, může být neplatné.",
+          "ar-EG": "تفيد الموافقة في خطأ كان بوسع العميل أن يراه. لكنها لا تُسقط حقوق المشتري الفرد إذا كانت الطباعة نفسها معيبة، وقد يكون البند الذي يقول ذلك باطلًا.",
+          "zh-CN": "对于客户本可看到的错误，确认会有帮助。但如果印刷本身有缺陷，它并不剥夺个人买家的权利，作此规定的条款可能无效。",
+          "zh-TW": "對於客戶本可看到的錯誤，確認會有幫助。但如果印刷本身有缺陷，它並不剝奪個人買家的權利，作此規定的條款可能無效。"
+        },
+        "choice": {
+          "en-US": "The app keeps each proof with its day and the answer. Say in your terms what an approval covers, that colours on a screen differ from print, and how many pieces more or fewer you may deliver.",
+          "de-DE": "Die App behält jeden Proof mit Tag und Antwort. Schreiben Sie in Ihre AGB, was eine Freigabe umfasst, dass Farben am Bildschirm vom Druck abweichen und wie viel mehr oder weniger Stück Sie liefern dürfen.",
+          "fr-FR": "L’application garde chaque épreuve avec sa date et la réponse. Dites dans vos conditions ce que couvre une validation, que les couleurs à l’écran diffèrent de l’impression et combien d’exemplaires en plus ou en moins vous pouvez livrer.",
+          "da-DK": "Appen gemmer hver korrektur med dag og svar. Skriv i dine betingelser, hvad en godkendelse dækker, at farver på en skærm afviger fra tryk, og hvor mange stykker flere eller færre du må levere.",
+          "cs-CZ": "Aplikace uchovává každý nátisk s datem a odpovědí. Do obchodních podmínek napište, co schválení pokrývá, že se barvy na obrazovce liší od tisku a o kolik kusů víc nebo míň smíte dodat.",
+          "ar-EG": "يحتفظ التطبيق بكل بروفة مع تاريخها والجواب. اذكر في شروطك ما الذي تشمله الموافقة، وأن الألوان على الشاشة تختلف عن المطبوع، وكم قطعة زيادة أو نقصًا يجوز لك تسليمها.",
+          "zh-CN": "应用会保存每份校样及其日期和答复。请在条款中写明确认涵盖哪些内容、屏幕颜色与印刷有差异，以及交货数量允许多出或短缺多少。",
+          "zh-TW": "應用程式會保存每份打樣及其日期和答覆。請在條款中寫明確認涵蓋哪些內容、螢幕顏色與印刷有差異，以及交貨數量允許多出或短缺多少。"
+        }
+      },
+      {
+        "key": "customers-artwork",
+        "rev": 1,
+        "ask": "lawyer",
+        "where": [
+          "words:customer:shop.artwork.person",
+          "legal:terms"
+        ],
+        "title": {
+          "en-US": "Artwork your customers send",
+          "de-DE": "Druckdaten Ihrer Kundschaft",
+          "fr-FR": "Les fichiers que vos clients envoient",
+          "da-DK": "Trykfiler fra dine kunder",
+          "cs-CZ": "Tisková data od zákazníků",
+          "ar-EG": "ملفات الطباعة التي يرسلها عملاؤك",
+          "zh-CN": "客户发来的印刷稿件",
+          "zh-TW": "客戶發來的印刷稿件"
+        },
+        "does": {
+          "en-US": "Customers send their own files or put words, a logo and a photo on a design. The shop checks size, colour and fonts. It doesn't ask whether they may use what is on it. Somebody of yours sees every file before the proof goes out.",
+          "de-DE": "Die Kundschaft schickt eigene Dateien oder setzt Worte, ein Logo und ein Foto auf eine Vorlage. Der Shop prüft Größe, Farbe und Schriften. Ob die Inhalte genutzt werden dürfen, fragt er nicht. Jemand von Ihnen sieht jede Datei, bevor der Proof hinausgeht.",
+          "fr-FR": "Les clients envoient leurs fichiers ou mettent des mots, un logo et une photo sur un modèle. La boutique vérifie la taille, la couleur et les polices. Elle ne demande pas s’ils ont le droit d’utiliser le contenu. Quelqu’un chez vous voit chaque fichier avant l’envoi de l’épreuve.",
+          "da-DK": "Kunder sender egne filer eller sætter ord, logo og foto på et design. Butikken tjekker størrelse, farve og skrifter. Den spørger ikke, om de må bruge indholdet. En af jer ser hver fil, før korrekturen sendes.",
+          "cs-CZ": "Zákazníci posílají vlastní soubory nebo dávají na šablonu text, logo a fotku. Obchod kontroluje velikost, barvy a písma. Neptá se, zda obsah smějí použít. Někdo od vás každý soubor vidí, než nátisk odejde.",
+          "ar-EG": "يرسل العملاء ملفاتهم أو يضعون كلمات وشعارًا وصورة على تصميم. ويفحص المتجر الحجم والألوان والخطوط، ولا يسأل هل يحق لهم استخدام المحتوى. ويرى أحد منكم كل ملف قبل إرسال البروفة.",
+          "zh-CN": "客户会发送自己的文件，或在设计上添加文字、标志和照片。商店会检查尺寸、颜色和字体，但不会询问客户是否有权使用其中内容。发出校样前，您的人员会查看每个文件。",
+          "zh-TW": "客戶會傳送自己的檔案，或在設計上加入文字、標誌和照片。商店會檢查尺寸、顏色和字型，但不會詢問客戶是否有權使用其中內容。發出打樣前，您的人員會查看每個檔案。"
+        },
+        "why": {
+          "en-US": "Pictures, fonts, logos and characters mostly belong to somebody. Whoever prints them can be asked to stop, in some countries even if they didn't know. Banknotes and papers that look official have strict rules too.",
+          "de-DE": "Bilder, Schriften, Logos und Figuren gehören meistens jemandem. Wer sie druckt, kann auf Unterlassung in Anspruch genommen werden, in manchen Ländern auch ohne davon gewusst zu haben. Auch für Banknoten und amtlich aussehende Papiere gelten strenge Regeln.",
+          "fr-FR": "Images, polices, logos et personnages appartiennent le plus souvent à quelqu’un. Qui les imprime peut être sommé d’arrêter, dans certains pays même sans l’avoir su. Les billets de banque et les papiers d’allure officielle ont aussi des règles strictes.",
+          "da-DK": "Billeder, skrifter, logoer og figurer tilhører som regel nogen. Den, der trykker dem, kan blive bedt om at stoppe, i nogle lande også uden at have vidst det. Pengesedler og papirer, der ser officielle ud, har også strenge regler.",
+          "cs-CZ": "Obrázky, písma, loga a postavy většinou někomu patří. Kdo je tiskne, může být vyzván, aby přestal, v některých zemích i když to nevěděl. Přísná pravidla mají i bankovky a listiny, které vypadají úředně.",
+          "ar-EG": "الصور والخطوط والشعارات والشخصيات ملك لأحد في الغالب. ومن يطبعها قد يُطالب بالتوقف، وفي بعض البلدان حتى لو لم يكن يعلم. وللأوراق النقدية والأوراق ذات المظهر الرسمي قواعد صارمة أيضًا.",
+          "zh-CN": "图片、字体、标志和角色大多归他人所有。印刷者可能会被要求停止，在某些国家即使不知情也是如此。纸币和看似官方的文件也有严格规定。",
+          "zh-TW": "圖片、字型、標誌和角色大多歸他人所有。印刷者可能會被要求停止，在某些國家即使不知情也是如此。紙幣和看似官方的文件也有嚴格規定。"
+        },
+        "choice": {
+          "en-US": "The look at each file is your check. Say in your terms that customers only send what they may use, and that you can turn a job down. Ask when something looks like a known brand, money or an official paper.",
+          "de-DE": "Ihr Blick auf jede Datei ist die Prüfung. Schreiben Sie in Ihre AGB, dass die Kundschaft nur schickt, was sie nutzen darf, und dass Sie einen Auftrag ablehnen können. Fragen Sie nach, wenn etwas nach bekannter Marke, Geld oder Amtspapier aussieht.",
+          "fr-FR": "Votre regard sur chaque fichier est le contrôle. Dites dans vos conditions que le client n’envoie que ce qu’il peut utiliser et que vous pouvez refuser un travail. Posez la question si quelque chose ressemble à une marque connue, à de l’argent ou à un papier officiel.",
+          "da-DK": "Jeres blik på hver fil er kontrollen. Skriv i dine betingelser, at kunder kun sender det, de må bruge, og at du kan sige nej til et job. Spørg, når noget ligner et kendt mærke, penge eller et officielt papir.",
+          "cs-CZ": "Kontrolou je váš pohled na každý soubor. Do obchodních podmínek napište, že zákazníci posílají jen to, co smějí použít, a že zakázku můžete odmítnout. Ptejte se, když něco připomíná známou značku, peníze nebo úřední listinu.",
+          "ar-EG": "نظرتكم إلى كل ملف هي الفحص. اذكر في شروطك أن العملاء لا يرسلون إلا ما يحق لهم استخدامه، وأن بوسعك رفض العمل. واسأل إذا بدا شيء كعلامة معروفة أو نقود أو ورقة رسمية.",
+          "zh-CN": "查看每个文件就是您的审核。请在条款中写明客户只能发送有权使用的内容，并且您可以拒绝印件。如果内容看起来像知名品牌、货币或官方文件，请先询问。",
+          "zh-TW": "查看每個檔案就是您的審核。請在條款中寫明客戶只能傳送有權使用的內容，並且您可以拒絕印件。如果內容看起來像知名品牌、貨幣或官方文件，請先詢問。"
+        }
+      },
+      {
+        "key": "printers-name",
+        "rev": 1,
+        "ask": "lawyer",
+        "countries": [
+          "DE",
+          "FR",
+          "GB"
+        ],
+        "where": [
+          "email:printing-proof-ready"
+        ],
+        "title": {
+          "en-US": "The printer's name on printed matter",
+          "de-DE": "Der Name der Druckerei auf Drucksachen",
+          "fr-FR": "Le nom de l’imprimeur sur les imprimés",
+          "da-DK": "Trykkeriets navn på tryksager",
+          "cs-CZ": "Jméno tiskárny na tiskovinách",
+          "ar-EG": "اسم المطبعة على المطبوعات",
+          "zh-CN": "印刷品上的印刷厂名称",
+          "zh-TW": "印刷品上的印刷廠名稱"
+        },
+        "does": {
+          "en-US": "The app prints what the customer's file says. It doesn't add your name, and no check notices when it is missing.",
+          "de-DE": "Die App druckt, was in der Datei der Kundschaft steht. Ihren Namen setzt sie nicht dazu, und keine Prüfung merkt, wenn er fehlt.",
+          "fr-FR": "L’application imprime ce que contient le fichier du client. Elle n’ajoute pas votre nom, et aucun contrôle ne remarque son absence.",
+          "da-DK": "Appen trykker det, der står i kundens fil. Den sætter ikke dit navn på, og intet tjek opdager, at det mangler.",
+          "cs-CZ": "Aplikace tiskne to, co je v souboru zákazníka. Vaše jméno nepřidává a žádná kontrola si nevšimne, že chybí.",
+          "ar-EG": "يطبع التطبيق ما في ملف العميل. ولا يضيف اسمك، ولا يلاحظ أي فحص غيابه.",
+          "zh-CN": "应用按客户文件的内容印刷，不会添加您的名称，也没有检查会提示缺少名称。",
+          "zh-TW": "應用程式按客戶檔案的內容印刷，不會加入您的名稱，也沒有檢查會提示缺少名稱。"
+        },
+        "why": {
+          "en-US": "Some printed matter has to name its printer with an address. France asks for it on writings for the public, except everyday jobbing work. German states ask for it on publications, mostly not on what only serves a business or the home. In the United Kingdom leaflets for an election need it, and other papers can.",
+          "de-DE": "Manche Drucksachen müssen die Druckerei mit Anschrift nennen. Frankreich verlangt es auf Schriften für die Öffentlichkeit, außer auf kleinen Alltagsdrucksachen. Deutsche Bundesländer verlangen es auf Veröffentlichungen, meist nicht auf dem, was nur dem Gewerbe oder dem Haushalt dient. Im Vereinigten Königreich brauchen es Flugblätter zu Wahlen, andere Drucke können es brauchen.",
+          "fr-FR": "Certains imprimés doivent nommer l’imprimeur et son adresse. La France l’exige sur les écrits rendus publics, sauf les petits travaux courants (ouvrages de ville). Des Länder allemands l’exigent sur les publications, le plus souvent pas sur ce qui ne sert qu’au commerce ou à la vie privée. Au Royaume-Uni, les tracts électoraux en ont besoin, et d’autres imprimés peuvent en avoir besoin.",
+          "da-DK": "Nogle tryksager skal nævne trykkeriet med adresse. Frankrig kræver det på skrifter til offentligheden, undtagen almindelige småtryksager. Tyske delstater kræver det på udgivelser, som regel ikke på det, der kun tjener erhverv eller hjem. I Storbritannien skal valgfoldere have det, og andre tryksager kan skulle.",
+          "cs-CZ": "Některé tiskoviny musí uvádět tiskárnu s adresou. Francie to chce na písemnostech pro veřejnost, kromě běžných drobných tiskovin. Německé spolkové země to chtějí na publikacích, většinou ne na tom, co slouží jen podnikání nebo domácnosti. Ve Spojeném království to potřebují volební letáky a jiné tisky mohou.",
+          "ar-EG": "يجب أن تذكر بعض المطبوعات اسم المطبعة وعنوانها. ففرنسا تطلبه على الكتابات الموجهة إلى العموم، عدا المطبوعات اليومية الصغيرة. وتطلبه ولايات ألمانية على المنشورات، وليس غالبًا على ما يخدم العمل التجاري أو المنزل فقط. وفي المملكة المتحدة تحتاج إليه منشورات الانتخابات، وقد تحتاج إليه أوراق أخرى.",
+          "zh-CN": "某些印刷品必须注明印刷厂的名称和地址。法国要求面向公众的文字印刷品注明，日常零星印件除外。德国各州要求出版物注明，仅供商业或家庭使用的大多除外。在英国，选举传单需要注明，其他印刷品也可能需要。",
+          "zh-TW": "某些印刷品必須註明印刷廠的名稱和地址。法國要求面向公眾的文字印刷品註明，日常零星印件除外。德國各邦要求出版物註明，僅供商業或家庭使用的大多除外。在英國，選舉傳單需要註明，其他印刷品也可能需要。"
+        },
+        "choice": {
+          "en-US": "We add nothing to a customer's design without asking. Look for leaflets, magazines and anything about an election or a campaign, and ask the customer for room for your name before you send the proof.",
+          "de-DE": "Wir setzen nichts ungefragt auf einen Entwurf. Achten Sie auf Flugblätter, Hefte und alles zu Wahlen oder Kampagnen, und bitten Sie die Kundschaft um Platz für Ihren Namen, bevor Sie den Proof schicken.",
+          "fr-FR": "Nous n’ajoutons rien au dessin d’un client sans le demander. Repérez les tracts, les revues et tout ce qui touche à une élection ou une campagne, et demandez une place pour votre nom avant d’envoyer l’épreuve.",
+          "da-DK": "Vi sætter intet på en kundes design uden at spørge. Hold øje med foldere, blade og alt om et valg eller en kampagne, og bed kunden om plads til dit navn, før du sender korrekturen.",
+          "cs-CZ": "Do návrhu zákazníka nic bez dotazu nepřidáváme. Všímejte si letáků, časopisů a všeho k volbám nebo kampaním a požádejte zákazníka o místo na své jméno, než nátisk pošlete.",
+          "ar-EG": "لا نضيف شيئًا إلى تصميم العميل دون سؤال. انتبه إلى المنشورات والمجلات وكل ما يتعلق بانتخابات أو حملة، واطلب من العميل مكانًا لاسمك قبل إرسال البروفة.",
+          "zh-CN": "未经询问，我们不会在客户设计上添加任何内容。请留意传单、杂志以及与选举或宣传活动有关的内容，并在发送校样前请客户为您的名称预留位置。",
+          "zh-TW": "未經詢問，我們不會在客戶設計上加入任何內容。請留意傳單、雜誌以及與選舉或宣傳活動有關的內容，並在傳送打樣前請客戶為您的名稱預留位置。"
+        }
+      },
+      {
+        "key": "files-kept",
+        "rev": 1,
+        "ask": "lawyer",
+        "where": [
+          "setting:artwork.file",
+          "setting:proofs.file",
+          "legal:privacy"
+        ],
+        "title": {
+          "en-US": "How long artwork and proofs stay",
+          "de-DE": "Wie lange Druckdaten und Proofs bleiben",
+          "fr-FR": "Combien de temps restent fichiers et épreuves",
+          "da-DK": "Hvor længe trykfiler og korrekturer bliver",
+          "cs-CZ": "Jak dlouho zůstávají data a nátisky",
+          "ar-EG": "كم تبقى الملفات والبروفات",
+          "zh-CN": "稿件和校样保留多久",
+          "zh-TW": "稿件和打樣保留多久"
+        },
+        "does": {
+          "en-US": "Every file a customer sends and every proof stay with the order, with no end. They go only when you remove the customer's details under Privacy in Adminium. The order itself stays.",
+          "de-DE": "Jede Datei der Kundschaft und jeder Proof bleiben ohne Ende bei der Bestellung. Sie gehen erst, wenn Sie in Adminium unter Datenschutz die Angaben der Person entfernen. Die Bestellung selbst bleibt.",
+          "fr-FR": "Chaque fichier envoyé et chaque épreuve restent avec la commande, sans limite. Ils ne partent que si vous retirez les données du client sous Confidentialité dans Adminium. La commande, elle, reste.",
+          "da-DK": "Hver fil fra en kunde og hver korrektur bliver ved bestillingen uden udløb. De forsvinder kun, når du fjerner kundens oplysninger under Privatliv i Adminium. Selve bestillingen bliver.",
+          "cs-CZ": "Každý soubor od zákazníka i každý nátisk zůstávají u objednávky bez omezení. Zmizí, jen když v Adminiu v části Soukromí odstraníte údaje zákazníka. Samotná objednávka zůstává.",
+          "ar-EG": "يبقى كل ملف يرسله العميل وكل بروفة مع الطلب بلا نهاية. ولا تُحذف إلا عندما تزيل بيانات العميل من قسم الخصوصية في Adminium. أما الطلب نفسه فيبقى.",
+          "zh-CN": "客户发送的每个文件和每份校样都会随订单无限期保留。只有当您在 Adminium 的隐私页面移除客户资料时才会删除。订单本身会保留。",
+          "zh-TW": "客戶傳送的每個檔案和每份打樣都會隨訂單無限期保留。只有當您在 Adminium 的隱私頁面移除客戶資料時才會刪除。訂單本身會保留。"
+        },
+        "why": {
+          "en-US": "Artwork can hold names, photos and addresses of people who never dealt with you. Privacy law asks you not to keep those longer than you need them, and a list for a mailing can make you a service provider with duties of its own.",
+          "de-DE": "Druckdaten können Namen, Fotos und Adressen von Menschen enthalten, die nie mit Ihnen zu tun hatten. Das Datenschutzrecht verlangt, sie nicht länger aufzuheben als nötig, und mit einer Adressliste für einen Versand können Sie zum Dienstleister mit eigenen Pflichten werden.",
+          "fr-FR": "Les fichiers peuvent contenir noms, photos et adresses de gens qui n’ont jamais eu affaire à vous. Le droit demande de ne pas les garder plus longtemps que nécessaire, et une liste d’adresses pour un envoi peut faire de vous un sous-traitant avec ses propres obligations.",
+          "da-DK": "Trykfiler kan indeholde navne, fotos og adresser på folk, der aldrig har haft med dig at gøre. Loven kræver, at du ikke gemmer dem længere end nødvendigt, og en adresseliste til en udsendelse kan gøre dig til databehandler med egne pligter.",
+          "cs-CZ": "Tisková data mohou obsahovat jména, fotky a adresy lidí, kteří s vámi nikdy nejednali. Právo na ochranu údajů žádá, abyste je neuchovávali déle, než je potřeba, a seznam adres k rozesílce z vás může udělat zpracovatele s vlastními povinnostmi.",
+          "ar-EG": "قد تحوي الملفات أسماء وصورًا وعناوين أشخاص لم يتعاملوا معك قط. ويطلب قانون الخصوصية ألا تحتفظ بها أطول من اللازم، وقد تجعلك قائمة عناوين لإرسال بريدي مقدّم خدمة له التزاماته.",
+          "zh-CN": "稿件可能包含从未与您打过交道的人的姓名、照片和地址。隐私法要求不得超出需要的时间保留这些内容；用于邮寄的地址名单可能使您成为负有自身义务的服务提供者。",
+          "zh-TW": "稿件可能包含從未與您打過交道的人的姓名、照片和地址。隱私法要求不得超出需要的時間保留這些內容；用於郵寄的地址名單可能使您成為負有自身義務的服務提供者。"
+        },
+        "choice": {
+          "en-US": "We keep the files so that a customer can order the same again. Decide on a time, write it on your privacy page, and delete older files by hand in the dashboard. Take no lists of addresses through the shop without asking first.",
+          "de-DE": "Wir behalten die Dateien, damit die Kundschaft dasselbe noch einmal bestellen kann. Legen Sie eine Frist fest, schreiben Sie sie in Ihre Datenschutzerklärung, und löschen Sie ältere Dateien im Dashboard von Hand. Nehmen Sie ohne vorherige Beratung keine Adresslisten über den Shop an.",
+          "fr-FR": "Nous gardons les fichiers pour qu’un client puisse recommander la même chose. Fixez une durée, écrivez-la sur votre page de confidentialité et supprimez à la main les fichiers plus anciens dans le tableau de bord. N’acceptez pas de listes d’adresses par la boutique sans vous être renseigné.",
+          "da-DK": "Vi gemmer filerne, så en kunde kan bestille det samme igen. Vælg en frist, skriv den på din privatlivsside, og slet ældre filer i hånden i dashboardet. Tag ikke imod adresselister gennem butikken uden at spørge først.",
+          "cs-CZ": "Soubory necháváme, aby si zákazník mohl objednat totéž znovu. Určete si dobu, napište ji na stránku o soukromí a starší soubory mažte ručně v administraci. Seznamy adres přes obchod nepřijímejte, dokud se neporadíte.",
+          "ar-EG": "نحتفظ بالملفات كي يستطيع العميل أن يطلب الشيء نفسه مرة أخرى. حدّد مدة واكتبها في صفحة الخصوصية، واحذف الملفات الأقدم يدويًا في لوحة التحكم. ولا تقبل قوائم عناوين عبر المتجر قبل أن تسأل.",
+          "zh-CN": "我们保留文件，方便客户再次订购相同印件。请确定一个期限，写入隐私页面，并在控制面板中手动删除较旧的文件。未经咨询，请勿通过商店接收地址名单。",
+          "zh-TW": "我們保留檔案，方便客戶再次訂購相同印件。請確定一個期限，寫入隱私頁面，並在控制台中手動刪除較舊的檔案。未經諮詢，請勿透過商店接收地址名單。"
+        }
+      },
+      {
+        "key": "safe-products",
+        "rev": 1,
+        "ask": "lawyer",
+        "countries": [
+          "EU",
+          "GB"
+        ],
+        "where": [
+          "setting:products.line"
+        ],
+        "title": {
+          "en-US": "Who made it, and things that touch food or children",
+          "de-DE": "Hersteller, Lebensmittel und Kinder",
+          "fr-FR": "Le fabricant, les aliments et les enfants",
+          "da-DK": "Hvem der har lavet det, mad og børn",
+          "cs-CZ": "Výrobce, potraviny a děti",
+          "ar-EG": "الصانع، وما يلامس الطعام أو الأطفال",
+          "zh-CN": "制造者，以及接触食品或儿童的产品",
+          "zh-TW": "製造者，以及接觸食品或兒童的產品"
+        },
+        "does": {
+          "en-US": "A product has one line of text. It has no field of its own for the maker, an address or a warning, and the shop doesn't notice when they are missing.",
+          "de-DE": "Ein Produkt hat eine Textzeile. Ein eigenes Feld für Hersteller, Anschrift oder Warnhinweis gibt es nicht, und der Shop merkt nicht, wenn sie fehlen.",
+          "fr-FR": "Un produit a une ligne de texte. Il n’a pas de champ propre pour le fabricant, une adresse ou un avertissement, et la boutique ne remarque pas leur absence.",
+          "da-DK": "Et produkt har én linje tekst. Det har intet felt til producent, adresse eller advarsel, og butikken opdager ikke, at de mangler.",
+          "cs-CZ": "Výrobek má jeden řádek textu. Vlastní pole pro výrobce, adresu nebo varování nemá a obchod si nevšimne, že chybí.",
+          "ar-EG": "للمنتج سطر واحد من النص. ولا خانة خاصة للصانع أو العنوان أو التحذير، ولا يلاحظ المتجر غيابها.",
+          "zh-CN": "每个产品只有一行文字，没有单独的制造者、地址或警示栏位，商店也不会提示缺少这些内容。",
+          "zh-TW": "每個產品只有一行文字，沒有單獨的製造者、地址或警示欄位，商店也不會提示缺少這些內容。"
+        },
+        "why": {
+          "en-US": "EU rules on product safety ask an online offer for private buyers to name the maker, a postal and an electronic address, and any warnings. Print for food packs, and things for children, have stricter rules of their own.",
+          "de-DE": "Die EU-Regeln zur Produktsicherheit verlangen im Online-Angebot an Privatleute den Hersteller, eine Postanschrift, eine elektronische Adresse und Warnhinweise. Für Drucke auf Lebensmittelverpackungen und für Dinge für Kinder gelten eigene, strengere Regeln.",
+          "fr-FR": "Les règles de l’UE sur la sécurité des produits exigent qu’une offre en ligne aux particuliers nomme le fabricant, une adresse postale et une adresse électronique, et les avertissements. L’impression pour emballages alimentaires et les articles pour enfants ont des règles plus strictes.",
+          "da-DK": "EU's regler om produktsikkerhed kræver, at et onlinetilbud til private nævner producenten, en postadresse, en elektronisk adresse og advarsler. Tryk til madindpakning og ting til børn har deres egne, strengere regler.",
+          "cs-CZ": "Pravidla EU o bezpečnosti výrobků chtějí, aby online nabídka soukromým zákazníkům uváděla výrobce, poštovní a elektronickou adresu a varování. Tisk na obaly potravin a věci dětem mají vlastní, přísnější pravidla.",
+          "ar-EG": "تطلب قواعد الاتحاد الأوروبي لسلامة المنتجات أن يذكر العرض الإلكتروني للأفراد الصانع وعنوانًا بريديًا وعنوانًا إلكترونيًا وأي تحذيرات. وللطباعة على عبوات الطعام وللأشياء المخصصة للأطفال قواعد أشد.",
+          "zh-CN": "欧盟产品安全规则要求面向个人买家的网上商品注明制造者、邮政地址、电子联系方式及警示信息。食品包装印刷和儿童用品另有更严格的规定。",
+          "zh-TW": "歐盟產品安全規則要求面向個人買家的網路商品註明製造者、郵政地址、電子聯絡方式及警示資訊。食品包裝印刷和兒童用品另有更嚴格的規定。"
+        },
+        "choice": {
+          "en-US": "You are the maker of all you print, so put your name, an address and an e-mail address into your legal notice. Ask before you take on food packs, toys or labels with a duty to warn.",
+          "de-DE": "Sie sind Hersteller von allem, was Sie drucken, darum gehören Name, Anschrift und E-Mail-Adresse ins Impressum. Fragen Sie, bevor Sie Lebensmittelverpackungen, Spielzeug oder Etiketten mit Warnpflicht annehmen.",
+          "fr-FR": "Vous êtes le fabricant de tout ce que vous imprimez : mettez votre nom, une adresse et un e-mail dans les mentions légales. Renseignez-vous avant d’accepter des emballages alimentaires, des jouets ou des étiquettes soumises à avertissement.",
+          "da-DK": "Du er producent af alt, du trykker, så sæt navn, adresse og e-mail i den juridiske meddelelse. Spørg, før du tager madindpakning, legetøj eller etiketter med krav om advarsler.",
+          "cs-CZ": "Jste výrobcem všeho, co tisknete, proto dejte jméno, adresu a e-mail do právních údajů. Zeptejte se, než přijmete obaly potravin, hračky nebo etikety s povinným varováním.",
+          "ar-EG": "أنت صانع كل ما تطبعه، فضع اسمك وعنوانك وبريدك الإلكتروني في البيان القانوني. واسأل قبل أن تقبل عبوات طعام أو ألعابًا أو ملصقات تستلزم تحذيرًا.",
+          "zh-CN": "您印制的一切产品，制造者都是您，请在法律声明中写明名称、地址和电子邮箱。在承接食品包装、玩具或需要警示的标签之前，请先咨询。",
+          "zh-TW": "您印製的一切產品，製造者都是您，請在法律聲明中寫明名稱、地址和電子郵件。在承接食品包裝、玩具或需要警示的標籤之前，請先諮詢。"
+        }
+      },
+      {
+        "key": "paper-origin",
+        "rev": 1,
+        "ask": "lawyer",
+        "countries": [
+          "EU"
+        ],
+        "where": [
+          "setting:materials.name"
+        ],
+        "title": {
+          "en-US": "Where your paper comes from",
+          "de-DE": "Woher Ihr Papier kommt",
+          "fr-FR": "D’où vient votre papier",
+          "da-DK": "Hvor dit papir kommer fra",
+          "cs-CZ": "Odkud je váš papír",
+          "ar-EG": "مصدر الورق الذي تستخدمه",
+          "zh-CN": "纸张的来源",
+          "zh-TW": "紙張的來源"
+        },
+        "does": {
+          "en-US": "The app keeps your papers with a name, a weight and a price. It doesn't ask where they come from and has no field for a supplier's reference number.",
+          "de-DE": "Die App kennt Ihre Papiere mit Namen, Gewicht und Preis. Nach der Herkunft fragt sie nicht, und ein Feld für die Referenznummer des Lieferanten gibt es nicht.",
+          "fr-FR": "L’application garde vos papiers avec un nom, un grammage et un prix. Elle ne demande pas leur origine et n’a pas de champ pour le numéro de référence du fournisseur.",
+          "da-DK": "Appen gemmer dit papir med navn, vægt og pris. Den spørger ikke, hvor det kommer fra, og har intet felt til leverandørens referencenummer.",
+          "cs-CZ": "Aplikace vede vaše papíry se jménem, gramáží a cenou. Neptá se, odkud jsou, a nemá pole pro referenční číslo dodavatele.",
+          "ar-EG": "يحفظ التطبيق أوراقك بالاسم والوزن والسعر. ولا يسأل عن مصدرها، ولا خانة فيه لرقم المورد المرجعي.",
+          "zh-CN": "应用记录纸张的名称、克重和价格，不询问来源，也没有供应商参考编号栏位。",
+          "zh-TW": "應用程式記錄紙張的名稱、克重和價格，不詢問來源，也沒有供應商參考編號欄位。"
+        },
+        "why": {
+          "en-US": "An EU rule against deforestation covers paper, packaging, labels and stationery, for small businesses from 30 June 2027 and for larger ones since 30 December 2026. Books, leaflets and other printed matter were taken out. As we read it, a printer mostly has to keep the reference number that comes with the paper.",
+          "de-DE": "Eine EU-Regel gegen Entwaldung erfasst Papier, Verpackungen, Etiketten und Schreibwaren, für kleine Unternehmen ab dem 30. Juni 2027, für größere seit dem 30. Dezember 2026. Bücher, Flyer und andere Druckerzeugnisse wurden herausgenommen. Nach unserem Verständnis muss eine Druckerei vor allem die Referenznummer aufheben, die mit dem Papier kommt.",
+          "fr-FR": "Une règle de l’UE contre la déforestation couvre le papier, les emballages, les étiquettes et la papeterie, dès le 30 juin 2027 pour les petites entreprises et depuis le 30 décembre 2026 pour les plus grandes. Livres, dépliants et autres imprimés en ont été retirés. Selon notre lecture, un imprimeur doit surtout garder le numéro de référence qui vient avec le papier.",
+          "da-DK": "En EU-regel mod skovrydning dækker papir, emballage, etiketter og papirvarer, for små virksomheder fra 30. juni 2027 og for større siden 30. december 2026. Bøger, foldere og andre tryksager blev taget ud. Som vi læser den, skal et trykkeri mest gemme det referencenummer, der følger med papiret.",
+          "cs-CZ": "Pravidlo EU proti odlesňování se týká papíru, obalů, etiket a papírnictví, u malých firem od 30. června 2027, u větších od 30. prosince 2026. Knihy, letáky a jiné tiskoviny z něj byly vyňaty. Jak ho čteme, tiskárna má hlavně uchovat referenční číslo, které přijde s papírem.",
+          "ar-EG": "تشمل قاعدة أوروبية ضد إزالة الغابات الورق والتغليف والملصقات والقرطاسية، للمنشآت الصغيرة من 30 يونيو 2027 وللأكبر منذ 30 ديسمبر 2026. وأُخرجت منها الكتب والمنشورات وسائر المطبوعات. وكما نفهمها، على المطبعة أساسًا أن تحتفظ بالرقم المرجعي الذي يأتي مع الورق.",
+          "zh-CN": "欧盟一项防止毁林的规定涵盖纸张、包装、标签和文具，小企业自 2027 年 6 月 30 日起适用，较大企业自 2026 年 12 月 30 日起适用。书籍、传单和其他印刷品已被剔除。按我们的理解，印刷厂主要需要保存随纸张提供的参考编号。",
+          "zh-TW": "歐盟一項防止毀林的規定涵蓋紙張、包裝、標籤和文具，小企業自 2027 年 6 月 30 日起適用，較大企業自 2026 年 12 月 30 日起適用。書籍、傳單和其他印刷品已被剔除。按我們的理解，印刷廠主要需要保存隨紙張提供的參考編號。"
+        },
+        "choice": {
+          "en-US": "The rule has changed several times, so we built nothing for it yet. Ask your paper supplier for the number and keep it with the delivery note. Ask whether labels and envelopes you sell fall under it.",
+          "de-DE": "Die Regel wurde mehrfach geändert, darum haben wir dafür noch nichts gebaut. Fragen Sie Ihren Papierlieferanten nach der Nummer, und heben Sie sie beim Lieferschein auf. Fragen Sie auch, ob Ihre Etiketten und Umschläge darunterfallen.",
+          "fr-FR": "Cette règle a changé plusieurs fois : nous n’avons encore rien construit pour elle. Demandez le numéro à votre fournisseur de papier et gardez-le avec le bon de livraison. Demandez si vos étiquettes et enveloppes en relèvent.",
+          "da-DK": "Reglen er ændret flere gange, så vi har ikke bygget noget til den endnu. Bed din papirleverandør om nummeret, og gem det med følgesedlen. Spørg, om de etiketter og kuverter, du sælger, er omfattet.",
+          "cs-CZ": "Pravidlo se několikrát měnilo, proto jsme k němu zatím nic nepostavili. Vyžádejte si číslo od dodavatele papíru a uložte ho k dodacímu listu. Zeptejte se, zda pod něj spadají vaše etikety a obálky.",
+          "ar-EG": "تغيّرت هذه القاعدة مرات عدة، لذلك لم نبنِ لها شيئًا بعد. اطلب الرقم من مورّد الورق واحتفظ به مع إذن التسليم. واسأل هل تشمل الملصقات والأظرف التي تبيعها.",
+          "zh-CN": "该规定多次修改，因此我们尚未为此开发任何功能。请向纸张供应商索取编号，并与送货单一起保存。请询问您销售的标签和信封是否属于其范围。",
+          "zh-TW": "該規定多次修改，因此我們尚未為此開發任何功能。請向紙張供應商索取編號，並與送貨單一起保存。請詢問您銷售的標籤和信封是否屬於其範圍。"
+        }
+      },
+      {
+        "key": "packaging",
+        "rev": 1,
+        "ask": "lawyer",
+        "countries": [
+          "EU"
+        ],
+        "title": {
+          "en-US": "Registers for packaging",
+          "de-DE": "Register für Verpackungen",
+          "fr-FR": "Les registres pour les emballages",
+          "da-DK": "Registre for emballage",
+          "cs-CZ": "Registry obalů",
+          "ar-EG": "سجلات التغليف",
+          "zh-CN": "包装登记",
+          "zh-TW": "包裝登記"
+        },
+        "does": {
+          "en-US": "The shop sends your parcels. It doesn't check whether you are in any register.",
+          "de-DE": "Der Shop verschickt Ihre Pakete. Ob Sie in einem Register stehen, prüft er nicht.",
+          "fr-FR": "La boutique gère l’envoi de vos colis. Elle ne vérifie pas si vous êtes inscrit à un registre.",
+          "da-DK": "Butikken holder styr på dine pakker. Den tjekker ikke, om du står i et register.",
+          "cs-CZ": "Obchod vyřizuje vaše zásilky. Zda jste v nějakém registru, nekontroluje.",
+          "ar-EG": "يتولى المتجر طرودك. ولا يتحقق مما إذا كنت مسجلًا في أي سجل.",
+          "zh-CN": "商店处理您的包裹，但不会检查您是否已在相关登记处登记。",
+          "zh-TW": "商店處理您的包裹，但不會檢查您是否已在相關登記處登記。"
+        },
+        "why": {
+          "en-US": "Whoever first sends packed goods to private buyers often has to register the packaging and pay for its recycling. In Germany the register is called LUCID, and it comes before the first parcel. Packs that you print for others can count too.",
+          "de-DE": "Wer verpackte Ware als Erster an private Kundschaft schickt, muss die Verpackung oft registrieren und für ihre Verwertung zahlen. In Deutschland heißt das Register LUCID, und die Anmeldung kommt vor dem ersten Paket. Auch Verpackungen, die Sie für andere drucken, können zählen.",
+          "fr-FR": "Qui envoie le premier des biens emballés à des particuliers doit souvent déclarer l’emballage et payer son recyclage. En Allemagne, le registre s’appelle LUCID, et l’inscription précède le premier colis. Les emballages que vous imprimez pour d’autres peuvent compter aussi.",
+          "da-DK": "Den, der først sender pakkede varer til private, skal ofte registrere emballagen og betale for genbrug af den. I Tyskland hedder registret LUCID, og det kommer før den første pakke. Emballage, du trykker for andre, kan også tælle.",
+          "cs-CZ": "Kdo jako první posílá zabalené zboží soukromým zákazníkům, musí často obaly registrovat a platit za jejich recyklaci. V Německu se registr jmenuje LUCID a přihlášení předchází prvnímu balíku. Počítat se mohou i obaly, které tisknete jiným.",
+          "ar-EG": "من يرسل أولًا سلعًا مغلّفة إلى مشترين أفراد عليه غالبًا أن يسجّل التغليف ويدفع لإعادة تدويره. ويُسمى السجل في ألمانيا LUCID، ويسبق أول طرد. وقد تُحتسب أيضًا العبوات التي تطبعها لغيرك.",
+          "zh-CN": "首先向个人买家寄送包装商品的人，通常必须登记包装并支付回收费用。德国的登记系统称为 LUCID，必须在寄出第一个包裹之前完成。您为他人印制的包装也可能计算在内。",
+          "zh-TW": "首先向個人買家寄送包裝商品的人，通常必須登記包裝並支付回收費用。德國的登記系統稱為 LUCID，必須在寄出第一個包裹之前完成。您為他人印製的包裝也可能計算在內。"
+        },
+        "choice": {
+          "en-US": "The shop can't register for you. Ask in every country you send to, because each has its own rules.",
+          "de-DE": "Der Shop kann Sie nicht anmelden. Fragen Sie für jedes Land, in das Sie liefern, denn jedes hat eigene Regeln.",
+          "fr-FR": "La boutique ne peut pas vous inscrire. Renseignez-vous pour chaque pays où vous livrez, car chacun a ses règles.",
+          "da-DK": "Butikken kan ikke registrere dig. Spørg for hvert land, du sender til, for hvert har sine egne regler.",
+          "cs-CZ": "Obchod vás zaregistrovat nemůže. Zeptejte se pro každou zemi, kam posíláte, protože každá má svá pravidla.",
+          "ar-EG": "لا يستطيع المتجر التسجيل عنك. اسأل عن كل بلد ترسل إليه، فلكل بلد قواعده.",
+          "zh-CN": "商店无法替您登记。请针对每个发货国家分别咨询，因为各国规定不同。",
+          "zh-TW": "商店無法替您登記。請針對每個出貨國家分別諮詢，因為各國規定不同。"
+        }
+      },
+      {
+        "key": "late-delivery",
+        "rev": 1,
+        "ask": "lawyer",
+        "countries": [
+          "US"
+        ],
+        "where": [
+          "words:customer:legal.co.ready",
+          "email:printing-order-received"
+        ],
+        "title": {
+          "en-US": "When an order ships late",
+          "de-DE": "Wenn eine Bestellung später verschickt wird",
+          "fr-FR": "Quand une commande part en retard",
+          "da-DK": "Når en ordre sendes for sent",
+          "cs-CZ": "Když se objednávka odešle pozdě",
+          "ar-EG": "عندما يتأخر شحن الطلب",
+          "zh-CN": "订单延迟发货时",
+          "zh-TW": "訂單延遲出貨時"
+        },
+        "does": {
+          "en-US": "The checkout names the day an order will be ready. The day moves when the proof is approved late or changed. If it passes, the app sends the customer no e-mail about the delay.",
+          "de-DE": "Die Kasse nennt den Tag, an dem eine Bestellung fertig ist. Er verschiebt sich, wenn der Proof spät freigegeben oder geändert wird. Verstreicht er, schickt die App keine E-Mail über die Verspätung.",
+          "fr-FR": "La page de commande indique le jour où la commande sera prête. Il recule si l’épreuve est validée tard ou modifiée. S’il passe, l’application n’envoie aucun e-mail sur le retard.",
+          "da-DK": "Kassen nævner den dag, bestillingen er klar. Dagen flytter sig, når korrekturen godkendes sent eller ændres. Går den, sender appen ingen mail om forsinkelsen.",
+          "cs-CZ": "Pokladna uvádí den, kdy bude objednávka hotová. Posune se, když se nátisk schválí pozdě nebo změní. Když uplyne, aplikace žádný e-mail o zpoždění neposílá.",
+          "ar-EG": "تذكر صفحة الطلب اليوم الذي يكون فيه الطلب جاهزًا. ويتأخر إذا جاءت الموافقة على البروفة متأخرة أو طُلب تعديل. وإذا مرّ ذلك اليوم، لا يرسل التطبيق بريدًا عن التأخير.",
+          "zh-CN": "结账页面会注明订单完成的日期。如果校样确认较晚或有修改，日期会顺延。日期过后，应用不会就延误发送邮件。",
+          "zh-TW": "結帳頁面會註明訂單完成的日期。如果打樣確認較晚或有修改，日期會順延。日期過後，應用程式不會就延誤寄送郵件。"
+        },
+        "why": {
+          "en-US": "A federal rule asks you to ship by the day you named, or within 30 days if you named none. If you can't, you have to ask the buyer whether they want to wait, and pay them back if they don't. If they don't answer and the delay is longer than 30 days, you have to cancel and pay them back.",
+          "de-DE": "Eine Bundesregel der USA verlangt den Versand bis zum genannten Tag, ohne Angabe binnen 30 Tagen. Klappt das nicht, müssen Sie fragen, ob die Person warten will, und sonst das Geld zurückzahlen. Kommt keine Antwort und dauert es mehr als 30 Tage länger, müssen Sie stornieren und das Geld zurückzahlen.",
+          "fr-FR": "Une règle fédérale demande d’expédier au jour annoncé, ou sous 30 jours si aucun n’est annoncé. Sinon, vous devez demander à l’acheteur s’il veut attendre et le rembourser s’il refuse. S’il ne répond pas et que le retard dépasse 30 jours, vous devez annuler et rembourser.",
+          "da-DK": "En føderal regel kræver, at du sender senest den dag, du nævnte, eller inden 30 dage, hvis du ikke nævnte nogen. Kan du ikke, skal du spørge, om køberen vil vente, og ellers betale pengene tilbage. Svarer køberen ikke, og er forsinkelsen på mere end 30 dage, skal du annullere og betale pengene tilbage.",
+          "cs-CZ": "Federální pravidlo žádá odeslat do uvedeného dne, nebo do 30 dnů, pokud jste den neuvedli. Když to nejde, musíte se kupujícího zeptat, zda chce čekat, a jinak mu peníze vrátit. Když neodpoví a zpoždění je delší než 30 dnů, musíte objednávku zrušit a peníze vrátit.",
+          "ar-EG": "تطلب قاعدة فيدرالية الشحن في اليوم الذي ذكرته، أو خلال 30 يومًا إن لم تذكر يومًا. وإن تعذر ذلك، فعليك أن تسأل المشتري هل يريد الانتظار، وأن تعيد إليه المال إن لم يرد. وإن لم يرد عليك وزاد التأخير على 30 يومًا، فعليك إلغاء الطلب وإعادة المال.",
+          "zh-CN": "联邦规定要求您在注明的日期前发货，未注明的则在 30 天内发货。如果做不到，您必须询问买家是否愿意等待，不愿意则须退款。如果买家没有答复，而延误超过 30 天，您必须取消订单并退款。",
+          "zh-TW": "聯邦規定要求您在註明的日期前出貨，未註明的則在 30 天內出貨。如果做不到，您必須詢問買家是否願意等待，不願意則須退款。如果買家沒有答覆，而延誤超過 30 天，您必須取消訂單並退款。"
+        },
+        "choice": {
+          "en-US": "The decision to wait is the buyer's, so we left the message to you. Write to them before the day passes.",
+          "de-DE": "Ob gewartet wird, entscheidet die Kundschaft. Deshalb schreiben Sie ihr selbst, und zwar bevor der Tag verstreicht.",
+          "fr-FR": "C’est à l’acheteur de décider d’attendre, nous vous laissons donc le message. Écrivez-lui avant que le jour ne passe.",
+          "da-DK": "Det er køberen, der bestemmer, om de vil vente, så beskeden er din. Skriv, før dagen er gået.",
+          "cs-CZ": "O čekání rozhoduje kupující, proto jsme zprávu nechali na vás. Napište mu dřív, než ten den uplyne.",
+          "ar-EG": "قرار الانتظار للمشتري، لذلك تركنا الرسالة لك. اكتب إليه قبل أن يمر اليوم.",
+          "zh-CN": "是否等待由买家决定，所以这条消息由您来发。请在该日期之前联系买家。",
+          "zh-TW": "是否等待由買家決定，所以這則訊息由您來發。請在該日期之前聯絡買家。"
+        }
+      },
+      {
+        "key": "review-mails",
+        "rev": 1,
+        "ask": "lawyer",
+        "where": [
+          "setting:settings.reviews_on",
+          "words:customer:shop.checkout.reviewsLine",
+          "email:printing-review-request"
+        ],
+        "title": {
+          "en-US": "E-mails that ask for a review",
+          "de-DE": "E-Mails, die um eine Bewertung bitten",
+          "fr-FR": "Les e-mails qui demandent un avis",
+          "da-DK": "Mails, der beder om en anmeldelse",
+          "cs-CZ": "E-maily s prosbou o recenzi",
+          "ar-EG": "رسائل تطلب تقييمًا",
+          "zh-CN": "请求评价的邮件",
+          "zh-TW": "請求評價的郵件"
+        },
+        "does": {
+          "en-US": "This is off until you switch it on. Then the customer gets one e-mail that asks for a review, one to seven days after the order was collected, sent or brought, and one reminder four days later, unless they said no at the checkout.",
+          "de-DE": "Das ist aus, bis Sie es einschalten. Dann bekommt die Kundschaft einen bis sieben Tage nach Abholung, Versand oder Lieferung eine E-Mail mit der Bitte um eine Bewertung und vier Tage später eine Erinnerung, außer sie hat an der Kasse Nein gesagt.",
+          "fr-FR": "C’est désactivé tant que vous ne l’activez pas. Ensuite, le client reçoit un e-mail demandant un avis, un à sept jours après le retrait, l’envoi ou la livraison, et un rappel quatre jours plus tard, sauf s’il a dit non au moment de commander.",
+          "da-DK": "Det er slået fra, til du slår det til. Så får kunden én mail, der beder om en anmeldelse, en til syv dage efter afhentning, afsendelse eller levering, og én påmindelse fire dage senere, medmindre de sagde nej ved kassen.",
+          "cs-CZ": "Je to vypnuté, dokud to nezapnete. Pak zákazník dostane jeden e-mail s prosbou o recenzi, jeden až sedm dní po vyzvednutí, odeslání nebo doručení, a o čtyři dny později jednu připomínku, pokud v pokladně neřekl ne.",
+          "ar-EG": "هذا متوقف حتى تفعّله. بعدها يصل إلى العميل بريد واحد يطلب تقييمًا، بعد يوم إلى سبعة أيام من الاستلام أو الإرسال أو التوصيل، وتذكير واحد بعد أربعة أيام، إلا إذا رفض عند الطلب.",
+          "zh-CN": "此功能在您开启之前处于关闭状态。开启后，客户会在取货、寄出或送达后一至七天收到一封请求评价的邮件，四天后再收到一次提醒，除非结账时已拒绝。",
+          "zh-TW": "此功能在您開啟之前處於關閉狀態。開啟後，客戶會在取貨、寄出或送達後一至七天收到一封請求評價的郵件，四天後再收到一次提醒，除非結帳時已拒絕。"
+        },
+        "why": {
+          "en-US": "In some countries, Germany among them, such an e-mail counts as advertising. It needs a yes beforehand, or has to meet strict conditions for your own customers.",
+          "de-DE": "In manchen Ländern, auch in Deutschland, gilt so eine E-Mail als Werbung. Sie braucht vorher ein Ja oder muss strenge Bedingungen für Bestandskunden erfüllen.",
+          "fr-FR": "Dans certains pays, dont l’Allemagne, un tel e-mail est de la publicité. Il exige un accord préalable ou le respect de conditions strictes pour vos propres clients.",
+          "da-DK": "I nogle lande, blandt andet Tyskland, er sådan en mail reklame. Den kræver et ja på forhånd eller skal opfylde strenge betingelser for dine egne kunder.",
+          "cs-CZ": "V některých zemích, také v Německu, je takový e-mail reklama. Vyžaduje předchozí souhlas, nebo musí splnit přísné podmínky pro vlastní zákazníky.",
+          "ar-EG": "في بعض البلدان، ومنها ألمانيا، يُعد هذا البريد إعلانًا. ويحتاج إلى موافقة مسبقة أو إلى استيفاء شروط صارمة تخص عملاءك الحاليين.",
+          "zh-CN": "在包括德国在内的一些国家，这类邮件属于广告，需事先同意，或须满足针对现有顾客的严格条件。",
+          "zh-TW": "在包括德國在內的一些國家，這類郵件屬於廣告，需事先同意，或須滿足針對現有顧客的嚴格條件。"
+        },
+        "choice": {
+          "en-US": "We left it off, so that you decide. We ask only your own customers, about what they ordered, and every e-mail has a way to stop. If your country wants a yes beforehand, leave it off.",
+          "de-DE": "Wir haben es ausgelassen, damit Sie entscheiden. Gefragt wird nur Ihre eigene Kundschaft und nur zu ihrer Bestellung, und jede E-Mail nennt einen Weg zum Abbestellen. Verlangt Ihr Land vorher ein Ja, lassen Sie es aus.",
+          "fr-FR": "Nous l’avons laissé désactivé, pour que vous décidiez. Nous n’interrogeons que vos propres clients, sur ce qu’ils ont commandé, et chaque e-mail indique comment arrêter. Si votre pays exige un accord préalable, laissez-le désactivé.",
+          "da-DK": "Vi har ladet det være slået fra, så du bestemmer. Vi spørger kun dine egne kunder om det, de bestilte, og hver mail siger, hvordan man stopper dem. Kræver dit land et ja på forhånd, så lad det være slået fra.",
+          "cs-CZ": "Nechali jsme to vypnuté, abyste rozhodli vy. Ptáme se jen vašich zákazníků na to, co si objednali, a každý e-mail uvádí, jak je zastavit. Chce-li vaše země předem souhlas, nechte to vypnuté.",
+          "ar-EG": "تركناه متوقفًا ليكون القرار لك. لا نسأل إلا عملاءك عمّا طلبوه، وفي كل بريد طريقة للإيقاف. وإذا كان بلدك يطلب موافقة مسبقة فاتركه متوقفًا.",
+          "zh-CN": "我们将其保持关闭，由您决定。我们只就所订印件询问您自己的客户，每封邮件都提供停止方式。如果您所在国家要求事先同意，请保持关闭。",
+          "zh-TW": "我們將其保持關閉，由您決定。我們只就所訂印件詢問您自己的客戶，每封郵件都提供停止方式。如果您所在國家要求事先同意，請保持關閉。"
+        }
+      },
+      {
+        "key": "reviews-shown",
+        "rev": 1,
+        "ask": "lawyer",
+        "where": [
+          "setting:settings.reviews_publish",
+          "words:customer:shop.rv.form.promiseChecked"
+        ],
+        "title": {
+          "en-US": "Which reviews you show",
+          "de-DE": "Welche Bewertungen Sie zeigen",
+          "fr-FR": "Les avis que vous affichez",
+          "da-DK": "Hvilke anmeldelser du viser",
+          "cs-CZ": "Které recenze ukazujete",
+          "ar-EG": "التقييمات التي تعرضها",
+          "zh-CN": "展示哪些评价",
+          "zh-TW": "展示哪些評價"
+        },
+        "does": {
+          "en-US": "Every review waits until you publish it. You can change that under Reviews: then one goes up at once, and a filter can hold back abuse, a phone number or the like. The review page says which it is.",
+          "de-DE": "Jede Bewertung wartet, bis Sie sie veröffentlichen. Unter Bewertungen können Sie das ändern: Dann erscheint sie sofort, und ein Filter kann Beleidigungen, eine Telefonnummer oder Ähnliches zurückhalten. Die Seite für die Bewertung sagt, was gilt.",
+          "fr-FR": "Chaque avis attend que vous le publiiez. Vous pouvez changer cela sous Avis : il paraît alors tout de suite, et un filtre peut retenir des injures, un numéro de téléphone ou autre. La page d’avis dit ce qui vaut.",
+          "da-DK": "Hver anmeldelse venter, til du offentliggør den. Det kan du ændre under Anmeldelser: så kommer den op med det samme, og et filter kan holde grovheder, et telefonnummer eller lignende tilbage. Siden til anmeldelsen siger, hvad der gælder.",
+          "cs-CZ": "Každá recenze čeká, dokud ji nezveřejníte. Můžete to změnit v části Recenze: pak se objeví hned a filtr může zadržet urážky, telefonní číslo a podobně. Stránka recenze uvádí, co platí.",
+          "ar-EG": "ينتظر كل تقييم حتى تنشره. ويمكنك تغيير ذلك في قسم التقييمات: فيظهر فورًا، ويمكن لمرشّح أن يحجز الإساءة أو رقم هاتف أو ما شابه. وتذكر صفحة التقييم ما هو المعمول به.",
+          "zh-CN": "每条评价都要等您发布。您可以在评价页面更改：之后评价会立即显示，过滤器可拦下辱骂、电话号码等内容。评价页面会说明适用哪种方式。",
+          "zh-TW": "每則評價都要等您發布。您可以在評價頁面更改：之後評價會立即顯示，篩選器可攔下辱罵、電話號碼等內容。評價頁面會說明適用哪種方式。"
+        },
+        "why": {
+          "en-US": "Leaving out a review because it is bad misleads buyers. In the United States a federal rule forbids it if you present the rest as all the reviews there are.",
+          "de-DE": "Eine Bewertung wegzulassen, weil sie schlecht ist, führt die Kundschaft in die Irre. In den USA verbietet das eine Bundesregel, wenn der Rest als alle Bewertungen dargestellt wird.",
+          "fr-FR": "Écarter un avis parce qu’il est mauvais trompe les acheteurs. Aux États-Unis, une règle fédérale l’interdit si le reste est présenté comme l’ensemble des avis.",
+          "da-DK": "At udelade en anmeldelse, fordi den er dårlig, vildleder køberne. I USA forbyder en føderal regel det, hvis resten vises som alle anmeldelser.",
+          "cs-CZ": "Vynechat recenzi proto, že je špatná, kupující klame. V USA to federální pravidlo zakazuje, pokud zbytek vydáváte za všechny recenze.",
+          "ar-EG": "حجب تقييم لأنه سيئ يضلل المشترين. وفي الولايات المتحدة تمنعه قاعدة فيدرالية إذا قُدّم الباقي على أنه كل التقييمات.",
+          "zh-CN": "因评价不好而不予展示，会误导买家。在美国，如果把其余评价当作全部评价展示，联邦规定禁止这样做。",
+          "zh-TW": "因評價不好而不予展示，會誤導買家。在美國，如果把其餘評價當作全部評價展示，聯邦規定禁止這樣做。"
+        },
+        "choice": {
+          "en-US": "No filter looks at the stars. Refuse a review for what it says wrongly, never for its stars.",
+          "de-DE": "Kein Filter schaut auf die Sterne. Lehnen Sie eine Bewertung nur ab, weil ihr Inhalt nicht in Ordnung ist, nie wegen ihrer Sterne.",
+          "fr-FR": "Aucun filtre ne regarde les étoiles. Refusez un avis pour ce qu'il dit de déplacé, jamais pour ses étoiles.",
+          "da-DK": "Intet filter ser på stjernerne. Afvis en anmeldelse for det, den siger forkert, aldrig for dens stjerner.",
+          "cs-CZ": "Žádný filtr se nedívá na hvězdičky. Recenzi odmítněte kvůli tomu, co je v ní špatně, nikdy kvůli hvězdičkám.",
+          "ar-EG": "لا ينظر أي مرشّح إلى النجوم. ارفض تقييمًا بسبب ما يقوله من خطأ، لا بسبب نجومه.",
+          "zh-CN": "没有任何过滤器看星级。拒绝评价只能因为其内容不当，绝不能因为星级。",
+          "zh-TW": "沒有任何過濾器看星級。拒絕評價只能因為其內容不當，絕不能因為星級。"
+        }
+      },
+      {
+        "key": "newsletter-tick",
+        "rev": 1,
+        "ask": "lawyer",
+        "where": [
+          "words:customer:shop.checkout.newsLine"
+        ],
+        "title": {
+          "en-US": "The tick for your news",
+          "de-DE": "Das Häkchen für Neuigkeiten",
+          "fr-FR": "La case pour vos nouvelles",
+          "da-DK": "Fluebenet til dine nyheder",
+          "cs-CZ": "Zaškrtnutí pro vaše novinky",
+          "ar-EG": "علامة الموافقة على أخبارك",
+          "zh-CN": "订阅资讯的勾选框",
+          "zh-TW": "訂閱資訊的勾選框"
+        },
+        "does": {
+          "en-US": "For a shop in the EU or the EEA, a tick counts only after a click in a second e-mail. Anywhere else one tick is enough.",
+          "de-DE": "Bei einem Shop in der EU oder im EWR zählt ein Häkchen erst nach einem Klick in einer zweiten E-Mail. Überall sonst genügt das Häkchen.",
+          "fr-FR": "Pour une boutique dans l’UE ou l’EEE, la case ne compte qu’après un clic dans un second e-mail. Ailleurs, la case suffit.",
+          "da-DK": "For en butik i EU eller EØS tæller et flueben først efter et klik i en ekstra mail. Alle andre steder er fluebenet nok.",
+          "cs-CZ": "U obchodu v EU nebo EHP platí zaškrtnutí až po kliknutí v druhém e-mailu. Jinde zaškrtnutí stačí.",
+          "ar-EG": "لمتجر في الاتحاد الأوروبي أو المنطقة الاقتصادية الأوروبية لا تُحتسب العلامة إلا بعد نقرة في بريد ثانٍ. وفي غيرها تكفي العلامة.",
+          "zh-CN": "对于欧盟或欧洲经济区内的商店，勾选后还须在第二封邮件中点击确认才有效。其他地区勾选一次即可。",
+          "zh-TW": "對於歐盟或歐洲經濟區內的商店，勾選後還須在第二封郵件中點擊確認才有效。其他地區勾選一次即可。"
+        },
+        "why": {
+          "en-US": "If somebody complains, you have to show that the yes came from the person whose address it is. A second e-mail shows that.",
+          "de-DE": "Beschwert sich jemand, müssen Sie zeigen, dass das Ja von der Person mit dieser Adresse kam. Eine zweite E-Mail zeigt das.",
+          "fr-FR": "En cas de plainte, vous devez montrer que l’accord vient bien de la personne à qui appartient l’adresse. Un second e-mail le montre.",
+          "da-DK": "Klager nogen, skal du kunne vise, at ja'et kom fra den, som adressen tilhører. Det viser en ekstra mail.",
+          "cs-CZ": "Když si někdo stěžuje, musíte doložit, že souhlas dala osoba, jíž adresa patří. Druhý e-mail to dokládá.",
+          "ar-EG": "إذا اشتكى أحد، فعليك أن تُثبت أن الموافقة جاءت من صاحب العنوان. والبريد الثاني يُثبت ذلك.",
+          "zh-CN": "如果有人投诉，您须证明同意来自该邮箱地址的本人。第二封邮件可以证明这一点。",
+          "zh-TW": "如果有人投訴，您須證明同意來自該郵箱地址的本人。第二封郵件可以證明這一點。"
+        },
+        "choice": {
+          "en-US": "The tick is never set beforehand. Its words and the time are kept, and every news e-mail has a link to stop. Ask if you write to people in a country with stricter rules than yours.",
+          "de-DE": "Das Häkchen ist nie vorab gesetzt. Wortlaut und Zeitpunkt werden gespeichert, und jede E-Mail hat einen Link zum Abbestellen. Fragen Sie nach, wenn Sie Menschen in einem Land mit strengeren Regeln anschreiben.",
+          "fr-FR": "La case n’est jamais cochée d’avance. Son texte et l’heure sont conservés, et chaque e-mail contient un lien pour arrêter. Renseignez-vous si vous écrivez dans un pays aux règles plus strictes que le vôtre.",
+          "da-DK": "Fluebenet er aldrig sat på forhånd. Ordlyd og tidspunkt gemmes, og hver mail har et link til at stoppe. Spørg, hvis du skriver til folk i et land med strengere regler end dit.",
+          "cs-CZ": "Políčko nikdy není zaškrtnuté předem. Jeho znění a čas se ukládají a každý e-mail má odkaz na odhlášení. Zeptejte se, pokud píšete lidem v zemi s přísnějšími pravidly.",
+          "ar-EG": "لا تكون العلامة محددة مسبقًا أبدًا. ويُحفظ نصها ووقتها، وفي كل بريد رابط للإيقاف. اسأل إذا كنت تراسل أشخاصًا في بلد قواعده أشد من بلدك.",
+          "zh-CN": "勾选框从不预先勾选。其文字和时间会被保存，每封资讯邮件都有退订链接。如果您向规定更严格的国家发送邮件，请先咨询。",
+          "zh-TW": "勾選框從不預先勾選。其文字和時間會被保存，每封資訊郵件都有退訂連結。如果您向規定更嚴格的國家寄送郵件，請先諮詢。"
+        }
+      },
+      {
+        "key": "staff-data",
+        "rev": 1,
+        "ask": "lawyer",
+        "where": [
+          "setting:jobs.printed_by",
+          "setting:spoils.spoiled_by",
+          "setting:payments.taken_by"
+        ],
+        "title": {
+          "en-US": "What the app knows about your team",
+          "de-DE": "Was die App über Ihr Team weiß",
+          "fr-FR": "Ce que l'application sait de votre équipe",
+          "da-DK": "Hvad appen ved om dit team",
+          "cs-CZ": "Co aplikace ví o vašem týmu",
+          "ar-EG": "ما يعرفه التطبيق عن فريقك",
+          "zh-CN": "应用对您的团队了解什么",
+          "zh-TW": "應用程式對您的團隊了解什麼"
+        },
+        "does": {
+          "en-US": "Who printed a job, sent a proof, noted spoiled sheets, took a payment or handed an order over stands there with the name and the time. Nobody is scored or ranked.",
+          "de-DE": "Wer einen Auftrag gedruckt, einen Proof verschickt, Makulatur eingetragen, eine Zahlung angenommen oder eine Bestellung übergeben hat, steht mit Namen und Uhrzeit dabei. Niemand wird bewertet oder verglichen.",
+          "fr-FR": "Qui a imprimé un travail, envoyé une épreuve, noté des feuilles gâchées, encaissé un paiement ou remis une commande y figure, avec son nom et l’heure. Personne n’est noté ni classé.",
+          "da-DK": "Hvem der trykkede et job, sendte en korrektur, noterede spild, tog imod en betaling eller udleverede en bestilling, står der med navn og tidspunkt. Ingen får point eller rangeres.",
+          "cs-CZ": "Kdo zakázku vytiskl, poslal nátisk, zapsal zmetky, přijal platbu nebo předal objednávku, je tam uveden jménem a časem. Nikdo není hodnocen ani řazen.",
+          "ar-EG": "من طبع عملًا أو أرسل بروفة أو دوّن أوراقًا تالفة أو استلم دفعة أو سلّم طلبًا يُسجَّل اسمه والوقت. ولا أحد يُقيَّم أو يُرتَّب.",
+          "zh-CN": "谁印制了印件、发送了校样、记录了损耗、收取了款项或交付了订单，都会记下姓名和时间。不对任何人打分或排名。",
+          "zh-TW": "誰印製了印件、傳送了打樣、記錄了損耗、收取了款項或交付了訂單，都會記下姓名和時間。不對任何人打分或排名。"
+        },
+        "why": {
+          "en-US": "In the EU and the United Kingdom your team must know what is kept about them and why. In Germany a works council has a say when a device can watch what people do.",
+          "de-DE": "In der EU und im Vereinigten Königreich muss Ihr Team wissen, was über es gespeichert wird und wozu. In Deutschland hat ein Betriebsrat mitzubestimmen, wenn ein Gerät das Verhalten der Leute überwachen kann.",
+          "fr-FR": "Dans l’UE et au Royaume-Uni, votre équipe doit savoir ce qui est conservé sur elle et pourquoi. En Allemagne, le comité d’entreprise a son mot à dire quand un appareil peut surveiller ce que font les gens.",
+          "da-DK": "I EU og Storbritannien skal dit personale vide, hvad der gemmes om dem og hvorfor. I Tyskland har et samarbejdsudvalg medbestemmelse, når et apparat kan overvåge, hvad folk gør.",
+          "cs-CZ": "V EU a ve Spojeném království musí vaši lidé vědět, co se o nich uchovává a proč. V Německu spolurozhoduje rada zaměstnanců, když zařízení může sledovat, co lidé dělají.",
+          "ar-EG": "في الاتحاد الأوروبي والمملكة المتحدة يجب أن يعرف فريقك ما يُحفظ عنه ولماذا. وفي ألمانيا لمجلس العمال رأي عندما يستطيع جهاز مراقبة ما يفعله الناس.",
+          "zh-CN": "在欧盟和英国，您的团队必须知道保存了哪些与他们有关的信息以及原因。在德国，如果设备能够监控员工的行为，企业职工委员会有共同决定权。",
+          "zh-TW": "在歐盟和英國，您的團隊必須知道保存了哪些與他們有關的資訊以及原因。在德國，如果設備能夠監控員工的行為，企業職工委員會有共同決定權。"
+        },
+        "choice": {
+          "en-US": "We keep names so that a question about an order finds the person who knows. Tell your team in writing before they start, and use the names for questions about orders only.",
+          "de-DE": "Namen speichern wir, damit eine Frage zu einer Bestellung bei der Person landet, die Bescheid weiß. Sagen Sie es Ihrem Team schriftlich, bevor es anfängt, und nutzen Sie die Namen nur für Fragen zu Bestellungen.",
+          "fr-FR": "Nous gardons les noms pour qu’une question sur une commande trouve la personne qui sait. Dites-le par écrit à votre équipe avant qu’elle commence, et n’utilisez les noms que pour des questions sur les commandes.",
+          "da-DK": "Vi gemmer navne, så et spørgsmål om en ordre finder den, der ved besked. Fortæl dit personale det skriftligt, før de begynder, og brug kun navnene til spørgsmål om ordrer.",
+          "cs-CZ": "Jména ukládáme, aby se dotaz k objednávce dostal k tomu, kdo ví víc. Řekněte to lidem písemně, než začnou, a jména používejte jen u dotazů k objednávkám.",
+          "ar-EG": "نحفظ الأسماء كي يصل السؤال عن طلب إلى من يعرف جوابه. أخبر فريقك كتابةً قبل أن يبدأ، واستخدم الأسماء للأسئلة المتعلقة بالطلبات فقط.",
+          "zh-CN": "我们保存姓名，是为了让关于订单的问题能找到了解情况的人。请在员工开始使用前书面告知，并且只在涉及订单的问题上使用这些姓名。",
+          "zh-TW": "我們保存姓名，是為了讓關於訂單的問題能找到了解情況的人。請在員工開始使用前書面告知，並且只在涉及訂單的問題上使用這些姓名。"
+        }
+      },
+      {
+        "key": "terms",
+        "rev": 1,
+        "ask": "lawyer",
+        "where": [
+          "legal:terms"
+        ],
+        "title": {
+          "en-US": "Your terms as a whole",
+          "de-DE": "Ihre AGB insgesamt",
+          "fr-FR": "Vos conditions générales dans leur ensemble",
+          "da-DK": "Dine vilkår som helhed",
+          "cs-CZ": "Vaše obchodní podmínky jako celek",
+          "ar-EG": "شروطك ككل",
+          "zh-CN": "您的整体条款",
+          "zh-TW": "您的整體條款"
+        },
+        "does": {
+          "en-US": "You write the terms. The shop links to them above the order button, and each order keeps the version it was placed under.",
+          "de-DE": "Die AGB schreiben Sie. Der Shop verlinkt sie über dem Bestellbutton, und jede Bestellung behält die Fassung, unter der sie aufgegeben wurde.",
+          "fr-FR": "Vous rédigez les conditions. La boutique y renvoie au-dessus du bouton de commande, et chaque commande garde la version en vigueur à ce moment.",
+          "da-DK": "Du skriver betingelserne. Butikken linker til dem over bestillingsknappen, og hver ordre beholder den version, den blev lagt under.",
+          "cs-CZ": "Podmínky píšete vy. Obchod na ně odkazuje nad tlačítkem objednávky a každá objednávka si uchová verzi, za níž vznikla.",
+          "ar-EG": "أنت من يكتب الشروط. يضع المتجر رابطها فوق زر الطلب، ويحتفظ كل طلب بالنسخة التي قُدّم في ظلها.",
+          "zh-CN": "条款由您撰写。商店会在下单按钮上方提供链接，每个订单都会保留下单时的版本。",
+          "zh-TW": "條款由您撰寫。商店會在下單按鈕上方提供連結，每筆訂單都會保留下單時的版本。"
+        },
+        "why": {
+          "en-US": "Courts judge standard terms clause by clause, and an invalid clause can fall away completely.",
+          "de-DE": "Gerichte prüfen AGB Klausel für Klausel, und eine unwirksame Klausel kann ganz wegfallen.",
+          "fr-FR": "Les tribunaux examinent les conditions clause par clause, et une clause invalide peut tomber entièrement.",
+          "da-DK": "Domstolene bedømmer standardvilkår punkt for punkt, og et ugyldigt punkt kan falde helt bort.",
+          "cs-CZ": "Soudy posuzují podmínky ustanovení po ustanovení a neplatné ustanovení může zcela odpadnout.",
+          "ar-EG": "تفحص المحاكم الشروط النموذجية بندًا بندًا، وقد يسقط البند الباطل كليًا.",
+          "zh-CN": "法院逐条审查格式条款，无效的条款可能完全失效。",
+          "zh-TW": "法院逐條審查定型化條款，無效的條款可能完全失效。"
+        },
+        "choice": {
+          "en-US": "The shop writes no terms for you. Think of when the contract is made, proofs and colours, more or fewer pieces, artwork, heavy deliveries, payment by invoice, faulty prints, and other rules for businesses than for private buyers.",
+          "de-DE": "Der Shop schreibt keine AGB für Sie. Denken Sie an den Vertragsschluss, an Proofs und Farben, Mehr- und Mindermengen, Druckdaten, schwere Lieferungen, Zahlung auf Rechnung, mangelhafte Drucke und daran, dass für Unternehmen anderes gelten kann als für Privatleute.",
+          "fr-FR": "La boutique n’écrit pas de conditions pour vous. Pensez au moment où le contrat est conclu, aux épreuves et couleurs, aux exemplaires en plus ou en moins, aux fichiers, aux livraisons lourdes, au paiement sur facture, aux impressions défectueuses et aux règles propres aux entreprises.",
+          "da-DK": "Butikken skriver ingen betingelser for dig. Tænk på, hvornår aftalen er indgået, korrekturer og farver, flere eller færre stykker, trykfiler, tunge leveringer, betaling på faktura, fejl i trykket og andre regler for virksomheder end for private.",
+          "cs-CZ": "Obchod vám podmínky nenapíše. Myslete na okamžik uzavření smlouvy, nátisky a barvy, kusy navíc nebo méně, tisková data, těžké zásilky, platbu na fakturu, vadný tisk a na jiná pravidla u firem než u soukromých osob.",
+          "ar-EG": "لا يكتب المتجر شروطًا لك. فكّر في لحظة انعقاد العقد، والبروفات والألوان، وزيادة العدد أو نقصه، وملفات الطباعة، والتوصيل الثقيل، والدفع بالفاتورة، والطباعة المعيبة، وفي قواعد للشركات تختلف عن قواعد الأفراد.",
+          "zh-CN": "商店不会替您撰写条款。请考虑合同何时成立、校样与颜色、数量多出或短缺、稿件、重货配送、凭发票付款、印刷缺陷，以及对企业和个人买家适用的不同规则。",
+          "zh-TW": "商店不會替您撰寫條款。請考慮合約何時成立、打樣與顏色、數量多出或短缺、稿件、重貨配送、憑發票付款、印刷缺陷，以及對企業和個人買家適用的不同規則。"
+        }
+      },
+      {
+        "key": "legal-notice",
+        "rev": 1,
+        "ask": "lawyer",
+        "countries": [
+          "DE"
+        ],
+        "where": [
+          "legal:legal_notice"
+        ],
+        "title": {
+          "en-US": "Your legal notice (Impressum)",
+          "de-DE": "Ihr Impressum",
+          "fr-FR": "Vos mentions légales (Impressum)",
+          "da-DK": "Dine juridiske oplysninger (Impressum)",
+          "cs-CZ": "Vaše právní údaje (Impressum)",
+          "ar-EG": "البيانات القانونية لديك (Impressum)",
+          "zh-CN": "您的法律声明（Impressum）",
+          "zh-TW": "您的法律聲明（Impressum）"
+        },
+        "does": {
+          "en-US": "You write it. Every page of the shop links to it at the bottom.",
+          "de-DE": "Sie schreiben es. Jede Seite des Shops verlinkt es ganz unten.",
+          "fr-FR": "Vous les rédigez. Chaque page de la boutique y renvoie en bas.",
+          "da-DK": "Du skriver dem. Hver side i butikken linker til dem nederst.",
+          "cs-CZ": "Píšete je vy. Každá stránka obchodu na ně dole odkazuje.",
+          "ar-EG": "أنت من يكتبها. وترتبط بها كل صفحات المتجر في الأسفل.",
+          "zh-CN": "由您撰写。商店每个页面的底部都有链接。",
+          "zh-TW": "由您撰寫。商店每個頁面的底部都有連結。"
+        },
+        "why": {
+          "en-US": "What belongs in it depends on your legal form: who represents the company, its register number, its VAT ID, and a fast way to reach you.",
+          "de-DE": "Was hineingehört, hängt von Ihrer Rechtsform ab: wer das Unternehmen vertritt, die Registernummer, die Umsatzsteuer-ID und ein schneller Weg, Sie zu erreichen.",
+          "fr-FR": "Leur contenu dépend de votre forme juridique : qui représente la société, son numéro de registre, son numéro de TVA et un moyen rapide de vous joindre.",
+          "da-DK": "Hvad der skal stå, afhænger af din virksomhedsform: hvem der tegner selskabet, registernummeret, momsnummeret og en hurtig måde at få fat i dig på.",
+          "cs-CZ": "Co do nich patří, závisí na právní formě: kdo firmu zastupuje, číslo v rejstříku, DIČ a rychlý způsob, jak vás zastihnout.",
+          "ar-EG": "يتوقف محتواها على شكلك القانوني: من يمثل الشركة ورقم السجل ورقم ضريبة القيمة المضافة وطريقة سريعة للتواصل معك.",
+          "zh-CN": "应包含的内容取决于您的法律形式：公司代表人、登记号、增值税号，以及能迅速联系到您的方式。",
+          "zh-TW": "應包含的內容取決於您的法律形式：公司代表人、登記號、增值稅號，以及能迅速聯絡到您的方式。"
+        },
+        "choice": {
+          "en-US": "The shop fills in nothing for you and says on Today while it is empty. Never print your tax number (Steuernummer).",
+          "de-DE": "Der Shop füllt nichts für Sie aus und meldet unter „Heute“, solange es leer ist. Geben Sie nie Ihre Steuernummer an.",
+          "fr-FR": "La boutique ne remplit rien à votre place et signale sous « Aujourd’hui » tant que c’est vide. N’indiquez jamais votre numéro fiscal (Steuernummer).",
+          "da-DK": "Butikken udfylder intet for dig og gør opmærksom på det, så længe det er tomt. Skriv aldrig dit skattenummer (Steuernummer).",
+          "cs-CZ": "Obchod za vás nic nevyplní, a dokud je text prázdný, upozorní vás na to. Nikdy neuvádějte své daňové číslo (Steuernummer).",
+          "ar-EG": "لا يملأ المتجر شيئًا عنك، وينبهك ما دام النص فارغًا. لا تذكر رقمك الضريبي (Steuernummer) أبدًا.",
+          "zh-CN": "商店不会替您填写，内容为空时会提醒您。切勿写上您的税号（Steuernummer）。",
+          "zh-TW": "商店不會替您填寫，內容為空時會提醒您。切勿寫上您的稅號（Steuernummer）。"
+        }
+      },
+      {
+        "key": "privacy-text",
+        "rev": 1,
+        "ask": "lawyer",
+        "where": [
+          "legal:privacy"
+        ],
+        "title": {
+          "en-US": "Your privacy page",
+          "de-DE": "Ihre Datenschutzerklärung",
+          "fr-FR": "Votre page de confidentialité",
+          "da-DK": "Din side om privatliv",
+          "cs-CZ": "Vaše stránka o soukromí",
+          "ar-EG": "صفحة الخصوصية لديك",
+          "zh-CN": "您的隐私页面",
+          "zh-TW": "您的隱私頁面"
+        },
+        "does": {
+          "en-US": "You write it. The shop stores orders and addresses, customers' files, designs and proofs, saved quotes, requests for sample packs, VAT IDs, reviews, and who said yes to your news.",
+          "de-DE": "Sie schreiben sie. Der Shop speichert Bestellungen und Adressen, Dateien, Entwürfe und Proofs der Kundschaft, gespeicherte Angebote, Anfragen nach Mustern, USt-IdNrn., Bewertungen und wer Ja zu Ihren Neuigkeiten gesagt hat.",
+          "fr-FR": "Vous la rédigez. La boutique conserve les commandes et adresses, les fichiers, modèles et épreuves des clients, les devis enregistrés, les demandes d’échantillons, les numéros de TVA, les avis et qui a accepté vos nouvelles.",
+          "da-DK": "Du skriver den. Butikken gemmer bestillinger og adresser, kunders filer, design og korrekturer, gemte tilbud, ønsker om prøver, momsnumre, anmeldelser og hvem der har sagt ja til dine nyheder.",
+          "cs-CZ": "Píšete ji vy. Obchod ukládá objednávky a adresy, soubory, návrhy a nátisky zákazníků, uložené nabídky, žádosti o vzorky, DIČ, recenze a to, kdo souhlasil s vašimi novinkami.",
+          "ar-EG": "أنت من يكتبها. يحفظ المتجر الطلبات والعناوين وملفات العملاء وتصاميمهم وبروفاتهم وعروض الأسعار المحفوظة وطلبات العينات والأرقام الضريبية والتقييمات ومن وافق على أخبارك.",
+          "zh-CN": "由您撰写。商店会保存订单和地址、客户的文件、设计和校样、已保存的报价、样品包申请、增值税号、评价，以及谁同意接收您的资讯。",
+          "zh-TW": "由您撰寫。商店會保存訂單和地址、客戶的檔案、設計和打樣、已儲存的報價、樣品包申請、增值稅號、評價，以及誰同意接收您的資訊。"
+        },
+        "why": {
+          "en-US": "Only you know which hosting, e-mail, payment and parcel services you use, where they are, and what else you collect.",
+          "de-DE": "Nur Sie wissen, welche Dienste für Hosting, E-Mail, Zahlung und Versand Sie nutzen, wo diese sitzen und was Sie sonst noch erheben.",
+          "fr-FR": "Vous seul savez quels services d’hébergement, d’e-mail, de paiement et de colis vous utilisez, où ils se trouvent et ce que vous recueillez d’autre.",
+          "da-DK": "Kun du ved, hvilke tjenester til hosting, mail, betaling og pakker du bruger, hvor de er, og hvad du ellers indsamler.",
+          "cs-CZ": "Jen vy víte, jaký hosting, e-mail, platební službu a dopravce používáte, kde sídlí a co dalšího sbíráte.",
+          "ar-EG": "أنت وحدك تعرف خدمات الاستضافة والبريد والدفع والشحن التي تستخدمها وأين تقع وماذا تجمع غير ذلك.",
+          "zh-CN": "只有您知道自己使用哪些托管、邮件、支付和快递服务，它们位于何处，以及您还收集哪些信息。",
+          "zh-TW": "只有您知道自己使用哪些主機、郵件、支付和快遞服務，它們位於何處，以及您還收集哪些資料。"
+        },
+        "choice": {
+          "en-US": "The shop brings no finished text. Name each service, what it gets and how long you keep things. When you remove somebody's details under Privacy in Adminium, orders and payments stay for the tax office, with the name, the address and a VAT ID: say that too.",
+          "de-DE": "Der Shop bringt keinen fertigen Text mit. Nennen Sie jeden Dienst, was er bekommt und wie lange Sie etwas aufheben. Entfernen Sie in Adminium unter Datenschutz jemandes Angaben, bleiben Bestellungen und Zahlungen für das Finanzamt mit Namen, Adresse und USt-IdNr. stehen: Auch das gehört hinein.",
+          "fr-FR": "La boutique ne fournit pas de texte tout fait. Nommez chaque service, ce qu’il reçoit et vos durées de conservation. Quand vous retirez les données d’une personne sous Confidentialité dans Adminium, commandes et paiements restent pour l’administration fiscale, avec le nom, l’adresse et le numéro de TVA : dites-le aussi.",
+          "da-DK": "Butikken har ingen færdig tekst. Nævn hver tjeneste, hvad den får, og hvor længe du gemmer ting. Når du fjerner nogens oplysninger under Privatliv i Adminium, bliver bestillinger og betalinger af hensyn til skat, med navn, adresse og momsnummer: skriv også det.",
+          "cs-CZ": "Obchod hotový text nepřináší. Uveďte každou službu, co dostává a jak dlouho věci uchováváte. Když v Adminiu v části Soukromí odstraníte něčí údaje, objednávky a platby zůstanou kvůli finančnímu úřadu, se jménem, adresou a DIČ: napište i to.",
+          "ar-EG": "لا يقدّم المتجر نصًا جاهزًا. اذكر كل خدمة وما تحصل عليه ومدة الاحتفاظ. وعندما تزيل بيانات شخص من قسم الخصوصية في Adminium، تبقى الطلبات والمدفوعات لمصلحة الضرائب مع الاسم والعنوان والرقم الضريبي: فاذكر ذلك أيضًا.",
+          "zh-CN": "商店不提供现成文本。请写明每项服务、它获得什么信息以及您保留多久。当您在 Adminium 的隐私页面移除某人的资料时，订单和付款会因税务需要而保留，包括姓名、地址和增值税号：这一点也请写明。",
+          "zh-TW": "商店不提供現成文本。請寫明每項服務、它獲得什麼資訊以及您保留多久。當您在 Adminium 的隱私頁面移除某人的資料時，訂單和付款會因稅務需要而保留，包括姓名、地址和增值稅號：這一點也請寫明。"
+        }
+      },
+      {
+        "key": "accessibility",
+        "rev": 1,
+        "ask": "lawyer",
+        "countries": [
+          "EU"
+        ],
+        "where": [
+          "legal:terms"
+        ],
+        "title": {
+          "en-US": "Whether everybody can use your shop",
+          "de-DE": "Ob alle Ihren Shop nutzen können",
+          "fr-FR": "L’accès de tous à votre boutique",
+          "da-DK": "Om alle kan bruge din butik",
+          "cs-CZ": "Zda váš obchod může používat každý",
+          "ar-EG": "هل يستطيع الجميع استخدام متجرك",
+          "zh-CN": "人人都能使用您的商店",
+          "zh-TW": "人人都能使用您的商店"
+        },
+        "does": {
+          "en-US": "Our tests check the shop's pages for common barriers. There is no page of its own for an accessibility statement.",
+          "de-DE": "Unsere Tests prüfen die Seiten des Shops auf häufige Barrieren. Eine eigene Seite für eine Erklärung zur Barrierefreiheit gibt es nicht.",
+          "fr-FR": "Nos tests vérifient les obstacles courants sur les pages de la boutique. Il n’y a pas de page dédiée à une déclaration d’accessibilité.",
+          "da-DK": "Vores test tjekker butikkens sider for almindelige barrierer. Der er ingen særskilt side til en tilgængelighedserklæring.",
+          "cs-CZ": "Naše testy kontrolují na stránkách obchodu běžné překážky. Samostatnou stránku pro prohlášení o přístupnosti obchod nemá.",
+          "ar-EG": "تفحص اختباراتنا صفحات المتجر بحثًا عن العوائق الشائعة. ولا توجد صفحة خاصة ببيان إمكانية الوصول.",
+          "zh-CN": "我们的测试会检查商店页面是否存在常见障碍。商店没有专门的无障碍声明页面。",
+          "zh-TW": "我們的測試會檢查商店頁面是否存在常見障礙。商店沒有專門的無障礙聲明頁面。"
+        },
+        "why": {
+          "en-US": "The EU's rules hold for selling online, but not for services of the smallest businesses: fewer than ten people and at most two million euros a year.",
+          "de-DE": "Die EU-Regeln gelten für den Verkauf im Netz, aber nicht für Dienstleistungen der kleinsten Betriebe: unter zehn Beschäftigte und höchstens zwei Millionen Euro im Jahr.",
+          "fr-FR": "Les règles de l'UE valent pour la vente en ligne, mais pas pour les services des plus petites entreprises : moins de dix personnes et deux millions d'euros par an au plus.",
+          "da-DK": "EU's regler gælder for salg på nettet, men ikke for tjenester fra de mindste virksomheder: under ti ansatte og højst to millioner euro om året.",
+          "cs-CZ": "Pravidla EU platí pro prodej online, ne však pro služby nejmenších firem: méně než deset lidí a nejvýš dva miliony eur ročně.",
+          "ar-EG": "تنطبق قواعد الاتحاد الأوروبي على البيع عبر الإنترنت، لكن لا تنطبق على خدمات أصغر المنشآت: أقل من عشرة أشخاص ومليوني يورو سنويًا على الأكثر.",
+          "zh-CN": "欧盟规则适用于在线销售，但不适用于最小企业的服务：员工少于十人，且年营业额不超过两百万欧元。",
+          "zh-TW": "歐盟規則適用於線上銷售，但不適用於最小企業的服務：員工少於十人，且年營業額不超過兩百萬歐元。"
+        },
+        "choice": {
+          "en-US": "If the rules hold for you, put the statement into your terms. What you add counts too: pictures need a description and colours need contrast.",
+          "de-DE": "Gelten die Regeln für Sie, nehmen Sie die Erklärung in Ihre AGB auf. Auch Ihre Inhalte zählen: Bilder brauchen eine Beschreibung, Farben brauchen Kontrast.",
+          "fr-FR": "Si les règles valent pour vous, ajoutez la déclaration à vos conditions. Vos contenus comptent aussi : des images décrites et des couleurs contrastées.",
+          "da-DK": "Gælder reglerne for dig, så skriv erklæringen ind i dine betingelser. Det, du tilføjer, tæller også: Billeder skal have en beskrivelse, og farver skal have kontrast.",
+          "cs-CZ": "Pokud pro vás pravidla platí, přidejte prohlášení do obchodních podmínek. Počítá se i to, co přidáte: obrázky potřebují popis a barvy kontrast.",
+          "ar-EG": "إذا كانت القواعد تنطبق عليك، فأضف البيان إلى شروطك. وما تضيفه يُحسب أيضًا: تحتاج الصور إلى وصف والألوان إلى تباين.",
+          "zh-CN": "如果这些规则适用于您，请将声明写入您的条款。您添加的内容同样重要：图片需要说明，颜色需要对比度。",
+          "zh-TW": "如果這些規則適用於您，請將聲明寫入您的條款。您新增的內容同樣重要：圖片需要說明，顏色需要對比度。"
+        }
+      },
+      {
+        "key": "languages",
+        "rev": 1,
+        "ask": "lawyer",
+        "title": {
+          "en-US": "The words in other languages",
+          "de-DE": "Die Texte in anderen Sprachen",
+          "fr-FR": "Les textes dans d'autres langues",
+          "da-DK": "Teksterne på andre sprog",
+          "cs-CZ": "Texty v jiných jazycích",
+          "ar-EG": "النصوص باللغات الأخرى",
+          "zh-CN": "其他语言的文字",
+          "zh-TW": "其他語言的文字"
+        },
+        "does": {
+          "en-US": "The app speaks eight languages. We wrote English and German first; the others are our translations.",
+          "de-DE": "Die App spricht acht Sprachen. Englisch und Deutsch haben wir zuerst geschrieben, die anderen sind unsere Übersetzungen.",
+          "fr-FR": "L'application parle huit langues. Nous avons d'abord écrit l'anglais et l'allemand ; les autres sont nos traductions.",
+          "da-DK": "Appen taler otte sprog. Vi skrev engelsk og tysk først; de andre er vores oversættelser.",
+          "cs-CZ": "Aplikace mluví osmi jazyky. Nejdřív jsme psali anglicky a německy; ostatní jsou naše překlady.",
+          "ar-EG": "يتحدث التطبيق ثماني لغات. كتبنا الإنجليزية والألمانية أولًا، والبقية ترجماتنا.",
+          "zh-CN": "应用支持八种语言。我们先写了英语和德语，其余为我们的译文。",
+          "zh-TW": "應用程式支援八種語言。我們先寫了英語和德語，其餘為我們的譯文。"
+        },
+        "why": {
+          "en-US": "No native speaker has checked the other words, and a legal word can mean something else in another country.",
+          "de-DE": "Die anderen Texte hat niemand geprüft, dessen Muttersprache es ist, und ein Rechtsbegriff kann in einem anderen Land etwas anderes bedeuten.",
+          "fr-FR": "Aucune personne de langue maternelle n'a vérifié les autres textes, et un terme juridique peut avoir un autre sens dans un autre pays.",
+          "da-DK": "Ingen med sproget som modersmål har tjekket de andre tekster, og et juridisk ord kan betyde noget andet i et andet land.",
+          "cs-CZ": "Ostatní texty nezkontroloval rodilý mluvčí a právní pojem může v jiné zemi znamenat něco jiného.",
+          "ar-EG": "لم يراجع النصوص الأخرى متحدث أصلي، وقد يعني المصطلح القانوني شيئًا آخر في بلد آخر.",
+          "zh-CN": "其他语言的文字未经母语人士检查，法律用语在其他国家也可能含义不同。",
+          "zh-TW": "其他語言的文字未經母語人士檢查，法律用語在其他國家也可能含義不同。"
+        },
+        "choice": {
+          "en-US": "Your own legal texts are never translated by the app. If a word is wrong, please suggest a better one.",
+          "de-DE": "Ihre eigenen Rechtstexte übersetzt die App nie. Wenn ein Wort falsch ist, schlagen Sie bitte ein besseres vor.",
+          "fr-FR": "Vos propres textes juridiques ne sont jamais traduits par l'application. Si un mot est faux, proposez-en un meilleur.",
+          "da-DK": "Appen oversætter aldrig dine egne juridiske tekster. Hvis et ord er forkert, så foreslå gerne et bedre.",
+          "cs-CZ": "Vaše vlastní právní texty aplikace nikdy nepřekládá. Je-li některé slovo špatně, navrhněte prosím lepší.",
+          "ar-EG": "لا يترجم التطبيق نصوصك القانونية أبدًا. إن كانت كلمة خاطئة، فاقترح كلمة أفضل.",
+          "zh-CN": "应用从不翻译您自己的法律文本。如有用词不当，欢迎提出更好的建议。",
+          "zh-TW": "應用程式從不翻譯您自己的法律文本。如有用詞不當，歡迎提出更好的建議。"
+        }
+      }
+    ]
+  },
   "sampleData": {
     "file": "seeds/printing.sample.json",
     "addOns": {
