@@ -145,7 +145,7 @@ export function skinBundle(dir: string, change: (files: Record<string, Buffer>) 
  */
 export function appBundle(options: { built?: boolean; manifest?: string; sample?: string; seeds?: string } = {}): Bundle & { key: string; version: string } {
   const text = options.manifest ?? read(join(REPO, "manifest.json"));
-  const manifest = JSON.parse(text) as { key: string; version: string; sampleData?: { file: string; addOns?: Record<string, { file: string }> } };
+  const manifest = JSON.parse(text) as { key: string; version: string; points?: unknown; sampleData?: { file: string; addOns?: Record<string, { file: string }> } };
   const files: Record<string, Buffer> = {
     "package.json": Buffer.from(JSON.stringify({ name: `@adminiumjs/app-${manifest.key}`, version: manifest.version })),
     "manifest.json": Buffer.from(text),
@@ -163,6 +163,8 @@ export function appBundle(options: { built?: boolean; manifest?: string; sample?
   // …and the rows it adds to an add-on's tables, one file for each add-on.
   // (this repo's own, also when its manifest is written for another floor; never another app's).
   if (options.sample === undefined) for (const section of Object.values(manifest.sampleData?.addOns ?? {})) files[section.file] = seed(section.file);
+  // …and the words, which a release packs too: Adminium refuses points to check that name words it can't find.
+  if (manifest.points !== undefined) filesUnder(join(REPO, "translations"), "translations/", files);
   return { ...bundle(files), key: manifest.key, version: manifest.version };
 }
 

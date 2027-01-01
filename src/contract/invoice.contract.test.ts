@@ -112,8 +112,8 @@ describe.skipIf(why !== null)(`an order's invoice${why === null ? "" : ` — ski
         expect([200, 201], JSON.stringify(staged.body).slice(0, 800)).toContain(staged.status);
         const plan = ok(await stand.admin.post<{ plan: { checksum: string; installable: boolean; problems: unknown[] } }>(`/api/v1/apps/plan?connectionId=${encodeURIComponent(stand.connectionId)}`, { key: app.key, version: app.version, connectionId: stand.connectionId })).plan;
         expect([plan.installable, plan.problems]).toEqual([true, []]);
-        // The update asks the owner for nothing new.
-        const reply = await stand.admin.post<{ to: string; app: { rules?: { skipped: unknown[] } } }>(`/api/v1/apps/printing/update?connectionId=${encodeURIComponent(stand.connectionId)}`, { planChecksum: plan.checksum });
+        // The shop's own access ticked, and what its public pages newly show and take (the currency, a VAT ID) allowed.
+        const reply = await stand.admin.post<{ to: string; app: { rules?: { skipped: unknown[] } } }>(`/api/v1/apps/printing/update?connectionId=${encodeURIComponent(stand.connectionId)}`, { planChecksum: plan.checksum, publicAccess: true, publicWider: true });
         expect(reply.status, JSON.stringify(reply.body).slice(0, 1500)).toBe(200);
         expect([reply.body.to, JSON.stringify(reply.body.app.rules?.skipped ?? [])]).toEqual([app.version, "[]"]);
         await stand.nextHour();

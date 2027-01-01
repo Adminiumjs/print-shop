@@ -193,7 +193,8 @@ describe.skipIf(why !== null)(`a works on ${FROM}, updated to take payments${why
 
       /*
        * THE E-MAILS THAT FOLLOW PAYMENTS. With payments off, an order over the bands, its proof approved and its
-       * delivery quote accepted, sends the e-mails it always did and nothing on accepting. Then a payments manager
+       * delivery quote accepted, sends the e-mails of a works that takes no payments online, and confirms the accepted
+       * quote. Then a payments manager
        * rehearses the checkout (the way a works tries paying online before going live, with no payment service
        * live): the order they place on the shop from the staff address, with their own sign-in, is theirs, and the
        * outbox judges its mail as payments on. Each of the three e-mails is queued once, in its payments-on form,
@@ -263,16 +264,17 @@ describe.skipIf(why !== null)(`a works on ${FROM}, updated to take payments${why
           useShop.setState({ catalogue });
         }, 120_000);
 
-        it("sends the e-mails it always did with payments off, and nothing on accepting a delivery quote", async () => {
+        it("with payments off, sends the e-mails without paying online, and confirms an accepted delivery quote", async () => {
           ok(await staff.post("/api/v1/payments/apps/switch", { connectionId, appKey: "printing", enabled: false }));
           const customer = await shopFor(false);
           const placed = await placeHeavy(customer);
           await approveAndAccept(customer, placed.order["id"]);
-          const mine = await mailOf(placed.order["id"], OFF);
+          const sent = [...OFF, "delivery-quote-accepted"];
+          const mine = await mailOf(placed.order["id"], sent);
           // A moment more for anything else to be queued: nothing is.
           await new Promise((resolve) => setTimeout(resolve, 3_000));
-          expect(count(await mailOf(placed.order["id"], OFF))).toEqual({ "order-received-online": 0, "proof-approved-online": 0, "delivery-quote-accepted": 0, "order-received": 1, "proof-approved": 1 });
-          for (const m of mine.filter((one) => OFF.includes(String(one["kind"])))) expect([m["kind"], m["status"], m["to_address"]]).toEqual([m["kind"], "sent", SHOPPER.email]);
+          expect(count(await mailOf(placed.order["id"], sent))).toEqual({ "order-received-online": 0, "proof-approved-online": 0, "delivery-quote-accepted": 1, "order-received": 1, "proof-approved": 1 });
+          for (const m of mine.filter((one) => sent.includes(String(one["kind"])))) expect([m["kind"], m["status"], m["to_address"]]).toEqual([m["kind"], "sent", SHOPPER.email]);
         }, 300_000);
 
         it("queues each of the three in its payments-on form, once, for the payments manager rehearsing", async () => {
