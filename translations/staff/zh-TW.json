@@ -589,6 +589,7 @@
   "works.vat.toastAlready": "已儲存：您的價格含增值稅。",
   "works.vat.toastDone": "價格已換算：現已含增值稅。",
   "works.prices.ledeVat": "報價面板所用的價目表，每個價格均含增值稅。",
+  "works.prices.start": "價目表上還沒有內容。請在 Adminium 中開啟 Print Shop，填寫設定、材料、尺寸和商品，並為每個商品填寫選項。",
   "works.vat.askTitle": "您的價格含增值稅嗎？",
   "works.vat.askBody": "請一次說明您的價目表是如何填寫的：填寫的價格即含增值稅的最終價格，或在下單時另加稅費。訂單照常進行。",
   "works.vat.added": "稅費另加",

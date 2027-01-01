@@ -343,7 +343,7 @@
   "Saved": "Saved",
   "Saved quote": "Saved quote",
   "Saved quotes": "Saved quotes",
-  "Send an invoice with each delivery, and print one at the counter.": "Send an invoice with each delivery, and print one at the counter.",
+  "Make an order's invoice on its page in Adminium, to print or to send.": "Make an order's invoice on its page in Adminium, to print or to send.",
   "Sending sample packs": "Sending sample packs",
   "Sent": "Sent",
   "Sent again": "Sent again",
@@ -573,5 +573,16 @@
   "Our own van: what the driver collects": "Our own van: what the driver collects",
   "Tells the driver what is still to pay on an order whose customer pays at the door: when it is ready, and again when a payment changes it. An order whose customer pays online or by invoice tells the driver nothing.": "Tells the driver what is still to pay on an order whose customer pays at the door: when it is ready, and again when a payment changes it. An order whose customer pays online or by invoice tells the driver nothing.",
   "What is to pay at the door changed": "What is to pay at the door changed",
-  "Tell the driver": "Tell the driver"
+  "Tell the driver": "Tell the driver",
+  "Street on the invoice": "Street on the invoice",
+  "Town on the invoice": "Town on the invoice",
+  "Code of that country": "Code of that country",
+  "Address on the invoice": "Address on the invoice",
+  "Goods before tax": "Goods before tax",
+  "Delivery before tax": "Delivery before tax",
+  "Tax on the invoice": "Tax on the invoice",
+  "Can have an invoice": "Can have an invoice",
+  "Its order's prices include VAT": "Its order's prices include VAT",
+  "Its order's tax rate (%)": "Its order's tax rate (%)",
+  "Price before tax": "Price before tax"
 }

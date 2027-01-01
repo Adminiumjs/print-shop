@@ -589,6 +589,7 @@
   "works.vat.toastAlready": "Uloženo: vaše ceny obsahují DPH.",
   "works.vat.toastDone": "Ceny přepočítány: teď obsahují DPH.",
   "works.prices.ledeVat": "Ceník, ze kterého počítá panel nabídky, každá cena včetně DPH.",
+  "works.prices.start": "V ceníku zatím nic není. V Adminiu otevřete Print Shop a vyplňte Nastavení, Materiály, Rozměry a Produkty a ke každému produktu jeho Možnosti.",
   "works.vat.askTitle": "Obsahují vaše ceny DPH?",
   "works.vat.askBody": "Jednou nám řekněte, jak je váš ceník zadaný: zadaná cena je konečná a obsahuje DPH, nebo se daň připočítá při objednávce. Objednávky dál procházejí.",
   "works.vat.added": "Daň se připočítává",

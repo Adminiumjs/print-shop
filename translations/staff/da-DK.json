@@ -589,6 +589,7 @@
   "works.vat.toastAlready": "Gemt: Dine priser er inkl. moms.",
   "works.vat.toastDone": "Priserne er omregnet: De er nu inkl. moms.",
   "works.prices.ledeVat": "Prislisten, som tilbudspanelet regner ud fra, hver pris inkl. moms.",
+  "works.prices.start": "Der står intet på prislisten endnu. Åbn Print Shop i Adminium, og udfyld Indstillinger, Materialer, Formater og Produkter, og for hvert produkt dets Tilvalg.",
   "works.vat.askTitle": "Er dine priser inkl. moms?",
   "works.vat.askBody": "Angiv én gang, hvordan din prisliste er indtastet: Den indtastede pris er slutprisen med momsen indregnet, eller momsen lægges oveni ved bestillingen. Bestillinger går stadig igennem.",
   "works.vat.added": "Momsen lægges oveni",

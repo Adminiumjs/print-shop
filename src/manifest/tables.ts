@@ -463,6 +463,7 @@ const QUOTE_OPEN = { if: [{ eq: ["delivery_quote_state", "accepted"] }, 0, { coa
  * job left out) and no delivery price still to agree, so the total is the
  * one they will pay. Whether anything is left to pay is the balance's to say.
  */
+const INVOICE_READY = { if: [{ and: [{ neq: ["status", "cancelled"] }, { gt: ["item_count", 0] }, { eq: ["quote_open", 0] }, { gte: [{ coalesce: ["priced_lines", 0] }, "item_count"] }] }, 1, 0] };
 const PAY_OPEN = { if: [{ and: [{ gt: ["item_count", 0] }, { gte: [{ coalesce: ["proofs_approved", 0] }, "item_count"] }, { eq: ["quote_open", 0] }] }, 1, 0] };
 
 /**
@@ -543,6 +544,11 @@ const totalOf = (amount: unknown, tax: unknown) => ({ if: [INCLUDED, amount, { a
 /** Tax on the goods and the delivery, at the settings' rate, rounded to the penny. */
 const TAX = taxOn("subtotal");
 const TOTAL = totalOf("subtotal", "tax");
+/** An order's delivery without the VAT inside it: what its jobs leave of the amount before tax. */
+const DELIVERY_NET = { if: [INCLUDED, { if: [{ gt: [{ coalesce: ["delivery", 0] }, 0] }, { sub: ["net_subtotal", { coalesce: ["goods_net", 0] }] }, 0] }, { coalesce: ["delivery", 0] }] };
+const INVOICE_TAX = { sub: ["total", { add: [{ coalesce: ["goods_net", 0] }, { coalesce: ["delivery_net", 0] }] }] };
+/** A job's price without the VAT inside it, as its order was priced. */
+const NET_PRICE = { if: [{ eq: ["order_vat", 1] }, { sub: ["price", { round: [{ div: [{ mul: ["price", { coalesce: ["order_tax_rate", 0] }] }, { add: [100, { coalesce: ["order_tax_rate", 0] }] }] }, 2] }] }, "price"] };
 /** An order with the works' delivery quote on it: its tax, as the order's own. */
 const QUOTED_TAX = taxOn(QUOTED_SUBTOTAL);
 
@@ -1389,6 +1395,12 @@ export const TABLES: Table[] = [
       fk("delivery_country_id", "delivery_countries", "Delivering to", { ...opt, rules: { linkable: { where: [{ column: "active", eq: true }] } } }),
       money("country_price", "Delivery price to that country", always("delivery_country_id", "price")),
       figure("abroad", "int", "Going abroad", { formula: GOES_ABROAD }),
+      // The address as its invoice prints it, on two lines (the country, whose code is all the works keeps, only abroad).
+      // Each line is joined by itself: a join leaves out the text on both sides of an empty column.
+      text("abroad_code", 2, "Code of that country", { ...opt, rules: { personal: false, ...always("delivery_country_id", "code") } }),
+      text("street_line", 242, "Street on the invoice", { ...opt, rules: { personal: true, formula: { join: ["address_line1", ", ", "address_line2"] } } }),
+      text("town_line", 101, "Town on the invoice", { ...opt, rules: { personal: true, formula: { join: ["postcode", " ", "town", ", ", "abroad_code"] } } }),
+      text("bill_address", 344, "Address on the invoice", { ...opt, rules: { personal: true, formula: { join: ["street_line", "\n", "town_line"] } } }),
       // For the carrier, on a parcel leaving the country, or, if they like, for the driver of the works' own van: asked at
       // checkout and never shown on the customer's public pages.
       text("phone", 32, "Phone", { ...opt, rules: { personal: true, validation: { format: "phone" }, requiredWhen: { column: "abroad", in: [1] }, ...whileOpen } }),
@@ -1399,6 +1411,14 @@ export const TABLES: Table[] = [
       language("language"),
       fk("customer_id", "customers", "Customer", opt),
       ...basketMoney("jobs", "order_id", DELIVERY, "cancelled_at", ORDER_TO_QUOTE),
+      // What its invoice prints: its jobs, its delivery and its tax, which come to the total to the penny whether its prices
+      // include VAT or not. Where they do, each job's price is rounded by itself: the delivery takes the penny that leaves,
+      // or the tax of an order without one.
+      money("goods_net", "Goods before tax", { rollup: { from: "jobs", via: "order_id", sum: "net_price", unlessSet: "cancelled_at" } }),
+      money("delivery_net", "Delivery before tax", { formula: DELIVERY_NET }),
+      money("invoice_tax", "Tax on the invoice", { formula: INVOICE_TAX }),
+      // 1 once it can have an invoice: not cancelled, every job priced, and no delivery price still to agree.
+      figure("invoice_ready", "int", "Can have an invoice", { formula: INVOICE_READY }),
       // The DHL service the counter books the parcel with, when DHL is on: the works' choice, never the customer's.
       text("dhl_service", 32, "DHL service", opt),
       // Over the delivery bands: the works types the delivery's price and sends it; the customer accepts it.
@@ -1657,6 +1677,10 @@ export const TABLES: Table[] = [
       at("reviewed_at", "Reviewed", { ...opt, rules: { personal: false } }),
       // What the driver of the works' own van hands over for it: "500 × Business cards".
       text("parcel_name", 110, "Parcel", { ...opt, rules: { personal: false, formula: { join: ["qty", " \u00d7 ", "product_name"] } } }),
+      // Its price on the order's invoice, which prints the tax under the lines.
+      figure("order_vat", "int", "Its order's prices include VAT", { personal: false, copy: { via: "order_id", from: "vat_in_prices", mode: "always", follow: true } }),
+      figure("order_tax_rate", "decimal", "Its order's tax rate (%)", { copy: { via: "order_id", from: "tax_rate", mode: "always", follow: true } }, 2),
+      money("net_price", "Price before tax", { formula: NET_PRICE }),
       // When its order left with the van: the job is dispatched then.
       at("van_left_at", "Left with our own van", { ...opt, rules: { personal: false, copy: { via: "order_id", from: "van_left_at", mode: "always", follow: true } } }),
     ],

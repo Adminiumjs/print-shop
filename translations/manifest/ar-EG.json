@@ -343,7 +343,7 @@
   "Saved": "حُفظ",
   "Saved quote": "عرض سعر محفوظ",
   "Saved quotes": "عروض الأسعار المحفوظة",
-  "Send an invoice with each delivery, and print one at the counter.": "أرسل فاتورة مع كل توصيلة، واطبعها عند الكاونتر.",
+  "Make an order's invoice on its page in Adminium, to print or to send.": "أنشئ فاتورة الطلب من صفحته في Adminium، للطباعة أو للإرسال.",
   "Sending sample packs": "يرسل حزم العينات",
   "Sent": "أُرسل",
   "Sent again": "أُعيد إرساله",
@@ -573,5 +573,16 @@
   "Our own van: what the driver collects": "سيارتنا الخاصة: ما يحصّله السائق",
   "Tells the driver what is still to pay on an order whose customer pays at the door: when it is ready, and again when a payment changes it. An order whose customer pays online or by invoice tells the driver nothing.": "يخبر السائق بما بقي دفعه لطلب يدفع عميله عند الباب: حين يجهز، ومرة أخرى إذا غيّرته دفعة. أما من يدفع عبر الإنترنت أو بالفاتورة فلا يُخبَر السائق بشيء عنه.",
   "What is to pay at the door changed": "تغيّر المبلغ المستحق عند الباب",
-  "Tell the driver": "أخبر السائق"
+  "Tell the driver": "أخبر السائق",
+  "Street on the invoice": "الشارع على الفاتورة",
+  "Town on the invoice": "المدينة على الفاتورة",
+  "Code of that country": "رمز ذلك البلد",
+  "Address on the invoice": "العنوان على الفاتورة",
+  "Goods before tax": "البضاعة قبل الضريبة",
+  "Delivery before tax": "التوصيل قبل الضريبة",
+  "Tax on the invoice": "الضريبة على الفاتورة",
+  "Can have an invoice": "يمكن إصدار فاتورة له",
+  "Its order's prices include VAT": "أسعار طلبه تشمل الضريبة",
+  "Its order's tax rate (%)": "نسبة ضريبة طلبه (%)",
+  "Price before tax": "السعر قبل الضريبة"
 }

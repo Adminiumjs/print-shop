@@ -48,10 +48,10 @@ describe("manifest.json is what src/manifest/ writes", () => {
     expect(readFileSync(FILE, "utf8") === manifestText()).toBe(true);
   });
 
-  it("is prefixed, keyed printing, at 0.2.18, and needs the engine that reads its rules", () => {
+  it("is prefixed, keyed printing, at 0.2.19, and needs the engine that reads its rules", () => {
     expect(manifest.requiredSchema.prefixed).toBe(true);
     expect(manifest["key"]).toBe("printing");
-    expect(manifest["version"]).toBe("0.2.18");
+    expect(manifest["version"]).toBe("0.2.19");
     expect((manifest["compatibility"] as Json)["minAdminiumVersion"]).toBe("0.4.17");
     // Both sides may be installed once per database.
     expect((manifest["frontends"] as Json[]).map((f) => [f["side"], f["instances"]])).toEqual([["staff", true], ["customer", true]]);
@@ -60,6 +60,21 @@ describe("manifest.json is what src/manifest/ writes", () => {
   it("holds its English-only labels to the list recorded, so a new one cannot slip in untranslated", () => {
     buildManifest();
     expect(untranslated()).toEqual(UNTRANSLATED);
+  });
+});
+
+describe("an order's invoice", () => {
+  const invoice = (manifest["documents"] as Json[])[0]!;
+  const mapping = invoice["mapping"] as Record<string, { column?: string }>;
+
+  it("says what Invoices & Receipts cannot draw an invoice without, from the release that prints the delivery", () => {
+    for (const slot of ["customerName", "total", "items", "issuedAt"]) expect(mapping[slot], slot).toBeDefined();
+    expect([mapping["customerName"]!.column, mapping["subtotal"]!.column, mapping["delivery"]!.column, mapping["tax"]!.column]).toEqual(["name", "goods_net", "delivery_net", "invoice_tax"]);
+    expect((manifest["addOns"] as { suggests: Json[] }).suggests.find((s) => s["key"] === "invoices")!["range"]).toBe("^1.0.70");
+  });
+
+  it("is there once every job is priced and the delivery agreed, and not for a cancelled order", () => {
+    expect(invoice["where"]).toEqual({ column: "invoice_ready", in: [1] });
   });
 });
 
@@ -132,6 +147,8 @@ describe("the tables of the rate card, the orders and the works", () => {
     expect(rolled.length).toBeGreaterThan(left.length + 6);
     const invoice = ((manifest["documents"] as Json[])[0]!["mapping"] as Json)["items"] as { collections: Json[] };
     expect(invoice.collections[0]!["unless"]).toBe("cancelled_at");
+    // A run has one price: the quantity stands in the words, and no unit price is left to read 0.00.
+    expect(invoice.collections[0]!["columns"]).toEqual({ desc: "parcel_name", rate: "net_price", amount: "net_price" });
     const lists: Json[] = [];
     const walk = (v: unknown): void => {
       if (Array.isArray(v)) v.forEach(walk);

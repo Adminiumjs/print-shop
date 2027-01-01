@@ -1,5 +1,29 @@
 # Print Shop releases
 
+## 0.2.19 (January 2027)
+
+Needs Adminium **0.4.17** or later, as 0.2.18 did. Invoices need the add-on
+Invoices & Receipts **1.0.70** or later, which needs Adminium **0.4.33**: update
+Adminium, then the add-on, then the app. It updates a
+0.2.18 install in place, keeps every row and asks you to allow nothing new.
+
+- **An order has its invoice.** "Make invoice" failed for every order of every
+  earlier version: the app never said which column holds the customer's name.
+  Now the invoice says who it is for and where, each job with its quantity and
+  its price, the delivery, the tax and the total, the payments so far and what
+  is still due. The lines, the delivery and the tax come to the total to the
+  penny, whether your prices include VAT or not.
+- A cancelled job is no line of it. A cancelled order has no invoice, and an
+  order whose delivery you still have to price has one once the price is
+  agreed. Money given back is not on an invoice.
+- An invoice you made before (by naming the column yourself) stays the file it
+  was. The next one you make for that order is drawn the new way.
+- **The shop says nothing untrue about your works.** Until you wrote a tagline
+  and a text of your own, its header said "Est 1994", its home page and footer
+  spoke of nine people in a market square, and "Find us" of an old post office:
+  the sample's words.
+- The price list says where to begin while nothing is on it.
+
 ## 0.2.18 (December 2026)
 
 Needs Adminium **0.4.17** or later (0.2.17 needed 0.4.0-rc.8): update Adminium

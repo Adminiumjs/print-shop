@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "printing",
   "name": "Print Shop",
-  "version": "0.2.18",
+  "version": "0.2.19",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -203,17 +203,17 @@
       },
       {
         "key": "invoices",
-        "range": "^1.0.26",
+        "range": "^1.0.70",
         "checked": true,
         "reason": {
-          "en-US": "Send an invoice with each delivery, and print one at the counter.",
-          "de-DE": "Mit jeder Lieferung eine Rechnung schicken und an der Theke eine drucken.",
-          "fr-FR": "Envoyer une facture avec chaque livraison et en imprimer une au comptoir.",
-          "da-DK": "Send en faktura med hver levering, og udskriv en ved disken.",
-          "cs-CZ": "Posílat fakturu s každou zásilkou a tisknout ji u pultu.",
-          "ar-EG": "أرسل فاتورة مع كل توصيلة، واطبعها عند الكاونتر.",
-          "zh-CN": "每次配送都附上发票，也可以在柜台打印。",
-          "zh-TW": "每次配送都附上發票，也可以在櫃檯列印。"
+          "en-US": "Make an order's invoice on its page in Adminium, to print or to send.",
+          "de-DE": "Die Rechnung zu einer Bestellung auf ihrer Seite in Adminium erstellen, zum Drucken oder Verschicken.",
+          "fr-FR": "Établissez la facture d'une commande sur sa page dans Adminium, à imprimer ou à envoyer.",
+          "da-DK": "Lav fakturaen til en bestilling på dens side i Adminium, til at printe eller sende.",
+          "cs-CZ": "Vystavte fakturu k objednávce na její stránce v Adminiu, k tisku nebo k odeslání.",
+          "ar-EG": "أنشئ فاتورة الطلب من صفحته في Adminium، للطباعة أو للإرسال.",
+          "zh-CN": "在 Adminium 的订单页面上开具发票，可打印或发送。",
+          "zh-TW": "在 Adminium 的訂單頁面上開立發票，可列印或寄送。"
         }
       },
       {
@@ -415,6 +415,12 @@
         "zh-CN": "发票",
         "zh-TW": "發票"
       },
+      "where": {
+        "column": "invoice_ready",
+        "in": [
+          1
+        ]
+      },
       "mapping": {
         "items": {
           "collections": [
@@ -423,22 +429,55 @@
               "via": "order_id",
               "orderBy": "position",
               "columns": {
-                "desc": "product_name",
-                "qty": "qty",
-                "amount": "price"
+                "desc": "parcel_name",
+                "rate": "net_price",
+                "amount": "net_price"
               },
               "unless": "cancelled_at"
             }
           ]
         },
+        "customerName": {
+          "column": "name"
+        },
+        "customerLines": {
+          "column": "bill_address"
+        },
+        "customerEmail": {
+          "column": "email"
+        },
         "subtotal": {
-          "column": "net_subtotal"
+          "column": "goods_net"
+        },
+        "delivery": {
+          "column": "delivery_net"
+        },
+        "taxRate": {
+          "column": "tax_rate"
         },
         "tax": {
-          "column": "tax"
+          "column": "invoice_tax"
         },
         "total": {
           "column": "total"
+        },
+        "paid": {
+          "column": "paid_in"
+        },
+        "payments": {
+          "collection": {
+            "table": "payments",
+            "via": "order_id",
+            "orderBy": "paid_at",
+            "columns": {
+              "paidOn": "paid_at",
+              "method": "method",
+              "amount": "amount"
+            }
+          }
+        },
+        "balance": {
+          "column": "due"
         },
         "reference": {
           "column": "number"
@@ -6457,6 +6496,110 @@
             }
           },
           {
+            "ref": "abroad_code",
+            "type": "text",
+            "maxLength": 2,
+            "label": {
+              "en-US": "Code of that country",
+              "de-DE": "Code dieses Landes",
+              "fr-FR": "Code de ce pays",
+              "da-DK": "Koden for det land",
+              "cs-CZ": "Kód této země",
+              "ar-EG": "رمز ذلك البلد",
+              "zh-CN": "该国家代码",
+              "zh-TW": "該國家代碼"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "delivery_country_id",
+                "from": "code",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "street_line",
+            "type": "text",
+            "maxLength": 242,
+            "label": {
+              "en-US": "Street on the invoice",
+              "de-DE": "Straße auf der Rechnung",
+              "fr-FR": "Rue sur la facture",
+              "da-DK": "Gade på fakturaen",
+              "cs-CZ": "Ulice na faktuře",
+              "ar-EG": "الشارع على الفاتورة",
+              "zh-CN": "发票上的街道",
+              "zh-TW": "發票上的街道"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true,
+              "formula": {
+                "join": [
+                  "address_line1",
+                  ", ",
+                  "address_line2"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "town_line",
+            "type": "text",
+            "maxLength": 101,
+            "label": {
+              "en-US": "Town on the invoice",
+              "de-DE": "Ort auf der Rechnung",
+              "fr-FR": "Ville sur la facture",
+              "da-DK": "By på fakturaen",
+              "cs-CZ": "Město na faktuře",
+              "ar-EG": "المدينة على الفاتورة",
+              "zh-CN": "发票上的城市",
+              "zh-TW": "發票上的城市"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true,
+              "formula": {
+                "join": [
+                  "postcode",
+                  " ",
+                  "town",
+                  ", ",
+                  "abroad_code"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "bill_address",
+            "type": "text",
+            "maxLength": 344,
+            "label": {
+              "en-US": "Address on the invoice",
+              "de-DE": "Anschrift auf der Rechnung",
+              "fr-FR": "Adresse sur la facture",
+              "da-DK": "Adresse på fakturaen",
+              "cs-CZ": "Adresa na faktuře",
+              "ar-EG": "العنوان على الفاتورة",
+              "zh-CN": "发票上的地址",
+              "zh-TW": "發票上的地址"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true,
+              "formula": {
+                "join": [
+                  "street_line",
+                  "\n",
+                  "town_line"
+                ]
+              }
+            }
+          },
+          {
             "ref": "phone",
             "type": "text",
             "maxLength": 32,
@@ -7597,6 +7740,186 @@
                     ]
                   },
                   "subtotal"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "goods_net",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "label": {
+              "en-US": "Goods before tax",
+              "de-DE": "Waren ohne Steuer",
+              "fr-FR": "Marchandises HT",
+              "da-DK": "Varer ekskl. moms",
+              "cs-CZ": "Zboží bez daně",
+              "ar-EG": "البضاعة قبل الضريبة",
+              "zh-CN": "商品税前金额",
+              "zh-TW": "商品稅前金額"
+            },
+            "rules": {
+              "rollup": {
+                "from": "jobs",
+                "via": "order_id",
+                "sum": "net_price",
+                "unlessSet": "cancelled_at"
+              }
+            }
+          },
+          {
+            "ref": "delivery_net",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "label": {
+              "en-US": "Delivery before tax",
+              "de-DE": "Lieferung ohne Steuer",
+              "fr-FR": "Livraison HT",
+              "da-DK": "Levering ekskl. moms",
+              "cs-CZ": "Doprava bez daně",
+              "ar-EG": "التوصيل قبل الضريبة",
+              "zh-CN": "配送税前金额",
+              "zh-TW": "配送稅前金額"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "vat_in_prices",
+                      1
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "gt": [
+                          {
+                            "coalesce": [
+                              "delivery",
+                              0
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      {
+                        "sub": [
+                          "net_subtotal",
+                          {
+                            "coalesce": [
+                              "goods_net",
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      0
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "delivery",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "invoice_tax",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "label": {
+              "en-US": "Tax on the invoice",
+              "de-DE": "Steuer auf der Rechnung",
+              "fr-FR": "Taxe sur la facture",
+              "da-DK": "Moms på fakturaen",
+              "cs-CZ": "Daň na faktuře",
+              "ar-EG": "الضريبة على الفاتورة",
+              "zh-CN": "发票上的税额",
+              "zh-TW": "發票上的稅額"
+            },
+            "rules": {
+              "formula": {
+                "sub": [
+                  "total",
+                  {
+                    "add": [
+                      {
+                        "coalesce": [
+                          "goods_net",
+                          0
+                        ]
+                      },
+                      {
+                        "coalesce": [
+                          "delivery_net",
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "invoice_ready",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Can have an invoice",
+              "de-DE": "Kann eine Rechnung bekommen",
+              "fr-FR": "Peut être facturée",
+              "da-DK": "Kan få en faktura",
+              "cs-CZ": "Lze vystavit fakturu",
+              "ar-EG": "يمكن إصدار فاتورة له",
+              "zh-CN": "可以开具发票",
+              "zh-TW": "可以開立發票"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "neq": [
+                          "status",
+                          "cancelled"
+                        ]
+                      },
+                      {
+                        "gt": [
+                          "item_count",
+                          0
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "quote_open",
+                          0
+                        ]
+                      },
+                      {
+                        "gte": [
+                          {
+                            "coalesce": [
+                              "priced_lines",
+                              0
+                            ]
+                          },
+                          "item_count"
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
                 ]
               }
             }
@@ -15603,6 +15926,119 @@
                   "qty",
                   " × ",
                   "product_name"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "order_vat",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Its order's prices include VAT",
+              "de-DE": "Preise der Bestellung enthalten die MwSt.",
+              "fr-FR": "Prix de sa commande TTC",
+              "da-DK": "Bestillingens priser er inkl. moms",
+              "cs-CZ": "Ceny objednávky jsou včetně DPH",
+              "ar-EG": "أسعار طلبه تشمل الضريبة",
+              "zh-CN": "所属订单价格含增值税",
+              "zh-TW": "所屬訂單價格含增值稅"
+            },
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "order_id",
+                "from": "vat_in_prices",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "order_tax_rate",
+            "type": "decimal",
+            "nullable": true,
+            "label": {
+              "en-US": "Its order's tax rate (%)",
+              "de-DE": "Steuersatz der Bestellung (%)",
+              "fr-FR": "Taux de taxe de sa commande (%)",
+              "da-DK": "Bestillingens momssats (%)",
+              "cs-CZ": "Sazba daně objednávky (%)",
+              "ar-EG": "نسبة ضريبة طلبه (%)",
+              "zh-CN": "所属订单税率 (%)",
+              "zh-TW": "所屬訂單稅率 (%)"
+            },
+            "rules": {
+              "copy": {
+                "via": "order_id",
+                "from": "tax_rate",
+                "mode": "always",
+                "follow": true
+              }
+            },
+            "scale": 2
+          },
+          {
+            "ref": "net_price",
+            "type": "decimal",
+            "scale": "currency",
+            "nullable": true,
+            "label": {
+              "en-US": "Price before tax",
+              "de-DE": "Preis ohne Steuer",
+              "fr-FR": "Prix HT",
+              "da-DK": "Pris ekskl. moms",
+              "cs-CZ": "Cena bez daně",
+              "ar-EG": "السعر قبل الضريبة",
+              "zh-CN": "税前价格",
+              "zh-TW": "稅前價格"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "order_vat",
+                      1
+                    ]
+                  },
+                  {
+                    "sub": [
+                      "price",
+                      {
+                        "round": [
+                          {
+                            "div": [
+                              {
+                                "mul": [
+                                  "price",
+                                  {
+                                    "coalesce": [
+                                      "order_tax_rate",
+                                      0
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "add": [
+                                  100,
+                                  {
+                                    "coalesce": [
+                                      "order_tax_rate",
+                                      0
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          2
+                        ]
+                      }
+                    ]
+                  },
+                  "price"
                 ]
               }
             }

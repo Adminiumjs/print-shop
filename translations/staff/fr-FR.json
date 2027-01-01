@@ -589,6 +589,7 @@
   "works.vat.toastAlready": "Enregistré : vos prix sont TTC.",
   "works.vat.toastDone": "Prix convertis : ils sont désormais TTC.",
   "works.prices.ledeVat": "La liste de prix du panneau de devis, chaque prix TTC.",
+  "works.prices.start": "La grille des prix est encore vide. Dans Adminium, ouvrez Print Shop et remplissez Réglages, Matières, Formats et Produits, puis les Options de chaque produit.",
   "works.vat.askTitle": "Vos prix sont-ils TTC ?",
   "works.vat.askBody": "Indiquez une fois comment votre liste de prix est saisie : le prix saisi est le prix final TTC, ou la taxe s’ajoute à la commande. Les commandes passent toujours.",
   "works.vat.added": "La taxe s’ajoute",

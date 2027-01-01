@@ -589,6 +589,7 @@
   "works.vat.toastAlready": "Gespeichert: Ihre Preise enthalten die MwSt.",
   "works.vat.toastDone": "Preise umgerechnet: Sie enthalten jetzt die MwSt.",
   "works.prices.ledeVat": "Die Preisliste, mit der die Angebote rechnen, jeder Preis inklusive MwSt.",
+  "works.prices.start": "Auf der Preisliste steht noch nichts. Öffnen Sie in Adminium Print Shop und füllen Sie Einstellungen, Materialien, Formate und Produkte aus, und zu jedem Produkt seine Optionen.",
   "works.vat.askTitle": "Enthalten Ihre Preise die MwSt.?",
   "works.vat.askBody": "Sagen Sie einmal, wie Ihre Preisliste eingegeben ist: Der eingegebene Preis ist der Endpreis mit enthaltener MwSt., oder die Steuer kommt bei der Bestellung dazu. Bestellungen gehen weiter durch.",
   "works.vat.added": "Die Steuer kommt dazu",

@@ -343,7 +343,7 @@
   "Saved": "Gespeichert",
   "Saved quote": "Gespeichertes Angebot",
   "Saved quotes": "Gespeicherte Angebote",
-  "Send an invoice with each delivery, and print one at the counter.": "Mit jeder Lieferung eine Rechnung schicken und an der Theke eine drucken.",
+  "Make an order's invoice on its page in Adminium, to print or to send.": "Die Rechnung zu einer Bestellung auf ihrer Seite in Adminium erstellen, zum Drucken oder Verschicken.",
   "Sending sample packs": "Verschickt Musterpakete",
   "Sent": "Gesendet",
   "Sent again": "Erneut geschickt",
@@ -573,5 +573,16 @@
   "Our own van: what the driver collects": "Unser eigener Wagen: was der Fahrer kassiert",
   "Tells the driver what is still to pay on an order whose customer pays at the door: when it is ready, and again when a payment changes it. An order whose customer pays online or by invoice tells the driver nothing.": "Sagt dem Fahrer, was bei einer Bestellung noch offen ist, deren Kunde an der Tür bezahlt: sobald sie fertig ist und wieder, wenn eine Zahlung es ändert. Bei Kunden, die online oder per Rechnung bezahlen, erfährt der Fahrer nichts.",
   "What is to pay at the door changed": "Der Betrag an der Tür hat sich geändert",
-  "Tell the driver": "Dem Fahrer sagen"
+  "Tell the driver": "Dem Fahrer sagen",
+  "Street on the invoice": "Straße auf der Rechnung",
+  "Town on the invoice": "Ort auf der Rechnung",
+  "Code of that country": "Code dieses Landes",
+  "Address on the invoice": "Anschrift auf der Rechnung",
+  "Goods before tax": "Waren ohne Steuer",
+  "Delivery before tax": "Lieferung ohne Steuer",
+  "Tax on the invoice": "Steuer auf der Rechnung",
+  "Can have an invoice": "Kann eine Rechnung bekommen",
+  "Its order's prices include VAT": "Preise der Bestellung enthalten die MwSt.",
+  "Its order's tax rate (%)": "Steuersatz der Bestellung (%)",
+  "Price before tax": "Preis ohne Steuer"
 }

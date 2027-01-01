@@ -343,7 +343,7 @@
   "Saved": "儲存時間",
   "Saved quote": "已儲存的報價",
   "Saved quotes": "已儲存的報價",
-  "Send an invoice with each delivery, and print one at the counter.": "每次配送都附上發票，也可以在櫃檯列印。",
+  "Make an order's invoice on its page in Adminium, to print or to send.": "在 Adminium 的訂單頁面上開立發票，可列印或寄送。",
   "Sending sample packs": "寄送樣張包",
   "Sent": "已寄送",
   "Sent again": "已重新寄送",
@@ -573,5 +573,16 @@
   "Our own van: what the driver collects": "自有貨車：司機收多少",
   "Tells the driver what is still to pay on an order whose customer pays at the door: when it is ready, and again when a payment changes it. An order whose customer pays online or by invoice tells the driver nothing.": "顧客到府付款的訂單，在完成時告訴司機還差多少，有付款改變金額時再次告知。顧客線上付款或憑發票付款的，不告訴司機任何金額。",
   "What is to pay at the door changed": "到府應付金額有變",
-  "Tell the driver": "告訴司機"
+  "Tell the driver": "告訴司機",
+  "Street on the invoice": "發票上的街道",
+  "Town on the invoice": "發票上的城市",
+  "Code of that country": "該國家代碼",
+  "Address on the invoice": "發票上的地址",
+  "Goods before tax": "商品稅前金額",
+  "Delivery before tax": "配送稅前金額",
+  "Tax on the invoice": "發票上的稅額",
+  "Can have an invoice": "可以開立發票",
+  "Its order's prices include VAT": "所屬訂單價格含增值稅",
+  "Its order's tax rate (%)": "所屬訂單稅率 (%)",
+  "Price before tax": "稅前價格"
 }

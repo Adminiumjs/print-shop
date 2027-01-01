@@ -343,7 +343,7 @@
   "Saved": "Uloženo",
   "Saved quote": "Uložená nabídka",
   "Saved quotes": "Uložené nabídky",
-  "Send an invoice with each delivery, and print one at the counter.": "Posílat fakturu s každou zásilkou a tisknout ji u pultu.",
+  "Make an order's invoice on its page in Adminium, to print or to send.": "Vystavte fakturu k objednávce na její stránce v Adminiu, k tisku nebo k odeslání.",
   "Sending sample packs": "Posílá vzorkovníky",
   "Sent": "Odesláno",
   "Sent again": "Posláno znovu",
@@ -573,5 +573,16 @@
   "Our own van: what the driver collects": "Naše auto: co řidič vybírá",
   "Tells the driver what is still to pay on an order whose customer pays at the door: when it is ready, and again when a payment changes it. An order whose customer pays online or by invoice tells the driver nothing.": "Řekne řidiči, kolik zbývá zaplatit u objednávky, kterou zákazník platí u dveří: když je hotová a znovu, když částku změní platba. U zákazníka, který platí online nebo na fakturu, se řidič nedozví nic.",
   "What is to pay at the door changed": "Částka u dveří se změnila",
-  "Tell the driver": "Říct řidiči"
+  "Tell the driver": "Říct řidiči",
+  "Street on the invoice": "Ulice na faktuře",
+  "Town on the invoice": "Město na faktuře",
+  "Code of that country": "Kód této země",
+  "Address on the invoice": "Adresa na faktuře",
+  "Goods before tax": "Zboží bez daně",
+  "Delivery before tax": "Doprava bez daně",
+  "Tax on the invoice": "Daň na faktuře",
+  "Can have an invoice": "Lze vystavit fakturu",
+  "Its order's prices include VAT": "Ceny objednávky jsou včetně DPH",
+  "Its order's tax rate (%)": "Sazba daně objednávky (%)",
+  "Price before tax": "Cena bez daně"
 }

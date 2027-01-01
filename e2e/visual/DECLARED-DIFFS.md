@@ -276,3 +276,16 @@ counts.
 `poster-reviews` (light 1280, dark 390 each). No other state moved.
 
 **Baselines:** `__screenshots__/linux/` **264 PNGs** (was 251).
+
+## 10. The shop's own words are no longer the sample's (0.2.19)
+
+Without a tagline and a text of its own, every works' shop said "PRINT WORKS ·
+EST 1994" under its name and spoke of nine people in a market square in its
+footer. Both are neutral now, in every language, and shorter: on a phone the
+header and the footer wrap otherwise, so what stands under them moves up.
+
+**Moved:** 19 states (`checkout`, `checkout-eu`, `gate-closed`, `gate-sign-in`,
+`order-find`, `review-link-sent`, `owner-theme`, and the checkout and the
+missing page in the three other looks). In the others only those words differ,
+which is less than the run's tolerance, so their baselines still show the old
+ones.

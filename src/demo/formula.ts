@@ -246,13 +246,19 @@ export function ratioText(value: Ratio, scale: number): string {
  * `sum` leaves it out. SQLite adds decimals as floats, where 1.500 × 0.33 is
  * a hair under 0.495 and rounds to 0.49; this answers 0.50, as Postgres and
  * MySQL do.
+ *
+ * With `percentBy` the rows are put together by the percentage they hold
+ * there: each one's sum times it is rounded once, and those are added up. The
+ * tax of three lines of 33.33 at 19 % is 19.00, where the lines' own come to
+ * 18.99. A row with no percentage adds nothing.
  */
 export function rollupValue(
   rows: readonly Readonly<Record<string, unknown>>[],
-  spec: { sum?: string | undefined; times?: string | undefined; count?: true | undefined },
+  spec: { sum?: string | undefined; times?: string | undefined; count?: true | undefined; percentBy?: string | undefined },
   places: number,
 ): string {
   if (spec.count === true) return String(rows.length);
+  if (spec.sum !== undefined && spec.percentBy !== undefined) return ratioText(percentsOf(rows, spec.sum, spec.percentBy, places), places);
   let total: Ratio = { n: 0n, d: 1n };
   for (const row of rows) {
     const amount = spec.sum === undefined ? null : toRatio(row[spec.sum]);
@@ -265,6 +271,20 @@ export function rollupValue(
     if (times !== null) total = add(total, mul(amount, times));
   }
   return ratioText(total, places);
+}
+
+/** The rows' sums by the percentage each is at (19 and 19.00 are one), each share rounded once, added up. */
+function percentsOf(rows: readonly Readonly<Record<string, unknown>>[], sum: string, percentBy: string, places: number): Ratio {
+  const sums = new Map<string, { percent: Ratio; sum: Ratio }>();
+  for (const row of rows) {
+    const [amount, percent] = [toRatio(row[sum]), toRatio(row[percentBy])];
+    if (amount === null || percent === null) continue;
+    const key = `${String(percent.n)}/${String(percent.d)}`;
+    sums.set(key, { percent, sum: add(sums.get(key)?.sum ?? { n: 0n, d: 1n }, amount) });
+  }
+  let total: Ratio = { n: 0n, d: 1n };
+  for (const one of sums.values()) total = add(total, roundTo(mul(one.sum, mul(one.percent, { n: 1n, d: 100n })), places));
+  return total;
 }
 
 /** Whether two decimals are the same number at `places` (`90` and `"90.00"` are; `"89.999"` at 2 is `"90.00"`). */

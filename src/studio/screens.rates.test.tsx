@@ -85,6 +85,15 @@ describe("the price list", () => {
     await sweep("the price list");
   });
 
+  it("says where to begin while nothing is on it, and no longer once a material is", async () => {
+    await mount(new FakeDoor({ data: { ...fixture(), settings: null, materials: [], finishes: [], packaging: [], bands: [] } }), "prices");
+    expect(text()).toContain("Nothing is on the rate card yet. In Adminium, open Print Shop");
+    await sweep("an empty price list");
+    unmount();
+    await mount(new FakeDoor(), "prices");
+    expect(text()).not.toContain("Nothing is on the rate card yet");
+  });
+
   it("lets the owner edit a section: a figure that is not a number is refused, the rest saved row by row", async () => {
     const door = new FakeDoor();
     await mount(door, "prices");

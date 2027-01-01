@@ -35,9 +35,10 @@ the two o'clock cut-off — and the works prints Monday to Friday.
     number kept with its order.
   - **Inventory** — the sheet stocks and rolls kept as stock, with what each job
     takes and spoils.
-  - **Invoices & Receipts** — invoices and receipts from your own records. It
-    can't make the invoice of a Print Shop order yet: that comes with Print
-    Shop's next version.
+  - **Invoices & Receipts** (1.0.70 or later, with Adminium 0.4.33) — an
+    order's invoice, made with "Make invoice" on its page in the dashboard, to
+    print or to send. Where your prices include VAT and nothing is delivered, its
+    tax may differ from the order's by a few pence, at most half a penny a job.
   - **Holiday calendars** — the coming bank holidays of England and Wales on the
     works' price list, each added as a closure in a tap, so no job is due on one.
   - **Forms & surveys** — keeps the reviews customers leave.
@@ -161,6 +162,13 @@ Once installed, the works' screens are served at `/apps/printing/staff/` and the
 shop at `/apps/printing/customer/`. A works can also give the shop a domain of
 its own.
 
+**Starting without the sample.** In the dashboard, under Print Shop: one row in
+Settings (only the works' name is asked; the tax rate, the setup and printing
+prices and the order numbers' prefix are there too), then Materials, Sizes and
+Products, and for each product its Options (its stocks, its sizes, its sides).
+Quantity breaks, finishes, packaging and delivery bands come when you need them;
+without a delivery band you price each delivery yourself.
+
 **A second works on the same Adminium.** Install Print Shop again and pick
 another database. That copy has its own tables, roles, settings, keys and
 e-mails, and its own Customiser, installed with it in its database. Its
@@ -186,6 +194,11 @@ and gives the owner the refund of this app's online payments. Adminium lists
 the wider reads and the owner's new right before the update and updates only
 once you allow it (**Update** in the dashboard). Payments stay off until you
 switch them on.
+
+**Updating to 0.2.19 (from 0.2.18)?** It needs Adminium 0.4.17 or later, as
+0.2.18 did, keeps every row and asks you to allow nothing new. For the
+orders' invoices update Invoices & Receipts to 1.0.70 or later first (it needs
+Adminium 0.4.33): an older one draws them without the row for the delivery. An invoice made before stays the file it was.
 
 **Updating to 0.2.18 (from 0.2.17)?** Update Adminium to 0.4.17 or later first,
 then Print Shop in place; every row stays, and orders on the floor, ready or on

@@ -25,6 +25,9 @@ export const ADD_ONS_RANGE = "^1.0.26";
 /** Plan 91: Forms 1.0.34 hides a review its author asked to take down (`author-asked`). */
 export const FORMS_RANGE = "^1.0.34";
 
+/** The first add-ons release whose invoice says what the delivery cost: an older one's lines don't come to its total. */
+export const INVOICES_RANGE = "^1.0.70";
+
 /** The first add-ons release with the Shippo carrier. */
 const SHIPPO_RANGE = "^1.0.36";
 
@@ -34,7 +37,7 @@ export const ADD_ONS = {
     { key: "shipping-dhl", range: ADD_ONS_RANGE, reason: l("Try DHL's dispatch flow (a demo carrier this release).") },
     { key: "shipping-shippo", range: SHIPPO_RANGE, reason: l("Buy shipping labels on your own Shippo account, and keep each tracking number with its order.") },
     { key: "inventory", range: ADD_ONS_RANGE, reason: l("Keep the sheet stocks and rolls in stock, with what each job takes and spoils.") },
-    { key: "invoices", range: ADD_ONS_RANGE, checked: true, reason: l("Send an invoice with each delivery, and print one at the counter.") },
+    { key: "invoices", range: INVOICES_RANGE, checked: true, reason: l("Make an order's invoice on its page in Adminium, to print or to send.") },
     { key: "forms", range: FORMS_RANGE, checked: true, reason: l("Take reviews from customers who ordered.") },
     { key: "holiday-calendars", range: ADD_ONS_RANGE, reason: l("Close the works for public holidays in a tap.") },
     VAN_SUGGESTION,

@@ -343,7 +343,7 @@
   "Saved": "Gemt",
   "Saved quote": "Gemt tilbud",
   "Saved quotes": "Gemte tilbud",
-  "Send an invoice with each delivery, and print one at the counter.": "Send en faktura med hver levering, og udskriv en ved disken.",
+  "Make an order's invoice on its page in Adminium, to print or to send.": "Lav fakturaen til en bestilling på dens side i Adminium, til at printe eller sende.",
   "Sending sample packs": "Sender prøvepakker",
   "Sent": "Sendt",
   "Sent again": "Sendt igen",
@@ -573,5 +573,16 @@
   "Our own van: what the driver collects": "Vores egen bil: hvad chaufføren opkræver",
   "Tells the driver what is still to pay on an order whose customer pays at the door: when it is ready, and again when a payment changes it. An order whose customer pays online or by invoice tells the driver nothing.": "Fortæller chaufføren, hvad der mangler at blive betalt på en ordre, hvor kunden betaler ved døren: når den er klar, og igen når en betaling ændrer det. Betaler kunden online eller på faktura, får chaufføren intet at vide.",
   "What is to pay at the door changed": "Beløbet ved døren er ændret",
-  "Tell the driver": "Fortæl det til chaufføren"
+  "Tell the driver": "Fortæl det til chaufføren",
+  "Street on the invoice": "Gade på fakturaen",
+  "Town on the invoice": "By på fakturaen",
+  "Code of that country": "Koden for det land",
+  "Address on the invoice": "Adresse på fakturaen",
+  "Goods before tax": "Varer ekskl. moms",
+  "Delivery before tax": "Levering ekskl. moms",
+  "Tax on the invoice": "Moms på fakturaen",
+  "Can have an invoice": "Kan få en faktura",
+  "Its order's prices include VAT": "Bestillingens priser er inkl. moms",
+  "Its order's tax rate (%)": "Bestillingens momssats (%)",
+  "Price before tax": "Pris ekskl. moms"
 }

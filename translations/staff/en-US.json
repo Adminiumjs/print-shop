@@ -589,6 +589,7 @@
   "works.vat.toastAlready": "Saved: your prices include VAT.",
   "works.vat.toastDone": "Prices converted: they now include VAT.",
   "works.prices.ledeVat": "The rate card the quote panel works from, every price with VAT included.",
+  "works.prices.start": "Nothing is on the rate card yet. In Adminium, open Print Shop and fill in Settings, Materials, Sizes and Products, and for each product its Options.",
   "works.vat.askTitle": "Do your prices include VAT?",
   "works.vat.askBody": "Say once how your rate card is typed: the price you type is final with the VAT inside it, or tax is added on top at checkout. Orders still go through.",
   "works.vat.added": "Tax is added on top",

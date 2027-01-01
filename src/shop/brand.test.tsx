@@ -146,7 +146,7 @@ describe("the header and the footer", () => {
     const header = document.querySelector('[data-slot="header"]')!;
     expect(header.querySelector(".mp-brand-logo")).toBeNull();
     expect(header.querySelector(".mp-brand-mark svg")).not.toBeNull();
-    expect(header.querySelector(".mp-brand-tag")!.textContent).toBe("PRINT WORKS · EST 1994");
+    expect(header.querySelector(".mp-brand-tag")!.textContent).toBe("PRINT WORKS");
     expect(appliedBrandCss()).toBeNull();
   });
 });

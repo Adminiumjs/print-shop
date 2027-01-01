@@ -183,9 +183,28 @@ describe("prices with VAT", () => {
     expect((column("settings", "vat_in_prices").rules as Record<string, unknown>)["personal"]).toBe(false);
   });
 
-  it("an invoice prints the amount before tax above its tax, so the three add up", () => {
+  it("the amount before tax is the subtotal less the VAT inside it", () => {
     expect(evaluateFormula(formulaOf("orders", "net_subtotal"), { subtotal: "119.00", tax: "19.00", vat_in_prices: 1 }, 2)).toBe("100.00");
     expect(evaluateFormula(formulaOf("orders", "net_subtotal"), { subtotal: "100.00", tax: "20.00", vat_in_prices: 0 }, 2)).toBe("100.00");
+  });
+
+  it("an invoice's jobs, delivery and tax come to its total to the penny, with VAT on top and inside, whatever each job's rounding", () => {
+    const cents = (value: string | null) => Math.round(Number(value) * 100);
+    for (const inside of [0, 1]) {
+      for (const rate of ["0", "7", "19", "20", "21.5"]) {
+        for (const [prices, delivery] of [[["10.01", "10.02", "10.03"], "5.90"], [["0.01", "0.01", "0.01"], "0.00"], [["70.96"], "6.50"], [["33.33", "33.33", "33.34", "99.99"], "0.00"]] as const) {
+          const net = prices.map((price) => evaluateFormula(formulaOf("jobs", "net_price"), { price, order_vat: inside, order_tax_rate: rate }, 2));
+          const goods = (prices.reduce((sum, price) => sum + cents(price), 0) / 100).toFixed(2);
+          const order: Record<string, unknown> = { vat_in_prices: inside, tax_rate: rate, delivery, goods_total: goods, subtotal: ((cents(goods) + cents(delivery)) / 100).toFixed(2), goods_net: (net.reduce((sum, one) => sum + cents(one), 0) / 100).toFixed(2) };
+          for (const ref of ["tax", "total", "net_subtotal", "delivery_net", "invoice_tax"]) order[ref] = evaluateFormula(formulaOf("orders", ref), order, 2);
+          const at = JSON.stringify(order);
+          expect(cents(order["goods_net"] as string) + cents(order["delivery_net"] as string) + cents(order["invoice_tax"] as string), at).toBe(cents(order["total"] as string));
+          // The tax is the order's own; without a delivery to take it, the rounding of each job by itself stays in it.
+          expect(Math.abs(cents(order["invoice_tax"] as string) - cents(order["tax"] as string)), at).toBeLessThanOrEqual(inside === 1 && delivery === "0.00" ? prices.length / 2 : 0);
+          expect(cents(order["delivery_net"] as string) === 0, at).toBe(delivery === "0.00");
+        }
+      }
+    }
   });
 
   it("the delivery quote's total follows the same rule", () => {

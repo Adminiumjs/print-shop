@@ -343,7 +343,7 @@
   "Saved": "Enregistré",
   "Saved quote": "Devis enregistré",
   "Saved quotes": "Devis enregistrés",
-  "Send an invoice with each delivery, and print one at the counter.": "Envoyer une facture avec chaque livraison et en imprimer une au comptoir.",
+  "Make an order's invoice on its page in Adminium, to print or to send.": "Établissez la facture d'une commande sur sa page dans Adminium, à imprimer ou à envoyer.",
   "Sending sample packs": "Envoie des jeux d’échantillons",
   "Sent": "Envoyé",
   "Sent again": "Renvoyée",
@@ -573,5 +573,16 @@
   "Our own van: what the driver collects": "Notre véhicule : ce que le livreur encaisse",
   "Tells the driver what is still to pay on an order whose customer pays at the door: when it is ready, and again when a payment changes it. An order whose customer pays online or by invoice tells the driver nothing.": "Indique au livreur ce qui reste à payer sur une commande payée à la porte : quand elle est prête, puis quand un paiement change ce montant. Pour un client qui paie en ligne ou sur facture, le livreur ne reçoit rien.",
   "What is to pay at the door changed": "Le montant à payer à la porte a changé",
-  "Tell the driver": "Le dire au livreur"
+  "Tell the driver": "Le dire au livreur",
+  "Street on the invoice": "Rue sur la facture",
+  "Town on the invoice": "Ville sur la facture",
+  "Code of that country": "Code de ce pays",
+  "Address on the invoice": "Adresse sur la facture",
+  "Goods before tax": "Marchandises HT",
+  "Delivery before tax": "Livraison HT",
+  "Tax on the invoice": "Taxe sur la facture",
+  "Can have an invoice": "Peut être facturée",
+  "Its order's prices include VAT": "Prix de sa commande TTC",
+  "Its order's tax rate (%)": "Taux de taxe de sa commande (%)",
+  "Price before tax": "Prix HT"
 }
