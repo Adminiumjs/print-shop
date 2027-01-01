@@ -35,8 +35,9 @@ the two o'clock cut-off — and the works prints Monday to Friday.
     number kept with its order.
   - **Inventory** — the sheet stocks and rolls kept as stock, with what each job
     takes and spoils.
-  - **Invoices & Receipts** — an invoice with each delivery, printed at the
-    counter.
+  - **Invoices & Receipts** — invoices and receipts from your own records. It
+    can't make the invoice of a Print Shop order yet: that comes with Print
+    Shop's next version.
   - **Holiday calendars** — the coming bank holidays of England and Wales on the
     works' price list, each added as a closure in a tap, so no job is due on one.
   - **Forms & surveys** — keeps the reviews customers leave.
