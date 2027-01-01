@@ -289,3 +289,19 @@ header and the footer wrap otherwise, so what stands under them moves up.
 missing page in the three other looks). In the others only those words differ,
 which is less than the run's tolerance, so their baselines still show the old
 ones.
+
+## 11. The EU's notice on the legal guarantee
+
+With sales to consumers in the EU on, the EU's own notice stands small in the
+checkout's guarantee box, beside its link, and opens whole with one press; a
+product page and the foot of every page link to it. The checkout's box is
+taller, so what stands above it moves up.
+
+**Moved:** 12 states: `checkout-eu` (light 1280, light 390, de-DE 390), the same
+in the three other looks (de-DE 390), `gate-closed` (the foot's new link: light
+1280, dark 1280, light 390), `quote-sheet` (the product's link behind the sheet:
+light 390, ar-EG 390) and `withdraw` (ar-EG 390: the kit's clearer Arabic words
+for leaving a contract). The header's and the footer's own words of section 10
+show in some of them for the first time.
+
+**Baselines:** **264 PNGs**, as before.

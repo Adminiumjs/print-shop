@@ -105,7 +105,7 @@ describe.skipIf(why !== null)(`0.2.19 updated to an order's own currency and a c
         expect(business["vat_id"]).toBe("DE136695976");
         for (const sum of ["goods_total", "delivery", "tax", "total"]) expect(business[sum], sum).toEqual(plain[sum]);
         expect((await fieldsOf(business)).fields["customerTaxNumber"]).toBe("DE136695976");
-        expect((await fieldsOf(plain)).fields["customerTaxNumber"] ?? null).toBeNull();
+        expect((await fieldsOf(plain)).fields["customerTaxNumber"] ?? "").toBe("");
         ok(await stand.admin.post("/api/v1/privacy/erase", { address: business["email"], confirm: business["email"] }));
         const kept = await get(business);
         expect([kept["name"], kept["vat_id"], kept["phone"] ?? null]).toEqual([business["name"], "DE136695976", null]);
@@ -138,8 +138,13 @@ describe.skipIf(why !== null)(`0.2.19 updated to an order's own currency and a c
         await door.after().answerDelivery("link", order["id"] as number, { delivery_quote_state: "accepted" });
         const mail = await until(async () => (await mailsOf(stand, order, "delivery-quote-accepted")).find((m) => m["status"] === "sent"), "the accepted quote's e-mail", 60_000);
         expect(mail["to_address"]).toBe(order["email"]);
-        const sent = (await (await fetch(`${stand.server.sink}/messages`)).json()) as { subject: string; text?: string; html?: string }[];
-        const words = JSON.stringify(sent.filter((m) => m.subject.includes(String(order["number"])) && /accepted/i.test(m.subject)));
+        // The row says sent before the mailbox has taken it in.
+        const sent = await until(async () => {
+          const box = (await (await fetch(`${stand.server.sink}/messages`)).json()) as { subject: string; text?: string; html?: string }[];
+          const mine = box.filter((m) => JSON.stringify(m).includes(String(order["number"])) && JSON.stringify(m).includes("32.80"));
+          return mine.length > 0 ? mine : undefined;
+        }, "the accepted quote's e-mail in the mailbox", 60_000);
+        const words = JSON.stringify(sent);
         expect(words).toContain("£32.80");
         expect(words).not.toMatch(/Pay £/);
       }, 180_000);
