@@ -120,6 +120,12 @@
       "version": "0.2.19",
       "integrity": "sha512-/FrU9UCbLrbjgkay6hPVD/njwx+/w9KxIOcI1Xe9nRIZLacKao3Bd+8Xb856OsobAzXZTaSbP+fP5+IQeS8QtA==",
       "publishedAt": "2027-01-01T07:53:22.000Z"
+    },
+    {
+      "name": "@adminiumjs/app-printing",
+      "version": "0.2.20",
+      "integrity": "sha512-7WFG1FGcB7dRJ7NQf4OJVAzxFoh2XDQJogi+zS87ynlj4jiG9VOqxEOUEMuwqFe/5Lyal+owmulxQPQC8hpNUA==",
+      "publishedAt": "2027-01-02T01:59:13.000Z"
     }
   ]
 }
