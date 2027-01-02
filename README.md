@@ -211,7 +211,7 @@ the wider reads and the owner's new right before the update and updates only
 once you allow it (**Update** in the dashboard). Payments stay off until you
 switch them on.
 
-**Updating to the next version (from 0.2.19)?** Update Adminium to 0.4.34 or
+**Updating to 0.2.20 (from 0.2.19)?** Update Adminium to 0.4.34 or
 later first. The update keeps every row and asks you to allow what the shop's
 public pages newly read and take: whether the checkout asks for a VAT ID, that
 number, and the currency of an order and a saved quote. Tick it: without it the

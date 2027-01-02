@@ -1,6 +1,6 @@
 # Print Shop releases
 
-## Next version
+## 0.2.20 (January 2027)
 
 Needs Adminium **0.4.34** or later (0.2.19 needed 0.4.17): update Adminium
 first. It updates a 0.2.19 install in place and keeps every row. It asks you to
