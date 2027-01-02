@@ -218,18 +218,18 @@ number, and the currency of an order and a saved quote. Tick it: without it the
 update does not run. Then:
 
 - **Did you write your own version of an e-mail?** Adminium keeps yours, as it
-  was. Three sentences changed: with the EU parts on, the order's e-mail now has
-  a line with the link to the EU's notice on the legal guarantee, so add it to
-  yours; "Ready to collect" no longer names the sum in its first line; and the
+  was. The line with the link to the EU's notice on the legal guarantee is added
+  to your order e-mails by itself while the EU parts are on. Two sentences are
+  yours to change: "Ready to collect" no longer names the sum in its first line; and the
   e-mail that asks for a review no longer says "We read every review first".
   Take that one out unless you do read them first.
 - **Do you send abroad?** Save the price of each country once more, in the works'
   delivery settings under "Countries", or type its "Name on invoices" in the
   dashboard. The next order's invoice then says "Germany" where it said "DE".
 - **Do you sell to businesses?** Switch on "Ask for a VAT ID at checkout".
-- **Will you change Adminium's currency one day?** Let the open orders be paid
-  first: one that can still be paid online asks for the same figures in the new
-  currency. An order from before the update that was never paid online has no
+- **Will you change Adminium's currency one day?** Let every open order be paid
+  first, also those paid by hand: one still open asks for the same figures in the
+  new currency, and a payment noted after the change counts in the new one. An order from before the update that was never paid online has no
   currency of its own written down: it follows Adminium's.
 - **Look at the points to check** in Adminium's Studio, beside your legal texts.
 

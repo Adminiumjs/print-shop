@@ -7,7 +7,7 @@ first. It updates a 0.2.19 install in place and keeps every row. It asks you to
 allow what the shop's public pages newly read and take: whether the checkout asks
 for a VAT ID, that number, and the currency of an order and a saved quote. Tick
 it: without it the update does not run. **If you wrote your own version of an
-e-mail,** Adminium keeps yours: the README says which three sentences changed.
+e-mail,** Adminium keeps yours: the README says which sentences changed.
 
 - **Points to check.** Adminium lists, in Studio beside your legal texts, 32
   matters where the law or the tax office may ask something of a print works:
@@ -26,9 +26,10 @@ e-mail,** Adminium keeps yours: the README says which three sentences changed.
 - **An order keeps its currency.** Until now every order, old ones too, changed
   its sign when you changed the currency in Adminium. Now an order's and a saved
   quote's amounts stay in the currency they were paid or made in, on the pages,
-  in the e-mails, on the invoice and on the works' screens. An order that can
-  still be paid online is the exception: it asks for the same figures in the new
-  currency, so let open orders be paid before you change it.
+  in the e-mails, on the invoice and on the works' screens. An order that is
+  still open is the exception: it asks for the same figures in the new currency,
+  and a payment noted by hand after the change counts in the new one. So let
+  every open order be paid before you change it.
 - **Whoever accepts a delivery quote is e-mailed the new total**, also while you
   take no payments online. Until now nobody was told.
 - The "ready to collect" e-mail's first line no longer names a sum that the

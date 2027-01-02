@@ -276,6 +276,8 @@ function Input({ field, label, auto, type = "text", hint }: { field: Field | "li
         type={type}
         value={value}
         autoComplete={auto}
+        // As many as its column holds: a longer one would be refused without a word of why.
+        maxLength={field === "vatId" ? 20 : undefined}
         aria-invalid={error !== undefined}
         {...(described === "" ? {} : { "aria-describedby": described })}
         onChange={(e) => setDetails({ [field]: e.target.value })}
