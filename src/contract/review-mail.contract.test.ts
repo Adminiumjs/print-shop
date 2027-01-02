@@ -289,7 +289,7 @@ describe.skipIf(why !== null)(`the review e-mail${why === null ? "" : ` — skip
         // The five stars each open the page with theirs chosen.
         for (const n of [1, 2, 3, 4, 5]) expect(sent.html).toMatch(new RegExp(`/review#[A-Za-z0-9_.-]{20,}(&amp;|&)star=${String(n)}`));
         // "Good and bad alike": the works asks and the shop shows its reviews.
-        expect(sent.text).toContain("we show good and bad ones alike");
+        expect(sent.text).toContain("We show good and bad reviews alike.");
         // The stop link, and never the line to write instead: a mail that could carry none is not sent at all.
         expect(sent.text).toContain("Stop review requests");
         expect(sent.text).not.toContain("Don't want these?");
